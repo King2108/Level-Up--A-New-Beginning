@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   BookOpen,
@@ -81,6 +82,19 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
     setKbStatus('Reset to bundled core knowledge library.');
     setKbError('');
   };
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
 
   const dev = localState.device;
   const dl = localState.download;
@@ -252,14 +266,18 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
   const activeSpec =
     localState.catalog.find((m) => m.id === localState.installedModelId) || null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]"
       role="dialog"
       aria-modal="true"
       aria-label="Local AI Model Manager"
+      onClick={onClose}
     >
-      <div className="w-full sm:max-w-xl max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <div
+        className="w-full max-w-xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] bg-[var(--surface)] border border-[var(--border)] rounded-2xl flex flex-col overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -283,14 +301,14 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close local AI settings"
-            className="w-8 h-8 rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
           {!localState.supported && (
             <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3 text-xs text-[var(--fg)] leading-relaxed">
               <strong>Web / Browser mode:</strong> On-device MediaPipe LLM inference runs inside the
@@ -303,12 +321,12 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
           {/* Device Compatibility Card */}
           {dev && (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5">
-                  <Smartphone className="w-3.5 h-3.5 text-[var(--accent-2)]" />
-                  {dev.manufacturer} {dev.model}
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                <span className="text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5 min-w-0">
+                  <Smartphone className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
+                  <span className="truncate">{dev.manufacturer} {dev.model}</span>
                 </span>
-                <span className="text-[10px] font-mono-num text-[var(--muted)]">
+                <span className="text-[10px] font-mono-num text-[var(--muted)] shrink-0">
                   Android {dev.androidVersion} · {dev.abi}
                 </span>
               </div>
@@ -856,6 +874,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

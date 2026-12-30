@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown, X } from 'lucide-react';
 
 export interface OptionSelectItem<T extends string = string> {
@@ -35,11 +36,16 @@ export function OptionSelect<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open]);
 
   return (
@@ -56,77 +62,79 @@ export function OptionSelect<T extends string = string>({
         <ChevronDown className="w-3.5 h-3.5 text-[var(--muted)] shrink-0" />
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label={title || label}
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        createPortal(
           <div
-            className="w-full max-w-sm max-h-[80dvh] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/70 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={title || label}
+            onClick={() => setOpen(false)}
           >
-            <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
-              <h4 className="font-display text-sm font-semibold text-[var(--fg)] truncate">
-                {title || label}
-              </h4>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Close"
-                className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <div
+              className="w-full max-w-sm max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+                <h4 className="font-display text-sm font-semibold text-[var(--fg)] truncate">
+                  {title || label}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Close"
+                  className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-            <div role="listbox" className="overflow-y-auto p-2 space-y-1">
-              {options.map((opt) => {
-                const active = opt.value === value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    role="option"
-                    aria-selected={active}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setOpen(false);
-                    }}
-                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--fg)]'
-                        : 'border border-transparent hover:bg-[var(--surface-2)] text-[var(--fg)]'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="text-sm font-medium leading-snug text-[var(--fg)]">
-                        {opt.label}
-                      </div>
-                      {opt.description && (
-                        <div className="text-[11px] text-[var(--muted)] leading-snug mt-0.5">
-                          {opt.description}
-                        </div>
-                      )}
-                    </div>
-                    <span
-                      className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+              <div role="listbox" className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1">
+                {options.map((opt) => {
+                  const active = opt.value === value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        onChange(opt.value);
+                        setOpen(false);
+                      }}
+                      className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
-                          : 'border-[var(--border)] bg-transparent'
+                          ? 'bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--fg)]'
+                          : 'border border-transparent hover:bg-[var(--surface-2)] text-[var(--fg)]'
                       }`}
                     >
-                      {active && <Check className="w-3 h-3" />}
-                    </span>
-                  </button>
-                );
-              })}
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium leading-snug text-[var(--fg)]">
+                          {opt.label}
+                        </div>
+                        {opt.description && (
+                          <div className="text-[11px] text-[var(--muted)] leading-snug mt-0.5">
+                            {opt.description}
+                          </div>
+                        )}
+                      </div>
+                      <span
+                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                          active
+                            ? 'bg-[var(--accent)] border-[var(--accent)] text-white'
+                            : 'border-[var(--border)] bg-transparent'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

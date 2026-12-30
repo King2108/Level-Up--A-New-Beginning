@@ -70,8 +70,8 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
   }, [records, filter]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full sm:max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl animate-lu-rise">
+    <div className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4">
+      <div className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl animate-lu-rise">
         {/* Header */}
         <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">

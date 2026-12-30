@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-BNsGBMla.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-Ckp0OdrP.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-D8pLS1Xr.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-D5IMcnEX.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -59124,6 +59124,7 @@ function isDisciplinePaused(discipline, now = /* @__PURE__ */ new Date()) {
 	return false;
 }
 // src/components/discipline/DoomscrollingPanel.tsx
+var import_react_dom = require_react_dom();
 var APP_CATEGORIES = [
 	{
 		id: "social",
@@ -59619,10 +59620,10 @@ var DoomscrollingPanel = ({ discipline, onUpdate, onSwitchWorkspace }) => {
 					]
 				})]
 			}),
-			promptApp && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4",
+			promptApp && import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))]",
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-4",
+					className: "w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-4",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center",
@@ -59678,7 +59679,7 @@ var DoomscrollingPanel = ({ discipline, onUpdate, onSwitchWorkspace }) => {
 						})
 					]
 				})
-			})
+			}), document.body)
 		]
 	});
 };
@@ -62398,6 +62399,18 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 		setKbStatus("Reset to bundled core knowledge library.");
 		setKbError("");
 	};
+	import_react.useEffect(() => {
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [onClose]);
 	const dev = localState.device;
 	const dl = localState.download;
 	const prefs = localState.preferences;
@@ -62532,13 +62545,15 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 		});
 	};
 	const activeSpec = localState.catalog.find((m) => m.id === localState.installedModelId) || null;
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4",
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Local AI Model Manager",
+		onClick: onClose,
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full sm:max-w-xl max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl",
+			className: "w-full max-w-xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] bg-[var(--surface)] border border-[var(--border)] rounded-2xl flex flex-col overflow-hidden shadow-2xl",
+			onClick: (e) => e.stopPropagation(),
 			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -62560,11 +62575,11 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 					type: "button",
 					onClick: onClose,
 					"aria-label": "Close local AI settings",
-					className: "w-8 h-8 rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0",
+					className: "w-9 h-9 rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
 				})]
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex-1 overflow-y-auto p-4 space-y-4",
+				className: "flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4",
 				children: [
 					!localState.supported && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3 text-xs text-[var(--fg)] leading-relaxed",
@@ -62579,17 +62594,19 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 						className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 space-y-2",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center justify-between gap-2",
+								className: "flex flex-wrap items-center justify-between gap-x-2 gap-y-1",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-3.5 h-3.5 text-[var(--accent-2)]" }),
-										dev.manufacturer,
-										" ",
-										dev.model
-									]
+									className: "text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "truncate",
+										children: [
+											dev.manufacturer,
+											" ",
+											dev.model
+										]
+									})]
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-[10px] font-mono-num text-[var(--muted)]",
+									className: "text-[10px] font-mono-num text-[var(--muted)] shrink-0",
 									children: [
 										"Android ",
 										dev.androidVersion,
@@ -63154,7 +63171,7 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 				]
 			})]
 		})
-	});
+	}), document.body);
 };
 // src/lib/personalContext.ts
 /**
@@ -66833,11 +66850,16 @@ function OptionSelect({ label, value, options, onChange, title, className = "", 
 	const selected = options.find((opt) => opt.value === value) || options[0];
 	import_react.useEffect(() => {
 		if (!open) return;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
 		const onKeyDown = (e) => {
 			if (e.key === "Escape") setOpen(false);
 		};
 		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
 	}, [open]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: `space-y-1 ${className}`,
@@ -66857,14 +66879,14 @@ function OptionSelect({ label, value, options, onChange, title, className = "", 
 					children: selected?.label ?? value
 				}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-3.5 h-3.5 text-[var(--muted)] shrink-0" })]
 			}),
-			open && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm",
+			open && import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[70] flex items-end sm:items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/70 backdrop-blur-sm",
 				role: "dialog",
 				"aria-modal": "true",
 				"aria-label": title || label,
 				onClick: () => setOpen(false),
 				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "w-full max-w-sm max-h-[80dvh] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden",
+					className: "w-full max-w-sm max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden",
 					onClick: (e) => e.stopPropagation(),
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
@@ -66880,7 +66902,7 @@ function OptionSelect({ label, value, options, onChange, title, className = "", 
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						role: "listbox",
-						className: "overflow-y-auto p-2 space-y-1",
+						className: "flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1",
 						children: options.map((opt) => {
 							const active = opt.value === value;
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -66909,7 +66931,7 @@ function OptionSelect({ label, value, options, onChange, title, className = "", 
 						})
 					})]
 				})
-			})
+			}), document.body)
 		]
 	});
 }
@@ -66917,15 +66939,20 @@ function OptionSelect({ label, value, options, onChange, title, className = "", 
 var PermissionDialog = ({ open, title, description, accessLevel, deniedNote, primaryLabel = "Continue", secondaryLabel = "Not now", settingsLabel = "Open Android Settings", isSettingsFallback = false, onConfirm, onCancel, onOpenSettings }) => {
 	import_react.useEffect(() => {
 		if (!open) return;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
 		const onKeyDown = (e) => {
 			if (e.key === "Escape") onCancel();
 		};
 		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
 	}, [open, onCancel]);
 	if (!open) return null;
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-lu-rise",
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[70] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] bg-black/70 backdrop-blur-sm",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "lu-permission-dialog-title",
@@ -66990,7 +67017,7 @@ var PermissionDialog = ({ open, title, description, accessLevel, deniedNote, pri
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/components/NotificationIntelligenceSettings.tsx
 var WEEKDAYS = [
@@ -68180,8 +68207,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9yz270",
-			"builtAt": "2026-12-30T10:05:47.868Z",
+			"buildId": "1.0.1-mya04x7m",
+			"builtAt": "2026-12-30T10:38:20.962Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}
@@ -73008,12 +73035,12 @@ var ProgressLogModal = ({ state, isOnline, onSaveEntry, onDeleteEntry, onOpenCar
 		return Array.from(new Set(progressLogs.map((p) => p.category).filter((c) => Boolean(c && c.trim()))));
 	}, [progressLogs]);
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4",
+		className: "fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Free-Form Progress Logger",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden animate-lu-rise",
+			className: "w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden animate-lu-rise",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
@@ -74993,24 +75020,22 @@ var AccountCentreModal = ({ user, state, snapshots, syncStatus, syncError, stora
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Google Account Centre",
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm",
+		className: "fixed inset-0 z-[60] flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/65 backdrop-blur-sm",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5",
+			className: "w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "font-display text-xl font-semibold",
-						children: "Google Account Centre"
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-						className: "text-xs text-[var(--muted)]",
-						children: [
-							"Real Google authentication · ",
-							storageEngine === "indexeddb" ? "IndexedDB" : "LocalStorage",
-							" v",
-							state.schemaVersion || 2
-						]
-					})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					className: "flex items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "font-display text-xl font-semibold",
+							children: "Google Account Centre"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: ["Cloud backup & sync · On-device storage v", state.schemaVersion || 2]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: onClose,
 						"aria-label": "Close",
@@ -76512,9 +76537,9 @@ var NotificationCentreModal = ({ records, dismissStats, onClose, onMarkRead, onM
 		});
 	}, [records, filter]);
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4",
+		className: "fixed inset-0 z-[60] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full sm:max-w-2xl max-h-[90vh] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl animate-lu-rise",
+			className: "w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl animate-lu-rise",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
@@ -76898,9 +76923,9 @@ var ReleaseNotesModal = ({ open, mode, notes, history, update, onClose, onApply,
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "lu-whats-new-title",
-		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4 animate-lu-rise",
+		className: "fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-0 sm:pb-4",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden pb-safe",
+			className: "w-full sm:max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden pb-safe",
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-5 pt-5 pb-4 border-b border-[var(--border)] flex items-start justify-between gap-3 shrink-0",

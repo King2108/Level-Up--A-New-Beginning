@@ -240,14 +240,14 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Google Account Centre"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/65 backdrop-blur-sm"
     >
-      <div className="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5">
-        <div className="flex items-center justify-between">
-          <div>
+      <div className="w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <h2 className="font-display text-xl font-semibold">Google Account Centre</h2>
             <p className="text-xs text-[var(--muted)]">
-              Real Google authentication · {storageEngine === 'indexeddb' ? 'IndexedDB' : 'LocalStorage'} v{state.schemaVersion || CURRENT_SCHEMA_VERSION}
+              Cloud backup &amp; sync · On-device storage v{state.schemaVersion || CURRENT_SCHEMA_VERSION}
             </p>
           </div>
           <button
