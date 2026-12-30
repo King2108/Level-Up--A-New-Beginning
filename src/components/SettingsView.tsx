@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import {
   Bell,
+  Clock,
   Download,
   Image as ImageIcon,
   RefreshCw,
+  ShieldCheck,
   Smartphone,
   Upload,
   User as UserIcon,
@@ -39,6 +41,15 @@ interface SettingsViewProps {
   appUpdate?: AppUpdateState;
   onCheckAppUpdate?: () => void;
   onApplyAppUpdate?: () => void;
+  onScheduleMidnightUpdate?: () => void;
+  onCancelAppUpdateDownload?: () => void;
+  onOpenInstallPermissionSettings?: () => void;
+  onOpenReleaseNotes?: () => void;
+  onUpdateAppPreferences?: (patch: {
+    autoCheckEnabled?: boolean;
+    wifiOnlyDownload?: boolean;
+    notifyOnUpdate?: boolean;
+  }) => void;
   onExportAll: () => void;
   onImportAll: (rawJson: string) => void;
   onLoadSampleWeek: () => void;
@@ -55,6 +66,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   appUpdate,
   onCheckAppUpdate,
   onApplyAppUpdate,
+  onScheduleMidnightUpdate,
+  onCancelAppUpdateDownload,
+  onOpenInstallPermissionSettings,
+  onOpenReleaseNotes,
+  onUpdateAppPreferences,
   onExportAll,
   onImportAll,
   onLoadSampleWeek,
@@ -456,48 +472,228 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </p>
       </section>
 
-      {/* App Version & Automatic Update Status */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      {/* App Version & Native In-App Update System */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
               App Version &amp; Updates
             </h3>
-            <p className="text-xs text-[var(--muted)] font-mono-num mt-0.5">
-              v{getCurrentBuild().version} · build {getCurrentBuild().versionCode} · {isNativeApp() ? 'Android APK' : 'Web / PWA'}
+            <p className="text-xs text-[var(--muted)] font-mono-num mt-0.5 truncate">
+              v{appUpdate?.installedVersionName || getCurrentBuild().version} · build{' '}
+              {appUpdate?.installedVersionCode || getCurrentBuild().versionCode} ·{' '}
+              {isNativeApp() ? 'Android APK' : 'Web / PWA'}
             </p>
+            {appUpdate?.packageName && isNativeApp() && (
+              <p className="text-[11px] text-[var(--muted)] font-mono-num mt-0.5 truncate">
+                {appUpdate.packageName}
+                {appUpdate.signingCertShort ? ` · key ${appUpdate.signingCertShort}…` : ''}
+              </p>
+            )}
           </div>
-          {onCheckAppUpdate && (
-            <button
-              type="button"
-              disabled={appUpdate?.status === 'checking'}
-              onClick={onCheckAppUpdate}
-              className="min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${appUpdate?.status === 'checking' ? 'animate-spin' : ''}`} />
-              <span>{appUpdate?.status === 'checking' ? 'Checking…' : 'Check for Updates'}</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenReleaseNotes && (
+              <button
+                type="button"
+                onClick={onOpenReleaseNotes}
+                className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>What’s New &amp; History</span>
+              </button>
+            )}
+            {onCheckAppUpdate && (
+              <button
+                type="button"
+                disabled={appUpdate?.status === 'checking'}
+                onClick={onCheckAppUpdate}
+                className="min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${appUpdate?.status === 'checking' ? 'animate-spin' : ''}`} />
+                <span>{appUpdate?.status === 'checking' ? 'Checking…' : 'Check for Updates'}</span>
+              </button>
+            )}
+          </div>
         </div>
-        {appUpdate?.status === 'available' && onApplyAppUpdate && (
-          <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-[var(--fg)] font-medium">
-              {appUpdate.remoteVersion ? `Version ${appUpdate.remoteVersion} is ready.` : 'New update ready to apply.'}
-            </span>
-            <button
-              type="button"
-              onClick={onApplyAppUpdate}
-              className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
-            >
-              {appUpdate.kind === 'apk' ? 'Download Update' : 'Update & Restart'}
-            </button>
+
+        {/* Native Update Preferences */}
+        {onUpdateAppPreferences && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <label className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2.5 flex items-center justify-between gap-3 text-xs cursor-pointer">
+              <span className="text-[var(--fg)]">Automatic update checks</span>
+              <input
+                type="checkbox"
+                checked={appUpdate?.preferences?.autoCheckEnabled ?? true}
+                onChange={(e) => onUpdateAppPreferences({ autoCheckEnabled: e.target.checked })}
+                className="w-4 h-4 accent-[var(--accent)]"
+              />
+            </label>
+            {isNativeApp() && (
+              <label className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2.5 flex items-center justify-between gap-3 text-xs cursor-pointer">
+                <span className="text-[var(--fg)]">Download on Wi-Fi only</span>
+                <input
+                  type="checkbox"
+                  checked={appUpdate?.preferences?.wifiOnlyDownload ?? false}
+                  onChange={(e) => onUpdateAppPreferences({ wifiOnlyDownload: e.target.checked })}
+                  className="w-4 h-4 accent-[var(--accent)]"
+                />
+              </label>
+            )}
           </div>
         )}
-        {appUpdate?.message && appUpdate.status !== 'available' && (
-          <p className="text-xs text-[var(--muted)]">{appUpdate.message}</p>
+
+        {/* Android Install Permission Status */}
+        {isNativeApp() && appUpdate?.nativeSupported && (
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck
+                className={`w-4 h-4 shrink-0 ${
+                  appUpdate.canRequestPackageInstalls ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              />
+              <span className="text-[var(--fg)]">
+                Install unknown apps:{' '}
+                <strong className={appUpdate.canRequestPackageInstalls ? 'text-emerald-400' : 'text-amber-400'}>
+                  {appUpdate.canRequestPackageInstalls ? 'Allowed' : 'Permission needed'}
+                </strong>
+              </span>
+            </div>
+            {!appUpdate.canRequestPackageInstalls && onOpenInstallPermissionSettings && (
+              <button
+                type="button"
+                onClick={onOpenInstallPermissionSettings}
+                className="min-h-[30px] px-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)] font-medium cursor-pointer"
+              >
+                Open Setting
+              </button>
+            )}
+          </div>
         )}
+
+        {/* Active Update / Progress Card */}
+        {appUpdate &&
+          (appUpdate.status === 'available' ||
+            appUpdate.status === 'queued' ||
+            appUpdate.status === 'downloading' ||
+            appUpdate.status === 'verifying' ||
+            appUpdate.status === 'ready_to_install' ||
+            appUpdate.status === 'installing' ||
+            appUpdate.status === 'cancelled' ||
+            appUpdate.status === 'permission_required' ||
+            (appUpdate.status === 'error' && Boolean(appUpdate.remoteVersion))) && (
+            <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/35 p-3.5 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[var(--fg)] font-semibold">
+                  {appUpdate.remoteVersion ? `Version ${appUpdate.remoteVersion}` : 'New update'}
+                  {appUpdate.status === 'ready_to_install'
+                    ? ' — verified & ready'
+                    : appUpdate.status === 'downloading'
+                      ? ` — downloading (${appUpdate.progressPct || 0}%)`
+                      : appUpdate.status === 'verifying'
+                        ? ' — verifying signature…'
+                        : appUpdate.status === 'queued'
+                          ? ' — queued for download'
+                          : appUpdate.scheduledMode === 'tonight_midnight'
+                            ? ' — scheduled for 12:00 AM'
+                            : ''}
+                </span>
+                {appUpdate.scheduledMode === 'tonight_midnight' && (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-[var(--accent)]">
+                    <Clock className="w-3 h-3" />
+                    Tonight 12 AM
+                  </span>
+                )}
+              </div>
+
+              {(appUpdate.status === 'downloading' ||
+                appUpdate.status === 'queued' ||
+                appUpdate.status === 'verifying') && (
+                <div className="w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-200"
+                    style={{
+                      width: `${
+                        appUpdate.status === 'verifying'
+                          ? 100
+                          : Math.max(appUpdate.status === 'queued' ? 8 : 4, appUpdate.progressPct || 0)
+                      }%`,
+                      background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
+                    }}
+                  />
+                </div>
+              )}
+
+              {appUpdate.message && (
+                <p className="text-[var(--muted)] leading-relaxed">{appUpdate.message}</p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {appUpdate.status === 'permission_required' && onOpenInstallPermissionSettings ? (
+                  <button
+                    type="button"
+                    onClick={onOpenInstallPermissionSettings}
+                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
+                  >
+                    Allow Install Permission
+                  </button>
+                ) : appUpdate.status === 'downloading' ||
+                  appUpdate.status === 'queued' ||
+                  appUpdate.status === 'verifying' ? (
+                  onCancelAppUpdateDownload && (
+                    <button
+                      type="button"
+                      disabled={appUpdate.status === 'verifying'}
+                      onClick={onCancelAppUpdateDownload}
+                      className="min-h-[34px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] font-medium cursor-pointer disabled:opacity-50"
+                    >
+                      Pause Download
+                    </button>
+                  )
+                ) : (
+                  onApplyAppUpdate && (
+                    <button
+                      type="button"
+                      onClick={onApplyAppUpdate}
+                      className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
+                    >
+                      {appUpdate.kind === 'apk'
+                        ? appUpdate.status === 'error'
+                          ? 'Retry Download'
+                          : appUpdate.status === 'cancelled'
+                            ? 'Resume Update'
+                            : 'Update Now'
+                        : 'Update & Restart'}
+                    </button>
+                  )
+                )}
+
+                {appUpdate.kind === 'apk' &&
+                  appUpdate.nativeSupported &&
+                  onScheduleMidnightUpdate &&
+                  appUpdate.status !== 'downloading' &&
+                  appUpdate.status !== 'verifying' &&
+                  appUpdate.scheduledMode !== 'tonight_midnight' && (
+                    <button
+                      type="button"
+                      onClick={onScheduleMidnightUpdate}
+                      className="min-h-[34px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] font-medium inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Clock className="w-3 h-3 text-[var(--accent)]" />
+                      <span>Tonight at 12:00 AM</span>
+                    </button>
+                  )}
+              </div>
+            </div>
+          )}
+
+        {appUpdate?.message &&
+          (appUpdate.status === 'up_to_date' ||
+            appUpdate.status === 'unconfigured' ||
+            (appUpdate.status === 'error' && !appUpdate.remoteVersion)) && (
+            <p className="text-xs text-[var(--muted)]">{appUpdate.message}</p>
+          )}
+
         <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-          Web/PWA updates download and restart in place with zero data loss. Android APK updates detect new GitHub Releases automatically and open the signed APK installer (Android requires your tap to confirm installation).
+          On Android, LEVEL UP downloads APKs directly in the background using WorkManager, verifies the package ID, version, checksum, and signing certificate, then opens Android’s official installer (your confirmation tap is required by Android). Web/PWA updates restart in place with zero data loss.
         </p>
       </section>
 

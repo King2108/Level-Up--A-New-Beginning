@@ -1,0 +1,80 @@
+{
+  "current": {
+    "title": "Header Alignment, Native Updater & What's New",
+    "date": "2026-12-30",
+    "summary": "Refines Android top header spacing, introduces structured in-app release notes, and upgrades APK updates to download and verify directly inside LEVEL UP.",
+    "newFeatures": [
+      "Structured What's New screen before updating and on the first launch after upgrading, plus full Release History in Settings.",
+      "Native Android in-app APK updater powered by WorkManager with live download progress, pause/resume, Tonight at 12:00 AM scheduling, and Remind Me Later."
+    ],
+    "improvements": [
+      "Removed the oversized Home screen Go to Tasks button and replaced it with a subtle tappable Daily Completion shortcut so Daily Spark sits higher on mobile.",
+      "Automatic SHA-256 checksum, package ID, version monotonicity, and signing certificate verification before launching Android's official package installer."
+    ],
+    "bugFixes": [
+      "Fixed the top header divider line passing through the LEVEL UP logo and Bell/AI/Profile icons on Android devices with status-bar safe-area insets (including POCO F7).",
+      "Removed the external Chrome browser redirect during native Android APK updates."
+    ],
+    "technicalChanges": [
+      "GitHub Actions now enriches version.json with structured release notes, exact APK byte size, and SHA-256 checksum.",
+      "Added optional persistent release signing configuration via GitHub Secrets for seamless in-place APK upgrades."
+    ]
+  },
+  "history": [
+    {
+      "version": "1.0.3",
+      "versionCode": 3,
+      "date": "2026-12-30",
+      "title": "Home Layout Refinement & Android CI Fix",
+      "summary": "Tightened the Home screen hero card and stabilized automated Android APK builds on GitHub Actions.",
+      "newFeatures": [],
+      "improvements": [
+        "Removed the oversized Go to Tasks button on Home and made Daily Completion a subtle tappable shortcut with an Open Tasks link.",
+        "Brought Current Streak, Best Streak, and Daily Spark higher into view on POCO F7."
+      ],
+      "bugFixes": [
+        "Fixed GitHub Actions Android SDK setup so automated APK builds succeed reliably."
+      ],
+      "technicalChanges": [
+        "Replaced setup-android@v3 with direct preinstalled SDK detection, explicit local.properties, and JDK 17 fallback for sdkmanager."
+      ]
+    },
+    {
+      "version": "1.0.2",
+      "versionCode": 2,
+      "date": "2026-12-30",
+      "title": "Planning Centre Responsive Fix & Automatic Update Checks",
+      "summary": "Fixed Planning Centre navigation visibility and tab overflow on mobile, and introduced automatic update detection.",
+      "newFeatures": [
+        "Automatic update checks on boot, resume, reconnect, and every 30 minutes across Web/PWA and Android."
+      ],
+      "improvements": [
+        "Equal-height 3-column Daily, Weekly, and Monthly tabs in Planning Centre."
+      ],
+      "bugFixes": [
+        "Kept the global bottom navigation visible inside Planning Centre on Android safe-area displays.",
+        "Prevented Monthly Goals tab text from clipping off the right edge."
+      ],
+      "technicalChanges": [
+        "Switched Vite PWA to prompt registration and added dist/version.json build manifests."
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "versionCode": 1,
+      "date": "2026-12-30",
+      "title": "Discipline Module, Intelligent Notifications & Navigation Upgrade",
+      "summary": "Added the Discipline Module, Universal Notification Intelligence, and relocated LEVEL UP AI to the top-right header.",
+      "newFeatures": [
+        "Discipline Module with Focus & Scrolling tracker, Morning Routine variants, and isolated encrypted Urge Control vault.",
+        "Universal Notification Intelligence with Essential, Balanced, and Proactive modes."
+      ],
+      "improvements": [
+        "Moved LEVEL UP AI to a compact top-right header icon beside your profile with an unread response indicator.",
+        "Updated main navigation to Home, Tasks, Planning, Discipline, Statistics, and Settings."
+      ],
+      "bugFixes": [],
+      "technicalChanges": []
+    }
+  ]
+}

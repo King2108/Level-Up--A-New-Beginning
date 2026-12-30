@@ -35,6 +35,16 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <receiver
+            android:name=".updater.UpdateBootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Hardware features marked optional so installation works across all Android devices -->
@@ -50,10 +60,14 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
-    <!-- Notifications & vibration: Alarm alerts and achievement notifications (Android 13+ runtime permission) -->
+    <!-- Notifications & vibration: Alarm alerts, achievement notifications, and update alerts -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Biometrics: WebAuthn / device fingerprint unlock for Secret Chamber -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Native in-app APK updater: launch Android's official package installer & survive reboot -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

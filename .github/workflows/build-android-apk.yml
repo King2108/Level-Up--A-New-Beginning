@@ -167,24 +167,134 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Build installable Android APK (debug-signed for zero-setup sideload)
+      - name: Configure persistent Android release signing (if GitHub Secrets provided)
+        id: sign
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
+            KS_PATH="$RUNNER_TEMP/levelup-release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS_PATH"
+            echo "LEVELUP_KEYSTORE_PATH=$KS_PATH" >> "$GITHUB_ENV"
+            echo "LEVELUP_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "LEVELUP_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "LEVELUP_KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "Using persistent release signing keystore."
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "No persistent keystore secrets configured; building debug-signed APK."
+          fi
+
+      - name: Build installable Android APK
         working-directory: android
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          if [ "${{ steps.sign.outputs.mode }}" = "release" ]; then
+            ./gradlew assembleRelease --no-daemon --stacktrace
+          else
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          fi
 
-      - name: Package APK & update manifest
+      - name: Package APK & enrich version.json with SHA-256 and structured release notes
         shell: bash
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk LEVEL-UP-android.apk
-          cp dist/version.json version.json
-          ls -lh LEVEL-UP-android.apk version.json
+          if [ "${{ steps.sign.outputs.mode }}" = "release" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk LEVEL-UP-android.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk LEVEL-UP-android.apk
+          fi
+          SHA256=$(sha256sum LEVEL-UP-android.apk | awk '{print $1}')
+          SIZE_BYTES=$(stat -c%s LEVEL-UP-android.apk)
+          LAST_COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null || echo "")
+          node -e '
+            const fs = require("fs");
+            const sha256 = process.argv[1];
+            const sizeBytes = Number(process.argv[2]);
+            const verName = process.argv[3];
+            const verCode = Number(process.argv[4]);
+            const commitSha = process.argv[5];
+            const lastCommitMsg = process.argv[6];
+            const data = JSON.parse(fs.readFileSync("dist/version.json", "utf8"));
+            data.sha256 = sha256;
+            data.sizeBytes = sizeBytes;
+            data.packageName = "app.levelup.ecosystem";
+
+            let current = null;
+            let history = [];
+            try {
+              const rn = JSON.parse(fs.readFileSync("release-notes.json", "utf8"));
+              if (rn && rn.current) {
+                current = {
+                  ...rn.current,
+                  version: verName,
+                  versionCode: verCode,
+                  date: rn.current.date || new Date().toISOString().slice(0, 10),
+                };
+              }
+              if (rn && Array.isArray(rn.history)) {
+                history = rn.history;
+              }
+            } catch (e) {
+              // Fallback cleanly without blocking APK build if release-notes.json is absent
+            }
+
+            if (!current) {
+              current = {
+                version: verName,
+                versionCode: verCode,
+                date: new Date().toISOString().slice(0, 10),
+                title: `LEVEL UP v${verName}`,
+                summary: lastCommitMsg || "Latest improvements and reliability fixes.",
+                newFeatures: [],
+                improvements: [],
+                bugFixes: [],
+                technicalChanges: [],
+              };
+            }
+
+            data.releaseNotes = current.summary;
+            data.structuredReleaseNotes = current;
+            data.releaseHistory = [current, ...history].slice(0, 15);
+            fs.writeFileSync("version.json", JSON.stringify(data, null, 2));
+
+            const lines = [];
+            lines.push(`# LEVEL UP v${verName} — ${current.title || "Update"}`);
+            lines.push("");
+            lines.push(current.summary || "Latest updates and fixes.");
+            lines.push("");
+            const pushSec = (heading, arr) => {
+              if (Array.isArray(arr) && arr.length > 0) {
+                lines.push(`### ${heading}`);
+                for (const item of arr) lines.push(`- ${item}`);
+                lines.push("");
+              }
+            };
+            pushSec("New Features", current.newFeatures);
+            pushSec("Improvements", current.improvements);
+            pushSec("Bug Fixes", current.bugFixes);
+            pushSec("Technical Changes", current.technicalChanges);
+            lines.push("---");
+            lines.push(`Built from commit \`${commitSha.slice(0, 7)}\` · SHA-256: \`${sha256}\``);
+            fs.writeFileSync("RELEASE_NOTES.md", lines.join("\n"), "utf8");
+          ' "$SHA256" "$SIZE_BYTES" "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" "${{ github.sha }}" "$LAST_COMMIT_MSG"
+          ls -lh LEVEL-UP-android.apk version.json RELEASE_NOTES.md
+          cat version.json
           {
             echo "### LEVEL UP APK Ready"
             echo "- Version: \`${{ steps.ver.outputs.name }}\` (versionCode \`${{ steps.ver.outputs.code }}\`)"
-            echo "- File: \`LEVEL-UP-android.apk\` ($(du -h LEVEL-UP-android.apk | cut -f1))"
+            echo "- Signing: \`${{ steps.sign.outputs.mode }}\`"
+            echo "- SHA-256: \`$SHA256\`"
+            echo "- Size: \`$SIZE_BYTES\` bytes ($(du -h LEVEL-UP-android.apk | cut -f1))"
             echo "- Download from **Artifacts → LEVEL-UP-android-apk** below (or **Releases → ${{ steps.ver.outputs.tag }}**)."
+            if [ "${{ steps.sign.outputs.mode }}" = "debug" ]; then
+              echo "- Note: Add \`ANDROID_KEYSTORE_BASE64\`, \`ANDROID_KEYSTORE_PASSWORD\`, \`ANDROID_KEY_ALIAS\`, and \`ANDROID_KEY_PASSWORD\` GitHub Secrets so every future release shares the exact same signing certificate for in-place updates."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
@@ -194,6 +304,7 @@ jobs:
           path: |
             LEVEL-UP-android.apk
             version.json
+            RELEASE_NOTES.md
           retention-days: 30
 
       - name: Publish GitHub Release for automatic in-app update checks
@@ -202,9 +313,7 @@ jobs:
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
           name: "LEVEL UP ${{ steps.ver.outputs.tag }}"
-          body: |
-            Installable Android APK built automatically from commit `${{ github.sha }}`.
-            Your installed app checks `version.json` on GitHub Releases automatically so you will be prompted whenever a newer version is published.
+          body_path: RELEASE_NOTES.md
           make_latest: "true"
           files: |
             LEVEL-UP-android.apk

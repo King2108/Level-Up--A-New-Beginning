@@ -92,13 +92,27 @@ import { AlarmOverlay } from './components/AlarmOverlay';
 import { SecretChamber } from './components/SecretChamber';
 import { NotificationCentreModal } from './components/NotificationCentreModal';
 import { AppUpdateBanner } from './components/AppUpdateBanner';
+import { ReleaseNotesModal, type ReleaseNotesModalMode } from './components/ReleaseNotesModal';
 import {
   applyAppUpdate,
+  cancelAppUpdateDownload,
   checkForAppUpdate,
   dismissAppUpdateBanner,
+  getCurrentBuild,
+  initNativeUpdaterBridge,
+  openInstallPermissionSettings,
+  refreshNativeUpdaterState,
+  scheduleMidnightAppUpdate,
+  setUpdatePreferences,
   subscribeAppUpdates,
   type AppUpdateState,
 } from './lib/appUpdater';
+import {
+  getBundledCurrentReleaseNotes,
+  markReleaseNotesSeen,
+  mergeReleaseHistory,
+  shouldShowPostUpdateWhatsNew,
+} from './lib/releaseNotes';
 import {
   clearCategoryDismissalStat,
   deliverOsNotification,
@@ -133,6 +147,9 @@ export default function App() {
   const [notificationCentreOpen, setNotificationCentreOpen] = useState(false);
   const [aiReplyReady, setAiReplyReady] = useState(false);
   const [appUpdate, setAppUpdate] = useState<AppUpdateState>({ status: 'idle' });
+  const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
+  const [releaseNotesMode, setReleaseNotesMode] = useState<ReleaseNotesModalMode>('history');
+  const postUpgradeCheckedRef = useRef(false);
   const [secretGateOpen, setSecretGateOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [activeAlarm, setActiveAlarm] = useState<AlarmEntry | null>(null);
@@ -254,9 +271,10 @@ export default function App() {
     return unsub;
   }, []);
 
-  // Automatic app update checks on boot, resume, reconnect, and every 30 minutes
+  // Automatic app update checks & native Android updater bridge on boot, resume, reconnect, and every 30 minutes
   useEffect(() => {
     const unsub = subscribeAppUpdates(setAppUpdate);
+    void initNativeUpdaterBridge();
     const bootTimer = window.setTimeout(() => {
       void checkForAppUpdate({ silent: true });
     }, 3000);
@@ -266,6 +284,7 @@ export default function App() {
     const onOnline = () => void checkForAppUpdate({ silent: true });
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
+        void refreshNativeUpdaterState();
         void checkForAppUpdate({ silent: true });
       }
     };
@@ -275,7 +294,10 @@ export default function App() {
     let capRemove: (() => void) | undefined;
     if (isNativeApp()) {
       void CapApp.addListener('appStateChange', ({ isActive }) => {
-        if (isActive) void checkForAppUpdate({ silent: true });
+        if (isActive) {
+          void refreshNativeUpdaterState();
+          void checkForAppUpdate({ silent: true });
+        }
       }).then((h) => {
         capRemove = () => void h.remove();
       });
@@ -290,6 +312,21 @@ export default function App() {
       capRemove?.();
     };
   }, []);
+
+  // Show compact What's New once on first launch after a real successful version upgrade
+  useEffect(() => {
+    if (postUpgradeCheckedRef.current) return;
+    const localBuild = getCurrentBuild();
+    const installedCode = appUpdate.installedVersionCode || localBuild.versionCode;
+    const installedVersion = appUpdate.installedVersionName || localBuild.version;
+    // Wait until native snapshot resolves if inside Android APK with native plugin
+    if (isNativeApp() && !appUpdate.installedVersionCode) return;
+    postUpgradeCheckedRef.current = true;
+    if (shouldShowPostUpdateWhatsNew(installedVersion, installedCode)) {
+      setReleaseNotesMode('post_install');
+      setReleaseNotesOpen(true);
+    }
+  }, [appUpdate.installedVersionCode, appUpdate.installedVersionName]);
 
   // Recover completed background LEVEL UP AI replies when returning to the app on any screen
   useEffect(() => {
@@ -1294,6 +1331,14 @@ export default function App() {
             appUpdate={appUpdate}
             onCheckAppUpdate={() => void checkForAppUpdate()}
             onApplyAppUpdate={() => void applyAppUpdate(appUpdate)}
+            onScheduleMidnightUpdate={() => void scheduleMidnightAppUpdate(appUpdate)}
+            onCancelAppUpdateDownload={() => void cancelAppUpdateDownload()}
+            onOpenInstallPermissionSettings={() => void openInstallPermissionSettings()}
+            onOpenReleaseNotes={() => {
+              setReleaseNotesMode('history');
+              setReleaseNotesOpen(true);
+            }}
+            onUpdateAppPreferences={(patch) => void setUpdatePreferences(patch)}
             onExportAll={() => {
               const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
               const url = URL.createObjectURL(blob);
@@ -1347,7 +1392,84 @@ export default function App() {
       <AppUpdateBanner
         update={appUpdate}
         onApply={() => void applyAppUpdate(appUpdate)}
-        onDismiss={dismissAppUpdateBanner}
+        onOpenReleaseNotes={() => {
+          setReleaseNotesMode('update');
+          setReleaseNotesOpen(true);
+        }}
+        onScheduleMidnight={() => void scheduleMidnightAppUpdate(appUpdate)}
+        onCancelDownload={() => void cancelAppUpdateDownload()}
+        onOpenInstallSettings={() => void openInstallPermissionSettings()}
+        onDismiss={() => void dismissAppUpdateBanner()}
+      />
+
+      <ReleaseNotesModal
+        open={releaseNotesOpen}
+        mode={releaseNotesMode}
+        notes={
+          releaseNotesMode === 'update'
+            ? appUpdate.structuredReleaseNotes || {
+                version: appUpdate.remoteVersion,
+                versionCode: appUpdate.remoteVersionCode,
+                date: new Date().toISOString().slice(0, 10),
+                title: appUpdate.remoteVersion
+                  ? `LEVEL UP v${appUpdate.remoteVersion}`
+                  : 'LEVEL UP Update',
+                summary:
+                  appUpdate.releaseNotes ||
+                  'Latest updates and improvements are ready to install.',
+                newFeatures: [],
+                improvements: [],
+                bugFixes: [],
+                technicalChanges: [],
+              }
+            : getBundledCurrentReleaseNotes(
+                appUpdate.installedVersionName || getCurrentBuild().version,
+                appUpdate.installedVersionCode || getCurrentBuild().versionCode
+              )
+        }
+        history={mergeReleaseHistory(
+          releaseNotesMode === 'update'
+            ? appUpdate.structuredReleaseNotes || null
+            : getBundledCurrentReleaseNotes(
+                appUpdate.installedVersionName || getCurrentBuild().version,
+                appUpdate.installedVersionCode || getCurrentBuild().versionCode
+              ),
+          appUpdate.releaseHistory || []
+        )}
+        update={appUpdate}
+        onClose={() => {
+          if (releaseNotesMode === 'post_install') {
+            markReleaseNotesSeen(
+              appUpdate.installedVersionName || getCurrentBuild().version,
+              appUpdate.installedVersionCode || getCurrentBuild().versionCode
+            );
+          }
+          setReleaseNotesOpen(false);
+        }}
+        onApply={
+          releaseNotesMode === 'update'
+            ? () => {
+                setReleaseNotesOpen(false);
+                void applyAppUpdate(appUpdate);
+              }
+            : undefined
+        }
+        onScheduleMidnight={
+          releaseNotesMode === 'update'
+            ? () => {
+                setReleaseNotesOpen(false);
+                void scheduleMidnightAppUpdate(appUpdate);
+              }
+            : undefined
+        }
+        onRemindLater={
+          releaseNotesMode === 'update'
+            ? () => {
+                setReleaseNotesOpen(false);
+                void dismissAppUpdateBanner();
+              }
+            : undefined
+        }
       />
 
       {/* Offline Status Notice */}

@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-A7SURN3E.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-msSYPmZ9.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BWptHuSS.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-NQl5ttTq.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -22783,6 +22783,78 @@ var Compass = createLucideIcon("compass", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Cpu = createLucideIcon("cpu", [
+	["path", {
+		d: "M12 20v2",
+		key: "1lh1kg"
+	}],
+	["path", {
+		d: "M12 2v2",
+		key: "tus03m"
+	}],
+	["path", {
+		d: "M17 20v2",
+		key: "1rnc9c"
+	}],
+	["path", {
+		d: "M17 2v2",
+		key: "11trls"
+	}],
+	["path", {
+		d: "M2 12h2",
+		key: "1t8f8n"
+	}],
+	["path", {
+		d: "M2 17h2",
+		key: "7oei6x"
+	}],
+	["path", {
+		d: "M2 7h2",
+		key: "asdhe0"
+	}],
+	["path", {
+		d: "M20 12h2",
+		key: "1q8mjw"
+	}],
+	["path", {
+		d: "M20 17h2",
+		key: "1fpfkl"
+	}],
+	["path", {
+		d: "M20 7h2",
+		key: "1o8tra"
+	}],
+	["path", {
+		d: "M7 20v2",
+		key: "4gnj0m"
+	}],
+	["path", {
+		d: "M7 2v2",
+		key: "1i4yhu"
+	}],
+	["rect", {
+		x: "4",
+		y: "4",
+		width: "16",
+		height: "16",
+		rx: "2",
+		key: "1vbyd7"
+	}],
+	["rect", {
+		x: "8",
+		y: "8",
+		width: "8",
+		height: "8",
+		rx: "1",
+		key: "z9xiuo"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Download = createLucideIcon("download", [
 	["path", {
 		d: "M12 15V3",
@@ -23875,12 +23947,32 @@ var Wind = createLucideIcon("wind", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Wrench = createLucideIcon("wrench", [["path", {
+	d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z",
+	key: "1ngwbx"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var X$1 = createLucideIcon("x", [["path", {
 	d: "M18 6 6 18",
 	key: "1bl5f8"
 }], ["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Zap = createLucideIcon("zap", [["path", {
+	d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
+	key: "1xq2db"
 }]]);
 // src/lib/streak.ts
 var STREAK_MILESTONES = [
@@ -54370,83 +54462,86 @@ var Header = ({ user, syncStatus = "local_only", unreadNotifications = 0, aiActi
 		}
 	};
 	const dotClass = user && syncStatus !== "local_only" ? SYNC_DOT_COLOR[syncStatus] : "";
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-		className: "sticky top-0 z-30 h-14 px-4 sm:px-6 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/85 backdrop-blur-md pt-safe",
-		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-			type: "button",
-			onClick: handleBrandClick,
-			title: "Double-tap to return to Home",
-			"aria-label": "LEVEL UP. Double-tap to return to Home.",
-			className: "flex items-center gap-2.5 min-h-[44px] pr-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-lg whitespace-nowrap shrink-0",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
-				viewBox: "0 0 32 32",
-				className: "w-6 h-6 shrink-0",
-				"aria-hidden": "true",
+	return /* @__PURE__ */ import_jsx_runtime.jsx("header", {
+		className: "sticky top-0 z-30 w-full border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md pt-safe",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "h-14 min-h-[56px] px-3.5 sm:px-6 flex items-center justify-between gap-2",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				onClick: handleBrandClick,
+				title: "Double-tap to return to Home",
+				"aria-label": "LEVEL UP. Double-tap to return to Home.",
+				className: "flex items-center gap-2.5 min-h-[44px] pr-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-lg whitespace-nowrap shrink-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+					viewBox: "0 0 32 32",
+					className: "w-6 h-6 shrink-0",
+					"aria-hidden": "true",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+							d: "M16 5L5 22h5.2L16 13.1z",
+							fill: "var(--accent-2)"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+							d: "M16 5l11 17h-5.2L16 13.1z",
+							fill: "var(--accent)"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+							d: "M16 18l-4.5 7h9z",
+							fill: "var(--gold)"
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "font-display text-lg font-bold tracking-wider text-[var(--fg)]",
+					children: "LEVEL UP"
+				})]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-0.5 shrink-0",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
-						d: "M16 5L5 22h5.2L16 13.1z",
-						fill: "var(--accent-2)"
+					onOpenNotifications && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onOpenNotifications,
+						"aria-label": unreadNotifications > 0 ? `Open Notification Centre (${unreadNotifications} unread)` : "Open Notification Centre",
+						className: "relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:bg-[var(--surface-2)] transition-colors text-[var(--fg)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-[18px] h-[18px]" }), unreadNotifications > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[9px] font-mono-num font-semibold flex items-center justify-center ring-2 ring-[var(--surface)]",
+							children: unreadNotifications > 9 ? "9+" : unreadNotifications
+						})]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
-						d: "M16 5l11 17h-5.2L16 13.1z",
-						fill: "var(--accent)"
+					onOpenAI && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onOpenAI,
+						title: aiReplyReady ? "LEVEL UP AI — New response ready" : "Open LEVEL UP AI",
+						"aria-label": aiReplyReady ? "Open LEVEL UP AI (response ready)" : "Open LEVEL UP AI",
+						className: `relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors shrink-0 ${aiActive ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--fg)] hover:bg-[var(--surface-2)]"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: `w-8 h-8 rounded-full border flex items-center justify-center transition-colors ${aiActive ? "border-[var(--accent)]/60 bg-[var(--accent)]/15 text-[var(--accent)]" : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]"}`,
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4" })
+						}), aiReplyReady && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: "absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--surface)] animate-pulse"
+						})]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
-						d: "M16 18l-4.5 7h9z",
-						fill: "var(--gold)"
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleAccountClick,
+						"aria-label": user ? `Google Account: ${user.displayName || user.email}` : "Open Google Account Centre",
+						className: "relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:bg-[var(--surface-2)] transition-colors shrink-0",
+						children: [user?.photoURL ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: user.photoURL,
+							alt: "Google Account",
+							referrerPolicy: "no-referrer",
+							className: "w-8 h-8 rounded-full object-cover border border-[var(--border)]"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-8 h-8 rounded-full bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center text-[var(--fg)]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(User$1, { className: "w-4 h-4" })
+						}), dotClass && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							"aria-hidden": "true",
+							className: `absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-[var(--surface)] ${dotClass}`
+						})]
 					})
 				]
-			}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "font-display text-lg font-bold tracking-wider text-[var(--fg)]",
-				children: "LEVEL UP"
 			})]
-		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "flex items-center gap-0.5 shrink-0",
-			children: [
-				onOpenNotifications && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: onOpenNotifications,
-					"aria-label": unreadNotifications > 0 ? `Open Notification Centre (${unreadNotifications} unread)` : "Open Notification Centre",
-					className: "relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:bg-[var(--surface-2)] transition-colors text-[var(--fg)]",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-[18px] h-[18px]" }), unreadNotifications > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[9px] font-mono-num font-semibold flex items-center justify-center ring-2 ring-[var(--surface)]",
-						children: unreadNotifications > 9 ? "9+" : unreadNotifications
-					})]
-				}),
-				onOpenAI && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: onOpenAI,
-					title: aiReplyReady ? "LEVEL UP AI — New response ready" : "Open LEVEL UP AI",
-					"aria-label": aiReplyReady ? "Open LEVEL UP AI (response ready)" : "Open LEVEL UP AI",
-					className: `relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] transition-colors shrink-0 ${aiActive ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--fg)] hover:bg-[var(--surface-2)]"}`,
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: `w-8 h-8 rounded-full border flex items-center justify-center transition-colors ${aiActive ? "border-[var(--accent)]/60 bg-[var(--accent)]/15 text-[var(--accent)]" : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--accent)]"}`,
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4" })
-					}), aiReplyReady && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						"aria-hidden": "true",
-						className: "absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[var(--surface)] animate-pulse"
-					})]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: handleAccountClick,
-					"aria-label": user ? `Google Account: ${user.displayName || user.email}` : "Open Google Account Centre",
-					className: "relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:bg-[var(--surface-2)] transition-colors shrink-0",
-					children: [user?.photoURL ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-						src: user.photoURL,
-						alt: "Google Account",
-						referrerPolicy: "no-referrer",
-						className: "w-8 h-8 rounded-full object-cover border border-[var(--border)]"
-					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "w-8 h-8 rounded-full bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center text-[var(--fg)]",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(User$1, { className: "w-4 h-4" })
-					}), dotClass && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						"aria-hidden": "true",
-						className: `absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full ring-2 ring-[var(--surface)] ${dotClass}`
-					})]
-				})
-			]
-		})]
+		})
 	});
 };
 // src/components/Navigation.tsx
@@ -64595,7 +64690,238 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 		]
 	});
 };
+// src/lib/nativeUpdater.ts
+var LevelUpUpdater = registerPlugin("LevelUpUpdater");
+function isNativeUpdaterAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("LevelUpUpdater");
+	} catch {
+		return false;
+	}
+}
+var release_notes_default = {
+	current: {
+		"title": "Header Alignment, Native Updater & What's New",
+		"date": "2026-12-30",
+		"summary": "Refines Android top header spacing, introduces structured in-app release notes, and upgrades APK updates to download and verify directly inside LEVEL UP.",
+		"newFeatures": ["Structured What's New screen before updating and on the first launch after upgrading, plus full Release History in Settings.", "Native Android in-app APK updater powered by WorkManager with live download progress, pause/resume, Tonight at 12:00 AM scheduling, and Remind Me Later."],
+		"improvements": ["Removed the oversized Home screen Go to Tasks button and replaced it with a subtle tappable Daily Completion shortcut so Daily Spark sits higher on mobile.", "Automatic SHA-256 checksum, package ID, version monotonicity, and signing certificate verification before launching Android's official package installer."],
+		"bugFixes": ["Fixed the top header divider line passing through the LEVEL UP logo and Bell/AI/Profile icons on Android devices with status-bar safe-area insets (including POCO F7).", "Removed the external Chrome browser redirect during native Android APK updates."],
+		"technicalChanges": ["GitHub Actions now enriches version.json with structured release notes, exact APK byte size, and SHA-256 checksum.", "Added optional persistent release signing configuration via GitHub Secrets for seamless in-place APK upgrades."]
+	},
+	history: [
+		{
+			"version": "1.0.3",
+			"versionCode": 3,
+			"date": "2026-12-30",
+			"title": "Home Layout Refinement & Android CI Fix",
+			"summary": "Tightened the Home screen hero card and stabilized automated Android APK builds on GitHub Actions.",
+			"newFeatures": [],
+			"improvements": ["Removed the oversized Go to Tasks button on Home and made Daily Completion a subtle tappable shortcut with an Open Tasks link.", "Brought Current Streak, Best Streak, and Daily Spark higher into view on POCO F7."],
+			"bugFixes": ["Fixed GitHub Actions Android SDK setup so automated APK builds succeed reliably."],
+			"technicalChanges": ["Replaced setup-android@v3 with direct preinstalled SDK detection, explicit local.properties, and JDK 17 fallback for sdkmanager."]
+		},
+		{
+			"version": "1.0.2",
+			"versionCode": 2,
+			"date": "2026-12-30",
+			"title": "Planning Centre Responsive Fix & Automatic Update Checks",
+			"summary": "Fixed Planning Centre navigation visibility and tab overflow on mobile, and introduced automatic update detection.",
+			"newFeatures": ["Automatic update checks on boot, resume, reconnect, and every 30 minutes across Web/PWA and Android."],
+			"improvements": ["Equal-height 3-column Daily, Weekly, and Monthly tabs in Planning Centre."],
+			"bugFixes": ["Kept the global bottom navigation visible inside Planning Centre on Android safe-area displays.", "Prevented Monthly Goals tab text from clipping off the right edge."],
+			"technicalChanges": ["Switched Vite PWA to prompt registration and added dist/version.json build manifests."]
+		},
+		{
+			"version": "1.0.1",
+			"versionCode": 1,
+			"date": "2026-12-30",
+			"title": "Discipline Module, Intelligent Notifications & Navigation Upgrade",
+			"summary": "Added the Discipline Module, Universal Notification Intelligence, and relocated LEVEL UP AI to the top-right header.",
+			"newFeatures": ["Discipline Module with Focus & Scrolling tracker, Morning Routine variants, and isolated encrypted Urge Control vault.", "Universal Notification Intelligence with Essential, Balanced, and Proactive modes."],
+			"improvements": ["Moved LEVEL UP AI to a compact top-right header icon beside your profile with an unread response indicator.", "Updated main navigation to Home, Tasks, Planning, Discipline, Statistics, and Settings."],
+			"bugFixes": [],
+			"technicalChanges": []
+		}
+	]
+};
+// src/lib/releaseNotes.ts
+var LAST_SEEN_CODE_KEY = "lu_release_notes_last_seen_code_v1";
+var LAST_SEEN_VERSION_KEY = "lu_release_notes_last_seen_version_v1";
+var CACHED_HISTORY_KEY = "lu_release_notes_history_v1";
+function normalizeStringList(raw) {
+	if (!Array.isArray(raw)) return [];
+	return raw.map((item) => typeof item === "string" ? item.trim() : "").filter((item) => item.length > 0);
+}
+function normalizeStructuredNotes(raw) {
+	if (!raw || typeof raw !== "object") return null;
+	const obj = raw;
+	const newFeatures = normalizeStringList(obj.newFeatures);
+	const improvements = normalizeStringList(obj.improvements);
+	const bugFixes = normalizeStringList(obj.bugFixes);
+	const technicalChanges = normalizeStringList(obj.technicalChanges);
+	const summary = typeof obj.summary === "string" ? obj.summary.trim() : "";
+	const title = typeof obj.title === "string" ? obj.title.trim() : "";
+	if (!summary && !title && newFeatures.length === 0 && improvements.length === 0 && bugFixes.length === 0 && technicalChanges.length === 0) return null;
+	return {
+		version: typeof obj.version === "string" ? obj.version.trim() : void 0,
+		versionCode: typeof obj.versionCode === "number" && Number.isFinite(obj.versionCode) ? obj.versionCode : void 0,
+		date: typeof obj.date === "string" && obj.date.trim() ? obj.date.trim() : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		title: title || "LEVEL UP Update",
+		summary: summary || "Latest improvements and fixes for LEVEL UP.",
+		newFeatures,
+		improvements,
+		bugFixes,
+		technicalChanges
+	};
+}
+/**
+* Parses GitHub Release Markdown body (when structured JSON isn't present) into clean categories.
+* Never invents items that aren't actually present in the release text.
+*/
+function parseMarkdownReleaseNotes(body, meta) {
+	const clean = body.trim();
+	if (!clean) return null;
+	const newFeatures = [];
+	const improvements = [];
+	const bugFixes = [];
+	const technicalChanges = [];
+	const summaryLines = [];
+	let bucket = "summary";
+	for (const rawLine of clean.split(/\r?\n/)) {
+		const line = rawLine.trim();
+		if (!line) continue;
+		if (/^#{1,4}\s*new\s*features?/i.test(line)) {
+			bucket = "new";
+			continue;
+		}
+		if (/^#{1,4}\s*improvements?/i.test(line)) {
+			bucket = "imp";
+			continue;
+		}
+		if (/^#{1,4}\s*bug\s*fix/i.test(line) || /^#{1,4}\s*fixes/i.test(line)) {
+			bucket = "fix";
+			continue;
+		}
+		if (/^#{1,4}\s*technical/i.test(line)) {
+			bucket = "tech";
+			continue;
+		}
+		if (/^#{1,4}\s+/.test(line)) continue;
+		const bullet = line.replace(/^[-*•]\s+/, "").trim();
+		if (bucket === "new") newFeatures.push(bullet);
+		else if (bucket === "imp") improvements.push(bullet);
+		else if (bucket === "fix") bugFixes.push(bullet);
+		else if (bucket === "tech") technicalChanges.push(bullet);
+		else if (summaryLines.length < 2) summaryLines.push(bullet);
+	}
+	const filteredSummary = summaryLines.filter((s) => !/^installable android apk built automatically/i.test(s)).filter((s) => !/^your installed app checks/i.test(s)).join(" ").trim();
+	return normalizeStructuredNotes({
+		version: meta.version,
+		versionCode: meta.versionCode,
+		date: meta.date ? meta.date.slice(0, 10) : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		title: meta.version ? `LEVEL UP v${meta.version}` : "LEVEL UP Update",
+		summary: filteredSummary || "Latest updates and fixes for LEVEL UP.",
+		newFeatures,
+		improvements,
+		bugFixes,
+		technicalChanges
+	});
+}
+function getBundledCurrentReleaseNotes(version, versionCode) {
+	const cur = normalizeStructuredNotes(release_notes_default.current);
+	if (cur) return {
+		...cur,
+		version,
+		versionCode
+	};
+	return {
+		version,
+		versionCode,
+		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		title: `LEVEL UP v${version}`,
+		summary: "Includes the latest refinements and reliability updates.",
+		newFeatures: [],
+		improvements: [],
+		bugFixes: [],
+		technicalChanges: []
+	};
+}
+function getBundledReleaseHistory() {
+	const hist = release_notes_default.history;
+	if (!Array.isArray(hist)) return [];
+	return hist.map(normalizeStructuredNotes).filter((item) => item !== null);
+}
+function mergeReleaseHistory(current, extra) {
+	let cached = [];
+	try {
+		const raw = localStorage.getItem(CACHED_HISTORY_KEY);
+		if (raw) {
+			const parsed = JSON.parse(raw);
+			if (Array.isArray(parsed)) cached = parsed.map(normalizeStructuredNotes).filter((x) => x !== null);
+		}
+	} catch {}
+	const map = /* @__PURE__ */ new Map();
+	const add = (entry) => {
+		if (!entry) return;
+		const key = typeof entry.versionCode === "number" && entry.versionCode > 0 ? `code:${entry.versionCode}` : `ver:${entry.version || entry.date}`;
+		if (!map.has(key)) map.set(key, entry);
+	};
+	add(current);
+	for (const item of extra) add(item);
+	for (const item of cached) add(item);
+	for (const item of getBundledReleaseHistory()) add(item);
+	return Array.from(map.values()).sort((a, b) => {
+		const ac = a.versionCode || 0;
+		const bc = b.versionCode || 0;
+		if (ac !== bc) return bc - ac;
+		return (b.date || "").localeCompare(a.date || "");
+	});
+}
+function persistReleaseHistory(entries) {
+	try {
+		const trimmed = entries.slice(0, 20);
+		localStorage.setItem(CACHED_HISTORY_KEY, JSON.stringify(trimmed));
+	} catch {}
+}
+function getLastSeenReleaseCode() {
+	try {
+		const raw = localStorage.getItem(LAST_SEEN_CODE_KEY);
+		const parsed = raw ? Number(raw) : 0;
+		return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+	} catch {
+		return 0;
+	}
+}
+function getLastSeenReleaseVersion() {
+	try {
+		return localStorage.getItem(LAST_SEEN_VERSION_KEY) || "";
+	} catch {
+		return "";
+	}
+}
+function markReleaseNotesSeen(version, versionCode) {
+	try {
+		if (versionCode > 0) localStorage.setItem(LAST_SEEN_CODE_KEY, String(versionCode));
+		if (version) localStorage.setItem(LAST_SEEN_VERSION_KEY, version);
+	} catch {}
+}
+/**
+* Returns true strictly on the first launch after a real version upgrade (never on every launch,
+* and seeds silently on brand-new installs so first-time users aren't interrupted unnecessarily).
+*/
+function shouldShowPostUpdateWhatsNew(installedVersion, installedVersionCode) {
+	if (installedVersionCode <= 0) return false;
+	const lastCode = getLastSeenReleaseCode();
+	const lastVer = getLastSeenReleaseVersion();
+	if (lastCode === 0 && !lastVer) {
+		markReleaseNotesSeen(installedVersion, installedVersionCode);
+		return false;
+	}
+	return installedVersionCode > lastCode;
+}
 // src/lib/appUpdater.ts
+var PREF_AUTO_CHECK_KEY = "lu_update_auto_check_v1";
 var FALLBACK_BUILD = {
 	version: "1.0.1",
 	versionCode: 1,
@@ -64608,17 +64934,40 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9tl5fh",
-			"builtAt": "2026-12-30T07:35:00.797Z",
+			"buildId": "1.0.1-my9uyny5",
+			"builtAt": "2026-12-30T08:13:30.941Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}
 	return FALLBACK_BUILD;
 }
+function readLocalAutoCheckPref() {
+	try {
+		const raw = localStorage.getItem(PREF_AUTO_CHECK_KEY);
+		if (raw === "0" || raw === "false") return false;
+	} catch {}
+	return true;
+}
+function writeLocalAutoCheckPref(enabled) {
+	try {
+		localStorage.setItem(PREF_AUTO_CHECK_KEY, enabled ? "1" : "0");
+	} catch {}
+}
 var listeners = /* @__PURE__ */ new Set();
 var swApplyFn = null;
 var swUpdateWaiting = false;
-var currentState = { status: "idle" };
+var nativeBridgeInitialized = false;
+var pendingAutoInstallAfterDownload = false;
+var nativeBannerHiddenThisSession = false;
+var currentState = {
+	status: "idle",
+	nativeSupported: false,
+	preferences: {
+		autoCheckEnabled: readLocalAutoCheckPref(),
+		wifiOnlyDownload: false,
+		notifyOnUpdate: true
+	}
+};
 function emit(next) {
 	currentState = next;
 	for (const fn of listeners) fn(next);
@@ -64636,8 +64985,10 @@ function registerServiceWorkerUpdater(applyFn) {
 function notifyServiceWorkerUpdateReady() {
 	swUpdateWaiting = true;
 	emit({
+		...currentState,
 		status: "available",
 		kind: "pwa",
+		bannerDismissed: false,
 		releaseNotes: "A new version of LEVEL UP is ready to install without clearing your data.",
 		lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
 	});
@@ -64650,10 +65001,10 @@ function isSafeHttpsUrl(raw) {
 		return false;
 	}
 }
-function isRemoteNewer(local, remote) {
-	if (typeof remote.versionCode === "number" && remote.versionCode > 0 && remote.versionCode > local.versionCode) return true;
-	if (remote.buildId && local.buildId && remote.buildId !== local.buildId) {
-		if (local.buildId === "dev") return false;
+function isRemoteNewer(localVersionCode, localBuildId, remote) {
+	if (typeof remote.versionCode === "number" && remote.versionCode > 0 && remote.versionCode > localVersionCode) return true;
+	if (remote.buildId && localBuildId && remote.buildId !== localBuildId) {
+		if (localBuildId === "dev") return false;
 		return true;
 	}
 	return false;
@@ -64664,13 +65015,204 @@ function resolveUpdateManifestUrl() {
 	if (isNativeApp()) return "";
 	return "/version.json";
 }
+function mergeNativeSnapshot(snap, opts) {
+	const hasCandidate = snap.versionCode > 0 && snap.versionCode > snap.installedVersionCode && Boolean(snap.apkUrl);
+	const now = Date.now();
+	const snoozed = snap.scheduledMode === "later" && snap.remindAfterMs > now && !opts?.forceShowBanner && !snap.pendingInstallPrompt && snap.status !== "downloading" && snap.status !== "verifying";
+	let mappedStatus = currentState.status;
+	let message = snap.errorMessage || currentState.message;
+	if (snap.status === "queued") {
+		mappedStatus = "queued";
+		message = snap.errorMessage || "Queued for background download…";
+	} else if (snap.status === "downloading") {
+		mappedStatus = "downloading";
+		message = void 0;
+	} else if (snap.status === "verifying") {
+		mappedStatus = "verifying";
+		message = "Verifying package identity, version, and signing certificate…";
+	} else if (snap.status === "ready_to_install") {
+		mappedStatus = snap.canRequestPackageInstalls ? "ready_to_install" : "permission_required";
+		message = snap.canRequestPackageInstalls ? "Verified and ready. Tap Update Now to confirm installation in Android." : "Allow “Install unknown apps” for LEVEL UP so Android can open the verified installer.";
+	} else if (snap.status === "installing") {
+		mappedStatus = "installing";
+		message = "Opening Android’s package installer. Confirm to upgrade in place.";
+	} else if (snap.status === "cancelled") {
+		mappedStatus = "cancelled";
+		message = snap.errorMessage || "Download paused. Tap Update Now to resume.";
+	} else if (snap.status === "failed") {
+		mappedStatus = "error";
+		message = snap.errorMessage || "Update failed. Your current installed app stays intact.";
+	} else if (hasCandidate) {
+		mappedStatus = "available";
+		message = void 0;
+	} else if (currentState.status !== "checking" && currentState.status !== "up_to_date") mappedStatus = "idle";
+	if (snap.autoCheckEnabled !== currentState.preferences?.autoCheckEnabled) writeLocalAutoCheckPref(snap.autoCheckEnabled);
+	return {
+		...currentState,
+		status: mappedStatus,
+		kind: hasCandidate ? "apk" : currentState.kind,
+		nativeSupported: true,
+		remoteVersion: hasCandidate ? snap.version || `${snap.versionCode}` : currentState.remoteVersion,
+		remoteVersionCode: hasCandidate ? snap.versionCode : currentState.remoteVersionCode,
+		remoteBuildId: hasCandidate ? snap.buildId : currentState.remoteBuildId,
+		releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : currentState.releaseNotes,
+		apkUrl: hasCandidate ? snap.apkUrl : currentState.apkUrl,
+		sha256: hasCandidate ? snap.sha256 || currentState.sha256 : currentState.sha256,
+		sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : currentState.sizeBytes,
+		packageName: snap.packageName,
+		installedVersionName: snap.installedVersionName,
+		installedVersionCode: snap.installedVersionCode,
+		signingCertShort: snap.signingCertShort,
+		downloadedBytes: snap.downloadedBytes,
+		totalBytes: snap.totalBytes,
+		progressPct: snap.progressPct,
+		verified: snap.verified && snap.verifiedVersionCode === snap.versionCode,
+		scheduledMode: snap.scheduledMode,
+		scheduledAtMs: snap.scheduledAtMs,
+		remindAfterMs: snap.remindAfterMs,
+		canRequestPackageInstalls: snap.canRequestPackageInstalls,
+		notificationsEnabled: snap.notificationsEnabled,
+		preferences: {
+			autoCheckEnabled: snap.autoCheckEnabled,
+			wifiOnlyDownload: snap.wifiOnlyDownload,
+			notifyOnUpdate: snap.notifyOnUpdate
+		},
+		bannerDismissed: snoozed || nativeBannerHiddenThisSession && !opts?.forceShowBanner && !snap.pendingInstallPrompt,
+		message
+	};
+}
+/**
+* Initializes the native Android Capacitor updater listener once at app boot.
+* Restores any in-progress, verified, or midnight-scheduled update across restarts.
+*/
+async function initNativeUpdaterBridge() {
+	if (nativeBridgeInitialized) return;
+	if (!isNativeUpdaterAvailable()) return;
+	nativeBridgeInitialized = true;
+	try {
+		await LevelUpUpdater.addListener("updateStateChanged", (snap) => {
+			emit(mergeNativeSnapshot(snap));
+			if (pendingAutoInstallAfterDownload && snap.status === "ready_to_install" && snap.verified && snap.verifiedVersionCode === snap.versionCode) {
+				pendingAutoInstallAfterDownload = false;
+				launchNativeInstaller();
+			}
+			if (snap.status === "failed" || snap.status === "cancelled") pendingAutoInstallAfterDownload = false;
+		});
+		const [snap, openFlag] = await Promise.all([LevelUpUpdater.getState(), LevelUpUpdater.consumePendingOpenUpdate()]);
+		emit(mergeNativeSnapshot(snap, { forceShowBanner: openFlag.open }));
+	} catch {}
+}
+async function refreshNativeUpdaterState() {
+	if (!isNativeUpdaterAvailable()) return;
+	try {
+		emit(mergeNativeSnapshot(await LevelUpUpdater.getState()));
+	} catch {}
+}
+async function setUpdatePreferences(patch) {
+	const nextPrefs = {
+		...currentState.preferences || {
+			autoCheckEnabled: readLocalAutoCheckPref(),
+			wifiOnlyDownload: false,
+			notifyOnUpdate: true
+		},
+		...patch
+	};
+	if (typeof patch.autoCheckEnabled === "boolean") writeLocalAutoCheckPref(patch.autoCheckEnabled);
+	emit({
+		...currentState,
+		preferences: nextPrefs
+	});
+	if (isNativeUpdaterAvailable()) try {
+		emit(mergeNativeSnapshot(await LevelUpUpdater.setPreferences(patch)));
+	} catch {}
+}
+async function fetchRemoteManifest(manifestUrl) {
+	const sep = manifestUrl.includes("?") ? "&" : "?";
+	const res = await fetch(`${manifestUrl}${sep}t=${Date.now()}`, {
+		cache: "no-store",
+		headers: { Accept: "application/json" }
+	});
+	if (!res.ok) throw new Error(`Update check returned HTTP ${res.status}`);
+	const raw = await res.json();
+	if (typeof raw.tag_name === "string" && Array.isArray(raw.assets)) {
+		const tag = raw.tag_name.replace(/^v/i, "");
+		const parts = tag.split(".");
+		const parsedCode = parts.length >= 3 ? Number(parts[2]) : void 0;
+		const assets = raw.assets;
+		const apkAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
+		const manifestAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase() === "version.json");
+		const base = {
+			version: tag,
+			versionCode: parsedCode && Number.isFinite(parsedCode) ? parsedCode : void 0,
+			buildId: typeof raw.target_commitish === "string" ? `${tag}-${raw.target_commitish.slice(0, 7)}` : tag,
+			builtAt: typeof raw.published_at === "string" ? raw.published_at : void 0,
+			releaseNotes: typeof raw.body === "string" ? raw.body.replace(/\r?\n/g, " ").trim().slice(0, 220) : void 0,
+			structuredReleaseNotes: typeof raw.body === "string" ? parseMarkdownReleaseNotes(raw.body, {
+				version: tag,
+				versionCode: parsedCode && Number.isFinite(parsedCode) ? parsedCode : void 0,
+				date: typeof raw.published_at === "string" ? raw.published_at : void 0
+			}) || void 0 : void 0,
+			apkUrl: apkAsset && isSafeHttpsUrl(apkAsset.browser_download_url) ? apkAsset.browser_download_url : void 0,
+			sizeBytes: typeof apkAsset?.size === "number" ? apkAsset.size : void 0
+		};
+		if (manifestAsset && isSafeHttpsUrl(manifestAsset.browser_download_url)) try {
+			const metaRes = await fetch(`${manifestAsset.browser_download_url}?t=${Date.now()}`, { cache: "no-store" });
+			if (metaRes.ok) {
+				const meta = await metaRes.json();
+				if (typeof meta.sha256 === "string" && /^[a-f0-9]{64}$/i.test(meta.sha256.trim())) base.sha256 = meta.sha256.trim().toLowerCase();
+				if (typeof meta.sizeBytes === "number" && meta.sizeBytes > 0) base.sizeBytes = meta.sizeBytes;
+				if (typeof meta.versionCode === "number" && meta.versionCode > 0) base.versionCode = meta.versionCode;
+				if (typeof meta.packageName === "string" && meta.packageName.trim()) base.packageName = meta.packageName.trim();
+				if (typeof meta.releaseNotes === "string" && meta.releaseNotes.trim()) base.releaseNotes = meta.releaseNotes.trim().slice(0, 220);
+				if (typeof meta.buildId === "string" && meta.buildId.trim()) base.buildId = meta.buildId.trim();
+				const structured = normalizeStructuredNotes(meta.structuredReleaseNotes);
+				if (structured) base.structuredReleaseNotes = {
+					...structured,
+					version: structured.version || base.version,
+					versionCode: structured.versionCode || base.versionCode
+				};
+				if (Array.isArray(meta.releaseHistory)) {
+					const parsedHistory = meta.releaseHistory.map(normalizeStructuredNotes).filter((item) => item !== null);
+					if (parsedHistory.length > 0) {
+						base.releaseHistory = parsedHistory;
+						persistReleaseHistory(mergeReleaseHistory(base.structuredReleaseNotes || null, parsedHistory));
+					}
+				}
+			}
+		} catch {}
+		return base;
+	}
+	const structuredDirect = normalizeStructuredNotes(raw.structuredReleaseNotes);
+	const directHistory = Array.isArray(raw.releaseHistory) ? raw.releaseHistory.map(normalizeStructuredNotes).filter((item) => item !== null) : void 0;
+	if (structuredDirect || directHistory && directHistory.length > 0) persistReleaseHistory(mergeReleaseHistory(structuredDirect || null, directHistory || []));
+	return {
+		version: typeof raw.version === "string" ? raw.version : "",
+		versionCode: typeof raw.versionCode === "number" ? raw.versionCode : void 0,
+		buildId: typeof raw.buildId === "string" ? raw.buildId : "",
+		builtAt: typeof raw.builtAt === "string" ? raw.builtAt : void 0,
+		releaseNotes: typeof raw.releaseNotes === "string" ? raw.releaseNotes : void 0,
+		structuredReleaseNotes: structuredDirect || void 0,
+		releaseHistory: directHistory,
+		apkUrl: isSafeHttpsUrl(raw.apkUrl) ? raw.apkUrl : void 0,
+		sha256: typeof raw.sha256 === "string" && /^[a-f0-9]{64}$/i.test(raw.sha256.trim()) ? raw.sha256.trim().toLowerCase() : void 0,
+		sizeBytes: typeof raw.sizeBytes === "number" && raw.sizeBytes > 0 ? raw.sizeBytes : void 0,
+		packageName: typeof raw.packageName === "string" ? raw.packageName.trim() : void 0
+	};
+}
 async function checkForAppUpdate(opts) {
 	const local = getCurrentBuild();
 	const native = isNativeApp();
+	const nativePlugin = isNativeUpdaterAvailable();
+	if (opts?.silent) {
+		if (!(currentState.preferences?.autoCheckEnabled ?? readLocalAutoCheckPref())) return currentState;
+	}
+	if (nativePlugin && (currentState.status === "downloading" || currentState.status === "verifying" || currentState.status === "installing")) return currentState;
 	if (swUpdateWaiting && !native) {
 		const ready = {
+			...currentState,
 			status: "available",
 			kind: "pwa",
+			bannerDismissed: false,
 			releaseNotes: "A new version of LEVEL UP is ready. Restart to apply.",
 			lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
 		};
@@ -64680,6 +65222,7 @@ async function checkForAppUpdate(opts) {
 	const manifestUrl = resolveUpdateManifestUrl();
 	if (!manifestUrl) {
 		const unconf = {
+			...currentState,
 			status: "unconfigured",
 			lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
 			message: "Connect GitHub Releases (VITE_UPDATE_MANIFEST_URL) or a hosted backend URL to enable automatic APK update checks."
@@ -64687,62 +65230,67 @@ async function checkForAppUpdate(opts) {
 		if (!opts?.silent) emit(unconf);
 		return unconf;
 	}
-	if (!opts?.silent) emit({
-		...currentState,
-		status: "checking"
-	});
-	try {
-		const sep = manifestUrl.includes("?") ? "&" : "?";
-		const res = await fetch(`${manifestUrl}${sep}t=${Date.now()}`, {
-			cache: "no-store",
-			headers: { Accept: "application/json" }
+	if (!opts?.silent) {
+		nativeBannerHiddenThisSession = false;
+		emit({
+			...currentState,
+			status: "checking",
+			message: void 0
 		});
-		if (!res.ok) throw new Error(`Update check returned HTTP ${res.status}`);
-		const raw = await res.json();
-		let remote;
-		if (typeof raw.tag_name === "string" && Array.isArray(raw.assets)) {
-			const tag = raw.tag_name.replace(/^v/i, "");
-			const parts = tag.split(".");
-			const parsedCode = parts.length >= 3 ? Number(parts[2]) : void 0;
-			const apkAsset = raw.assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
-			remote = {
-				version: tag,
-				versionCode: parsedCode && Number.isFinite(parsedCode) ? parsedCode : void 0,
-				buildId: typeof raw.target_commitish === "string" ? `${tag}-${raw.target_commitish.slice(0, 7)}` : tag,
-				builtAt: typeof raw.published_at === "string" ? raw.published_at : void 0,
-				releaseNotes: typeof raw.body === "string" ? raw.body.slice(0, 220) : void 0,
-				apkUrl: apkAsset && isSafeHttpsUrl(apkAsset.browser_download_url) ? apkAsset.browser_download_url : void 0
-			};
-		} else remote = {
-			version: typeof raw.version === "string" ? raw.version : "",
-			versionCode: typeof raw.versionCode === "number" ? raw.versionCode : void 0,
-			buildId: typeof raw.buildId === "string" ? raw.buildId : "",
-			builtAt: typeof raw.builtAt === "string" ? raw.builtAt : void 0,
-			releaseNotes: typeof raw.releaseNotes === "string" ? raw.releaseNotes : void 0,
-			apkUrl: isSafeHttpsUrl(raw.apkUrl) ? raw.apkUrl : void 0
-		};
-		if (isRemoteNewer(local, remote)) {
+	}
+	try {
+		const remote = await fetchRemoteManifest(manifestUrl);
+		let localCode = local.versionCode;
+		if (nativePlugin) try {
+			const snap = await LevelUpUpdater.getState();
+			if (snap.installedVersionCode > 0) localCode = snap.installedVersionCode;
+			if (remote.versionCode && snap.versionCode === remote.versionCode && (snap.verified || snap.status === "downloading" || snap.status === "queued" || snap.scheduledMode === "tonight_midnight")) {
+				const merged = mergeNativeSnapshot(snap, { forceShowBanner: !opts?.silent });
+				merged.lastCheckedAt = (/* @__PURE__ */ new Date()).toISOString();
+				merged.sha256 = remote.sha256 || merged.sha256;
+				merged.sizeBytes = remote.sizeBytes || merged.sizeBytes;
+				merged.structuredReleaseNotes = remote.structuredReleaseNotes || merged.structuredReleaseNotes;
+				merged.releaseHistory = remote.releaseHistory || merged.releaseHistory;
+				emit(merged);
+				return merged;
+			}
+		} catch {}
+		if (isRemoteNewer(localCode, local.buildId, remote)) {
+			const now = Date.now();
+			const snoozed = Boolean(opts?.silent) && currentState.scheduledMode === "later" && (currentState.remindAfterMs || 0) > now && currentState.remoteVersionCode === remote.versionCode;
 			const next = {
+				...currentState,
 				status: "available",
 				kind: native && remote.apkUrl ? "apk" : "pwa",
+				nativeSupported: nativePlugin,
 				remoteVersion: remote.version || remote.buildId,
+				remoteVersionCode: remote.versionCode,
 				remoteBuildId: remote.buildId,
-				releaseNotes: remote.releaseNotes || "New updates and fixes are ready to install while keeping all your data.",
+				releaseNotes: remote.structuredReleaseNotes?.summary || remote.releaseNotes || "New updates and fixes are ready to install while keeping all your data.",
+				structuredReleaseNotes: remote.structuredReleaseNotes,
+				releaseHistory: remote.releaseHistory,
 				apkUrl: remote.apkUrl,
-				lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString()
+				sha256: remote.sha256,
+				sizeBytes: remote.sizeBytes,
+				packageName: remote.packageName || "app.levelup.ecosystem",
+				bannerDismissed: snoozed,
+				lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
+				message: void 0
 			};
 			emit(next);
 			return next;
 		}
 		const ok = {
+			...currentState,
 			status: "up_to_date",
 			lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
-			message: `LEVEL UP v${local.version} is up to date.`
+			message: `LEVEL UP v${currentState.installedVersionName || local.version} is up to date.`
 		};
 		emit(ok);
 		return ok;
 	} catch (err) {
 		const failed = {
+			...currentState,
 			status: "error",
 			lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
 			message: err instanceof Error ? err.message : "Could not reach update server."
@@ -64751,26 +65299,103 @@ async function checkForAppUpdate(opts) {
 		return failed;
 	}
 }
+function buildNativeOptions(state, mode) {
+	return {
+		version: state.remoteVersion || "",
+		versionCode: state.remoteVersionCode || 0,
+		buildId: state.remoteBuildId || "",
+		apkUrl: state.apkUrl || "",
+		manifestUrl: resolveUpdateManifestUrl(),
+		sha256: state.sha256 || "",
+		sizeBytes: state.sizeBytes || 0,
+		releaseNotes: state.releaseNotes || "",
+		expectedPackageName: state.packageName || "app.levelup.ecosystem",
+		mode
+	};
+}
+async function launchNativeInstaller() {
+	if (!isNativeUpdaterAvailable()) return;
+	try {
+		const snap = await LevelUpUpdater.installUpdate();
+		if (snap.installResult === "permission_required") {
+			emit({
+				...mergeNativeSnapshot(snap, { forceShowBanner: true }),
+				status: "permission_required",
+				message: "Allow “Install unknown apps” for LEVEL UP so Android can open the verified package installer."
+			});
+			return;
+		}
+		emit(mergeNativeSnapshot(snap, { forceShowBanner: true }));
+	} catch (err) {
+		emit({
+			...currentState,
+			status: "error",
+			bannerDismissed: false,
+			message: err instanceof Error ? err.message : "Could not start Android package installer."
+		});
+	}
+}
 /**
-* Applies the update safely without deleting IndexedDB, localStorage, Secret Chamber, or cloud data.
+* Handles "Update Now":
 * - On Web/PWA: activates the waiting Service Worker and reloads cleanly.
-* - On Android APK: opens the signed HTTPS APK release link so Android's system installer
-*   upgrades LEVEL UP in place (Android OS forbids silent self-installs without user tap).
+* - On Android APK with native plugin: downloads in-app via WorkManager (never opens Chrome),
+*   verifies SHA-256 + package ID + version + signing cert, then launches Android's official installer.
 */
 async function applyAppUpdate(state) {
-	if (state.kind === "apk" && state.apkUrl && isSafeHttpsUrl(state.apkUrl)) {
+	if (state.kind === "apk") {
+		if (!isNativeUpdaterAvailable()) {
+			emit({
+				...state,
+				status: "error",
+				bannerDismissed: false,
+				message: "This installed build predates the native in-app updater. Install the latest APK once manually to activate native in-app updates."
+			});
+			return;
+		}
+		if (!state.apkUrl || !isSafeHttpsUrl(state.apkUrl)) {
+			emit({
+				...state,
+				status: "error",
+				bannerDismissed: false,
+				message: "No trusted HTTPS APK download URL is available for this release."
+			});
+			return;
+		}
+		if (state.status === "permission_required") {
+			await openInstallPermissionSettings();
+			return;
+		}
+		if (state.verified && state.status === "ready_to_install") {
+			await launchNativeInstaller();
+			return;
+		}
+		try {
+			if (!(await LevelUpUpdater.getState()).notificationsEnabled) await LevelUpUpdater.requestNotificationPermission();
+		} catch {}
+		nativeBannerHiddenThisSession = false;
+		pendingAutoInstallAfterDownload = true;
 		emit({
 			...state,
-			status: "downloading"
+			status: "queued",
+			bannerDismissed: false,
+			message: "Starting secure in-app download…"
 		});
-		const a = document.createElement("a");
-		a.href = state.apkUrl;
-		a.rel = "noopener noreferrer";
-		a.target = "_blank";
-		document.body.appendChild(a);
-		a.click();
-		a.remove();
-		window.setTimeout(() => emit(state), 2e3);
+		try {
+			const snap = await LevelUpUpdater.startDownload(buildNativeOptions(state, "immediate"));
+			emit(mergeNativeSnapshot(snap, { forceShowBanner: true }));
+			if (snap.status === "ready_to_install" && snap.verified) {
+				pendingAutoInstallAfterDownload = false;
+				await launchNativeInstaller();
+			}
+		} catch (err) {
+			pendingAutoInstallAfterDownload = false;
+			emit({
+				...state,
+				status: "error",
+				bannerDismissed: false,
+				message: err instanceof Error ? err.message : "Could not start native APK download."
+			});
+		}
 		return;
 	}
 	emit({
@@ -64784,14 +65409,54 @@ async function applyAppUpdate(state) {
 		window.location.reload();
 	}
 }
-function dismissAppUpdateBanner() {
+async function scheduleMidnightAppUpdate(state) {
+	if (state.kind !== "apk" || !isNativeUpdaterAvailable()) return;
+	try {
+		if (!(await LevelUpUpdater.getState()).notificationsEnabled) await LevelUpUpdater.requestNotificationPermission();
+	} catch {}
+	try {
+		pendingAutoInstallAfterDownload = false;
+		const snap = await LevelUpUpdater.scheduleMidnight(buildNativeOptions(state, "prefetch"));
+		nativeBannerHiddenThisSession = false;
+		emit(mergeNativeSnapshot(snap, { forceShowBanner: true }));
+	} catch (err) {
+		emit({
+			...state,
+			status: "error",
+			bannerDismissed: false,
+			message: err instanceof Error ? err.message : "Could not schedule midnight update."
+		});
+	}
+}
+async function cancelAppUpdateDownload() {
+	pendingAutoInstallAfterDownload = false;
+	if (!isNativeUpdaterAvailable()) return;
+	try {
+		emit(mergeNativeSnapshot(await LevelUpUpdater.cancelDownload(), { forceShowBanner: true }));
+	} catch {}
+}
+async function openInstallPermissionSettings() {
+	if (!isNativeUpdaterAvailable()) return;
+	try {
+		emit(mergeNativeSnapshot(await LevelUpUpdater.openInstallPermissionSettings(), { forceShowBanner: true }));
+	} catch {}
+}
+async function dismissAppUpdateBanner() {
+	nativeBannerHiddenThisSession = true;
+	if (currentState.kind === "apk" && isNativeUpdaterAvailable()) try {
+		emit({
+			...mergeNativeSnapshot(await LevelUpUpdater.postpone({ hours: 6 })),
+			bannerDismissed: true
+		});
+		return;
+	} catch {}
 	emit({
 		...currentState,
-		status: "idle"
+		bannerDismissed: true
 	});
 }
 // src/components/SettingsView.tsx
-var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAccountCentre, onOpenNotificationCentre, onRunNotificationCheck, appUpdate, onCheckAppUpdate, onApplyAppUpdate, onExportAll, onImportAll, onLoadSampleWeek }) => {
+var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAccountCentre, onOpenNotificationCentre, onRunNotificationCheck, appUpdate, onCheckAppUpdate, onApplyAppUpdate, onScheduleMidnightUpdate, onCancelAppUpdateDownload, onOpenInstallPermissionSettings, onOpenReleaseNotes, onUpdateAppPreferences, onExportAll, onImportAll, onLoadSampleWeek }) => {
 	const s = state.settings;
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 	const [notifStatus, setNotifStatus] = import_react.useState(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
@@ -65392,50 +66057,160 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 				] })]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-							className: "font-display text-sm font-semibold text-[var(--fg)]",
-							children: "App Version & Updates"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-xs text-[var(--muted)] font-mono-num mt-0.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
 							children: [
-								"v",
-								getCurrentBuild().version,
-								" · build ",
-								getCurrentBuild().versionCode,
-								" · ",
-								isNativeApp() ? "Android APK" : "Web / PWA"
+								/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "font-display text-sm font-semibold text-[var(--fg)]",
+									children: "App Version & Updates"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-[var(--muted)] font-mono-num mt-0.5 truncate",
+									children: [
+										"v",
+										appUpdate?.installedVersionName || getCurrentBuild().version,
+										" · build",
+										" ",
+										appUpdate?.installedVersionCode || getCurrentBuild().versionCode,
+										" ·",
+										" ",
+										isNativeApp() ? "Android APK" : "Web / PWA"
+									]
+								}),
+								appUpdate?.packageName && isNativeApp() && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-[11px] text-[var(--muted)] font-mono-num mt-0.5 truncate",
+									children: [appUpdate.packageName, appUpdate.signingCertShort ? ` · key ${appUpdate.signingCertShort}…` : ""]
+								})
 							]
-						})] }), onCheckAppUpdate && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							disabled: appUpdate?.status === "checking",
-							onClick: onCheckAppUpdate,
-							className: "min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${appUpdate?.status === "checking" ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: appUpdate?.status === "checking" ? "Checking…" : "Check for Updates" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [onOpenReleaseNotes && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: onOpenReleaseNotes,
+								className: "min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "What’s New & History" })
+							}), onCheckAppUpdate && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								disabled: appUpdate?.status === "checking",
+								onClick: onCheckAppUpdate,
+								className: "min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${appUpdate?.status === "checking" ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: appUpdate?.status === "checking" ? "Checking…" : "Check for Updates" })]
+							})]
 						})]
 					}),
-					appUpdate?.status === "available" && onApplyAppUpdate && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-[var(--fg)] font-medium",
-							children: appUpdate.remoteVersion ? `Version ${appUpdate.remoteVersion} is ready.` : "New update ready to apply."
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: onApplyAppUpdate,
-							className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer",
-							children: appUpdate.kind === "apk" ? "Download Update" : "Update & Restart"
+					onUpdateAppPreferences && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2.5 flex items-center justify-between gap-3 text-xs cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[var(--fg)]",
+								children: "Automatic update checks"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "checkbox",
+								checked: appUpdate?.preferences?.autoCheckEnabled ?? true,
+								onChange: (e) => onUpdateAppPreferences({ autoCheckEnabled: e.target.checked }),
+								className: "w-4 h-4 accent-[var(--accent)]"
+							})]
+						}), isNativeApp() && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3 py-2.5 flex items-center justify-between gap-3 text-xs cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[var(--fg)]",
+								children: "Download on Wi-Fi only"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "checkbox",
+								checked: appUpdate?.preferences?.wifiOnlyDownload ?? false,
+								onChange: (e) => onUpdateAppPreferences({ wifiOnlyDownload: e.target.checked }),
+								className: "w-4 h-4 accent-[var(--accent)]"
+							})]
 						})]
 					}),
-					appUpdate?.message && appUpdate.status !== "available" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					isNativeApp() && appUpdate?.nativeSupported && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: `w-4 h-4 shrink-0 ${appUpdate.canRequestPackageInstalls ? "text-emerald-400" : "text-amber-400"}` }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-[var(--fg)]",
+								children: [
+									"Install unknown apps:",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: appUpdate.canRequestPackageInstalls ? "text-emerald-400" : "text-amber-400",
+										children: appUpdate.canRequestPackageInstalls ? "Allowed" : "Permission needed"
+									})
+								]
+							})]
+						}), !appUpdate.canRequestPackageInstalls && onOpenInstallPermissionSettings && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onOpenInstallPermissionSettings,
+							className: "min-h-[30px] px-2.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)] font-medium cursor-pointer",
+							children: "Open Setting"
+						})]
+					}),
+					appUpdate && (appUpdate.status === "available" || appUpdate.status === "queued" || appUpdate.status === "downloading" || appUpdate.status === "verifying" || appUpdate.status === "ready_to_install" || appUpdate.status === "installing" || appUpdate.status === "cancelled" || appUpdate.status === "permission_required" || appUpdate.status === "error" && Boolean(appUpdate.remoteVersion)) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/35 p-3.5 space-y-2.5 text-xs",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[var(--fg)] font-semibold",
+									children: [appUpdate.remoteVersion ? `Version ${appUpdate.remoteVersion}` : "New update", appUpdate.status === "ready_to_install" ? " — verified & ready" : appUpdate.status === "downloading" ? ` — downloading (${appUpdate.progressPct || 0}%)` : appUpdate.status === "verifying" ? " — verifying signature…" : appUpdate.status === "queued" ? " — queued for download" : appUpdate.scheduledMode === "tonight_midnight" ? " — scheduled for 12:00 AM" : ""]
+								}), appUpdate.scheduledMode === "tonight_midnight" && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-1 text-[11px] text-[var(--accent)]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3 h-3" }), "Tonight 12 AM"]
+								})]
+							}),
+							(appUpdate.status === "downloading" || appUpdate.status === "queued" || appUpdate.status === "verifying") && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "h-full rounded-full transition-all duration-200",
+									style: {
+										width: `${appUpdate.status === "verifying" ? 100 : Math.max(appUpdate.status === "queued" ? 8 : 4, appUpdate.progressPct || 0)}%`,
+										background: "linear-gradient(90deg, var(--accent), var(--accent-2))"
+									}
+								})
+							}),
+							appUpdate.message && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[var(--muted)] leading-relaxed",
+								children: appUpdate.message
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-2",
+								children: [appUpdate.status === "permission_required" && onOpenInstallPermissionSettings ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: onOpenInstallPermissionSettings,
+									className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer",
+									children: "Allow Install Permission"
+								}) : appUpdate.status === "downloading" || appUpdate.status === "queued" || appUpdate.status === "verifying" ? onCancelAppUpdateDownload && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									disabled: appUpdate.status === "verifying",
+									onClick: onCancelAppUpdateDownload,
+									className: "min-h-[34px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] font-medium cursor-pointer disabled:opacity-50",
+									children: "Pause Download"
+								}) : onApplyAppUpdate && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: onApplyAppUpdate,
+									className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer",
+									children: appUpdate.kind === "apk" ? appUpdate.status === "error" ? "Retry Download" : appUpdate.status === "cancelled" ? "Resume Update" : "Update Now" : "Update & Restart"
+								}), appUpdate.kind === "apk" && appUpdate.nativeSupported && onScheduleMidnightUpdate && appUpdate.status !== "downloading" && appUpdate.status !== "verifying" && appUpdate.scheduledMode !== "tonight_midnight" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: onScheduleMidnightUpdate,
+									className: "min-h-[34px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] font-medium inline-flex items-center gap-1 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3 h-3 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tonight at 12:00 AM" })]
+								})]
+							})
+						]
+					}),
+					appUpdate?.message && (appUpdate.status === "up_to_date" || appUpdate.status === "unconfigured" || appUpdate.status === "error" && !appUpdate.remoteVersion) && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-xs text-[var(--muted)]",
 						children: appUpdate.message
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-[11px] text-[var(--muted)] leading-relaxed",
-						children: "Web/PWA updates download and restart in place with zero data loss. Android APK updates detect new GitHub Releases automatically and open the signed APK installer (Android requires your tap to confirm installation)."
+						children: "On Android, LEVEL UP downloads APKs directly in the background using WorkManager, verifies the package ID, version, checksum, and signing certificate, then opens Android’s official installer (your confirmation tap is required by Android). Web/PWA updates restart in place with zero data loss."
 					})
 				]
 			}),
@@ -72608,55 +73383,402 @@ var NotificationCentreModal = ({ records, dismissStats, onClose, onMarkRead, onM
 	});
 };
 // src/components/AppUpdateBanner.tsx
-var AppUpdateBanner = ({ update, onApply, onDismiss }) => {
-	if (update.status !== "available" && update.status !== "downloading") return null;
+var VISIBLE_STATUSES = /* @__PURE__ */ new Set([
+	"available",
+	"queued",
+	"downloading",
+	"verifying",
+	"ready_to_install",
+	"installing",
+	"cancelled",
+	"permission_required",
+	"error"
+]);
+function formatBytesMb(bytes) {
+	if (!bytes || bytes <= 0) return "0.0 MB";
+	return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+function formatMidnightTime(ms) {
+	if (!ms) return "Tonight at 12:00 AM";
+	try {
+		return new Date(ms).toLocaleString(void 0, {
+			weekday: "short",
+			hour: "numeric",
+			minute: "2-digit"
+		});
+	} catch {
+		return "Tonight at 12:00 AM";
+	}
+}
+var AppUpdateBanner = ({ update, onApply, onOpenReleaseNotes, onScheduleMidnight, onCancelDownload, onOpenInstallSettings, onDismiss }) => {
+	if (update.bannerDismissed || !VISIBLE_STATUSES.has(update.status)) return null;
+	if (update.status === "error" && !update.remoteVersion && !update.apkUrl) return null;
 	const isApk = update.kind === "apk";
-	const busy = update.status === "downloading";
+	const isDownloading = update.status === "downloading";
+	const isQueued = update.status === "queued";
+	const isVerifying = update.status === "verifying";
+	const isReady = update.status === "ready_to_install";
+	const isInstalling = update.status === "installing";
+	const needsPermission = update.status === "permission_required";
+	const isError = update.status === "error";
+	const isCancelled = update.status === "cancelled";
+	const scheduledMidnight = update.scheduledMode === "tonight_midnight";
+	const pct = Math.max(0, Math.min(100, update.progressPct || 0));
+	const title = isDownloading ? `Downloading v${update.remoteVersion || ""}`.trim() : isVerifying ? "Verifying Update…" : isQueued ? "Download Queued" : isReady ? `v${update.remoteVersion || ""} Ready to Install`.trim() : isInstalling ? "Opening Installer…" : needsPermission ? "Permission Required" : isError ? "Update Interrupted" : isCancelled ? "Download Paused" : update.remoteVersion ? `Update v${update.remoteVersion} Available` : "New Update Available";
+	const statusBody = (() => {
+		if (isError && update.message) return update.message;
+		if (isInstalling) return "Android’s package installer is opening. Tap Update to upgrade in place without losing any data.";
+		if (needsPermission) return "Allow “Install unknown apps” for LEVEL UP so Android can open the verified APK installer inside the app.";
+		if (isVerifying) return "Checking APK integrity, package ID, version, and signing certificate before installing…";
+		if (isReady) return scheduledMidnight ? `Verified and scheduled for ${formatMidnightTime(update.scheduledAtMs)}. You can also install now.` : "Download complete and verified. Tap Update Now to confirm installation in Android.";
+		if (isQueued) return update.message || "Waiting for a connection to download securely in the background…";
+		if (isCancelled) return update.message || "Saved progress is kept on disk so you can resume anytime.";
+		if (update.releaseNotes) return update.releaseNotes;
+		return isApk ? "Downloads directly inside LEVEL UP (no external browser). Android asks you to confirm installation." : "Restart LEVEL UP to apply the latest fixes and features. Your data stays safe.";
+	})();
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		role: "status",
 		"aria-live": "polite",
-		className: "fixed top-16 left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-40 rounded-2xl border border-[var(--accent)]/45 bg-[var(--surface)] p-4 shadow-2xl animate-lu-rise",
+		className: "fixed top-[calc(4rem+env(safe-area-inset-top,0px))] left-3 right-3 sm:left-auto sm:right-4 sm:max-w-sm z-40 rounded-2xl border border-[var(--accent)]/45 bg-[var(--surface)] p-4 shadow-2xl animate-lu-rise",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "flex items-start gap-3",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4" })
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "min-w-0 flex-1",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-sm font-semibold text-[var(--fg)]",
-							children: update.remoteVersion ? `Update v${update.remoteVersion} Ready` : "New Update Available"
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--muted)] mt-0.5 leading-relaxed",
-							children: isApk ? "Download the new APK and tap Update in Android’s installer. Your data stays safe." : update.releaseNotes || "Restart LEVEL UP to apply the latest fixes and features. Your data stays safe."
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-2 mt-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: `w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isError || needsPermission ? "bg-amber-500/15 text-amber-400" : isReady ? "bg-emerald-500/15 text-emerald-400" : "bg-[var(--accent-soft)] text-[var(--accent)]"}`,
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(isReady ? CircleCheck : isError || needsPermission ? TriangleAlert : isVerifying ? ShieldCheck : scheduledMidnight ? Clock : Sparkles, { className: "w-4 h-4" })
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "min-w-0 flex-1 space-y-2",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-sm font-semibold text-[var(--fg)] leading-snug",
+							children: title
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onDismiss,
+							"aria-label": "Remind me later",
+							className: "min-w-[26px] min-h-[26px] -mr-1 -mt-1 rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--muted)] leading-relaxed",
+						children: statusBody
+					}),
+					onOpenReleaseNotes && !isInstalling && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onOpenReleaseNotes,
+						className: "inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["What’s New in v", update.remoteVersion || "this release"] })]
+					}),
+					(isDownloading || isQueued || isVerifying) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							role: "progressbar",
+							"aria-valuenow": pct,
+							"aria-valuemin": 0,
+							"aria-valuemax": 100,
+							className: "w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full rounded-full transition-all duration-200",
+								style: {
+									width: `${isVerifying ? 100 : Math.max(isQueued ? 8 : 4, pct)}%`,
+									background: "linear-gradient(90deg, var(--accent), var(--accent-2))"
+								}
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between text-[11px] font-mono-num text-[var(--muted)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isVerifying ? "Validating signature…" : isQueued ? "Waiting for network…" : `${formatBytesMb(update.downloadedBytes)}${update.totalBytes ? ` / ${formatBytesMb(update.totalBytes)}` : ""}` }), !isQueued && !isVerifying && /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [pct, "%"] })]
+						})]
+					}),
+					scheduledMidnight && !isReady && !isDownloading && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-2)] px-2.5 py-1 text-[11px] text-[var(--muted)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3 h-3 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Scheduled: ", formatMidnightTime(update.scheduledAtMs)] })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-2 pt-0.5",
+						children: [
+							needsPermission && onOpenInstallSettings ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								disabled: busy,
+								onClick: onOpenInstallSettings,
+								className: "min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Allow Install" })]
+							}) : isDownloading || isVerifying || isQueued ? onCancelDownload && isApk && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								disabled: isVerifying,
+								onClick: onCancelDownload,
+								className: "min-h-[34px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer disabled:opacity-50",
+								children: "Pause Download"
+							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								disabled: isInstalling,
 								onClick: onApply,
 								className: "min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60",
-								children: [busy ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : isApk ? /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: busy ? isApk ? "Opening Download…" : "Restarting…" : isApk ? "Download Update" : "Update & Restart" })]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								children: [isInstalling ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5 animate-spin" }) : isApk ? /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isInstalling ? "Opening…" : isApk ? isReady ? "Update Now" : isError ? "Retry Download" : isCancelled ? "Resume Update" : "Update Now" : "Update & Restart" })]
+							}),
+							isApk && update.nativeSupported && onScheduleMidnight && !isDownloading && !isVerifying && !isInstalling && !scheduledMidnight && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: onScheduleMidnight,
+								className: "min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3 h-3 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tonight 12 AM" })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: onDismiss,
 								className: "min-h-[36px] px-2.5 rounded-xl text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer",
 								children: "Later"
+							})
+						]
+					}),
+					isApk && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[10px] text-[var(--muted)] leading-snug",
+						children: "Android requires your confirmation to install. All data, chats, and account stay intact."
+					})
+				]
+			})]
+		})
+	});
+};
+// src/components/ReleaseNotesModal.tsx
+function NotesSection({ title, items, icon, toneClass }) {
+	if (!items || items.length === 0) return null;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+		className: "space-y-2",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: `flex items-center gap-2 text-xs font-semibold tracking-wide uppercase ${toneClass}`,
+			children: [icon, /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: title })]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+			className: "space-y-1.5",
+			children: items.map((item, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("li", {
+				className: "text-xs sm:text-[13px] text-[var(--fg)]/90 leading-relaxed pl-3.5 relative before:content-[''] before:absolute before:left-1 before:top-[8px] before:w-1.5 before:h-1.5 before:rounded-full before:bg-[var(--muted)]/60",
+				children: item
+			}, `${title}-${idx}`))
+		})]
+	});
+}
+var ReleaseNotesModal = ({ open, mode, notes, history, update, onClose, onApply, onScheduleMidnight, onRemindLater }) => {
+	const [expandedCode, setExpandedCode] = import_react.useState(null);
+	import_react.useEffect(() => {
+		if (!open) return;
+		const onKey = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [open, onClose]);
+	if (!open) return null;
+	const isUpdate = mode === "update";
+	const isPostInstall = mode === "post_install";
+	const isHistory = mode === "history";
+	const isApk = update?.kind === "apk";
+	const busy = update?.status === "downloading" || update?.status === "verifying" || update?.status === "installing";
+	const versionLabel = notes?.version || update?.remoteVersion || "";
+	const hasStructuredItems = Boolean(notes && (notes.newFeatures.length > 0 || notes.improvements.length > 0 || notes.bugFixes.length > 0 || (notes.technicalChanges?.length || 0) > 0));
+	const pastEntries = isHistory ? history : history.filter((item) => {
+		if (!notes) return true;
+		if (notes.versionCode && item.versionCode) return item.versionCode !== notes.versionCode;
+		return item.version !== notes.version;
+	});
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "lu-whats-new-title",
+		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4 animate-lu-rise",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden pb-safe",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-5 pt-5 pb-4 border-b border-[var(--border)] flex items-start justify-between gap-3 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start gap-3 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-10 h-10 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0",
+							children: isPostInstall ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-400" }) : isHistory ? /* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "w-5 h-5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-5 h-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								id: "lu-whats-new-title",
+								className: "font-display text-base sm:text-lg font-bold text-[var(--fg)] leading-tight",
+								children: isHistory ? "LEVEL UP — Release History" : isPostInstall ? "LEVEL UP — Updated!" : "LEVEL UP — What’s New"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-2 mt-1 text-[11px] font-mono-num text-[var(--muted)]",
+								children: [
+									versionLabel && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--fg)] font-semibold",
+										children: ["v", versionLabel]
+									}),
+									notes?.date && /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: notes.date }),
+									isPostInstall && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-emerald-400 font-sans font-medium",
+										children: "Installed cleanly"
+									})
+								]
+							})]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Close release notes",
+						className: "min-w-[36px] min-h-[36px] rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex-1 overflow-y-auto px-5 py-4 space-y-5",
+					children: [!isHistory && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5",
+							children: [notes?.title && /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-semibold text-[var(--fg)]",
+								children: notes.title
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-[13px] text-[var(--muted)] leading-relaxed",
+								children: notes?.summary || "Release notes could not be loaded for this version. You can still update safely — all your data stays untouched."
+							})]
+						}),
+						hasStructuredItems && notes ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-4",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+									title: "New Features",
+									items: notes.newFeatures,
+									icon: /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5" }),
+									toneClass: "text-[var(--accent)]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+									title: "Improvements",
+									items: notes.improvements,
+									icon: /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3.5 h-3.5" }),
+									toneClass: "text-[var(--accent-2)]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+									title: "Bug Fixes",
+									items: notes.bugFixes,
+									icon: /* @__PURE__ */ import_jsx_runtime.jsx(Wrench, { className: "w-3.5 h-3.5" }),
+									toneClass: "text-emerald-400"
+								}),
+								notes.technicalChanges && notes.technicalChanges.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+									title: "Technical Changes",
+									items: notes.technicalChanges,
+									icon: /* @__PURE__ */ import_jsx_runtime.jsx(Cpu, { className: "w-3.5 h-3.5" }),
+									toneClass: "text-[var(--muted)]"
+								})
+							]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5 text-xs text-[var(--muted)] leading-relaxed",
+							children: "No itemized changelog was attached to this release. Updating still verifies package integrity, version, and signing certificate before installing."
+						}),
+						isUpdate && update?.status === "downloading" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 space-y-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between text-[11px] font-mono-num text-[var(--fg)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Downloading update…" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [update.progressPct || 0, "%"] })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-full h-2 rounded-full bg-[var(--surface)] overflow-hidden",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "h-full rounded-full transition-all duration-200",
+									style: {
+										width: `${Math.max(4, update.progressPct || 0)}%`,
+										background: "linear-gradient(90deg, var(--accent), var(--accent-2))"
+									}
+								})
 							})]
 						})
-					]
+					] }), pastEntries.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: isHistory ? "space-y-2.5" : "space-y-2.5 pt-3 border-t border-[var(--border)]",
+						children: [!isHistory && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)] uppercase tracking-wide",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Previous Versions" })]
+						}), pastEntries.map((entry, idx) => {
+							const key = `${entry.versionCode || entry.version || idx}`;
+							const expanded = isHistory && idx === 0 ? expandedCode !== `closed:${key}` : expandedCode === key;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 overflow-hidden",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setExpandedCode(isHistory && idx === 0 ? expanded ? `closed:${key}` : null : expanded ? null : key),
+									className: "w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--surface-2)]/70 transition-colors",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "text-xs font-mono-num font-semibold text-[var(--fg)]",
+												children: ["v", entry.version || entry.versionCode || "Release"]
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[11px] text-[var(--muted)]",
+												children: entry.date
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--muted)] truncate mt-0.5",
+											children: entry.title
+										})]
+									}), expanded ? /* @__PURE__ */ import_jsx_runtime.jsx(ChevronUp, { className: "w-4 h-4 text-[var(--muted)] shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-4 h-4 text-[var(--muted)] shrink-0" })]
+								}), expanded && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-3.5 pb-3.5 pt-1 space-y-3 border-t border-[var(--border)]/60",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--muted)] leading-relaxed",
+											children: entry.summary
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+											title: "New Features",
+											items: entry.newFeatures,
+											icon: /* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3 h-3" }),
+											toneClass: "text-[var(--accent)]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+											title: "Improvements",
+											items: entry.improvements,
+											icon: /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3 h-3" }),
+											toneClass: "text-[var(--accent-2)]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+											title: "Bug Fixes",
+											items: entry.bugFixes,
+											icon: /* @__PURE__ */ import_jsx_runtime.jsx(Wrench, { className: "w-3 h-3" }),
+											toneClass: "text-emerald-400"
+										}),
+										entry.technicalChanges && entry.technicalChanges.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx(NotesSection, {
+											title: "Technical Changes",
+											items: entry.technicalChanges,
+											icon: /* @__PURE__ */ import_jsx_runtime.jsx(Cpu, { className: "w-3 h-3" }),
+											toneClass: "text-[var(--muted)]"
+										})
+									]
+								})]
+							}, key);
+						})]
+					})]
 				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: onDismiss,
-					"aria-label": "Dismiss update banner",
-					className: "min-w-[28px] min-h-[28px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
-					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "px-5 py-3.5 border-t border-[var(--border)] bg-[var(--surface)] shrink-0 space-y-2",
+					children: isUpdate && onApply ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							disabled: busy,
+							onClick: onApply,
+							className: "flex-1 min-w-[130px] min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60",
+							children: [busy ? /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-4 h-4 animate-spin" }) : isApk ? /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: update?.status === "downloading" ? "Downloading…" : update?.status === "verifying" ? "Verifying…" : isApk ? "Update Now" : "Update & Restart" })]
+						}), isApk && update?.nativeSupported && onScheduleMidnight && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							disabled: busy,
+							onClick: onScheduleMidnight,
+							className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tonight at 12:00 AM" })]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onRemindLater || onClose,
+						className: "w-full min-h-[36px] rounded-xl text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]/60 transition-colors cursor-pointer",
+						children: "Remind Me Later"
+					})] }) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onClose,
+						className: "w-full min-h-[42px] rounded-xl bg-[var(--accent)] text-white text-sm font-semibold cursor-pointer",
+						children: isPostInstall ? "Got It" : "Close"
+					})
 				})
 			]
 		})
@@ -72675,6 +73797,9 @@ function App() {
 	const [notificationCentreOpen, setNotificationCentreOpen] = import_react.useState(false);
 	const [aiReplyReady, setAiReplyReady] = import_react.useState(false);
 	const [appUpdate, setAppUpdate] = import_react.useState({ status: "idle" });
+	const [releaseNotesOpen, setReleaseNotesOpen] = import_react.useState(false);
+	const [releaseNotesMode, setReleaseNotesMode] = import_react.useState("history");
+	const postUpgradeCheckedRef = import_react.useRef(false);
 	const [secretGateOpen, setSecretGateOpen] = import_react.useState(false);
 	const [user, setUser] = import_react.useState(null);
 	const [activeAlarm, setActiveAlarm] = import_react.useState(null);
@@ -72782,6 +73907,7 @@ function App() {
 	}, []);
 	import_react.useEffect(() => {
 		const unsub = subscribeAppUpdates(setAppUpdate);
+		initNativeUpdaterBridge();
 		const bootTimer = window.setTimeout(() => {
 			checkForAppUpdate({ silent: true });
 		}, 3e3);
@@ -72790,13 +73916,19 @@ function App() {
 		}, 18e5);
 		const onOnline = () => void checkForAppUpdate({ silent: true });
 		const onVisible = () => {
-			if (document.visibilityState === "visible") checkForAppUpdate({ silent: true });
+			if (document.visibilityState === "visible") {
+				refreshNativeUpdaterState();
+				checkForAppUpdate({ silent: true });
+			}
 		};
 		window.addEventListener("online", onOnline);
 		document.addEventListener("visibilitychange", onVisible);
 		let capRemove;
 		if (isNativeApp()) App$1.addListener("appStateChange", ({ isActive }) => {
-			if (isActive) checkForAppUpdate({ silent: true });
+			if (isActive) {
+				refreshNativeUpdaterState();
+				checkForAppUpdate({ silent: true });
+			}
 		}).then((h) => {
 			capRemove = () => void h.remove();
 		});
@@ -72809,6 +73941,18 @@ function App() {
 			capRemove?.();
 		};
 	}, []);
+	import_react.useEffect(() => {
+		if (postUpgradeCheckedRef.current) return;
+		const localBuild = getCurrentBuild();
+		const installedCode = appUpdate.installedVersionCode || localBuild.versionCode;
+		const installedVersion = appUpdate.installedVersionName || localBuild.version;
+		if (isNativeApp() && !appUpdate.installedVersionCode) return;
+		postUpgradeCheckedRef.current = true;
+		if (shouldShowPostUpdateWhatsNew(installedVersion, installedCode)) {
+			setReleaseNotesMode("post_install");
+			setReleaseNotesOpen(true);
+		}
+	}, [appUpdate.installedVersionCode, appUpdate.installedVersionName]);
 	import_react.useEffect(() => {
 		if (!dbHydrated || !isOnline) return;
 		const runRecovery = () => {
@@ -73847,6 +74991,14 @@ function App() {
 				appUpdate,
 				onCheckAppUpdate: () => void checkForAppUpdate(),
 				onApplyAppUpdate: () => void applyAppUpdate(appUpdate),
+				onScheduleMidnightUpdate: () => void scheduleMidnightAppUpdate(appUpdate),
+				onCancelAppUpdateDownload: () => void cancelAppUpdateDownload(),
+				onOpenInstallPermissionSettings: () => void openInstallPermissionSettings(),
+				onOpenReleaseNotes: () => {
+					setReleaseNotesMode("history");
+					setReleaseNotesOpen(true);
+				},
+				onUpdateAppPreferences: (patch) => void setUpdatePreferences(patch),
 				onExportAll: () => {
 					const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
 					const url = URL.createObjectURL(blob);
@@ -73905,7 +75057,47 @@ function App() {
 			/* @__PURE__ */ import_jsx_runtime.jsx(AppUpdateBanner, {
 				update: appUpdate,
 				onApply: () => void applyAppUpdate(appUpdate),
-				onDismiss: dismissAppUpdateBanner
+				onOpenReleaseNotes: () => {
+					setReleaseNotesMode("update");
+					setReleaseNotesOpen(true);
+				},
+				onScheduleMidnight: () => void scheduleMidnightAppUpdate(appUpdate),
+				onCancelDownload: () => void cancelAppUpdateDownload(),
+				onOpenInstallSettings: () => void openInstallPermissionSettings(),
+				onDismiss: () => void dismissAppUpdateBanner()
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(ReleaseNotesModal, {
+				open: releaseNotesOpen,
+				mode: releaseNotesMode,
+				notes: releaseNotesMode === "update" ? appUpdate.structuredReleaseNotes || {
+					version: appUpdate.remoteVersion,
+					versionCode: appUpdate.remoteVersionCode,
+					date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+					title: appUpdate.remoteVersion ? `LEVEL UP v${appUpdate.remoteVersion}` : "LEVEL UP Update",
+					summary: appUpdate.releaseNotes || "Latest updates and improvements are ready to install.",
+					newFeatures: [],
+					improvements: [],
+					bugFixes: [],
+					technicalChanges: []
+				} : getBundledCurrentReleaseNotes(appUpdate.installedVersionName || getCurrentBuild().version, appUpdate.installedVersionCode || getCurrentBuild().versionCode),
+				history: mergeReleaseHistory(releaseNotesMode === "update" ? appUpdate.structuredReleaseNotes || null : getBundledCurrentReleaseNotes(appUpdate.installedVersionName || getCurrentBuild().version, appUpdate.installedVersionCode || getCurrentBuild().versionCode), appUpdate.releaseHistory || []),
+				update: appUpdate,
+				onClose: () => {
+					if (releaseNotesMode === "post_install") markReleaseNotesSeen(appUpdate.installedVersionName || getCurrentBuild().version, appUpdate.installedVersionCode || getCurrentBuild().versionCode);
+					setReleaseNotesOpen(false);
+				},
+				onApply: releaseNotesMode === "update" ? () => {
+					setReleaseNotesOpen(false);
+					applyAppUpdate(appUpdate);
+				} : void 0,
+				onScheduleMidnight: releaseNotesMode === "update" ? () => {
+					setReleaseNotesOpen(false);
+					scheduleMidnightAppUpdate(appUpdate);
+				} : void 0,
+				onRemindLater: releaseNotesMode === "update" ? () => {
+					setReleaseNotesOpen(false);
+					dismissAppUpdateBanner();
+				} : void 0
 			}),
 			!isOnline && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "fixed bottom-20 lg:bottom-5 left-4 z-40 rounded-xl bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-medium flex items-center gap-2 shadow-lg",
