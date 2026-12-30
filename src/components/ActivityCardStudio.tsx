@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
+  Check,
   Download,
   History,
   Palette,
@@ -27,6 +28,7 @@ import {
 } from '../lib/cardRenderer';
 import type { GpsPoint, LevelUpState, SavedActivityCard } from '../types/levelup';
 import { makeId } from '../lib/storage';
+import { useBackInterceptor } from '../lib/backNavigation';
 import { buildCardSeedFromProgress } from './ProgressLogModal';
 
 export interface CardSeed {
@@ -45,6 +47,7 @@ export interface CardSeed {
 interface ActivityCardStudioProps {
   state: LevelUpState;
   seed?: CardSeed | null;
+  backLabel?: string;
   onSaveCard?: (card: SavedActivityCard) => void;
   onDeleteCard?: (cardId: string) => void;
   onBack: () => void;
@@ -105,6 +108,7 @@ function createSmallThumbnail(canvas: HTMLCanvasElement): string {
 export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
   state,
   seed,
+  backLabel = 'Back',
   onSaveCard,
   onDeleteCard,
   onBack,
@@ -113,6 +117,11 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
   const bgImgRef = useRef<HTMLImageElement | null>(null);
 
   const [studioTab, setStudioTab] = useState<'design' | 'history'>('design');
+
+  useBackInterceptor(studioTab === 'history', 30, () => {
+    setStudioTab('design');
+    return true;
+  });
   const [loadedSeed, setLoadedSeed] = useState<CardSeed | null>(seed || null);
   const [editingCardId, setEditingCardId] = useState<string | null>(null);
 
@@ -441,8 +450,157 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
     }, 'image/png');
   };
 
+  const serializeCardStateSignature = (params: {
+    title: string;
+    subtitle: string;
+    dateLabel: string;
+    sourceKind: string;
+    sourceId?: string;
+    template: string;
+    theme: string;
+    accent: string;
+    layout: string;
+    format: string;
+    fontStyle: string;
+    textScale: string;
+    glowIntensity: string;
+    borderStyle: string;
+    alignment: string;
+    spacing: string;
+    bgPreset: string;
+    tagline: string;
+    achievementTitle: string;
+    signature: string;
+    showBranding: boolean;
+    useArtworkBg: boolean;
+    hideGpsEndpoints: boolean;
+    showRoute: boolean;
+    routeStyle: string;
+    routeColor: string;
+    routeScale: number;
+    routeOffsetX: number;
+    routeOffsetY: number;
+    metricToggles: Record<string, boolean>;
+  }) =>
+    JSON.stringify({
+      ...params,
+      metricToggles: Object.keys(params.metricToggles)
+        .sort()
+        .reduce<Record<string, boolean>>((acc, k) => {
+          acc[k] = params.metricToggles[k];
+          return acc;
+        }, {}),
+    });
+
+  const currentCardSignature = useMemo(
+    () =>
+      serializeCardStateSignature({
+        title: activeData.title,
+        subtitle: activeData.subtitle,
+        dateLabel: effectiveDateLabel,
+        sourceKind: activeData.sourceKind || 'custom',
+        sourceId: activeData.sourceId,
+        template,
+        theme,
+        accent,
+        layout,
+        format,
+        fontStyle,
+        textScale,
+        glowIntensity,
+        borderStyle,
+        alignment,
+        spacing,
+        bgPreset,
+        tagline,
+        achievementTitle,
+        signature,
+        showBranding,
+        useArtworkBg,
+        hideGpsEndpoints: hideGps,
+        showRoute,
+        routeStyle,
+        routeColor,
+        routeScale,
+        routeOffsetX,
+        routeOffsetY,
+        metricToggles,
+      }),
+    [
+      activeData.title,
+      activeData.subtitle,
+      effectiveDateLabel,
+      activeData.sourceKind,
+      activeData.sourceId,
+      template,
+      theme,
+      accent,
+      layout,
+      format,
+      fontStyle,
+      textScale,
+      glowIntensity,
+      borderStyle,
+      alignment,
+      spacing,
+      bgPreset,
+      tagline,
+      achievementTitle,
+      signature,
+      showBranding,
+      useArtworkBg,
+      hideGps,
+      showRoute,
+      routeStyle,
+      routeColor,
+      routeScale,
+      routeOffsetX,
+      routeOffsetY,
+      metricToggles,
+    ]
+  );
+
+  const isCardAlreadySaved = useMemo(() => {
+    if (customPhotoUrl) return false;
+    return savedCards.some(
+      (c) =>
+        serializeCardStateSignature({
+          title: c.title,
+          subtitle: c.subtitle,
+          dateLabel: c.dateLabel,
+          sourceKind: c.sourceKind || 'custom',
+          sourceId: c.sourceId,
+          template: c.design.template,
+          theme: c.design.theme,
+          accent: c.design.accent || '#8b5cf6',
+          layout: c.design.layout,
+          format: c.design.format,
+          fontStyle: c.design.fontStyle || 'modern',
+          textScale: c.design.textScale || 'standard',
+          glowIntensity: c.design.glowIntensity || 'medium',
+          borderStyle: c.design.borderStyle || 'clean',
+          alignment: c.design.alignment || 'left',
+          spacing: c.design.spacing || 'balanced',
+          bgPreset: c.design.bgPreset || 'theme',
+          tagline: c.design.tagline || '',
+          achievementTitle: c.design.achievementTitle || '',
+          signature: c.design.signature || state.settings.personalSignature,
+          showBranding: c.design.showBranding,
+          useArtworkBg: c.design.useArtworkBg,
+          hideGpsEndpoints: c.design.hideGpsEndpoints,
+          showRoute: c.design.showRoute !== false,
+          routeStyle: c.design.routeStyle || 'glow',
+          routeColor: c.design.routeColor || c.design.accent || '#22d3ee',
+          routeScale: c.design.routeScale ?? 1,
+          routeOffsetX: c.design.routeOffsetX ?? 0,
+          routeOffsetY: c.design.routeOffsetY ?? 0,
+          metricToggles: c.design.metricToggles || {},
+        }) === currentCardSignature
+    );
+  }, [savedCards, currentCardSignature, customPhotoUrl, state.settings.personalSignature]);
+
   const handleSaveDesign = () => {
-    if (!onSaveCard || !canvasRef.current) return;
+    if (!onSaveCard || !canvasRef.current || isCardAlreadySaved) return;
     const nowIso = new Date().toISOString();
     const card: SavedActivityCard = {
       id: editingCardId || makeId('crd'),
@@ -550,11 +708,17 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => {
+            if (studioTab === 'history') {
+              setStudioTab('design');
+            } else {
+              onBack();
+            }
+          }}
           className="min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
+          <span>{studioTab === 'history' ? 'Studio' : backLabel}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -678,10 +842,18 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
               <button
                 type="button"
                 onClick={handleSaveDesign}
-                disabled={!onSaveCard}
+                disabled={!onSaveCard || isCardAlreadySaved}
                 className="min-h-[42px] rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[11px] font-medium text-[var(--fg)] flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer"
               >
-                <Bookmark className="w-3.5 h-3.5" /> Save
+                {isCardAlreadySaved ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[var(--emerald)]" /> Saved
+                  </>
+                ) : (
+                  <>
+                    <Bookmark className="w-3.5 h-3.5" /> Save
+                  </>
+                )}
               </button>
               <button
                 type="button"
@@ -706,6 +878,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                     type="button"
                     onClick={() => {
                       setLoadedSeed(null);
+                      setEditingCardId(null);
                       setTemplate(tpl.id);
                     }}
                     className={`min-h-[34px] px-3 rounded-lg text-xs cursor-pointer ${
@@ -723,7 +896,10 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
               {(template === 'running' || template === 'sprinting') && state.runs.length > 0 && !loadedSeed && (
                 <select
                   value={selectedRunId}
-                  onChange={(e) => setSelectedRunId(e.target.value)}
+                  onChange={(e) => {
+                    setEditingCardId(null);
+                    setSelectedRunId(e.target.value);
+                  }}
                   className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
                 >
                   <option value="">Latest matching saved run</option>
@@ -739,7 +915,10 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
               {template === 'progress' && progressLogs.length > 0 && !loadedSeed && (
                 <select
                   value={selectedProgressId}
-                  onChange={(e) => setSelectedProgressId(e.target.value)}
+                  onChange={(e) => {
+                    setEditingCardId(null);
+                    setSelectedProgressId(e.target.value);
+                  }}
                   className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
                 >
                   {progressLogs.map((p) => (

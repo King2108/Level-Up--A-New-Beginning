@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { ExternalLink, ShieldCheck, X } from 'lucide-react';
+import { useBackInterceptor } from '../lib/backNavigation';
 
 interface PermissionDialogProps {
   open: boolean;
@@ -31,6 +32,11 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
   onCancel,
   onOpenSettings,
 }) => {
+  useBackInterceptor(open, 60, () => {
+    onCancel();
+    return true;
+  });
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;

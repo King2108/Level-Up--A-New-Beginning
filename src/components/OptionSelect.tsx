@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, X } from 'lucide-react';
+import { useBackInterceptor } from '../lib/backNavigation';
 
 export interface OptionSelectItem<T extends string = string> {
   value: T;
@@ -9,7 +10,7 @@ export interface OptionSelectItem<T extends string = string> {
 }
 
 interface OptionSelectProps<T extends string = string> {
-  label: string;
+  label?: string;
   value: T;
   options: OptionSelectItem<T>[];
   onChange: (value: T) => void;
@@ -34,6 +35,11 @@ export function OptionSelect<T extends string = string>({
   const [open, setOpen] = useState(false);
   const selected = options.find((opt) => opt.value === value) || options[0];
 
+  useBackInterceptor(open, 60, () => {
+    setOpen(false);
+    return true;
+  });
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
@@ -49,8 +55,8 @@ export function OptionSelect<T extends string = string>({
   }, [open]);
 
   return (
-    <div className={`space-y-1 ${className}`}>
-      <span className="text-[var(--muted)] block">{label}</span>
+    <div className={`${label ? 'space-y-1 ' : ''}${className}`}>
+      {label && <span className="text-[var(--muted)] block">{label}</span>}
       <button
         type="button"
         onClick={() => setOpen(true)}

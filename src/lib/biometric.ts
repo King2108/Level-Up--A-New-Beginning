@@ -38,6 +38,18 @@ function b64UrlToBytes(b64url: string): Uint8Array {
   return b64ToBytes(b64url.replace(/-/g, '+').replace(/_/g, '/') + pad);
 }
 
+function toArrayBuffer(arr: Uint8Array): ArrayBuffer {
+  return arr.buffer.slice(arr.byteOffset, arr.byteOffset + arr.byteLength) as ArrayBuffer;
+}
+
+export function isEmbeddedFrame(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 function openBioDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
@@ -110,17 +122,22 @@ export function hasBiometricEnabled(): boolean {
 export async function checkBiometricSupport(): Promise<{
   supported: boolean;
   reason?: string;
+  isIframe?: boolean;
 }> {
+  const inIframe = isEmbeddedFrame();
+
   if (typeof window === 'undefined' || !window.PublicKeyCredential) {
     return {
       supported: false,
-      reason: 'This browser does not support WebAuthn fingerprint/biometric unlock.',
+      reason: 'This browser or device does not support WebAuthn biometric sensors.',
+      isIframe: inIframe,
     };
   }
   if (!window.isSecureContext) {
     return {
       supported: false,
       reason: 'Biometric unlock requires a secure HTTPS connection.',
+      isIframe: inIframe,
     };
   }
   try {
@@ -128,14 +145,16 @@ export async function checkBiometricSupport(): Promise<{
     if (!available) {
       return {
         supported: false,
-        reason: 'No device fingerprint or screen-lock authenticator was detected.',
+        reason: 'No device fingerprint or screen-lock sensor was detected on this device.',
+        isIframe: inIframe,
       };
     }
-    return { supported: true };
+    return { supported: true, isIframe: inIframe };
   } catch {
     return {
       supported: false,
-      reason: 'Could not verify biometric availability in this browser context.',
+      reason: 'Could not query biometric availability on this browser.',
+      isIframe: inIframe,
     };
   }
 }
@@ -155,18 +174,19 @@ export async function enableBiometricUnlock(currentPin: string): Promise<{
 
     const credential = (await navigator.credentials.create({
       publicKey: {
-        challenge: challenge as BufferSource,
+        challenge: toArrayBuffer(challenge),
         rp: {
           name: 'LEVEL UP Secret Chamber',
         },
         user: {
-          id: userId as BufferSource,
+          id: toArrayBuffer(userId),
           name: 'secret-chamber-local',
           displayName: 'LEVEL UP Vault Owner',
         },
         pubKeyCredParams: [
-          { type: 'public-key', alg: -7 }, // ES256
+          { type: 'public-key', alg: -7 }, // ES256 (Android/iOS standard)
           { type: 'public-key', alg: -257 }, // RS256
+          { type: 'public-key', alg: -8 }, // EdDSA
         ],
         authenticatorSelection: {
           authenticatorAttachment: 'platform',
@@ -205,11 +225,20 @@ export async function enableBiometricUnlock(currentPin: string): Promise<{
   } catch (err) {
     const name = err instanceof DOMException ? err.name : '';
     if (name === 'SecurityError' || name === 'NotAllowedError') {
+      if (isEmbeddedFrame()) {
+        return {
+          ok: false,
+          error:
+            'Fingerprint sensor access is restricted inside this preview frame. Open LEVEL UP directly in Chrome or as an installed app on your phone to register your fingerprint.',
+        };
+      }
       return {
         ok: false,
-        error:
-          'Fingerprint prompt was blocked or canceled. If you are inside an embedded preview frame, open the app directly in Chrome on your phone (or installed PWA) to register your fingerprint.',
+        error: 'Fingerprint prompt was canceled or timed out.',
       };
+    }
+    if (name === 'AbortError') {
+      return { ok: false, error: 'Fingerprint prompt was dismissed.' };
     }
     return {
       ok: false,
@@ -253,12 +282,14 @@ export async function unlockWithBiometric(): Promise<{
 
   try {
     const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const credentialBuffer = toArrayBuffer(b64UrlToBytes(meta.credentialId));
+
     const assertion = await navigator.credentials.get({
       publicKey: {
-        challenge: challenge as BufferSource,
+        challenge: toArrayBuffer(challenge),
         allowCredentials: [
           {
-            id: b64UrlToBytes(meta.credentialId) as BufferSource,
+            id: credentialBuffer,
             type: 'public-key',
           },
         ],
@@ -280,18 +311,30 @@ export async function unlockWithBiometric(): Promise<{
     }
 
     const plainBuf = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: b64ToBytes(meta.iv) as BufferSource },
+      { name: 'AES-GCM', iv: toArrayBuffer(b64ToBytes(meta.iv)) },
       wrapKey,
-      b64ToBytes(meta.ciphertext) as BufferSource
+      toArrayBuffer(b64ToBytes(meta.ciphertext))
     );
     return { ok: true, pin: new TextDecoder().decode(plainBuf) };
   } catch (err) {
     const name = err instanceof DOMException ? err.name : '';
     if (name === 'SecurityError' || name === 'NotAllowedError') {
+      if (isEmbeddedFrame()) {
+        return {
+          ok: false,
+          error:
+            'Fingerprint sensor access is restricted inside this preview frame. Enter your PIN below or open LEVEL UP directly in Chrome.',
+        };
+      }
       return {
         ok: false,
-        error:
-          'Fingerprint unlock was canceled or blocked in this preview frame. Enter your PIN or open the installed PWA directly in Chrome.',
+        error: 'Fingerprint scan was canceled. Touch the sensor to try again or enter your PIN.',
+      };
+    }
+    if (name === 'AbortError') {
+      return {
+        ok: false,
+        error: 'Fingerprint prompt was dismissed. Tap button to try again.',
       };
     }
     return {

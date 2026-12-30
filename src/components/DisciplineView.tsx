@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  ArrowLeft,
   Lock,
   PauseCircle,
   PlayCircle,
@@ -25,6 +26,11 @@ import {
   getEffectiveDiscipline,
   isDisciplinePaused,
 } from '../lib/discipline';
+import {
+  popTabHistory,
+  pushTabHistory,
+  useBackInterceptor,
+} from '../lib/backNavigation';
 import { DoomscrollingPanel } from './discipline/DoomscrollingPanel';
 import { MorningRoutinePanel } from './discipline/MorningRoutinePanel';
 import { PrivateUrgeControl } from './discipline/PrivateUrgeControl';
@@ -43,7 +49,30 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
   onOpenWorkspace,
 }) => {
   const [tab, setTab] = useState<DisciplineTab>('overview');
+  const [tabHistory, setTabHistory] = useState<DisciplineTab[]>(['overview']);
   const [exceptionInput, setExceptionInput] = useState('');
+
+  const navigateTab = (next: DisciplineTab) => {
+    setTab(next);
+    setTabHistory((prev) => pushTabHistory(prev, next));
+  };
+
+  const handleDisciplineBack = (): boolean => {
+    const popped = popTabHistory(tabHistory);
+    if (popped) {
+      setTabHistory(popped.nextStack);
+      setTab(popped.target);
+      return true;
+    }
+    if (tab !== 'overview') {
+      setTab('overview');
+      setTabHistory(['overview']);
+      return true;
+    }
+    return false;
+  };
+
+  useBackInterceptor(tab !== 'overview' || tabHistory.length > 1, 10, handleDisciplineBack);
 
   const discipline = useMemo(() => getEffectiveDiscipline(state.discipline), [state.discipline]);
   const rec = useMemo(() => computeAdaptiveRecommendation(discipline), [discipline]);
@@ -66,6 +95,16 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
+            {tab !== 'overview' && (
+              <button
+                type="button"
+                onClick={() => handleDisciplineBack()}
+                aria-label="Back in Discipline"
+                className="min-w-[34px] min-h-[34px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
             <ShieldCheck className="w-5 h-5 text-[var(--accent)]" />
             <h1 className="font-display text-2xl font-bold text-[var(--fg)]">Discipline</h1>
           </div>
@@ -109,7 +148,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
             <button
               key={id}
               type="button"
-              onClick={() => setTab(id)}
+              onClick={() => navigateTab(id)}
               className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition-colors ${
                 active
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]'
@@ -226,7 +265,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
                     morningRoutine: { ...discipline.morningRoutine, activeVariant: guidance.suggestedVariant },
                     updatedAt: new Date().toISOString(),
                   });
-                  setTab('routine');
+                  navigateTab('routine');
                 }}
                 className="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
               >

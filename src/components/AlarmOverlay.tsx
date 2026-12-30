@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { BellRing, Clock } from 'lucide-react';
 import type { AlarmEntry } from '../types/levelup';
 
@@ -9,12 +10,12 @@ interface AlarmOverlayProps {
 }
 
 export const AlarmOverlay: React.FC<AlarmOverlayProps> = ({ alarm, onSnooze, onDismiss }) => {
-  return (
+  return createPortal(
     <div
       role="alertdialog"
       aria-modal="true"
       aria-label={`Alarm: ${alarm.label}`}
-      className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] bg-black/80 backdrop-blur-md"
     >
       <div className="w-full max-w-sm rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] p-7 text-center space-y-5 shadow-2xl">
         <div className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent-2)]">
@@ -45,6 +46,7 @@ export const AlarmOverlay: React.FC<AlarmOverlayProps> = ({ alarm, onSnooze, onD
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

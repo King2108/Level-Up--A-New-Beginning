@@ -58,13 +58,35 @@ export function attachStructuredProgressForCompletedTask(
   const existingProgress = state.progressLogs || [];
   const existingStudy = state.studyRecords;
 
-  // Avoid duplicate records if a real progress log is already linked to this task
+  // Avoid duplicate records if a real progress log or workspace session is already linked to this task
   const hasLinkedProgress = existingProgress.some((p) => p.linkedTaskId === task.id);
   const autoPrgId = autoProgressIdForTask(task.id);
   const hasLinkedRun = state.runs.some((r) => r.taskId === task.id);
+  const hasLinkedGym = state.gymSessions.some((g) => g.taskId === task.id);
+  const hasLinkedCalisthenics = state.calisthenicsLogs.some((c) => c.taskId === task.id);
+  const hasLinkedStudy = existingStudy.some((s) => s.taskId === task.id);
+  const hasLinkedGate =
+    state.gateMocks.some((m) => m.taskId === task.id) ||
+    state.gateTopics.some((t) => t.taskId === task.id);
+  const hasLinkedBook = state.books.some((b) => b.taskId === task.id);
+  const hasLinkedMed = state.meditations.some((m) => m.taskId === task.id);
+  const hasLinkedSocial = state.relationships.some((r) => r.taskId === task.id);
+  const hasLinkedJournal = state.journals.some((j) => j.taskId === task.id);
+
+  const hasDetailedWorkspaceRecord =
+    hasLinkedProgress ||
+    hasLinkedRun ||
+    hasLinkedGym ||
+    hasLinkedCalisthenics ||
+    hasLinkedStudy ||
+    hasLinkedGate ||
+    hasLinkedBook ||
+    hasLinkedMed ||
+    hasLinkedSocial ||
+    hasLinkedJournal;
 
   let nextProgressLogs = existingProgress;
-  if (!hasLinkedProgress && !hasLinkedRun) {
+  if (!hasDetailedWorkspaceRecord) {
     const meta = CATEGORY_META[task.category] || CATEGORY_META.general;
     const distanceUnit = state.settings.distanceUnit || 'km';
     const entry: ProgressLogEntry = {
@@ -92,10 +114,11 @@ export function attachStructuredProgressForCompletedTask(
   let nextStudyRecords = existingStudy;
   const isAcademic = task.category === 'btech_study' || task.category === 'gate_prep';
   const autoStdId = autoStudyIdForTask(task.id);
-  const hasAutoStudy = existingStudy.some((s) => s.id === autoStdId);
-  if (isAcademic && !hasAutoStudy && task.targetMinutes && task.targetMinutes > 0) {
+  const hasAutoStudy = existingStudy.some((s) => s.id === autoStdId || s.taskId === task.id);
+  if (isAcademic && !hasAutoStudy && !hasLinkedGate && task.targetMinutes && task.targetMinutes > 0) {
     const rec: StudyRecord = {
       id: autoStdId,
+      taskId: task.id,
       subject: task.category === 'gate_prep' ? 'GATE Preparation' : task.title,
       topic: task.title,
       kind: task.category === 'gate_prep' ? 'exam' : 'revision',

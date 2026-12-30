@@ -125,10 +125,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
             <p className="text-[10px] sm:text-[11px] text-[var(--muted)] leading-snug line-clamp-1">
               {metrics.todayCompleted
-                ? 'Today complete — active'
-                : metrics.pendingToday
-                  ? 'Open until midnight'
-                  : 'One step starts today'}
+                ? '100% complete — streak active'
+                : metrics.totalToday === 0
+                  ? 'Plan tasks to begin streak'
+                  : metrics.pendingToday
+                    ? `${metrics.completedToday}/${metrics.totalToday} tasks (open until midnight)`
+                    : `${metrics.completedToday}/${metrics.totalToday} tasks — complete all for streak`}
             </p>
           </div>
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--gold)] shrink-0">

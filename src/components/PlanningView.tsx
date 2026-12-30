@@ -8,6 +8,7 @@ import {
   type TaskItem,
 } from '../types/levelup';
 import { getISOWeekKey, getMonthKey, makeId, todayISO } from '../lib/storage';
+import { OptionSelect } from './OptionSelect';
 
 interface PlanningViewProps {
   state: LevelUpState;
@@ -185,15 +186,16 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 placeholder="Scheduled activity..."
                 className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
               />
-              <select
+              <OptionSelect<TaskCategory>
                 value={dCat}
-                onChange={(e) => setDCat(e.target.value as TaskCategory)}
-                className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-              >
-                {(Object.keys(CATEGORY_META) as TaskCategory[]).map((c) => (
-                  <option key={c} value={c}>{CATEGORY_META[c].label}</option>
-                ))}
-              </select>
+                title="Activity Category"
+                onChange={setDCat}
+                options={(Object.keys(CATEGORY_META) as TaskCategory[]).map((c) => ({
+                  value: c,
+                  label: CATEGORY_META[c].label,
+                }))}
+                triggerClassName="min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
+              />
               <input
                 type="time"
                 value={dTime}
@@ -213,16 +215,18 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                     className="w-16 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
                   />
                 </label>
-                <select
-                  value={dRecur}
-                  onChange={(e) => setDRecur(e.target.value as TaskItem['recurrence'])}
-                  className="min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-                >
-                  <option value="none">One-time</option>
-                  <option value="daily">Daily</option>
-                  <option value="weekdays">Weekdays</option>
-                  <option value="weekly">Weekly</option>
-                </select>
+                <OptionSelect<NonNullable<TaskItem['recurrence']>>
+                  value={dRecur || 'none'}
+                  title="Recurrence"
+                  onChange={setDRecur}
+                  options={[
+                    { value: 'none', label: 'One-time' },
+                    { value: 'daily', label: 'Daily' },
+                    { value: 'weekdays', label: 'Weekdays' },
+                    { value: 'weekly', label: 'Weekly' },
+                  ]}
+                  triggerClassName="min-h-[34px] px-2.5 bg-[var(--surface-2)]/60 text-xs"
+                />
                 <label className="flex items-center gap-1.5 text-[var(--muted)] cursor-pointer">
                   <input
                     type="checkbox"
@@ -259,26 +263,37 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 No daily tasks scheduled for {selectedDate}.
               </p>
             ) : (
-              dailyTasks.map((t) => (
-                <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium text-[var(--fg)]">{t.title}</div>
-                    <div className="text-xs text-[var(--muted)] font-mono-num">
-                      {t.scheduledTime || 'Flexible time'} · {t.targetMinutes || 30}m · {CATEGORY_META[t.category].label}
-                      {t.alarmEnabled ? ' · Alarm on' : ''}
+              dailyTasks.map((t) => {
+                const isDone = t.status === 'completed';
+                return (
+                  <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className={`text-sm font-medium ${isDone ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}`}>
+                        {t.title}
+                      </div>
+                      <div className="text-xs text-[var(--muted)] font-mono-num">
+                        {t.scheduledTime || 'Flexible time'} · {t.targetMinutes || 30}m · {CATEGORY_META[t.category].label}
+                        {t.alarmEnabled ? ' · Alarm on' : ''}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isDone ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--emerald)]">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Completed
+                        </span>
+                      ) : (
+                        <input
+                          type="time"
+                          value={t.scheduledTime || ''}
+                          onChange={(e) => onRescheduleTask(t.id, t.scheduledDate, e.target.value)}
+                          aria-label="Reschedule time"
+                          className="min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+                        />
+                      )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="time"
-                      value={t.scheduledTime || ''}
-                      onChange={(e) => onRescheduleTask(t.id, t.scheduledDate, e.target.value)}
-                      aria-label="Reschedule time"
-                      className="min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
-                    />
-                  </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>
@@ -323,15 +338,16 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <select
+                <OptionSelect<TaskCategory>
                   value={gCat}
-                  onChange={(e) => setGCat(e.target.value as TaskCategory)}
-                  className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  {(Object.keys(CATEGORY_META) as TaskCategory[]).map((c) => (
-                    <option key={c} value={c}>{CATEGORY_META[c].label}</option>
-                  ))}
-                </select>
+                  title="Goal Category"
+                  onChange={setGCat}
+                  options={(Object.keys(CATEGORY_META) as TaskCategory[]).map((c) => ({
+                    value: c,
+                    label: CATEGORY_META[c].label,
+                  }))}
+                  triggerClassName="min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
+                />
                 <button
                   type="button"
                   onClick={() => handleAddGoal(level)}
@@ -374,37 +390,45 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                       <div className="w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden">
                         <div className="h-full bg-[var(--accent-2)] transition-all" style={{ width: `${pct}%` }} />
                       </div>
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextVal = Math.min(g.targetValue, g.currentValue + 1);
-                            onSaveGoal({
-                              ...g,
-                              currentValue: nextVal,
-                              completed: nextVal >= g.targetValue,
-                              updatedAt: new Date().toISOString(),
-                            });
-                          }}
-                          className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer"
-                        >
-                          +1 {g.unit}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextVal = Math.max(0, g.currentValue - 1);
-                            onSaveGoal({
-                              ...g,
-                              currentValue: nextVal,
-                              completed: nextVal >= g.targetValue,
-                              updatedAt: new Date().toISOString(),
-                            });
-                          }}
-                          className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer"
-                        >
-                          -1
-                        </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {g.completed || g.currentValue >= g.targetValue ? (
+                          <span className="min-h-[36px] inline-flex items-center gap-1.5 text-xs font-medium text-[var(--emerald)]">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Goal Reached
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextVal = Math.min(g.targetValue, g.currentValue + 1);
+                              onSaveGoal({
+                                ...g,
+                                currentValue: nextVal,
+                                completed: nextVal >= g.targetValue,
+                                updatedAt: new Date().toISOString(),
+                              });
+                            }}
+                            className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+                          >
+                            +1 {g.unit}
+                          </button>
+                        )}
+                        {g.currentValue > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextVal = Math.max(0, g.currentValue - 1);
+                              onSaveGoal({
+                                ...g,
+                                currentValue: nextVal,
+                                completed: nextVal >= g.targetValue,
+                                updatedAt: new Date().toISOString(),
+                              });
+                            }}
+                            className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer"
+                          >
+                            -1
+                          </button>
+                        )}
                       </div>
                     </div>
                   );

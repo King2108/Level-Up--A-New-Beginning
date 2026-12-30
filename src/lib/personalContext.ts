@@ -1,6 +1,7 @@
 import type { LevelUpState } from '../types/levelup';
 import { addDaysToKey, computeStreakAnalytics, toLocalDateKey } from './streak';
 import { todayISO } from './storage';
+import { getWeekdayKeyForDate, isPlanDayCompletedOnDate, WEEKDAY_META } from './workoutPlans';
 
 /**
  * Builds a concise, honest, strictly permission-gated personal-development context snapshot
@@ -126,6 +127,23 @@ export function buildPersonalDevelopmentContext(
       fitParts.push(`Gym: ${gym7.length} session(s) in last 7d (${state.gymSessions.length} total).`);
       if (cali7.length > 0) {
         fitParts.push(`Calisthenics: ${cali7.length} session(s) in last 7d.`);
+      }
+    }
+    if (state.weeklyWorkoutPlan) {
+      const plan = state.weeklyWorkoutPlan;
+      const todayKey = getWeekdayKeyForDate(today);
+      const todayPlan = plan.days[todayKey];
+      if (todayPlan) {
+        const doneInfo = isPlanDayCompletedOnDate(today, state.gymSessions, state.tasks, todayPlan);
+        const exSummary =
+          !compact && !todayPlan.isRestDay && todayPlan.exercises.length > 0
+            ? ` (${todayPlan.exercises.slice(0, 5).map((e) => e.name).join(', ')})`
+            : '';
+        fitParts.push(
+          `Weekly workout plan "${plan.name}" — Today (${WEEKDAY_META[todayKey].label}): ${
+            todayPlan.isRestDay ? 'Rest & Recovery' : `${todayPlan.label}${exSummary}`
+          } [${doneInfo.completed ? 'Completed today' : 'Scheduled / Pending'}].`
+        );
       }
     }
     sections.push(`Physical: ${fitParts.join(' ')}`);

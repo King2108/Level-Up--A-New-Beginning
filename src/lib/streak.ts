@@ -121,6 +121,8 @@ export function addDaysToKey(dateKey: string, delta: number): string {
 export function collectQualifyingActivityDays(state: LevelUpState): {
   dayCounts: Map<string, number>;
   daySources: Map<string, Set<StreakSourceKind>>;
+  qualifiedStreakDays: Set<string>;
+  dayTaskSummary: Map<string, { total: number; completed: number }>;
 } {
   const dayCounts = new Map<string, number>();
   const daySources = new Map<string, Set<StreakSourceKind>>();
@@ -142,6 +144,27 @@ export function collectQualifyingActivityDays(state: LevelUpState): {
     }
     srcSet.add(source);
   };
+
+  // Track daily task completion for strict 100% daily task streak qualification
+  const dayTaskSummary = new Map<string, { total: number; completed: number }>();
+  for (const t of state.tasks || []) {
+    const key = toLocalDateKey(t.scheduledDate);
+    if (!key) continue;
+    const entry = dayTaskSummary.get(key) || { total: 0, completed: 0 };
+    entry.total++;
+    if (t.status === 'completed') entry.completed++;
+    dayTaskSummary.set(key, entry);
+  }
+
+  // A calendar day strictly qualifies for streak continuation when:
+  // 1. At least 1 task was scheduled for that calendar day
+  // 2. 100% of that day's scheduled tasks are completed (completed === total)
+  const qualifiedStreakDays = new Set<string>();
+  for (const [key, stat] of dayTaskSummary.entries()) {
+    if (stat.total > 0 && stat.completed === stat.total) {
+      qualifiedStreakDays.add(key);
+    }
+  }
 
   // 1. Completed tasks only (never pending/in_progress/missed)
   for (const t of state.tasks || []) {
@@ -243,21 +266,21 @@ export function collectQualifyingActivityDays(state: LevelUpState): {
     }
   }
 
-  return { dayCounts, daySources };
+  return { dayCounts, daySources, qualifiedStreakDays, dayTaskSummary };
 }
 
 /**
  * Computes the complete, authoritative streak analytics purely from real saved records
  * in the user's device local timezone.
- * Multiple activities on one calendar day count as ONE successful streak day.
+ * Streak continuation strictly requires 100% completion of the day's scheduled tasks.
  */
 export function computeStreakAnalytics(state: LevelUpState, now = new Date()): StreakAnalytics {
   const today = toLocalDateKey(now) || formatLocalYMD(new Date());
   const todayDayNum = dateKeyToDayNumber(today);
-  const { dayCounts } = collectQualifyingActivityDays(state);
+  const { dayCounts, qualifiedStreakDays } = collectQualifyingActivityDays(state);
 
   // Guard against future-dated entries inflating current streaks
-  const qualifiedDays = Array.from(dayCounts.keys())
+  const qualifiedDays = Array.from(qualifiedStreakDays)
     .filter((d) => dateKeyToDayNumber(d) <= todayDayNum)
     .sort();
   const qualifiedSet = new Set(qualifiedDays);

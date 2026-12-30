@@ -1,16 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   ArrowLeft,
   Compass,
+  Footprints,
+  History,
   MapPin,
   Pause,
+  Pencil,
   Play,
   Share2,
+  Sparkles,
   Square,
+  Trash2,
+  Trophy,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
-import type { GpsPoint, RunRecord, RunSplit, RunType } from '../../types/levelup';
+import type { GpsPoint, RunRecord, RunSplit, RunType, TaskItem } from '../../types/levelup';
 import { makeId } from '../../lib/storage';
 import { speakCue } from '../../lib/sound';
 import {
@@ -20,15 +28,44 @@ import {
   requestLocationPermission,
   type PermissionSnapshot,
 } from '../../lib/permissions';
+import {
+  getNativeRunSnapshot,
+  isNativeLocationTrackingAvailable,
+  pauseNativeRunTracking,
+  resumeNativeRunTracking,
+  startNativeRunTracking,
+  stopNativeRunTracking,
+  subscribeNativeRunTicks,
+  type NativeLocationSnapshot,
+} from '../../lib/nativeLocation';
+import {
+  clearWorkspaceDraft,
+  loadWorkspaceDraft,
+  saveWorkspaceDraft,
+  type RunningDraft,
+} from '../../lib/workspaceDrafts';
+import {
+  popTabHistory,
+  pushTabHistory,
+  useBackInterceptor,
+} from '../../lib/backNavigation';
+import { getOfflineRunRecommendation } from '../../lib/recommendations';
 import { PermissionDialog } from '../PermissionDialog';
+import { WorkspaceShell } from './WorkspaceShell';
 
 interface RunningWorkspaceProps {
   runs: RunRecord[];
   distanceUnit: 'km' | 'mi';
   defaultRunType?: RunType;
-  linkedTaskId?: string;
+  linkedTask?: TaskItem;
   onSaveRun: (run: RunRecord, markTaskId?: string) => void;
+  onUpdateRun?: (run: RunRecord) => void;
+  onDeleteRun?: (id: string) => void;
+  onStartLinkedTask?: (taskId: string) => void;
+  onCompleteLinkedTask?: (taskId: string) => void;
+  onAbandonLinkedTask?: (taskId: string) => void;
   onOpenCardStudio: (run: RunRecord) => void;
+  returnRouteLabel?: string;
   onBack: () => void;
 }
 
@@ -67,52 +104,118 @@ function formatPace(secPerUnit: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
+function computeSplitsFromPoints(
+  pts: GpsPoint[],
+  unitMeters: number
+): RunSplit[] {
+  if (pts.length < 2) return [];
+  const splits: RunSplit[] = [];
+  let accumDist = 0;
+  let splitStartTime = pts[0].ts;
+  let nextSplitThreshold = unitMeters;
+  let idx = 1;
+
+  for (let i = 1; i < pts.length; i++) {
+    const d = haversineM(pts[i - 1], pts[i]);
+    accumDist += d;
+    while (accumDist >= nextSplitThreshold) {
+      const dur = Math.max(1, Math.round((pts[i].ts - splitStartTime) / 1000));
+      splits.push({
+        index: idx,
+        distanceM: unitMeters,
+        durationSec: dur,
+        paceSecPerUnit: dur,
+      });
+      idx += 1;
+      nextSplitThreshold += unitMeters;
+      splitStartTime = pts[i].ts;
+    }
+  }
+  return splits;
+}
+
 export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
   runs,
   distanceUnit,
   defaultRunType = 'easy',
-  linkedTaskId,
+  linkedTask,
   onSaveRun,
+  onUpdateRun,
+  onDeleteRun,
+  onStartLinkedTask,
+  onCompleteLinkedTask,
+  onAbandonLinkedTask,
   onOpenCardStudio,
+  returnRouteLabel = 'Tasks',
   onBack,
 }) => {
+  type RunTab = 'dashboard' | 'live' | 'summary' | 'history';
   const unitMeters = distanceUnit === 'mi' ? 1609.344 : 1000;
-  const [runType, setRunType] = useState<RunType>(defaultRunType);
-  const [title, setTitle] = useState('');
-  const [targetDist, setTargetDist] = useState('');
-  const [autoPause, setAutoPause] = useState(true);
-  const [audioEnabled, setAudioEnabled] = useState(true);
+  const nativeTracking = isNativeLocationTrackingAvailable();
+  const initialDraft = useMemo(() => loadWorkspaceDraft<RunningDraft>('running'), []);
 
-  const [trackingState, setTrackingState] = useState<'idle' | 'running' | 'paused'>('idle');
-  const [points, setPoints] = useState<GpsPoint[]>([]);
-  const [distanceM, setDistanceM] = useState(0);
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const [movingSec, setMovingSec] = useState(0);
-  const [elevationGainM, setElevationGainM] = useState(0);
+  const [tab, setTab] = useState<RunTab>(() => (initialDraft ? 'live' : 'dashboard'));
+  const [tabHistory, setTabHistory] = useState<RunTab[]>(() =>
+    initialDraft ? ['dashboard', 'live'] : ['dashboard']
+  );
+  const [runType, setRunType] = useState<RunType>(
+    () => initialDraft?.runType || linkedTask?.runType || defaultRunType
+  );
+  const [title, setTitle] = useState(() => initialDraft?.title || linkedTask?.title || '');
+  const [targetDist, setTargetDist] = useState(() =>
+    initialDraft?.targetDist ||
+    (linkedTask?.targetDistanceKm
+      ? String(
+          Math.round(
+            (linkedTask.targetDistanceKm * 1000 / unitMeters) * 10
+          ) / 10
+        )
+      : '')
+  );
+  const [autoPause, setAutoPause] = useState(() => initialDraft?.autoPause ?? true);
+  const [audioEnabled, setAudioEnabled] = useState(() => initialDraft?.audioEnabled ?? true);
+
+  const [trackingState, setTrackingState] = useState<'idle' | 'running' | 'paused'>(
+    () => (initialDraft ? 'paused' : 'idle')
+  );
+  const [points, setPoints] = useState<GpsPoint[]>(() => initialDraft?.points || []);
+  const [distanceM, setDistanceM] = useState(() => initialDraft?.distanceM || 0);
+  const [elapsedSec, setElapsedSec] = useState(() => initialDraft?.elapsedSec || 0);
+  const [movingSec, setMovingSec] = useState(() => initialDraft?.movingSec || 0);
+  const [elevationGainM, setElevationGainM] = useState(() => initialDraft?.elevationGainM || 0);
   const [lastAccuracy, setLastAccuracy] = useState<number | null>(null);
-  const [splits, setSplits] = useState<RunSplit[]>([]);
+  const [splits, setSplits] = useState<RunSplit[]>(() => initialDraft?.splits || []);
   const [gpsError, setGpsError] = useState('');
   const [selectedRun, setSelectedRun] = useState<RunRecord | null>(null);
   const [locDialogOpen, setLocDialogOpen] = useState(false);
   const [locSnap, setLocSnap] = useState<PermissionSnapshot | null>(null);
+  const [tipDismissed, setTipDismissed] = useState(false);
+
+  // Post-run / detail editing
+  const [editingNotes, setEditingNotes] = useState(false);
+  const [notesDraft, setNotesDraft] = useState('');
+  const [rpeDraft, setRpeDraft] = useState<number | undefined>(undefined);
 
   const watchIdRef = useRef<number | null>(null);
+  const nativeUnsubRef = useRef<(() => void) | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
   const lastSplitDistRef = useRef(0);
   const lastSplitTimeRef = useRef(0);
   const lastMoveTsRef = useRef<number>(Date.now());
   const pointsRef = useRef<GpsPoint[]>([]);
   const movingSecRef = useRef(0);
-  const elapsedSecRef = useRef(0);
 
   pointsRef.current = points;
   movingSecRef.current = movingSec;
-  elapsedSecRef.current = elapsedSec;
 
   const stopGpsWatch = () => {
     if (watchIdRef.current !== null && 'geolocation' in navigator) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
+    }
+    if (nativeUnsubRef.current) {
+      nativeUnsubRef.current();
+      nativeUnsubRef.current = null;
     }
     if (wakeLockRef.current) {
       wakeLockRef.current.release().catch(() => {});
@@ -124,9 +227,83 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     return () => stopGpsWatch();
   }, []);
 
-  // Active clock tick
+  // Reconnect automatically if native Android foreground location service is already running
   useEffect(() => {
-    if (trackingState !== 'running') return;
+    if (!nativeTracking) return;
+    let cancelled = false;
+    void getNativeRunSnapshot().then(async (snap) => {
+      if (cancelled || !snap || !snap.active) return;
+      applyNativeSnapshot(snap);
+      setTrackingState(snap.paused ? 'paused' : 'running');
+      navigateTab('live');
+      if (!snap.paused && !nativeUnsubRef.current) {
+        const unsub = await subscribeNativeRunTicks((nextSnap) => applyNativeSnapshot(nextSnap));
+        if (unsub && !cancelled) nativeUnsubRef.current = unsub;
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [nativeTracking]);
+
+  const applyNativeSnapshot = (snap: NativeLocationSnapshot) => {
+    setPoints(snap.points || []);
+    setDistanceM(snap.distanceM || 0);
+    setElapsedSec(snap.elapsedSec || 0);
+    setMovingSec(snap.movingSec || 0);
+    setElevationGainM(snap.elevationGainM || 0);
+    if (typeof snap.lastAccuracyM === 'number') setLastAccuracy(snap.lastAccuracyM);
+
+    const computedSplits = computeSplitsFromPoints(snap.points || [], unitMeters);
+    if (computedSplits.length > splits.length && audioEnabled) {
+      const latest = computedSplits[computedSplits.length - 1];
+      speakCue(
+        `${latest.index} ${distanceUnit === 'mi' ? 'mile' : 'kilometer'} completed. Pace ${formatPace(latest.paceSecPerUnit)}.`
+      );
+    }
+    setSplits(computedSplits);
+  };
+
+  // Persist running draft while active or paused so background kills never lose recorded distance
+  useEffect(() => {
+    if (trackingState === 'idle') return;
+    const draft: RunningDraft = {
+      runType,
+      title,
+      targetDist,
+      autoPause,
+      audioEnabled,
+      trackingState: trackingState === 'running' ? 'running' : 'paused',
+      points,
+      distanceM,
+      elapsedSec,
+      movingSec,
+      elevationGainM,
+      splits,
+      lastTickAt: Date.now(),
+      linkedTaskId: linkedTask?.id,
+      updatedAt: new Date().toISOString(),
+    };
+    saveWorkspaceDraft('running', draft);
+  }, [
+    trackingState,
+    runType,
+    title,
+    targetDist,
+    autoPause,
+    audioEnabled,
+    points,
+    distanceM,
+    elapsedSec,
+    movingSec,
+    elevationGainM,
+    splits,
+    linkedTask?.id,
+  ]);
+
+  // Web/PWA clock tick (Native service handles its own clock cleanly in background)
+  useEffect(() => {
+    if (trackingState !== 'running' || nativeTracking) return;
     const id = window.setInterval(() => {
       setElapsedSec((prev) => prev + 1);
       if (!autoPause || Date.now() - lastMoveTsRef.current < 8000) {
@@ -134,25 +311,13 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
       }
     }, 1000);
     return () => window.clearInterval(id);
-  }, [trackingState, autoPause]);
+  }, [trackingState, autoPause, nativeTracking]);
 
   const startGpsWatchNow = async () => {
     setGpsError('');
-    if (!('geolocation' in navigator)) {
-      setGpsError('GPS geolocation is not available on this device.');
-      return;
-    }
 
-    // Request Screen Wake Lock so phone keeps GPS alive while screen is open
-    try {
-      if ('wakeLock' in navigator) {
-        wakeLockRef.current = await (navigator as unknown as { wakeLock: { request: (type: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock.request('screen');
-      }
-    } catch {
-      // Optional enhancement
-    }
-
-    if (trackingState === 'idle') {
+    const isFreshStart = trackingState === 'idle';
+    if (isFreshStart) {
       setPoints([]);
       setDistanceM(0);
       setElapsedSec(0);
@@ -164,8 +329,56 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
       if (audioEnabled) speakCue(`Starting ${runType} run. GPS tracking active.`);
     }
 
+    if (linkedTask && linkedTask.status === 'pending') {
+      onStartLinkedTask?.(linkedTask.id);
+    }
+
+    navigateTab('live');
     lastMoveTsRef.current = Date.now();
     setTrackingState('running');
+
+    // Use native Android Foreground Service on APK for locked-screen continuity
+    if (nativeTracking) {
+      const snap = isFreshStart
+        ? await startNativeRunTracking({
+            runType,
+            title: title.trim() || `${RUN_MODES.find((m) => m.id === runType)?.label || 'Run'} Session`,
+            unit: distanceUnit,
+            autoPause,
+          })
+        : await resumeNativeRunTracking();
+
+      if (snap && snap.error) {
+        setTrackingState('idle');
+        setGpsError('Location permission denied. Enable location access to record real GPS runs.');
+        return;
+      }
+
+      if (!nativeUnsubRef.current) {
+        const unsub = await subscribeNativeRunTicks((nextSnap) => applyNativeSnapshot(nextSnap));
+        if (unsub) nativeUnsubRef.current = unsub;
+      }
+      return;
+    }
+
+    // Web / PWA fallback via Geolocation + Screen Wake Lock
+    if (!('geolocation' in navigator)) {
+      setGpsError('GPS geolocation is not available on this device.');
+      setTrackingState('idle');
+      return;
+    }
+
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLockRef.current = await (
+          navigator as unknown as {
+            wakeLock: { request: (type: string) => Promise<{ release: () => Promise<void> }> };
+          }
+        ).wakeLock.request('screen');
+      }
+    } catch {
+      // Optional
+    }
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
@@ -178,14 +391,12 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
         };
         setLastAccuracy(pt.accuracy);
 
-        // Ignore wildly inaccurate initial fixes > 60m when we already have points
         const prevList = pointsRef.current;
         if (prevList.length > 0 && pt.accuracy > 60) return;
 
         if (prevList.length > 0) {
           const prev = prevList[prevList.length - 1];
           const delta = haversineM(prev, pt);
-          // Filter GPS jitter under 2.5m
           if (delta < 2.5) return;
           lastMoveTsRef.current = Date.now();
 
@@ -233,7 +444,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
 
   const startTracking = async () => {
     setGpsError('');
-    if (!('geolocation' in navigator)) {
+    if (!nativeTracking && !('geolocation' in navigator)) {
       setGpsError('GPS geolocation is not available on this device.');
       return;
     }
@@ -247,7 +458,6 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
       await startGpsWatchNow();
       return;
     }
-    // Explain purpose before invoking OS permission dialog
     setLocDialogOpen(true);
   };
 
@@ -270,42 +480,93 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     await startGpsWatchNow();
   };
 
-  const pauseTracking = () => {
-    stopGpsWatch();
+  const pauseTracking = async () => {
+    if (nativeTracking) {
+      const snap = await pauseNativeRunTracking();
+      if (snap) applyNativeSnapshot(snap);
+    } else {
+      stopGpsWatch();
+    }
     setTrackingState('paused');
     if (audioEnabled) speakCue('Run paused.');
   };
 
-  const finishTracking = () => {
+  const discardCurrentRun = async () => {
+    if (nativeTracking) {
+      await stopNativeRunTracking();
+    }
     stopGpsWatch();
-    if (distanceM < 10 && points.length < 2) {
+    clearWorkspaceDraft('running');
+    setTrackingState('idle');
+    setPoints([]);
+    setDistanceM(0);
+    setElapsedSec(0);
+    setMovingSec(0);
+    setElevationGainM(0);
+    setSplits([]);
+    setTab('dashboard');
+    setTabHistory(['dashboard']);
+  };
+
+  const finishTracking = async () => {
+    let finalPoints = points;
+    let finalDistM = distanceM;
+    let finalElapsed = elapsedSec;
+    let finalMoving = movingSec;
+    let finalElev = elevationGainM;
+    let finalSplits = splits;
+
+    if (nativeTracking) {
+      const snap = await stopNativeRunTracking();
+      if (snap) {
+        finalPoints = snap.points || points;
+        finalDistM = snap.distanceM ?? distanceM;
+        finalElapsed = snap.elapsedSec ?? elapsedSec;
+        finalMoving = snap.movingSec ?? movingSec;
+        finalElev = snap.elevationGainM ?? elevationGainM;
+        finalSplits = computeSplitsFromPoints(finalPoints, unitMeters);
+      }
+    }
+    stopGpsWatch();
+
+    if (finalDistM < 10 && finalPoints.length < 2) {
+      clearWorkspaceDraft('running');
       setTrackingState('idle');
       setGpsError('Not enough real GPS movement recorded to save a route. No data was fabricated.');
       return;
     }
 
     const avgAcc =
-      points.length > 0
-        ? Math.round(points.reduce((s, p) => s + p.accuracy, 0) / points.length)
+      finalPoints.length > 0
+        ? Math.round(finalPoints.reduce((s, p) => s + p.accuracy, 0) / finalPoints.length)
         : 0;
+    const parsedTarget = parseFloat(targetDist);
+    const targetDistanceM =
+      Number.isFinite(parsedTarget) && parsedTarget > 0 ? Math.round(parsedTarget * unitMeters) : undefined;
     const modeLabel = RUN_MODES.find((m) => m.id === runType)?.label || 'Run';
+
     const record: RunRecord = {
       id: makeId('run'),
-      taskId: linkedTaskId,
+      taskId: linkedTask?.id,
       runType,
       title: title.trim() || `${modeLabel} Session`,
-      points,
-      distanceM: Math.round(distanceM),
-      elapsedSec,
-      movingSec,
-      elevationGainM: Math.round(elevationGainM),
-      splits,
+      points: finalPoints,
+      distanceM: Math.round(finalDistM),
+      targetDistanceM,
+      elapsedSec: finalElapsed,
+      movingSec: finalMoving,
+      elevationGainM: Math.round(finalElev),
+      splits: finalSplits,
       avgAccuracyM: avgAcc,
       createdAt: new Date().toISOString(),
     };
 
-    onSaveRun(record, linkedTaskId);
+    onSaveRun(record, linkedTask?.id);
+    clearWorkspaceDraft('running');
     setSelectedRun(record);
+    setNotesDraft('');
+    setRpeDraft(undefined);
+    setEditingNotes(false);
     setTrackingState('idle');
     setTitle('');
     setPoints([]);
@@ -314,13 +575,18 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     setMovingSec(0);
     setElevationGainM(0);
     setSplits([]);
+    navigateTab('summary', { replaceCurrent: true });
     if (audioEnabled) speakCue('Run saved.');
   };
 
   const displayDist = distanceM / unitMeters;
   const avgPaceSec = displayDist > 0.02 ? movingSec / displayDist : 0;
+  const parsedTargetUnit = parseFloat(targetDist);
+  const targetPct =
+    Number.isFinite(parsedTargetUnit) && parsedTargetUnit > 0
+      ? Math.min(100, Math.round((displayDist / parsedTargetUnit) * 100))
+      : null;
 
-  // Compute current pace from last ~100m or last 20s
   const currentPaceSec = useMemo(() => {
     if (points.length < 2) return 0;
     const recent = points.slice(-6);
@@ -331,17 +597,39 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     return (dt / d) * unitMeters;
   }, [points, unitMeters]);
 
-  const personalBest5k = useMemo(() => {
-    const fiveKs = runs.filter((r) => r.distanceM >= 5000);
-    if (fiveKs.length === 0) return null;
-    return fiveKs.reduce((best, r) => {
-      const p = r.movingSec / (r.distanceM / unitMeters);
-      const bp = best.movingSec / (best.distanceM / unitMeters);
-      return p < bp ? r : best;
-    });
+  // Genuine Personal Records across recorded runs
+  const runStats = useMemo(() => {
+    let totalDistanceM = 0;
+    let longestRun: RunRecord | null = null;
+    let bestPace1k: RunRecord | null = null;
+    let bestPace5k: RunRecord | null = null;
+    let bestPace10k: RunRecord | null = null;
+
+    for (const r of runs) {
+      totalDistanceM += r.distanceM;
+      if (!longestRun || r.distanceM > longestRun.distanceM) longestRun = r;
+      if (r.distanceM >= 1000) {
+        const p = r.movingSec / (r.distanceM / unitMeters);
+        const bp = bestPace1k ? bestPace1k.movingSec / (bestPace1k.distanceM / unitMeters) : Infinity;
+        if (p < bp) bestPace1k = r;
+      }
+      if (r.distanceM >= 5000) {
+        const p = r.movingSec / (r.distanceM / unitMeters);
+        const bp = bestPace5k ? bestPace5k.movingSec / (bestPace5k.distanceM / unitMeters) : Infinity;
+        if (p < bp) bestPace5k = r;
+      }
+      if (r.distanceM >= 10000) {
+        const p = r.movingSec / (r.distanceM / unitMeters);
+        const bp = bestPace10k ? bestPace10k.movingSec / (bestPace10k.distanceM / unitMeters) : Infinity;
+        if (p < bp) bestPace10k = r;
+      }
+    }
+    return { totalDistanceM, longestRun, bestPace1k, bestPace5k, bestPace10k };
   }, [runs, unitMeters]);
 
-  const renderRouteSvg = (routePts: GpsPoint[]) => {
+  const secondaryTip = useMemo(() => getOfflineRunRecommendation(runs), [runs]);
+
+  const renderRouteSvg = (routePts: GpsPoint[], typeForColor: RunType = runType) => {
     if (routePts.length < 2) {
       return (
         <div className="h-44 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 flex flex-col items-center justify-center gap-2 text-center p-4">
@@ -380,7 +668,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
         <polyline
           points={poly}
           fill="none"
-          stroke={runType === 'sprint' ? 'var(--gold)' : 'var(--accent-2)'}
+          stroke={typeForColor === 'sprint' ? 'var(--gold)' : '#10b981'}
           strokeWidth="3.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -391,205 +679,539 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     );
   };
 
+  const navigateTab = (next: RunTab, options?: { replaceCurrent?: boolean }) => {
+    setTab(next);
+    setTabHistory((prev) => pushTabHistory(prev, next, options));
+  };
+
+  const RUN_TAB_LABELS: Record<RunTab, string> = {
+    dashboard: 'Overview',
+    live: 'Live Tracker',
+    summary: 'Run Detail',
+    history: 'History',
+  };
+
+  const handleRunBack = (): boolean => {
+    if (tab === 'summary' && editingNotes) {
+      setEditingNotes(false);
+      return true;
+    }
+    const popped = popTabHistory(tabHistory);
+    if (popped) {
+      if (tab === 'summary' && popped.target !== 'summary') {
+        setSelectedRun(null);
+      }
+      setTabHistory(popped.nextStack);
+      setTab(popped.target);
+      return true;
+    }
+    if (tab !== 'dashboard') {
+      setSelectedRun(null);
+      setTab('dashboard');
+      setTabHistory(['dashboard']);
+      return true;
+    }
+    return false;
+  };
+
+  useBackInterceptor(true, 25, handleRunBack);
+
+  const summaryOriginTab =
+    tab === 'summary' && tabHistory.length > 1 ? tabHistory[tabHistory.length - 2] : 'dashboard';
+  const summaryOriginLabel = RUN_TAB_LABELS[summaryOriginTab] || 'Overview';
+
+  const shellBackLabel = (() => {
+    if (tab === 'summary' && editingNotes) return 'Run Detail';
+    if (tabHistory.length > 1) return RUN_TAB_LABELS[tabHistory[tabHistory.length - 2]];
+    if (tab !== 'dashboard') return 'Overview';
+    return returnRouteLabel;
+  })();
+
   return (
-    <div className="space-y-5 animate-lu-rise">
-      <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          className="min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Tasks</span>
-        </button>
+    <WorkspaceShell
+      workspaceType="running"
+      appTitle="Running & Outdoor"
+      appSubtitle="Live GPS · Splits · Pace · PRs"
+      accentColor="#10b981"
+      icon={<Footprints className="w-5 h-5" />}
+      linkedTask={linkedTask}
+      hasActiveSession={trackingState !== 'idle'}
+      activeSessionSummary={`Active run (${displayDist.toFixed(2)} ${distanceUnit} · ${formatDuration(movingSec)}) is saved as a draft.`}
+      canGoBackInternally={tab !== 'dashboard' || editingNotes}
+      backLabel={shellBackLabel}
+      onCompleteLinkedTask={onCompleteLinkedTask}
+      onAbandonLinkedTask={onAbandonLinkedTask}
+      onDiscardActiveSession={() => void discardCurrentRun()}
+      onBack={() => {
+        if (!handleRunBack()) onBack();
+      }}
+      headerRight={
         <button
           type="button"
           onClick={() => setAudioEnabled((a) => !a)}
           aria-label="Toggle audio announcements"
-          className="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
         >
-          {audioEnabled ? <Volume2 className="w-4 h-4 text-[var(--accent-2)]" /> : <VolumeX className="w-4 h-4 text-[var(--muted)]" />}
-          <span>{audioEnabled ? 'Audio cues on' : 'Muted'}</span>
+          {audioEnabled ? (
+            <Volume2 className="w-4 h-4 text-emerald-400" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-[var(--muted)]" />
+          )}
+          <span className="hidden sm:inline">{audioEnabled ? 'Audio On' : 'Muted'}</span>
         </button>
+      }
+    >
+      {/* Top App Navigation */}
+      <div className="flex gap-1.5 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-x-auto">
+        {([
+          { id: 'dashboard' as const, label: 'Start & Overview' },
+          { id: 'live' as const, label: trackingState !== 'idle' ? 'Live Tracker ●' : 'Live Tracker' },
+          ...(selectedRun ? [{ id: 'summary' as const, label: 'Run Detail' }] : []),
+          { id: 'history' as const, label: `History (${runs.length})` },
+        ]).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => navigateTab(t.id)}
+            className={`min-h-[42px] px-4 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
+              tab === t.id
+                ? 'bg-emerald-500 text-slate-950 font-semibold'
+                : 'text-[var(--muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      {/* Mode Selector */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-xl font-semibold">Running GPS Tracker</h2>
-            <p className="text-xs text-[var(--muted)] mt-0.5">
-              Real device geolocation · zero fabricated routes or pace data
+      {/* 1. DASHBOARD */}
+      {tab === 'dashboard' && (
+        <div className="space-y-4">
+          {trackingState !== 'idle' && (
+            <div className="rounded-2xl border border-emerald-500/45 bg-[var(--surface)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-emerald-400">
+                  {trackingState === 'running' ? 'Run Recording Live' : 'Paused Run Draft'}
+                </div>
+                <div className="font-mono-num text-lg font-semibold text-[var(--fg)]">
+                  {displayDist.toFixed(2)} {distanceUnit} · {formatDuration(movingSec)}
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigateTab('live')}
+                  className="min-h-[42px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
+                >
+                  Open Live Tracker
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void discardCurrentRun()}
+                  className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer"
+                >
+                  Discard
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Setup & Start Card */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-semibold">Start Outdoor Run</h2>
+                <p className="text-xs text-[var(--muted)]">
+                  Real device GPS · automatic split alerts · zero fabricated routes
+                </p>
+              </div>
+              <Activity className="w-5 h-5 text-emerald-400" />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {RUN_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  disabled={trackingState !== 'idle'}
+                  onClick={() => setRunType(m.id)}
+                  className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                    runType === m.id
+                      ? 'bg-emerald-500 text-slate-950 font-semibold'
+                      : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+
+            <p className="text-xs text-[var(--muted)] leading-relaxed">
+              {RUN_MODES.find((m) => m.id === runType)?.guide}
             </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                disabled={trackingState !== 'idle'}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Session title (optional)"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+              />
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                disabled={trackingState !== 'idle'}
+                value={targetDist}
+                onChange={(e) => setTargetDist(e.target.value)}
+                placeholder={`Target distance (${distanceUnit}, optional)`}
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={autoPause}
+                  onChange={(e) => setAutoPause(e.target.checked)}
+                  className="accent-emerald-500 w-4 h-4"
+                />
+                Auto-pause when stationary
+              </label>
+
+              {trackingState === 'idle' ? (
+                <button
+                  type="button"
+                  onClick={() => void startTracking()}
+                  className="min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <Play className="w-4 h-4" />
+                  Start Run
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigateTab('live')}
+                  className="min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold cursor-pointer"
+                >
+                  Return to Live Run
+                </button>
+              )}
+            </div>
           </div>
-          {lastAccuracy !== null && (
-            <div className="flex items-center gap-1.5 text-xs font-mono-num text-[var(--muted)]">
-              <MapPin className="w-3.5 h-3.5 text-[var(--emerald)]" />
-              <span>±{lastAccuracy}m</span>
+
+          {/* Totals & Genuine Personal Records */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
+              <div className="text-xs text-[var(--muted)]">Total Distance</div>
+              <div className="font-mono-num text-2xl font-semibold text-[var(--fg)]">
+                {(runStats.totalDistanceM / unitMeters).toFixed(1)} {distanceUnit}
+              </div>
+              <div className="text-xs text-[var(--muted)]">{runs.length} recorded runs</div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
+              <div className="text-xs text-[var(--muted)]">Longest Run</div>
+              <div className="font-mono-num text-2xl font-semibold text-emerald-400">
+                {runStats.longestRun
+                  ? `${(runStats.longestRun.distanceM / unitMeters).toFixed(2)} ${distanceUnit}`
+                  : '--'}
+              </div>
+              <div className="text-xs text-[var(--muted)] truncate">
+                {runStats.longestRun?.title || 'No runs yet'}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
+              <div className="text-xs text-[var(--muted)]">Best 1K+ Pace</div>
+              <div className="font-mono-num text-2xl font-semibold text-[var(--gold)]">
+                {runStats.bestPace1k
+                  ? formatPace(runStats.bestPace1k.movingSec / (runStats.bestPace1k.distanceM / unitMeters))
+                  : '--:--'}
+              </div>
+              <div className="text-xs text-[var(--muted)]">min/{distanceUnit}</div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
+              <div className="text-xs text-[var(--muted)]">Best 5K+ Pace</div>
+              <div className="font-mono-num text-2xl font-semibold text-[var(--gold)]">
+                {runStats.bestPace5k
+                  ? formatPace(runStats.bestPace5k.movingSec / (runStats.bestPace5k.distanceM / unitMeters))
+                  : '--:--'}
+              </div>
+              <div className="text-xs text-[var(--muted)]">min/{distanceUnit}</div>
+            </div>
+          </div>
+
+          {secondaryTip && !tipDismissed && (
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <Sparkles className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-semibold text-[var(--fg)]">{secondaryTip.headline}</div>
+                  <p className="text-xs text-[var(--muted)] mt-0.5">{secondaryTip.detail}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTipDismissed(true)}
+                aria-label="Dismiss suggestion"
+                className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
         </div>
+      )}
 
-        <div className="flex flex-wrap gap-1.5">
-          {RUN_MODES.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              disabled={trackingState !== 'idle'}
-              onClick={() => setRunType(m.id)}
-              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${
-                runType === m.id
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+      {/* 2. LIVE RUN HUD */}
+      {tab === 'live' && (
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-emerald-400 font-semibold">
+                {RUN_MODES.find((m) => m.id === runType)?.label || 'Run'} ·{' '}
+                {trackingState === 'running' ? 'Live Recording' : trackingState === 'paused' ? 'Paused' : 'Ready'}
+              </div>
+              <div className="font-display text-lg font-semibold text-[var(--fg)]">
+                {title.trim() || `${RUN_MODES.find((m) => m.id === runType)?.label || 'Run'} Session`}
+              </div>
+            </div>
+            {lastAccuracy !== null && (
+              <div className="flex items-center gap-1.5 text-xs font-mono-num text-[var(--muted)] px-2.5 py-1 rounded-lg bg-[var(--surface-2)]">
+                <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                <span>GPS ±{lastAccuracy}m</span>
+              </div>
+            )}
+          </div>
 
-        <p className="text-xs text-[var(--muted)] leading-relaxed">
-          {RUN_MODES.find((m) => m.id === runType)?.guide}
-        </p>
+          {/* Target Distance Progress Bar */}
+          {targetPct !== null && (
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-mono-num text-[var(--muted)]">
+                <span>Target Progress ({parsedTargetUnit} {distanceUnit})</span>
+                <span className="text-emerald-400 font-semibold">{targetPct}%</span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden">
+                <div
+                  className="h-full bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${targetPct}%` }}
+                />
+              </div>
+            </div>
+          )}
 
-        {trackingState === 'idle' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Session title (optional)"
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-            />
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              value={targetDist}
-              onChange={(e) => setTargetDist(e.target.value)}
-              placeholder={`Target distance (${distanceUnit}, optional)`}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-            />
-          </div>
-        )}
-
-        {/* Live Telemetry */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-          <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-            <div className="text-xs text-[var(--muted)]">Distance ({distanceUnit})</div>
-            <div className="font-mono-num text-2xl font-semibold mt-1">{displayDist.toFixed(2)}</div>
-          </div>
-          <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-            <div className="text-xs text-[var(--muted)]">Moving Time</div>
-            <div className="font-mono-num text-2xl font-semibold mt-1">{formatDuration(movingSec)}</div>
-          </div>
-          <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-            <div className="text-xs text-[var(--muted)]">Avg Pace /{distanceUnit}</div>
-            <div className="font-mono-num text-2xl font-semibold mt-1">{formatPace(avgPaceSec)}</div>
-          </div>
-          <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-            <div className="text-xs text-[var(--muted)]">Current / Elev</div>
-            <div className="font-mono-num text-lg font-semibold mt-1.5">
-              {formatPace(currentPaceSec)} · +{Math.round(elevationGainM)}m
+          {/* Sports HUD Telemetry */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+              <div className="text-xs text-[var(--muted)]">Distance ({distanceUnit})</div>
+              <div className="font-mono-num text-3xl font-semibold mt-1 text-[var(--fg)]">
+                {displayDist.toFixed(2)}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+              <div className="text-xs text-[var(--muted)]">Moving Time</div>
+              <div className="font-mono-num text-3xl font-semibold mt-1 text-[var(--fg)]">
+                {formatDuration(movingSec)}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+              <div className="text-xs text-[var(--muted)]">Avg Pace /{distanceUnit}</div>
+              <div className="font-mono-num text-2xl font-semibold mt-1.5 text-emerald-400">
+                {formatPace(avgPaceSec)}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+              <div className="text-xs text-[var(--muted)]">Current / Elev</div>
+              <div className="font-mono-num text-lg font-semibold mt-2 text-[var(--fg)]">
+                {formatPace(currentPaceSec)} · +{Math.round(elevationGainM)}m
+              </div>
             </div>
           </div>
-        </div>
 
-        {renderRouteSvg(selectedRun && trackingState === 'idle' ? selectedRun.points : points)}
+          {renderRouteSvg(points)}
 
-        {gpsError && (
-          <p className="text-xs text-[var(--danger)] bg-[var(--surface-2)] rounded-xl px-3.5 py-2.5">
-            {gpsError}
-          </p>
-        )}
+          {gpsError && (
+            <p className="text-xs text-[var(--danger)] bg-[var(--surface-2)] rounded-xl px-3.5 py-2.5">
+              {gpsError}
+            </p>
+          )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={autoPause}
-              onChange={(e) => setAutoPause(e.target.checked)}
-              className="accent-[var(--accent)] w-4 h-4"
-            />
-            Auto-pause when stationary
-          </label>
-          <div className="flex items-center gap-2.5">
-            {trackingState !== 'running' ? (
-              <button
-                type="button"
-                onClick={startTracking}
-                className="min-h-[46px] px-6 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center gap-2 cursor-pointer"
-              >
-                <Play className="w-4 h-4" />
-                <span>{trackingState === 'paused' ? 'Resume GPS' : 'Start Run'}</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={pauseTracking}
-                className="min-h-[46px] px-5 rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-sm font-medium flex items-center gap-2 cursor-pointer"
-              >
-                <Pause className="w-4 h-4" />
-                <span>Pause</span>
-              </button>
-            )}
-            {trackingState !== 'idle' && (
-              <button
-                type="button"
-                onClick={finishTracking}
-                className="min-h-[46px] px-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--emerald)] flex items-center gap-2 cursor-pointer"
-              >
-                <Square className="w-4 h-4" />
-                <span>Finish & Save</span>
-              </button>
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autoPause}
+                onChange={(e) => setAutoPause(e.target.checked)}
+                className="accent-emerald-500 w-4 h-4"
+              />
+              Auto-pause stationary
+            </label>
+            <div className="flex items-center gap-2.5">
+              {trackingState !== 'running' ? (
+                <button
+                  type="button"
+                  onClick={() => void startTracking()}
+                  className="min-h-[48px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                >
+                  <Play className="w-4 h-4" />
+                  <span>{trackingState === 'paused' ? 'Resume GPS' : 'Start Run'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void pauseTracking()}
+                  className="min-h-[48px] px-5 rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-sm font-medium flex items-center gap-2 cursor-pointer"
+                >
+                  <Pause className="w-4 h-4" />
+                  <span>Pause</span>
+                </button>
+              )}
+              {trackingState !== 'idle' && (
+                <button
+                  type="button"
+                  onClick={() => void finishTracking()}
+                  className="min-h-[48px] px-5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-sm font-semibold text-emerald-400 flex items-center gap-2 cursor-pointer"
+                >
+                  <Square className="w-4 h-4" />
+                  <span>Finish & Save</span>
+                </button>
+              )}
+            </div>
           </div>
+
+          <p className="text-[11px] text-[var(--muted)]">
+            {nativeTracking
+              ? 'Native Android foreground GPS service keeps tracking during active runs while locked or minimized.'
+              : 'Keep LEVEL UP open during your run for continuous GPS route recording. Screen wake-lock is requested automatically.'}
+          </p>
         </div>
+      )}
 
-        <p className="text-[11px] text-[var(--muted)]">
-          Keep LEVEL UP open during your run for continuous GPS route recording. Screen sleep is
-          paused automatically while tracking.
-        </p>
-      </div>
-
-      <PermissionDialog
-        open={locDialogOpen}
-        title="Enable Running GPS"
-        description="LEVEL UP needs location access to record your running route, calculate distance, and measure live pace."
-        accessLevel="While using the app only (foreground location). LEVEL UP does not request background location."
-        deniedNote={
-          locSnap?.location === 'permanently_denied'
-            ? 'Location is currently turned off in system settings. Enable it there to record outdoor GPS routes.'
-            : 'If you decline, all other features—Gym, Study, Planning, and manual logs—remain available.'
-        }
-        isSettingsFallback={locSnap?.location === 'permanently_denied'}
-        onConfirm={() => void handleConfirmLocation()}
-        onCancel={() => setLocDialogOpen(false)}
-        onOpenSettings={() => {
-          setLocDialogOpen(false);
-          void openSystemPermissionSettings('app');
-        }}
-      />
-
-      {/* Selected Run Summary */}
-      {selectedRun && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 3. RUN SUMMARY / DETAIL */}
+      {tab === 'summary' && selectedRun && (
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="font-display text-lg font-semibold">{selectedRun.title}</h3>
+              <h3 className="font-display text-lg font-semibold text-[var(--fg)]">{selectedRun.title}</h3>
               <p className="text-xs text-[var(--muted)]">
                 {new Date(selectedRun.createdAt).toLocaleString()} · {selectedRun.runType} · avg accuracy ±{selectedRun.avgAccuracyM}m
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenCardStudio(selectedRun)}
-              className="min-h-[42px] px-4 rounded-xl bg-[var(--accent-soft)] text-[var(--fg)] text-xs font-medium flex items-center gap-2 cursor-pointer"
-            >
-              <Share2 className="w-4 h-4 text-[var(--accent)]" />
-              <span>Generate Activity Card</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleRunBack()}
+                className="min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back to {summaryOriginLabel}
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenCardStudio(selectedRun)}
+                className="min-h-[42px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-2 cursor-pointer"
+              >
+                <Share2 className="w-4 h-4" />
+                Activity Card
+              </button>
+              {onUpdateRun && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotesDraft(selectedRun.notes || '');
+                    setRpeDraft(selectedRun.rpe);
+                    setEditingNotes((v) => !v);
+                  }}
+                  aria-label="Edit notes or effort"
+                  className="min-w-[40px] min-h-[42px] rounded-xl border border-[var(--border)] flex items-center justify-center text-[var(--muted)] cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" />
+                </button>
+              )}
+            </div>
           </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-[var(--surface-2)]/60 p-3">
+              <div className="text-xs text-[var(--muted)]">Distance</div>
+              <div className="font-mono-num text-xl font-semibold">
+                {(selectedRun.distanceM / unitMeters).toFixed(2)} {distanceUnit}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[var(--surface-2)]/60 p-3">
+              <div className="text-xs text-[var(--muted)]">Moving Time</div>
+              <div className="font-mono-num text-xl font-semibold">{formatDuration(selectedRun.movingSec)}</div>
+            </div>
+            <div className="rounded-xl bg-[var(--surface-2)]/60 p-3">
+              <div className="text-xs text-[var(--muted)]">Avg Pace</div>
+              <div className="font-mono-num text-xl font-semibold text-emerald-400">
+                {formatPace(selectedRun.movingSec / Math.max(0.01, selectedRun.distanceM / unitMeters))} /{distanceUnit}
+              </div>
+            </div>
+            <div className="rounded-xl bg-[var(--surface-2)]/60 p-3">
+              <div className="text-xs text-[var(--muted)]">Elevation Gain</div>
+              <div className="font-mono-num text-xl font-semibold">+{selectedRun.elevationGainM}m</div>
+            </div>
+          </div>
+
+          {renderRouteSvg(selectedRun.points, selectedRun.runType)}
+
+          {editingNotes && onUpdateRun && (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-3">
+              <div className="space-y-1">
+                <div className="text-xs font-medium text-[var(--fg)]">Perceived Effort (RPE 1–10)</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((val) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setRpeDraft(val)}
+                      className={`min-w-[34px] min-h-[34px] rounded-lg font-mono-num text-xs cursor-pointer ${
+                        rpeDraft === val
+                          ? 'bg-emerald-500 text-slate-950 font-semibold'
+                          : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]'
+                      }`}
+                    >
+                      {val}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <textarea
+                rows={2}
+                value={notesDraft}
+                onChange={(e) => setNotesDraft(e.target.value)}
+                placeholder="How did breathing, legs, and pacing feel?"
+                className="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const updated: RunRecord = {
+                    ...selectedRun,
+                    rpe: rpeDraft,
+                    notes: notesDraft.trim() || undefined,
+                  };
+                  onUpdateRun(updated);
+                  setSelectedRun(updated);
+                  setEditingNotes(false);
+                }}
+                className="min-h-[38px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
+              >
+                Save Run Notes
+              </button>
+            </div>
+          )}
+
+          {(selectedRun.notes || selectedRun.rpe) && !editingNotes && (
+            <div className="rounded-xl bg-[var(--surface-2)]/40 px-4 py-3 text-xs text-[var(--muted)] space-y-1">
+              {selectedRun.rpe && <div className="text-[var(--fg)] font-medium">Effort RPE: {selectedRun.rpe}/10</div>}
+              {selectedRun.notes && <div>{selectedRun.notes}</div>}
+            </div>
+          )}
+
           {selectedRun.splits.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
@@ -615,49 +1237,94 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
         </div>
       )}
 
-      {/* History & PRs */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold">Running History</h3>
-          {personalBest5k && (
-            <span className="text-xs font-mono-num text-[var(--gold)]">
-              Best 5K+ pace: {formatPace(personalBest5k.movingSec / (personalBest5k.distanceM / unitMeters))} /{distanceUnit}
-            </span>
+      {/* 4. HISTORY & PRs */}
+      {tab === 'history' && (
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-base font-semibold flex items-center gap-2">
+              <History className="w-4 h-4 text-emerald-400" />
+              Running History
+            </h3>
+            {runStats.bestPace5k && (
+              <span className="text-xs font-mono-num text-[var(--gold)] flex items-center gap-1">
+                <Trophy className="w-3.5 h-3.5" />
+                Best 5K+: {formatPace(runStats.bestPace5k.movingSec / (runStats.bestPace5k.distanceM / unitMeters))} /{distanceUnit}
+              </span>
+            )}
+          </div>
+          {runs.length === 0 ? (
+            <p className="text-sm text-[var(--muted)]">
+              No runs recorded yet. Start a live outdoor GPS session to build your history.
+            </p>
+          ) : (
+            <div className="divide-y divide-[var(--border)]">
+              {[...runs].reverse().map((r) => (
+                <div key={r.id} className="py-3 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedRun(r);
+                      navigateTab('summary');
+                    }}
+                    className="text-left flex-1 min-w-0 cursor-pointer"
+                  >
+                    <div className="text-sm font-medium text-[var(--fg)] truncate">{r.title}</div>
+                    <div className="text-xs text-[var(--muted)] font-mono-num">
+                      {new Date(r.createdAt).toLocaleDateString()} · {(r.distanceM / unitMeters).toFixed(2)} {distanceUnit} ·{' '}
+                      {formatDuration(r.movingSec)} · {r.runType}
+                    </div>
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpenCardStudio(r)}
+                      className="min-h-[36px] px-3 rounded-lg text-xs text-emerald-400 hover:bg-emerald-500/10 cursor-pointer"
+                    >
+                      Card
+                    </button>
+                    {onDeleteRun && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDeleteRun(r.id);
+                          if (selectedRun?.id === r.id) setSelectedRun(null);
+                        }}
+                        aria-label="Delete run"
+                        className="min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
-        {runs.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">
-            No runs recorded yet. Start a live outdoor GPS session to build your history.
-          </p>
-        ) : (
-          <div className="divide-y divide-[var(--border)]">
-            {[...runs].reverse().map((r) => (
-              <div
-                key={r.id}
-                className="py-3 flex items-center justify-between gap-3"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedRun(r)}
-                  className="text-left flex-1 min-w-0 cursor-pointer"
-                >
-                  <div className="text-sm font-medium text-[var(--fg)] truncate">{r.title}</div>
-                  <div className="text-xs text-[var(--muted)] font-mono-num">
-                    {(r.distanceM / unitMeters).toFixed(2)} {distanceUnit} · {formatDuration(r.movingSec)} · {r.runType}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenCardStudio(r)}
-                  className="min-h-[38px] px-3 rounded-lg text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer shrink-0"
-                >
-                  Card
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+
+      <PermissionDialog
+        open={locDialogOpen}
+        title="Enable Running GPS"
+        description="LEVEL UP needs location access to record your running route, calculate distance, and measure live pace."
+        accessLevel={
+          nativeTracking
+            ? 'While using the app or during an active tracked run with the ongoing GPS notification.'
+            : 'While using the app (foreground location).'
+        }
+        deniedNote={
+          locSnap?.location === 'permanently_denied'
+            ? 'Location is currently turned off in system settings. Enable it there to record outdoor GPS routes.'
+            : 'If you decline, all other features—Gym, Study, Planning, and manual logs—remain available.'
+        }
+        isSettingsFallback={locSnap?.location === 'permanently_denied'}
+        onConfirm={() => void handleConfirmLocation()}
+        onCancel={() => setLocDialogOpen(false)}
+        onOpenSettings={() => {
+          setLocDialogOpen(false);
+          void openSystemPermissionSettings('app');
+        }}
+      />
+    </WorkspaceShell>
   );
 };

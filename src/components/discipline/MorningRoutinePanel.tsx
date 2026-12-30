@@ -278,30 +278,38 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                   >
                     <BookOpen className="w-3.5 h-3.5" /> {isDone ? 'Update Reading' : 'Log Reading'}
                   </button>
+                ) : isDone ? (
+                  <span className="min-h-[34px] px-3 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-medium inline-flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5" /> Completed
+                  </span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => logStepStatus(step, 'completed')}
                     className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1 cursor-pointer"
                   >
-                    <Check className="w-3.5 h-3.5" /> {isDone ? 'Done' : 'Complete'}
+                    <Check className="w-3.5 h-3.5" /> Complete
                   </button>
                 )}
 
-                <button
-                  type="button"
-                  onClick={() => logStepStatus(step, 'skipped')}
-                  className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[11px] text-[var(--muted)] flex items-center gap-1 cursor-pointer"
-                >
-                  <SkipForward className="w-3 h-3" /> Skip
-                </button>
-                <button
-                  type="button"
-                  onClick={() => logStepStatus(step, 'rescheduled')}
-                  className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[11px] text-[var(--muted)] flex items-center gap-1 cursor-pointer"
-                >
-                  <Calendar className="w-3 h-3" /> Later
-                </button>
+                {!isDone && !isSkipped && (
+                  <button
+                    type="button"
+                    onClick={() => logStepStatus(step, 'skipped')}
+                    className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[11px] text-[var(--muted)] flex items-center gap-1 cursor-pointer"
+                  >
+                    <SkipForward className="w-3 h-3" /> Skip
+                  </button>
+                )}
+                {!isDone && !isResched && (
+                  <button
+                    type="button"
+                    onClick={() => logStepStatus(step, 'rescheduled')}
+                    className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[11px] text-[var(--muted)] flex items-center gap-1 cursor-pointer"
+                  >
+                    <Calendar className="w-3 h-3" /> Later
+                  </button>
+                )}
 
                 {step.kind === 'reading' && onOpenReading && (
                   <button

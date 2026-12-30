@@ -179,7 +179,16 @@ export function mergeLevelUpStates(
     runs: mergeById(local.runs, remote.runs),
     gymRoutines: mergeById(local.gymRoutines, remote.gymRoutines),
     gymSessions: mergeById(local.gymSessions, remote.gymSessions),
+    weeklyWorkoutPlan: (() => {
+      if (!local.weeklyWorkoutPlan && !remote.weeklyWorkoutPlan) return undefined;
+      if (!local.weeklyWorkoutPlan) return remote.weeklyWorkoutPlan;
+      if (!remote.weeklyWorkoutPlan) return local.weeklyWorkoutPlan;
+      const lTs = new Date(local.weeklyWorkoutPlan.updatedAt || 0).getTime() || 0;
+      const rTs = new Date(remote.weeklyWorkoutPlan.updatedAt || 0).getTime() || 0;
+      return lTs >= rTs ? local.weeklyWorkoutPlan : remote.weeklyWorkoutPlan;
+    })(),
     calisthenicsLogs: mergeById(local.calisthenicsLogs, remote.calisthenicsLogs),
+    customExercises: mergeById(local.customExercises || [], remote.customExercises || []),
     studyRecords: mergeById(local.studyRecords, remote.studyRecords),
     gateTopics: mergeById(local.gateTopics, remote.gateTopics),
     gateMocks: mergeById(local.gateMocks, remote.gateMocks),

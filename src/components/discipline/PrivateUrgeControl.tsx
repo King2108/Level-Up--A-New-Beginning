@@ -23,6 +23,7 @@ import {
 } from '../../lib/crypto';
 import {
   checkBiometricSupport,
+  enableBiometricUnlock,
   hasBiometricEnabled,
   unlockWithBiometric,
 } from '../../lib/biometric';
@@ -63,9 +64,13 @@ export const PrivateUrgeControl: React.FC = () => {
   const [pinConfirm, setPinConfirm] = useState('');
   const [authError, setAuthError] = useState('');
   const [lockoutSec, setLockoutSec] = useState(() => Math.ceil(getPinLockoutRemainingMs() / 1000));
-  const [bioEnabled] = useState(() => hasBiometricEnabled());
+  const [bioEnabled, setBioEnabled] = useState(() => hasBiometricEnabled());
   const [bioSupported, setBioSupported] = useState(false);
   const [bioBusy, setBioBusy] = useState(false);
+  const [enableBioOnUnlock, setEnableBioOnUnlock] = useState(true);
+  const [enableBioOnSetup, setEnableBioOnSetup] = useState(true);
+  const [autoBioTriggered, setAutoBioTriggered] = useState(false);
+  const [showPinFallback, setShowPinFallback] = useState(false);
 
   const [vault, setVault] = useState<UrgeVaultData | null>(null);
   const [vaultVersion, setVaultVersion] = useState(0);
@@ -108,6 +113,17 @@ export const PrivateUrgeControl: React.FC = () => {
     }, 1000);
     return () => window.clearInterval(id);
   }, [lockoutSec]);
+
+  // Auto-prompt biometric unlock on mount if active
+  useEffect(() => {
+    if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
+      setAutoBioTriggered(true);
+      const timer = window.setTimeout(() => {
+        void handleBiometricUnlock();
+      }, 250);
+      return () => window.clearTimeout(timer);
+    }
+  }, [unlockedPin, pinConfigured, bioEnabled, autoBioTriggered, lockoutSec]);
 
   // Auto-lock on backgrounding or inactivity matching Secret Chamber security
   useEffect(() => {
@@ -180,6 +196,22 @@ export const PrivateUrgeControl: React.FC = () => {
       await setupVaultPin(pinInput);
       setPinConfigured(true);
       setUnlockedPin(pinInput);
+
+      if (enableBioOnSetup && bioSupported) {
+        setBioBusy(true);
+        try {
+          const res = await enableBiometricUnlock(pinInput);
+          if (res.ok) {
+            setBioEnabled(true);
+            setStatusMsg('Vault created & Fingerprint unlock activated!');
+          }
+        } catch {
+          // ignore
+        } finally {
+          setBioBusy(false);
+        }
+      }
+
       await loadUrgeVault(pinInput);
       setPinInput('');
       setPinConfirm('');
@@ -195,6 +227,22 @@ export const PrivateUrgeControl: React.FC = () => {
       }
       return;
     }
+
+    if (enableBioOnUnlock && !bioEnabled && bioSupported) {
+      setBioBusy(true);
+      try {
+        const res = await enableBiometricUnlock(pinInput);
+        if (res.ok) {
+          setBioEnabled(true);
+          setStatusMsg('Fingerprint unlock linked successfully!');
+        }
+      } catch {
+        // ignore
+      } finally {
+        setBioBusy(false);
+      }
+    }
+
     setUnlockedPin(pinInput);
     await loadUrgeVault(pinInput);
     setPinInput('');
@@ -207,6 +255,7 @@ export const PrivateUrgeControl: React.FC = () => {
       const res = await unlockWithBiometric();
       if (!res.ok || !res.pin) {
         setAuthError(res.error || 'Biometric unlock unavailable. Use your PIN.');
+        setShowPinFallback(true);
         return;
       }
       setUnlockedPin(res.pin);
@@ -291,65 +340,148 @@ export const PrivateUrgeControl: React.FC = () => {
           It never appears in Progress, Statistics, Activity Cards, notifications, or normal AI chats.
         </p>
 
-        <form onSubmit={handleUnlock} className="mt-5 space-y-3">
-          <div>
-            <label className="text-[11px] font-medium text-[var(--muted)] block mb-1">
-              {pinConfigured ? 'Enter Private Vault PIN' : 'Create Private Vault PIN (4+ digits)'}
-            </label>
-            <input
-              type="password"
-              inputMode="numeric"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              disabled={lockoutSec > 0}
-              placeholder="••••"
-              className="w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            />
+        {pinConfigured && bioEnabled ? (
+          <div className="mt-5 space-y-4">
+            <div className="text-center py-2 space-y-3">
+              <button
+                type="button"
+                onClick={handleBiometricUnlock}
+                disabled={lockoutSec > 0 || bioBusy}
+                className="relative group mx-auto flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-b from-[var(--accent)]/20 to-[var(--accent)]/5 border-2 border-[var(--accent)]/40 hover:border-[var(--accent)] cursor-pointer transition-all hover:scale-105 active:scale-95 disabled:opacity-50"
+              >
+                <Fingerprint className={`w-10 h-10 text-[var(--accent)] ${bioBusy ? 'animate-pulse scale-110' : ''}`} />
+                {bioBusy && (
+                  <span className="absolute inset-0 rounded-2xl border-2 border-[var(--accent)] animate-ping opacity-50 pointer-events-none" />
+                )}
+              </button>
+              <div className="text-xs text-[var(--muted)]">
+                {bioBusy ? 'Scanning fingerprint...' : 'Touch sensor or tap button to unlock'}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleBiometricUnlock}
+              disabled={bioBusy || lockoutSec > 0}
+              className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[var(--accent)]/20 disabled:opacity-50"
+            >
+              <Fingerprint className="w-4 h-4" />
+              <span>{bioBusy ? 'Verifying…' : 'Unlock with Fingerprint'}</span>
+            </button>
+
+            {authError && (
+              <div className="space-y-2">
+                <p className="text-xs text-rose-400 text-center">{authError}</p>
+                <button
+                  type="button"
+                  onClick={handleBiometricUnlock}
+                  disabled={bioBusy || lockoutSec > 0}
+                  className="w-full min-h-[36px] px-3 rounded-lg bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Fingerprint className="w-3.5 h-3.5" />
+                  <span>Tap to Retry Fingerprint Scan</span>
+                </button>
+              </div>
+            )}
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowPinFallback((prev) => !prev)}
+                className="w-full py-1 text-center text-xs text-[var(--accent)] hover:underline font-medium cursor-pointer"
+              >
+                {showPinFallback ? 'Hide PIN Input' : 'Or unlock with PIN →'}
+              </button>
+
+              {showPinFallback && (
+                <form onSubmit={handleUnlock} className="mt-3 space-y-3 pt-3 border-t border-[var(--border)]">
+                  <input
+                    type="password"
+                    inputMode="numeric"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    disabled={lockoutSec > 0}
+                    placeholder="Enter PIN"
+                    className="w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] text-center font-mono-num tracking-widest focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={lockoutSec > 0}
+                    className="w-full min-h-[42px] rounded-xl bg-[var(--surface-2)] hover:bg-[var(--border)] border border-[var(--border)] text-sm font-medium text-[var(--fg)] cursor-pointer"
+                  >
+                    Unlock with PIN
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
-          {!pinConfigured && (
+        ) : (
+          <form onSubmit={handleUnlock} className="mt-5 space-y-3">
             <div>
               <label className="text-[11px] font-medium text-[var(--muted)] block mb-1">
-                Confirm PIN
+                {pinConfigured ? 'Enter Private Vault PIN' : 'Create Private Vault PIN (4+ digits)'}
               </label>
               <input
                 type="password"
                 inputMode="numeric"
-                value={pinConfirm}
-                onChange={(e) => setPinConfirm(e.target.value)}
+                value={pinInput}
+                onChange={(e) => setPinInput(e.target.value)}
+                disabled={lockoutSec > 0}
                 placeholder="••••"
                 className="w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
               />
             </div>
-          )}
+            {!pinConfigured && (
+              <div>
+                <label className="text-[11px] font-medium text-[var(--muted)] block mb-1">
+                  Confirm PIN
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={pinConfirm}
+                  onChange={(e) => setPinConfirm(e.target.value)}
+                  placeholder="••••"
+                  className="w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                />
+              </div>
+            )}
 
-          {authError && (
-            <p className="text-xs text-rose-400">{authError}</p>
-          )}
-          {lockoutSec > 0 && (
-            <p className="text-xs text-amber-400">Try again in {lockoutSec}s.</p>
-          )}
+            {bioSupported && (
+              <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer select-none py-1">
+                <input
+                  type="checkbox"
+                  checked={pinConfigured ? enableBioOnUnlock : enableBioOnSetup}
+                  onChange={(e) => {
+                    if (pinConfigured) setEnableBioOnUnlock(e.target.checked);
+                    else setEnableBioOnSetup(e.target.checked);
+                  }}
+                  className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer"
+                />
+                <span className="flex items-center gap-1.5 text-[var(--fg)] font-medium">
+                  <Fingerprint className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  Enable Fingerprint unlock on this device
+                </span>
+              </label>
+            )}
 
-          <button
-            type="submit"
-            disabled={lockoutSec > 0}
-            className="w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-          >
-            <Unlock className="w-4 h-4" />
-            <span>{pinConfigured ? 'Unlock Private Section' : 'Protect & Set Up Vault'}</span>
-          </button>
+            {authError && (
+              <p className="text-xs text-rose-400">{authError}</p>
+            )}
+            {lockoutSec > 0 && (
+              <p className="text-xs text-amber-400">Try again in {lockoutSec}s.</p>
+            )}
 
-          {pinConfigured && bioEnabled && bioSupported && (
             <button
-              type="button"
-              onClick={handleBiometricUnlock}
-              disabled={bioBusy}
-              className="w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-sm text-[var(--fg)] flex items-center justify-center gap-2 cursor-pointer"
+              type="submit"
+              disabled={lockoutSec > 0 || bioBusy}
+              className="w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
-              <Fingerprint className="w-4 h-4 text-[var(--accent)]" />
-              <span>{bioBusy ? 'Verifying…' : 'Unlock with Biometric'}</span>
+              <Unlock className="w-4 h-4" />
+              <span>{pinConfigured ? (enableBioOnUnlock && bioSupported ? 'Unlock & Link Fingerprint' : 'Unlock Private Section') : (enableBioOnSetup && bioSupported ? 'Set PIN & Enable Fingerprint' : 'Protect & Set Up Vault')}</span>
             </button>
-          )}
-        </form>
+          </form>
+        )}
       </div>
     );
   }

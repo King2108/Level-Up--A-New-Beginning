@@ -29,6 +29,7 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 import { NotificationIntelligenceSettings } from './NotificationIntelligenceSettings';
 import { PermissionsSettingsSection } from './PermissionsSettingsSection';
 import { PermissionDialog } from './PermissionDialog';
+import { OptionSelect, type OptionSelectItem } from './OptionSelect';
 import {
   getPermissionDisplay,
   getPermissionsSnapshot,
@@ -38,6 +39,59 @@ import {
 } from '../lib/permissions';
 import { getCurrentBuild, type AppUpdateState } from '../lib/appUpdater';
 import { isNativeApp } from '../lib/api';
+
+const THEME_OPTIONS: OptionSelectItem<'dark' | 'light'>[] = [
+  { value: 'dark', label: 'Midnight Dark', description: 'Deep dark theme built for focus and OLED screens.' },
+  { value: 'light', label: 'Clean Light', description: 'Bright high-contrast surface for daylight reading.' },
+];
+
+const ACCENT_OPTIONS: OptionSelectItem<AccentTheme>[] = [
+  { value: 'purple', label: 'Electric Purple' },
+  { value: 'cyan', label: 'Cyan Aura' },
+  { value: 'gold', label: 'Achievement Gold' },
+  { value: 'emerald', label: 'Nature Emerald' },
+];
+
+const FONT_SCALE_OPTIONS: OptionSelectItem<FontScale>[] = [
+  { value: 'compact', label: 'Compact', description: 'Fit more details on screen.' },
+  { value: 'comfortable', label: 'Comfortable', description: 'Balanced default spacing and readability.' },
+  { value: 'large', label: 'Large', description: 'Larger text across cards and views.' },
+];
+
+const SPARK_INTENSITY_OPTIONS: OptionSelectItem<SparkIntensity>[] = [
+  { value: 'subtle', label: 'Subtle' },
+  { value: 'balanced', label: 'Balanced' },
+  { value: 'vivid', label: 'Vivid' },
+];
+
+const SPARK_SPEED_OPTIONS: OptionSelectItem<SparkSpeed>[] = [
+  { value: 'slow', label: 'Slow & Calm' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'dynamic', label: 'Dynamic' },
+];
+
+const SPARK_BG_OPTIONS: OptionSelectItem<SparkBackground>[] = [
+  { value: 'adaptive', label: 'Adaptive (Matches Scene)' },
+  { value: 'midnight', label: 'Midnight Navy' },
+  { value: 'aurora', label: 'Aurora Glow' },
+  { value: 'minimal', label: 'Minimal Surface' },
+];
+
+const ALARM_SOUND_OPTIONS: OptionSelectItem<AppSettings['alarmSound']>[] = [
+  { value: 'bell', label: 'Resonant Bell' },
+  { value: 'pulse', label: 'Sharp Pulse' },
+  { value: 'rise', label: 'Gentle Rise' },
+];
+
+const DISTANCE_UNIT_OPTIONS: OptionSelectItem<'km' | 'mi'>[] = [
+  { value: 'km', label: 'Kilometers (km)' },
+  { value: 'mi', label: 'Miles (mi)' },
+];
+
+const WEIGHT_UNIT_OPTIONS: OptionSelectItem<'kg' | 'lb'>[] = [
+  { value: 'kg', label: 'Kilograms (kg)' },
+  { value: 'lb', label: 'Pounds (lb)' },
+];
 
 interface SettingsViewProps {
   user: User | null;
@@ -88,7 +142,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [permSnap, setPermSnap] = useState<PermissionSnapshot | null>(null);
   const [notifDialogOpen, setNotifDialogOpen] = useState(false);
-  const [importMsg, setImportMsg] = useState('');
+  const [importMsg, setImportMsg] = useState<{ text: string; error?: boolean } | null>(null);
 
   const notifLabel = permSnap
     ? getPermissionDisplay(permSnap.notifications).label
@@ -163,42 +217,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
         <h3 className="font-display text-base font-semibold">Appearance</h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Theme</span>
-            <select
-              value={s.theme}
-              onChange={(e) => onUpdateSettings({ theme: e.target.value as 'dark' | 'light' })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              <option value="dark">Midnight Dark</option>
-              <option value="light">Clean Light</option>
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Accent Color</span>
-            <select
-              value={s.accent}
-              onChange={(e) => onUpdateSettings({ accent: e.target.value as AccentTheme })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              <option value="purple">Electric Purple</option>
-              <option value="cyan">Cyan Aura</option>
-              <option value="gold">Achievement Gold</option>
-              <option value="emerald">Nature Emerald</option>
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Typography Scale</span>
-            <select
-              value={s.fontScale}
-              onChange={(e) => onUpdateSettings({ fontScale: e.target.value as FontScale })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              <option value="compact">Compact</option>
-              <option value="comfortable">Comfortable</option>
-              <option value="large">Large</option>
-            </select>
-          </label>
+          <OptionSelect
+            label="Theme"
+            title="Choose Theme"
+            value={s.theme}
+            options={THEME_OPTIONS}
+            onChange={(val) => onUpdateSettings({ theme: val })}
+            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+          />
+          <OptionSelect
+            label="Accent Color"
+            title="Choose Accent Color"
+            value={s.accent}
+            options={ACCENT_OPTIONS}
+            onChange={(val) => onUpdateSettings({ accent: val })}
+            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+          />
+          <OptionSelect
+            label="Typography Scale"
+            title="Typography Scale"
+            value={s.fontScale}
+            options={FONT_SCALE_OPTIONS}
+            onChange={(val) => onUpdateSettings({ fontScale: val })}
+            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+          />
         </div>
       </section>
 
@@ -238,58 +280,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <label className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-            <span className="text-[var(--muted)]">Selected Style</span>
-            <select
-              value={s.sparkStyle}
-              onChange={(e) => onUpdateSettings({ sparkStyle: e.target.value as SparkStyle })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              {SPARK_STYLE_META.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Animation Intensity</span>
-            <select
-              value={s.sparkIntensity}
-              onChange={(e) => onUpdateSettings({ sparkIntensity: e.target.value as SparkIntensity })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              <option value="subtle">Subtle</option>
-              <option value="balanced">Balanced</option>
-              <option value="vivid">Vivid</option>
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Animation Speed</span>
-            <select
-              value={s.sparkSpeed}
-              onChange={(e) => onUpdateSettings({ sparkSpeed: e.target.value as SparkSpeed })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              <option value="slow">Slow & Calm</option>
-              <option value="normal">Normal</option>
-              <option value="dynamic">Dynamic</option>
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Background Style</span>
-            <select
-              value={s.sparkBackground}
-              onChange={(e) => onUpdateSettings({ sparkBackground: e.target.value as SparkBackground })}
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-            >
-              <option value="adaptive">Adaptive (Matches Scene)</option>
-              <option value="midnight">Midnight Navy</option>
-              <option value="aurora">Aurora Glow</option>
-              <option value="minimal">Minimal Surface</option>
-            </select>
-          </label>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <OptionSelect
+            label="Animation Intensity"
+            title="Animation Intensity"
+            value={s.sparkIntensity}
+            options={SPARK_INTENSITY_OPTIONS}
+            onChange={(val) => onUpdateSettings({ sparkIntensity: val })}
+            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+          />
+          <OptionSelect
+            label="Animation Speed"
+            title="Animation Speed"
+            value={s.sparkSpeed}
+            options={SPARK_SPEED_OPTIONS}
+            onChange={(val) => onUpdateSettings({ sparkSpeed: val })}
+            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+          />
+          <OptionSelect
+            label="Background Style"
+            title="Background Style"
+            value={s.sparkBackground}
+            options={SPARK_BG_OPTIONS}
+            onChange={(val) => onUpdateSettings({ sparkBackground: val })}
+            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+          />
         </div>
         <div className="flex flex-wrap gap-5 text-xs">
           <label className="flex items-center gap-2 cursor-pointer">
@@ -317,37 +332,42 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-base font-semibold">Alarms & Notifications</h3>
-          <button
-            type="button"
-            onClick={() => void handleOpenNotifPrompt()}
-            className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
-          >
-            <Bell className="w-3.5 h-3.5" /> Notifications: {notifLabel}
-          </button>
+          {notifLabel === 'Granted' ? (
+            <span className="min-h-[36px] px-3 rounded-lg bg-emerald-500/15 text-xs text-emerald-300 inline-flex items-center gap-1.5 font-medium">
+              <Bell className="w-3.5 h-3.5" /> Notifications: Granted
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleOpenNotifPrompt()}
+              className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+            >
+              <Bell className="w-3.5 h-3.5" /> Notifications: {notifLabel}
+            </button>
+          )}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-          <label className="space-y-1.5">
-            <span className="text-[var(--muted)]">Alarm Sound</span>
-            <div className="flex gap-1.5">
-              <select
+          <div className="space-y-1.5">
+            <span className="text-[var(--muted)] block">Alarm Sound</span>
+            <div className="flex gap-1.5 items-center">
+              <OptionSelect
+                title="Alarm Sound"
                 value={s.alarmSound}
-                onChange={(e) => onUpdateSettings({ alarmSound: e.target.value as AppSettings['alarmSound'] })}
-                className="flex-1 min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-              >
-                <option value="bell">Resonant Bell</option>
-                <option value="pulse">Sharp Pulse</option>
-                <option value="rise">Gentle Rise</option>
-              </select>
+                options={ALARM_SOUND_OPTIONS}
+                onChange={(val) => onUpdateSettings({ alarmSound: val })}
+                className="flex-1 min-w-0"
+                triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
+              />
               <button
                 type="button"
                 onClick={() => playAlarmTone(s.alarmSound)}
                 aria-label="Test alarm sound"
-                className="min-w-[38px] min-h-[38px] rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center cursor-pointer"
+                className="min-w-[38px] min-h-[38px] rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <Volume2 className="w-4 h-4" />
               </button>
             </div>
-          </label>
+          </div>
           <label className="space-y-1.5">
             <span className="text-[var(--muted)]">Quiet Hours Start</span>
             <input
@@ -419,20 +439,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
           <h3 className="font-display text-base font-semibold">Fitness, Planning & Cards</h3>
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1">
-              <span className="text-[var(--muted)]">Distance Unit</span>
-              <select value={s.distanceUnit} onChange={(e) => onUpdateSettings({ distanceUnit: e.target.value as 'km' | 'mi' })} className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]">
-                <option value="km">Kilometers (km)</option>
-                <option value="mi">Miles (mi)</option>
-              </select>
-            </label>
-            <label className="space-y-1">
-              <span className="text-[var(--muted)]">Weight Unit</span>
-              <select value={s.weightUnit} onChange={(e) => onUpdateSettings({ weightUnit: e.target.value as 'kg' | 'lb' })} className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]">
-                <option value="kg">Kilograms (kg)</option>
-                <option value="lb">Pounds (lb)</option>
-              </select>
-            </label>
+            <OptionSelect
+              label="Distance Unit"
+              title="Distance Unit"
+              value={s.distanceUnit}
+              options={DISTANCE_UNIT_OPTIONS}
+              onChange={(val) => onUpdateSettings({ distanceUnit: val })}
+              triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
+            />
+            <OptionSelect
+              label="Weight Unit"
+              title="Weight Unit"
+              value={s.weightUnit}
+              options={WEIGHT_UNIT_OPTIONS}
+              onChange={(val) => onUpdateSettings({ weightUnit: val })}
+              triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
+            />
           </div>
           <label className="block space-y-1">
             <span className="text-[var(--muted)]">Activity Card Signature</span>
@@ -464,12 +486,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               accept="application/json"
               className="hidden"
               onChange={(e) => {
-                const file = e.target.files?.[0];
+                const input = e.target;
+                const file = input.files?.[0];
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => {
-                  onImportAll(String(reader.result || ''));
-                  setImportMsg('Backup imported safely.');
+                  const raw = String(reader.result || '');
+                  try {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                      throw new Error('Invalid JSON structure');
+                    }
+                    onImportAll(raw);
+                    setImportMsg({ text: 'Backup imported safely.' });
+                  } catch {
+                    setImportMsg({
+                      text: 'Selected file is not a valid LEVEL UP JSON backup.',
+                      error: true,
+                    });
+                  } finally {
+                    input.value = '';
+                  }
+                };
+                reader.onerror = () => {
+                  setImportMsg({ text: 'Could not read the selected file.', error: true });
+                  input.value = '';
                 };
                 reader.readAsText(file);
               }}
@@ -485,7 +526,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </button>
           )}
         </div>
-        {importMsg && <p className="text-xs text-[var(--emerald)]">{importMsg}</p>}
+        {importMsg && (
+          <p className={`text-xs ${importMsg.error ? 'text-amber-400' : 'text-[var(--emerald)]'}`}>
+            {importMsg.text}
+          </p>
+        )}
       </section>
 
       <PermissionsSettingsSection onStatusChange={setPermSnap} />

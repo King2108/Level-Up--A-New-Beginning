@@ -8,6 +8,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import app.levelup.ecosystem.localai.LevelUpLocalAiPlugin;
 import app.levelup.ecosystem.localai.LocalAiEngine;
+import app.levelup.ecosystem.location.LevelUpLocationPlugin;
 import app.levelup.ecosystem.permissions.LevelUpPermissionsPlugin;
 import app.levelup.ecosystem.updater.LevelUpUpdaterPlugin;
 import com.getcapacitor.BridgeActivity;
@@ -19,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LevelUpUpdaterPlugin.class);
         registerPlugin(LevelUpLocalAiPlugin.class);
         registerPlugin(LevelUpPermissionsPlugin.class);
+        registerPlugin(LevelUpLocationPlugin.class);
         super.onCreate(savedInstanceState);
 
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(getIntent());
@@ -35,8 +37,11 @@ public class MainActivity extends BridgeActivity {
             settings.setGeolocationEnabled(true);
         }
 
-        // Optional: Uncomment the line below to block screenshots and recent-app previews on Android:
-        // getWindow().setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        // Block screenshots, screen recordings, and recent-app previews on Android
+        getWindow().setFlags(
+            android.view.WindowManager.LayoutParams.FLAG_SECURE,
+            android.view.WindowManager.LayoutParams.FLAG_SECURE
+        );
     }
 
     @Override

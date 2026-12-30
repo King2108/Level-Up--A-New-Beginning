@@ -61,6 +61,8 @@ export interface TaskItem {
   recurrence?: 'none' | 'daily' | 'weekdays' | 'weekly';
   alarmEnabled?: boolean;
   classificationReason?: string;
+  startedAt?: string;
+  abandonedAt?: string;
   completedAt?: string;
   previousStatus?: TaskStatus;
   createdAt: string;
@@ -105,22 +107,53 @@ export interface RunRecord {
   title: string;
   points: GpsPoint[];
   distanceM: number;
+  targetDistanceM?: number;
   elapsedSec: number;
   movingSec: number;
   elevationGainM: number;
   splits: RunSplit[];
   avgAccuracyM: number;
+  rpe?: number;
   notes?: string;
   createdAt: string;
 }
 
 export type SetType = 'warmup' | 'working' | 'drop' | 'superset';
 
+export type ExerciseInputMode =
+  | 'weight_reps'
+  | 'bodyweight_reps'
+  | 'weighted_or_assisted'
+  | 'timed_hold';
+
+export type ExerciseEquipment =
+  | 'Barbell'
+  | 'Dumbbell'
+  | 'Bodyweight'
+  | 'Cable'
+  | 'Machine'
+  | 'Kettlebell';
+
+export interface ExerciseDefinition {
+  id: string;
+  name: string;
+  muscleGroup: string;
+  secondaryMuscles?: string[];
+  equipment: ExerciseEquipment;
+  inputMode: ExerciseInputMode;
+  restSeconds: number;
+  instructions?: string[];
+  variations?: string[];
+  isCustom?: boolean;
+}
+
 export interface ExerciseSet {
   id: string;
   type: SetType;
   weightKg: number;
   reps: number;
+  durationSec?: number;
+  rpe?: number;
   completed: boolean;
   variation?: string;
   assisted?: boolean;
@@ -130,29 +163,60 @@ export interface WorkoutExercise {
   id: string;
   name: string;
   muscleGroup: string;
+  equipment?: ExerciseEquipment;
+  inputMode?: ExerciseInputMode;
   restSeconds: number;
+  notes?: string;
   sets: ExerciseSet[];
+}
+
+export type WeekdayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export interface WeeklyWorkoutDay {
+  day: WeekdayKey;
+  label: string;
+  isRestDay: boolean;
+  routineId?: string;
+  exercises: WorkoutExercise[];
+  notes?: string;
+  scheduledTime?: string; // HH:mm optional preferred time
+}
+
+export interface WeeklyWorkoutPlan {
+  id: string;
+  name: string;
+  syncToTasks: boolean;
+  days: Record<WeekdayKey, WeeklyWorkoutDay>;
+  updatedAt: string;
 }
 
 export interface GymRoutine {
   id: string;
   name: string;
+  notes?: string;
   exercises: WorkoutExercise[];
   updatedAt: string;
 }
 
 export interface GymSession {
   id: string;
+  taskId?: string;
+  routineId?: string;
+  plannedDay?: WeekdayKey;
+  scheduledDate?: string; // YYYY-MM-DD local date fulfilled
+  fromWeeklyPlan?: boolean;
   routineName: string;
   durationSec: number;
   totalVolumeKg: number;
   exercises: WorkoutExercise[];
+  personalRecords?: string[];
   notes?: string;
   createdAt: string;
 }
 
 export interface CalisthenicsLog {
   id: string;
+  taskId?: string;
   exercise: 'pushup' | 'pullup';
   variation: string;
   loadType: 'bodyweight' | 'weighted' | 'assisted';
@@ -164,6 +228,7 @@ export interface CalisthenicsLog {
 
 export interface StudyRecord {
   id: string;
+  taskId?: string;
   subject: string;
   topic: string;
   kind: 'lecture' | 'practice' | 'assignment' | 'revision' | 'exam';
@@ -176,6 +241,7 @@ export interface StudyRecord {
 
 export interface GateTopic {
   id: string;
+  taskId?: string;
   subject: string;
   topic: string;
   status: 'todo' | 'studying' | 'revised' | 'mastered';
@@ -186,6 +252,7 @@ export interface GateTopic {
 
 export interface GateMockTest {
   id: string;
+  taskId?: string;
   title: string;
   date: string;
   score: number;
@@ -196,8 +263,19 @@ export interface GateMockTest {
   createdAt: string;
 }
 
+export interface BookReadingSession {
+  id: string;
+  date: string; // YYYY-MM-DD
+  minutes: number;
+  pages: number;
+  chapters?: number;
+  note?: string;
+  createdAt: string;
+}
+
 export interface BookRecord {
   id: string;
+  taskId?: string;
   title: string;
   author: string;
   totalPages: number;
@@ -205,6 +283,8 @@ export interface BookRecord {
   totalChapters: number;
   chaptersCompleted: number;
   totalMinutes: number;
+  dailyGoalMinutes?: number;
+  readingSessions?: BookReadingSession[];
   notes: { id: string; text: string; createdAt: string }[];
   finished: boolean;
   updatedAt: string;
@@ -212,6 +292,7 @@ export interface BookRecord {
 
 export interface MeditationSession {
   id: string;
+  taskId?: string;
   mode: 'timer' | 'box' | '4-7-8';
   durationSec: number;
   reflection?: string;
@@ -231,6 +312,7 @@ export interface DailyHabitLog {
 
 export interface RelationshipLog {
   id: string;
+  taskId?: string;
   category: 'family' | 'relationship' | 'social';
   subtype: string;
   title: string;
@@ -242,6 +324,7 @@ export interface RelationshipLog {
 
 export interface JournalEntry {
   id: string;
+  taskId?: string;
   date: string;
   title: string;
   content: string;
@@ -631,7 +714,9 @@ export interface LevelUpState {
   runs: RunRecord[];
   gymRoutines: GymRoutine[];
   gymSessions: GymSession[];
+  weeklyWorkoutPlan?: WeeklyWorkoutPlan;
   calisthenicsLogs: CalisthenicsLog[];
+  customExercises?: ExerciseDefinition[];
   studyRecords: StudyRecord[];
   gateTopics: GateTopic[];
   gateMocks: GateMockTest[];

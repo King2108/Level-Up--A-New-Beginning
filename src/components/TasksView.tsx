@@ -1,14 +1,28 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Activity,
+  ArrowLeft,
   Bell,
+  BookOpen,
+  Calendar,
   CheckCircle2,
   Circle,
+  Clock,
+  Dumbbell,
   ExternalLink,
+  Footprints,
+  GraduationCap,
+  Heart,
   Loader2,
+  Moon,
+  NotebookPen,
   PlusCircle,
   RotateCcw,
   Send,
+  Target,
   Trash2,
+  Wind,
+  X,
 } from 'lucide-react';
 import {
   CATEGORY_META,
@@ -23,6 +37,10 @@ import {
 import { classifyLocally, type ClassificationResult } from '../lib/classifier';
 import { makeId, todayISO } from '../lib/storage';
 import { apiUrl } from '../lib/api';
+import { hasActiveWorkspaceDraft, type WorkspaceDraftKey } from '../lib/workspaceDrafts';
+import { getWeekdayKeyForDate, isPlanDayCompletedOnDate } from '../lib/workoutPlans';
+import { useBackInterceptor } from '../lib/backNavigation';
+import { OptionSelect } from './OptionSelect';
 
 interface TasksViewProps {
   state: LevelUpState;
@@ -35,6 +53,25 @@ interface TasksViewProps {
   onOpenWorkspace: (ws: WorkspaceType, taskId?: string, runType?: RunType) => void;
   onOpenProgressLog?: () => void;
 }
+
+const WORKSPACE_APPS: {
+  ws: WorkspaceType;
+  label: string;
+  subtitle: string;
+  color: string;
+  draftKey?: WorkspaceDraftKey;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { ws: 'gym', label: 'Gym & Strength', subtitle: 'Workouts, sets, PRs', color: '#f97316', draftKey: 'gym', icon: Dumbbell },
+  { ws: 'running', label: 'Running GPS', subtitle: 'Live route & pace', color: '#10b981', draftKey: 'running', icon: Footprints },
+  { ws: 'study', label: 'BTech Study', subtitle: 'Focus blocks & notes', color: '#8b5cf6', draftKey: 'study', icon: GraduationCap },
+  { ws: 'gate', label: 'GATE Prep', subtitle: 'Syllabus & mocks', color: '#a855f7', icon: Target },
+  { ws: 'reading', label: 'Reading Tracker', subtitle: 'Books & page timer', color: '#22d3ee', draftKey: 'reading', icon: BookOpen },
+  { ws: 'meditation', label: 'Breathing & Calm', subtitle: 'Box, 4-7-8, timer', color: '#38bdf8', draftKey: 'meditation', icon: Wind },
+  { ws: 'health', label: 'Sleep & Water', subtitle: 'Hydration & recovery', color: '#34d399', icon: Moon },
+  { ws: 'social', label: 'People', subtitle: 'Family & friends', color: '#f472b6', icon: Heart },
+  { ws: 'general', label: 'Journal & Skills', subtitle: 'Notes & reflection', color: '#94a3b8', icon: NotebookPen },
+];
 
 export const TasksView: React.FC<TasksViewProps> = ({
   state,
@@ -55,6 +92,17 @@ export const TasksView: React.FC<TasksViewProps> = ({
   const [draftDate, setDraftDate] = useState(todayISO());
   const [filter, setFilter] = useState<'today' | 'pending' | 'completed' | 'all'>('today');
   const [classifyError, setClassifyError] = useState('');
+  const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+
+  const detailTask = useMemo(
+    () => (detailTaskId ? state.tasks.find((t) => t.id === detailTaskId) || null : null),
+    [detailTaskId, state.tasks]
+  );
+
+  useBackInterceptor(Boolean(detailTask), 58, () => {
+    setDetailTaskId(null);
+    return true;
+  });
 
   const today = todayISO();
 
@@ -136,48 +184,6 @@ export const TasksView: React.FC<TasksViewProps> = ({
 
   return (
     <div className="space-y-6 animate-lu-rise">
-      {/* Quick Workspaces Launcher */}
-      <section className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Activity Workspaces</h2>
-          {onOpenProgressLog && (
-            <button
-              type="button"
-              onClick={onOpenProgressLog}
-              className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>
-                Log Progress
-                {(state.progressLogs?.length || 0) > 0 ? ` (${state.progressLogs?.length})` : ''}
-              </span>
-            </button>
-          )}
-        </div>
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {([
-            { ws: 'running', label: 'Running GPS' },
-            { ws: 'gym', label: 'Gym & Push-Ups' },
-            { ws: 'study', label: 'BTech Study' },
-            { ws: 'gate', label: 'GATE Prep' },
-            { ws: 'reading', label: 'Personal Reading' },
-            { ws: 'meditation', label: 'Breathing' },
-            { ws: 'health', label: 'Sleep & Water' },
-            { ws: 'social', label: 'People' },
-            { ws: 'general', label: 'Journal' },
-          ] as { ws: WorkspaceType; label: string }[]).map((item) => (
-            <button
-              key={item.ws}
-              type="button"
-              onClick={() => onOpenWorkspace(item.ws)}
-              className="min-h-[40px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* Natural-Language Intelligent Task Input */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
         <div className="space-y-1">
@@ -234,25 +240,22 @@ export const TasksView: React.FC<TasksViewProps> = ({
                 aria-label="Task title"
                 className="sm:col-span-2 min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
               />
-              <select
+              <OptionSelect<TaskCategory>
                 value={draft.category}
-                onChange={(e) => {
-                  const cat = e.target.value as TaskCategory;
+                title="Activity Category"
+                options={(Object.keys(CATEGORY_META) as TaskCategory[]).map((cat) => ({
+                  value: cat,
+                  label: CATEGORY_META[cat].label,
+                }))}
+                onChange={(cat) =>
                   setDraft({
                     ...draft,
                     category: cat,
                     workspaceType: CATEGORY_META[cat].workspace,
-                  });
-                }}
-                aria-label="Override category"
-                className="min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
-              >
-                {(Object.keys(CATEGORY_META) as TaskCategory[]).map((cat) => (
-                  <option key={cat} value={cat}>
-                    {CATEGORY_META[cat].label}
-                  </option>
-                ))}
-              </select>
+                  })
+                }
+                triggerClassName="min-h-[40px] text-xs"
+              />
               <input
                 type="date"
                 value={draftDate}
@@ -354,8 +357,12 @@ export const TasksView: React.FC<TasksViewProps> = ({
                         <Circle className="w-5 h-5 text-[var(--muted)]" />
                       )}
                     </button>
-                    <div className="min-w-0 space-y-1">
-                      <div className={`text-sm font-medium leading-snug ${isDone ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}`}>
+                    <button
+                      type="button"
+                      onClick={() => setDetailTaskId(t.id)}
+                      className="min-w-0 space-y-1 text-left cursor-pointer group"
+                    >
+                      <div className={`text-sm font-medium leading-snug group-hover:text-[var(--accent)] transition-colors ${isDone ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}`}>
                         {t.title}
                       </div>
                       <div className="text-xs text-[var(--muted)] flex flex-wrap items-center gap-1.5">
@@ -378,7 +385,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                         <span>·</span>
                         <span className="capitalize">{t.status.replace('_', ' ')}</span>
                       </div>
-                    </div>
+                    </button>
                   </div>
 
                   <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
@@ -402,16 +409,17 @@ export const TasksView: React.FC<TasksViewProps> = ({
                         <span>Undo</span>
                       </button>
                     ) : (
-                      <select
+                      <OptionSelect<TaskStatus>
                         value={t.status}
-                        onChange={(e) => onSetStatus(t.id, e.target.value as TaskStatus)}
-                        aria-label="Task status"
-                        className="min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted)]"
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="missed">Missed</option>
-                      </select>
+                        title="Task Status"
+                        onChange={(val) => onSetStatus(t.id, val)}
+                        options={[
+                          { value: 'pending', label: 'Pending' },
+                          { value: 'in_progress', label: 'In Progress' },
+                          { value: 'missed', label: 'Missed' },
+                        ]}
+                        triggerClassName="min-h-[38px] px-2.5 text-xs text-[var(--muted)]"
+                      />
                     )}
                     <button
                       type="button"
@@ -428,6 +436,225 @@ export const TasksView: React.FC<TasksViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Dedicated Activity Apps Launcher */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Activity Workspaces</h2>
+            <p className="text-xs text-[var(--muted)]">
+              Open any dedicated workspace directly or launch one from a scheduled task below.
+            </p>
+          </div>
+          {onOpenProgressLog && (
+            <button
+              type="button"
+              onClick={onOpenProgressLog}
+              className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>
+                Log Progress
+                {(state.progressLogs?.length || 0) > 0 ? ` (${state.progressLogs?.length})` : ''}
+              </span>
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          {WORKSPACE_APPS.map((item) => {
+            const Icon = item.icon;
+            const hasDraft = item.draftKey ? hasActiveWorkspaceDraft(item.draftKey) : false;
+            let gymPlanSubtitle: string | null = null;
+            if (item.ws === 'gym' && !hasDraft && state.weeklyWorkoutPlan) {
+              const todayKey = getWeekdayKeyForDate(today);
+              const todayPlan = state.weeklyWorkoutPlan.days[todayKey];
+              if (todayPlan) {
+                if (todayPlan.isRestDay) {
+                  gymPlanSubtitle = 'Today: Rest Day';
+                } else {
+                  const doneInfo = isPlanDayCompletedOnDate(
+                    today,
+                    state.gymSessions,
+                    state.tasks,
+                    todayPlan
+                  );
+                  gymPlanSubtitle = doneInfo.completed
+                    ? `Done: ${todayPlan.label}`
+                    : `Today: ${todayPlan.label}`;
+                }
+              }
+            }
+            return (
+              <button
+                key={item.ws}
+                type="button"
+                onClick={() => onOpenWorkspace(item.ws)}
+                className="group min-h-[68px] p-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-2)]/70 text-left flex items-center gap-3 cursor-pointer transition-colors"
+              >
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: `${item.color}1a`, color: item.color }}
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-[var(--fg)] truncate">{item.label}</div>
+                  <div className="text-[11px] text-[var(--muted)] truncate">
+                    {hasDraft ? (
+                      <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-2)]">
+                        <Activity className="w-3 h-3" /> Resume active
+                      </span>
+                    ) : gymPlanSubtitle ? (
+                      <span className="font-medium text-orange-400">{gymPlanSubtitle}</span>
+                    ) : (
+                      item.subtitle
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {detailTask && (() => {
+        const meta = CATEGORY_META[detailTask.category] || CATEGORY_META.general;
+        const isDone = detailTask.status === 'completed';
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setDetailTaskId(null)}
+          >
+            <div
+              className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDetailTaskId(null)}
+                  className="min-h-[38px] px-2.5 -ml-1.5 rounded-xl text-xs font-medium text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Tasks</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailTaskId(null)}
+                  aria-label="Close task details"
+                  className="min-w-[36px] min-h-[36px] rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs font-medium" style={{ color: meta.color }}>
+                  {meta.label} · {WORKSPACE_LABELS[detailTask.workspaceType]}
+                </div>
+                <h3 className={`font-display text-lg font-semibold ${isDone ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}`}>
+                  {detailTask.title}
+                </h3>
+                {detailTask.classificationReason && (
+                  <p className="text-xs text-[var(--muted)] leading-relaxed">
+                    {detailTask.classificationReason}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="rounded-xl bg-[var(--surface-2)]/60 p-3 space-y-0.5">
+                  <div className="text-[11px] text-[var(--muted)] flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5" /> Date
+                  </div>
+                  <div className="font-mono-num text-[var(--fg)] font-medium">
+                    {detailTask.scheduledDate}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-[var(--surface-2)]/60 p-3 space-y-0.5">
+                  <div className="text-[11px] text-[var(--muted)] flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" /> Time / Target
+                  </div>
+                  <div className="font-mono-num text-[var(--fg)] font-medium">
+                    {detailTask.scheduledTime || 'Flexible'}
+                    {detailTask.targetMinutes ? ` · ${detailTask.targetMinutes}m` : ''}
+                    {detailTask.targetDistanceKm ? ` · ${detailTask.targetDistanceKm} km` : ''}
+                  </div>
+                </div>
+              </div>
+
+              {detailTask.alarmEnabled && (
+                <div className="flex items-center gap-2 text-xs text-[var(--gold)] bg-[var(--gold)]/10 border border-[var(--gold)]/25 rounded-xl px-3 py-2">
+                  <Bell className="w-3.5 h-3.5" />
+                  <span>Scheduled alarm active for {detailTask.scheduledTime}</span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+                {!isDone && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = detailTask;
+                      setDetailTaskId(null);
+                      onOpenWorkspace(target.workspaceType, target.id, target.runType);
+                    }}
+                    className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Open Workspace
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isDone) onUndoComplete(detailTask.id);
+                    else onToggleComplete(detailTask.id);
+                  }}
+                  className="min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isDone ? (
+                    <>
+                      <RotateCcw className="w-3.5 h-3.5" /> Undo Complete
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--emerald)]" /> Mark Complete
+                    </>
+                  )}
+                </button>
+                {!isDone && (
+                  <OptionSelect<TaskStatus>
+                    value={detailTask.status}
+                    title="Task Status"
+                    onChange={(val) => onSetStatus(detailTask.id, val)}
+                    options={[
+                      { value: 'pending', label: 'Pending' },
+                      { value: 'in_progress', label: 'In Progress' },
+                      { value: 'missed', label: 'Missed' },
+                    ]}
+                    triggerClassName="min-h-[40px] px-2.5 text-xs"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDeleteTask(detailTask.id);
+                    setDetailTaskId(null);
+                  }}
+                  aria-label="Delete task"
+                  className="min-w-[40px] min-h-[40px] rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer ml-auto"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

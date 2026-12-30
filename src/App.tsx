@@ -11,6 +11,7 @@ import {
   type ChatMessage,
   type DailyHabitLog,
   type DisciplineState,
+  type ExerciseDefinition,
   type FlexibleGoal,
   type GateMockTest,
   type GateTopic,
@@ -31,6 +32,7 @@ import {
   type TaskItem,
   type TaskStatus,
   type WorkspaceType,
+  WORKSPACE_LABELS,
 } from './types/levelup';
 import {
   getISOWeekKey,
@@ -55,11 +57,19 @@ import {
   type CloudBackupDoc,
 } from './lib/firebase';
 import { evaluateAchievements, isInQuietHours } from './lib/achievements';
-import { buildStreakRecordSnapshot } from './lib/streak';
+import { buildStreakRecordSnapshot, toLocalDateKey } from './lib/streak';
 import {
   attachStructuredProgressForCompletedTask,
   removeTaskAutoStubs,
 } from './lib/activitySync';
+import { planTaskIdForDate, syncWeeklyPlanToTasks } from './lib/workoutPlans';
+import {
+  dispatchBackInterceptor,
+  hasActiveBackInterceptor,
+  pushRouteHistory,
+  ROUTE_LABELS,
+  subscribeBackNavigation,
+} from './lib/backNavigation';
 import { recoverFinishedAIJobsInBackground } from './lib/aiJobs';
 import { playAlarmTone, vibratePattern } from './lib/sound';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
@@ -119,6 +129,7 @@ import {
   evaluateNotificationCandidates,
   filterAndGateNotifications,
   getEffectiveNotificationSettings,
+  NOTIFICATION_CATEGORY_ORDER,
   recordCategoryDismissal,
   trimNotificationHistory,
   trimSentKeys,
@@ -139,8 +150,10 @@ export default function App() {
   const [state, setState] = useState<LevelUpState>(() => loadState());
   const [snapshots, setSnapshots] = useState<RecoverySnapshot[]>(() => loadSnapshots());
   const [route, setRoute] = useState<MainRoute>('home');
+  const [routeHistory, setRouteHistory] = useState<MainRoute[]>(['home']);
   const [workspace, setWorkspace] = useState<ActiveWorkspace | null>(null);
   const [cardStudioOpen, setCardStudioOpen] = useState(false);
+  const [cardStudioReturnTarget, setCardStudioReturnTarget] = useState<'progress_log' | null>(null);
   const [cardSeed, setCardSeed] = useState<CardSeed | null>(null);
   const [progressLogOpen, setProgressLogOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -166,54 +179,144 @@ export default function App() {
   const dirtySinceSyncRef = useRef(false);
   const stateRef = useRef(state);
   const runNotificationEvalRef = useRef<((opts?: { manual?: boolean; syncErr?: string }) => void) | null>(null);
+  const [navSignal, setNavSignal] = useState(0);
 
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
-  // Android hardware back button navigation inside Capacitor WebView
-  const navStateRef = useRef({
-    secretGateOpen,
-    notificationCentreOpen,
-    progressLogOpen,
-    cardStudioOpen,
-    accountOpen,
-    workspace,
-    route,
-  });
-  useEffect(() => {
-    navStateRef.current = {
-      secretGateOpen,
-      notificationCentreOpen,
-      progressLogOpen,
-      cardStudioOpen,
-      accountOpen,
-      workspace,
-      route,
-    };
-  }, [secretGateOpen, notificationCentreOpen, progressLogOpen, cardStudioOpen, accountOpen, workspace, route]);
+  // Unified context-aware back handler shared across Android back button,
+  // browser/gesture popstate, and in-app navigation.
+  const performBackActionRef = useRef<() => boolean>(() => false);
+  performBackActionRef.current = () => {
+    // 1. Top-most floating pickers, permission dialogs, or confirmation prompts
+    if (dispatchBackInterceptor(55)) {
+      return true;
+    }
 
+    // 2. App-level modals in top-down z-order
+    if (secretGateOpen) {
+      setSecretGateOpen(false);
+      return true;
+    }
+    if (releaseNotesOpen) {
+      setReleaseNotesOpen(false);
+      return true;
+    }
+    if (notificationCentreOpen) {
+      setNotificationCentreOpen(false);
+      return true;
+    }
+    if (progressLogOpen) {
+      setProgressLogOpen(false);
+      return true;
+    }
+    if (accountOpen) {
+      setAccountOpen(false);
+      return true;
+    }
+
+    // 3. Activity Card Studio (sub-tabs first, then return cleanly to exact origin)
+    if (cardStudioOpen) {
+      if (dispatchBackInterceptor(30)) {
+        return true;
+      }
+      setCardStudioOpen(false);
+      setCardSeed(null);
+      if (cardStudioReturnTarget === 'progress_log') {
+        setCardStudioReturnTarget(null);
+        setProgressLogOpen(true);
+      }
+      return true;
+    }
+
+    // 4. Dedicated Activity Workspace (internal tabs/details/summaries/guards first, then exit workspace)
+    if (workspace) {
+      if (dispatchBackInterceptor(15)) {
+        return true;
+      }
+      setWorkspace(null);
+      return true;
+    }
+
+    // 5. Route sub-views (e.g. Task Details modal, Discipline sub-tabs, Planning levels)
+    if (dispatchBackInterceptor(1)) {
+      return true;
+    }
+
+    // 6. Deduplicated route history stack
+    if (routeHistory.length > 1) {
+      const nextHist = routeHistory.slice(0, -1);
+      setRouteHistory(nextHist);
+      setRoute(nextHist[nextHist.length - 1]);
+      return true;
+    }
+    if (route !== 'home') {
+      setRouteHistory(['home']);
+      setRoute('home');
+      return true;
+    }
+    return false;
+  };
+
+  const hasInAppBackDepth = Boolean(
+    secretGateOpen ||
+      releaseNotesOpen ||
+      notificationCentreOpen ||
+      progressLogOpen ||
+      accountOpen ||
+      cardStudioOpen ||
+      workspace ||
+      route !== 'home' ||
+      routeHistory.length > 1 ||
+      hasActiveBackInterceptor(1)
+  );
+  const hasInAppBackDepthRef = useRef(hasInAppBackDepth);
+  hasInAppBackDepthRef.current = hasInAppBackDepth;
+
+  // Keep browser/gesture popstate sentinel aligned with internal interceptors
+  useEffect(() => {
+    return subscribeBackNavigation(() => setNavSignal((n) => n + 1));
+  }, []);
+
+  useEffect(() => {
+    if (isNativeApp()) return;
+    if (hasInAppBackDepth && !window.history.state?.levelupNav) {
+      try {
+        window.history.pushState({ levelupNav: true }, '', window.location.href);
+      } catch {
+        // Ignore restricted history API contexts
+      }
+    }
+  }, [hasInAppBackDepth, navSignal]);
+
+  useEffect(() => {
+    if (isNativeApp()) return;
+    const onPopState = () => {
+      const consumed = performBackActionRef.current();
+      if (consumed) {
+        window.setTimeout(() => {
+          if (hasInAppBackDepthRef.current && !window.history.state?.levelupNav) {
+            try {
+              window.history.pushState({ levelupNav: true }, '', window.location.href);
+            } catch {
+              // Ignore
+            }
+          }
+        }, 0);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Android hardware back button navigation inside Capacitor WebView
   useEffect(() => {
     if (!isNativeApp()) return;
     let disposed = false;
     let handle: { remove: () => Promise<void> } | null = null;
     CapApp.addListener('backButton', () => {
-      const cur = navStateRef.current;
-      if (cur.secretGateOpen) {
-        setSecretGateOpen(false);
-      } else if (cur.notificationCentreOpen) {
-        setNotificationCentreOpen(false);
-      } else if (cur.progressLogOpen) {
-        setProgressLogOpen(false);
-      } else if (cur.cardStudioOpen) {
-        setCardStudioOpen(false);
-      } else if (cur.accountOpen) {
-        setAccountOpen(false);
-      } else if (cur.workspace) {
-        setWorkspace(null);
-      } else if (cur.route !== 'home') {
-        setRoute('home');
-      } else {
+      if (!performBackActionRef.current()) {
         void CapApp.minimizeApp();
       }
     }).then((h) => {
@@ -235,7 +338,13 @@ export default function App() {
     bootLoadDatabase()
       .then((res) => {
         if (!active) return;
-        setState(res.state);
+        const initialState = res.state.weeklyWorkoutPlan?.syncToTasks
+          ? {
+              ...res.state,
+              tasks: syncWeeklyPlanToTasks(res.state, res.state.weeklyWorkoutPlan),
+            }
+          : res.state;
+        setState(initialState);
         setSnapshots(res.snapshots);
         setStorageEngine(res.storageEngine);
         setDbHydrated(true);
@@ -255,6 +364,27 @@ export default function App() {
       active = false;
     };
   }, []);
+
+  // Keep weekly workout plan tasks synchronized when date changes across days
+  const activeDayKey = todayISO();
+  useEffect(() => {
+    if (!dbHydrated || !state.weeklyWorkoutPlan?.syncToTasks) return;
+    const syncedTasks = syncWeeklyPlanToTasks(state, state.weeklyWorkoutPlan);
+    const prevPlanTasks = state.tasks.filter((t) => t.id.startsWith('tsk_gplan_'));
+    const nextPlanTasks = syncedTasks.filter((t) => t.id.startsWith('tsk_gplan_'));
+    const changed =
+      prevPlanTasks.length !== nextPlanTasks.length ||
+      nextPlanTasks.some((nt) => {
+        const old = prevPlanTasks.find((pt) => pt.id === nt.id);
+        return !old || old.status !== nt.status || old.title !== nt.title;
+      });
+    if (changed) {
+      setState((prev) => ({
+        ...prev,
+        tasks: syncWeeklyPlanToTasks(prev, prev.weeklyWorkoutPlan),
+      }));
+    }
+  }, [dbHydrated, activeDayKey, state.weeklyWorkoutPlan?.id, state.weeklyWorkoutPlan?.updatedAt]);
 
   // Firebase Auth listener & startup connection check
   useEffect(() => {
@@ -610,7 +740,7 @@ export default function App() {
     } else if (opts?.manual) {
       setToast({
         title: 'Notification Intelligence',
-        body: 'Checked all 12 categories — nothing new or urgent needs your attention right now.',
+        body: `Checked all ${NOTIFICATION_CATEGORY_ORDER.length} categories — nothing new or urgent needs your attention right now.`,
       });
     }
   };
@@ -646,8 +776,10 @@ export default function App() {
     switch (action.type) {
       case 'open_task':
         setNotificationCentreOpen(false);
-        setRoute('tasks');
+        setCardStudioOpen(false);
         setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
+        setRoute('tasks');
         break;
       case 'complete_task':
         if (action.targetId) {
@@ -661,49 +793,67 @@ export default function App() {
       case 'open_planning':
       case 'review_report':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
         setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'planning'));
         setRoute('planning');
         break;
       case 'open_stats':
       case 'view_achievement':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
         setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'stats'));
         setRoute('stats');
         break;
       case 'open_running':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
         setRoute('tasks');
         setWorkspace({ type: 'running' });
         break;
       case 'open_gym':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
         setRoute('tasks');
         setWorkspace({ type: 'gym' });
         break;
       case 'open_study':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
         setRoute('tasks');
         setWorkspace({ type: 'study' });
         break;
       case 'open_reading':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
         setRoute('tasks');
         setWorkspace({ type: 'reading' });
         break;
       case 'open_wellbeing':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
         setRoute('tasks');
         setWorkspace({ type: 'meditation' });
         break;
       case 'open_ai':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
         setAiReplyReady(false);
         setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'ai'));
         setRoute('ai');
         break;
       case 'open_discipline':
         setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
         setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'discipline'));
         setRoute('discipline');
         break;
       case 'snooze': {
@@ -863,6 +1013,38 @@ export default function App() {
     );
   };
 
+  const handleMarkTaskInProgress = (taskId: string) => {
+    mutate((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) =>
+        t.id === taskId && t.status === 'pending'
+          ? {
+              ...t,
+              status: 'in_progress',
+              startedAt: t.startedAt || new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            }
+          : t
+      ),
+    }));
+  };
+
+  const handleAbandonLinkedTask = (taskId: string) => {
+    mutate((prev) => ({
+      ...prev,
+      tasks: prev.tasks.map((t) =>
+        t.id === taskId && t.status !== 'completed'
+          ? {
+              ...t,
+              status: 'pending',
+              abandonedAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            }
+          : t
+      ),
+    }));
+  };
+
   const openRunCard = (run: RunRecord) => {
     const unitMeters = state.settings.distanceUnit === 'mi' ? 1609.344 : 1000;
     const dist = run.distanceM / unitMeters;
@@ -917,19 +1099,29 @@ export default function App() {
   const handleNavigate = (nextRoute: MainRoute) => {
     setWorkspace(null);
     setCardStudioOpen(false);
+    setCardStudioReturnTarget(null);
     if (nextRoute === 'ai') {
       setAiReplyReady(false);
     }
+    setRouteHistory((prev) => pushRouteHistory(prev, nextRoute));
     setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const renderMainContent = () => {
+    const returnRouteLabel = ROUTE_LABELS[route] || 'Tasks';
+
     if (cardStudioOpen) {
+      const studioBackLabel = workspace
+        ? WORKSPACE_LABELS[workspace.type]
+        : cardStudioReturnTarget === 'progress_log'
+        ? 'Log Progress'
+        : returnRouteLabel;
       return (
         <ActivityCardStudio
           state={state}
           seed={cardSeed}
+          backLabel={studioBackLabel}
           onSaveCard={(card: SavedActivityCard) => {
             mutate((prev) => {
               const existing = prev.savedCards || [];
@@ -951,6 +1143,10 @@ export default function App() {
           onBack={() => {
             setCardStudioOpen(false);
             setCardSeed(null);
+            if (cardStudioReturnTarget === 'progress_log') {
+              setCardStudioReturnTarget(null);
+              setProgressLogOpen(true);
+            }
           }}
         />
       );
@@ -958,12 +1154,16 @@ export default function App() {
 
     if (workspace) {
       if (workspace.type === 'running') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <RunningWorkspace
             runs={state.runs}
             distanceUnit={state.settings.distanceUnit}
             defaultRunType={workspace.runType}
-            linkedTaskId={workspace.taskId}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onSaveRun={(run, taskId) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, taskId);
@@ -976,34 +1176,204 @@ export default function App() {
                 };
               })
             }
+            onUpdateRun={(run: RunRecord) =>
+              mutate((prev) => ({
+                ...prev,
+                runs: prev.runs.map((r) => (r.id === run.id ? run : r)),
+              }))
+            }
+            onDeleteRun={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                runs: prev.runs.filter((r) => r.id !== id),
+              }))
+            }
+            onStartLinkedTask={handleMarkTaskInProgress}
+            onCompleteLinkedTask={handleToggleComplete}
+            onAbandonLinkedTask={handleAbandonLinkedTask}
             onOpenCardStudio={openRunCard}
             onBack={() => setWorkspace(null)}
           />
         );
       }
       if (workspace.type === 'gym') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <GymWorkspace
             routines={state.gymRoutines}
             sessions={state.gymSessions}
+            weeklyPlan={state.weeklyWorkoutPlan}
+            tasks={state.tasks}
             calisthenicsLogs={state.calisthenicsLogs}
+            customExercises={state.customExercises || []}
             weightUnit={state.settings.weightUnit}
-            linkedTaskId={workspace.taskId}
+            weekStart={state.settings.weekStart}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
+            onSaveWeeklyPlan={(plan) =>
+              mutate((prev) => ({
+                ...prev,
+                weeklyWorkoutPlan: plan,
+                tasks: syncWeeklyPlanToTasks({ ...prev, weeklyWorkoutPlan: plan }, plan),
+              }))
+            }
             onSaveRoutine={(rt: GymRoutine) =>
-              mutate((prev) => ({ ...prev, gymRoutines: [rt, ...prev.gymRoutines] }))
+              mutate((prev) => ({
+                ...prev,
+                gymRoutines: prev.gymRoutines.some((r) => r.id === rt.id)
+                  ? prev.gymRoutines.map((r) => (r.id === rt.id ? rt : r))
+                  : [rt, ...prev.gymRoutines],
+              }))
             }
             onDeleteRoutine={(id) =>
               mutate((prev) => ({ ...prev, gymRoutines: prev.gymRoutines.filter((r) => r.id !== id) }))
             }
-            onSaveSession={(sess: GymSession, taskId?: string) =>
+            onSaveSession={(sess: GymSession, explicitTaskId?: string) =>
               mutate((prev) => {
-                const cleaned = removeTaskAutoStubs(prev, taskId);
+                const sessDate =
+                  sess.scheduledDate || toLocalDateKey(sess.createdAt) || todayISO();
+                const targetTaskId =
+                  explicitTaskId ||
+                  prev.tasks.find(
+                    (t) => t.id === planTaskIdForDate(sessDate) && t.status !== 'completed'
+                  )?.id ||
+                  prev.tasks.find(
+                    (t) =>
+                      t.category === 'gym' &&
+                      t.scheduledDate === sessDate &&
+                      t.status !== 'completed'
+                  )?.id;
+                const sessToSave: GymSession =
+                  targetTaskId && !sess.taskId ? { ...sess, taskId: targetTaskId } : sess;
+
+                const cleaned = removeTaskAutoStubs(prev, targetTaskId);
+                const updatedTasks = markLinkedTaskDone(prev, targetTaskId);
+
+                const unitMult = prev.settings.weightUnit === 'lb' ? 2.20462 : 1;
+                const volConverted = Math.round(sessToSave.totalVolumeKg * unitMult);
+                const completedSetsCount = sessToSave.exercises.reduce(
+                  (sum, e) => sum + e.sets.filter((s) => s.completed).length,
+                  0
+                );
+                const gymDurationMin =
+                  sessToSave.durationSec > 0
+                    ? Math.max(1, Math.round(sessToSave.durationSec / 60))
+                    : undefined;
+
+                const gymProgressEntry: ProgressLogEntry = {
+                  id: `prg_gym_${sessToSave.id}`,
+                  rawText: `${sessToSave.routineName} — ${sessToSave.exercises.length} exercises, ${completedSetsCount} sets${
+                    volConverted > 0 ? `, ${volConverted} ${prev.settings.weightUnit}` : ''
+                  }`,
+                  activityName: sessToSave.routineName,
+                  category: 'Gym & Strength',
+                  quantity: volConverted > 0 ? volConverted : completedSetsCount,
+                  unit: volConverted > 0 ? prev.settings.weightUnit : 'sets',
+                  durationMin: gymDurationMin,
+                  date: sessDate,
+                  notes: sessToSave.notes,
+                  linkedTaskId: targetTaskId,
+                  aiParsed: false,
+                  createdAt: sessToSave.createdAt,
+                  updatedAt: sessToSave.createdAt,
+                };
+
+                const sessWeekKey = getISOWeekKey(new Date(`${sessDate}T12:00:00`));
+                const sessMonthKey = getMonthKey(new Date(`${sessDate}T12:00:00`));
+                const nowIso = new Date().toISOString();
+                const updatedGoals = prev.goals.map((g) => {
+                  const matchesPeriod =
+                    (g.scope === 'weekly' && g.periodKey === sessWeekKey) ||
+                    (g.scope === 'monthly' && g.periodKey === sessMonthKey);
+                  if (g.category !== 'gym' || !matchesPeriod) return g;
+                  const delta = /min/i.test(g.unit)
+                    ? gymDurationMin || Math.max(15, completedSetsCount * 3)
+                    : /set/i.test(g.unit)
+                    ? completedSetsCount
+                    : 1;
+                  const nextVal = Math.round((g.currentValue + delta) * 10) / 10;
+                  return {
+                    ...g,
+                    currentValue: nextVal,
+                    completed: nextVal >= g.targetValue,
+                    updatedAt: nowIso,
+                  };
+                });
+
+                const nextSessions = [...prev.gymSessions, sessToSave];
+                const syncedTasks = prev.weeklyWorkoutPlan?.syncToTasks
+                  ? syncWeeklyPlanToTasks(
+                      { ...prev, tasks: updatedTasks, gymSessions: nextSessions },
+                      prev.weeklyWorkoutPlan
+                    )
+                  : updatedTasks;
+
                 return {
                   ...prev,
-                  gymSessions: [...prev.gymSessions, sess],
-                  tasks: markLinkedTaskDone(prev, taskId),
-                  progressLogs: cleaned.progressLogs,
+                  gymSessions: nextSessions,
+                  tasks: syncedTasks,
+                  goals: updatedGoals,
+                  progressLogs: [
+                    gymProgressEntry,
+                    ...(cleaned.progressLogs || []).filter((p) => p.id !== gymProgressEntry.id),
+                  ],
                   studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onUpdateSession={(sess: GymSession) =>
+              mutate((prev) => ({
+                ...prev,
+                gymSessions: prev.gymSessions.map((s) => (s.id === sess.id ? sess : s)),
+              }))
+            }
+            onDeleteSession={(id: string) =>
+              mutate((prev) => {
+                const deleted = prev.gymSessions.find((s) => s.id === id);
+                const nextProgress = (prev.progressLogs || []).filter(
+                  (p) => p.id !== `prg_gym_${id}`
+                );
+                let nextGoals = prev.goals;
+                if (deleted) {
+                  const delDate =
+                    deleted.scheduledDate || toLocalDateKey(deleted.createdAt) || todayISO();
+                  const delWeekKey = getISOWeekKey(new Date(`${delDate}T12:00:00`));
+                  const delMonthKey = getMonthKey(new Date(`${delDate}T12:00:00`));
+                  const completedSetsCount = deleted.exercises.reduce(
+                    (sum, e) => sum + e.sets.filter((s) => s.completed).length,
+                    0
+                  );
+                  const gymDurationMin =
+                    deleted.durationSec > 0
+                      ? Math.max(1, Math.round(deleted.durationSec / 60))
+                      : undefined;
+                  const nowIso = new Date().toISOString();
+                  nextGoals = prev.goals.map((g) => {
+                    const matchesPeriod =
+                      (g.scope === 'weekly' && g.periodKey === delWeekKey) ||
+                      (g.scope === 'monthly' && g.periodKey === delMonthKey);
+                    if (g.category !== 'gym' || !matchesPeriod) return g;
+                    const delta = /min/i.test(g.unit)
+                      ? gymDurationMin || Math.max(15, completedSetsCount * 3)
+                      : /set/i.test(g.unit)
+                      ? completedSetsCount
+                      : 1;
+                    const nextVal = Math.max(0, Math.round((g.currentValue - delta) * 10) / 10);
+                    return {
+                      ...g,
+                      currentValue: nextVal,
+                      completed: nextVal >= g.targetValue,
+                      updatedAt: nowIso,
+                    };
+                  });
+                }
+                return {
+                  ...prev,
+                  gymSessions: prev.gymSessions.filter((s) => s.id !== id),
+                  progressLogs: nextProgress,
+                  goals: nextGoals,
                 };
               })
             }
@@ -1019,15 +1389,37 @@ export default function App() {
                 };
               })
             }
+            onDeleteCalisthenics={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                calisthenicsLogs: prev.calisthenicsLogs.filter((c) => c.id !== id),
+              }))
+            }
+            onSaveCustomExercise={(ex: ExerciseDefinition) =>
+              mutate((prev) => ({
+                ...prev,
+                customExercises: [ex, ...(prev.customExercises || [])],
+              }))
+            }
+            onDeleteCustomExercise={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                customExercises: (prev.customExercises || []).filter((e) => e.id !== id),
+              }))
+            }
+            onStartLinkedTask={handleMarkTaskInProgress}
+            onCompleteLinkedTask={handleToggleComplete}
+            onAbandonLinkedTask={handleAbandonLinkedTask}
             onOpenCardStudio={(kind, payload) => {
               if (kind === 'gym') {
                 const s = payload as GymSession;
+                const unitMult = state.settings.weightUnit === 'lb' ? 2.20462 : 1;
                 setCardSeed({
                   template: 'gym',
                   title: s.routineName,
                   subtitle: `${s.exercises.length} exercises completed`,
                   metrics: [
-                    { key: 'vol', label: `Volume (${state.settings.weightUnit})`, value: String(s.totalVolumeKg), enabled: true },
+                    { key: 'vol', label: `Volume (${state.settings.weightUnit})`, value: String(Math.round(s.totalVolumeKg * unitMult)), enabled: true },
                     { key: 'dur', label: 'Duration', value: `${Math.round(s.durationSec / 60)}m`, enabled: true },
                   ],
                 });
@@ -1050,10 +1442,14 @@ export default function App() {
         );
       }
       if (workspace.type === 'study') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <StudyWorkspace
             records={state.studyRecords}
-            linkedTaskId={workspace.taskId}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onAddRecord={(rec: StudyRecord, taskId?: string) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, taskId);
@@ -1065,6 +1461,21 @@ export default function App() {
                 };
               })
             }
+            onUpdateRecord={(rec: StudyRecord) =>
+              mutate((prev) => ({
+                ...prev,
+                studyRecords: prev.studyRecords.map((r) => (r.id === rec.id ? rec : r)),
+              }))
+            }
+            onDeleteRecord={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                studyRecords: prev.studyRecords.filter((r) => r.id !== id),
+              }))
+            }
+            onStartLinkedTask={handleMarkTaskInProgress}
+            onCompleteLinkedTask={handleToggleComplete}
+            onAbandonLinkedTask={handleAbandonLinkedTask}
             onOpenCardStudio={(rec) => {
               setCardSeed({
                 template: 'study',
@@ -1082,11 +1493,15 @@ export default function App() {
         );
       }
       if (workspace.type === 'gate') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <GateWorkspace
             topics={state.gateTopics}
             mocks={state.gateMocks}
-            linkedTaskId={workspace.taskId}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onSaveTopic={(t: GateTopic, taskId?: string) =>
               mutate((prev) => {
                 const exists = prev.gateTopics.some((x) => x.id === t.id);
@@ -1100,6 +1515,12 @@ export default function App() {
                 };
               })
             }
+            onDeleteTopic={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                gateTopics: prev.gateTopics.filter((t) => t.id !== id),
+              }))
+            }
             onAddMock={(m: GateMockTest, taskId?: string) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, taskId);
@@ -1112,15 +1533,38 @@ export default function App() {
                 };
               })
             }
+            onDeleteMock={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                gateMocks: prev.gateMocks.filter((m) => m.id !== id),
+              }))
+            }
+            onCompleteLinkedTask={handleToggleComplete}
+            onOpenCardStudio={(seed) => {
+              setCardSeed({
+                template: 'study',
+                title: seed.title,
+                subtitle: seed.subtitle,
+                metrics: [
+                  { key: 'score', label: 'Score', value: seed.scoreLabel, enabled: true },
+                  { key: 'acc', label: 'Accuracy', value: seed.accLabel, enabled: true },
+                ],
+              });
+              setCardStudioOpen(true);
+            }}
             onBack={() => setWorkspace(null)}
           />
         );
       }
       if (workspace.type === 'reading') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <ReadingWorkspace
             books={state.books}
-            linkedTaskId={workspace.taskId}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onSaveBook={(b: BookRecord, taskId?: string) =>
               mutate((prev) => {
                 const exists = prev.books.some((x) => x.id === b.id);
@@ -1134,6 +1578,15 @@ export default function App() {
                 };
               })
             }
+            onDeleteBook={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                books: prev.books.filter((b) => b.id !== id),
+              }))
+            }
+            onStartLinkedTask={handleMarkTaskInProgress}
+            onCompleteLinkedTask={handleToggleComplete}
+            onAbandonLinkedTask={handleAbandonLinkedTask}
             onOpenCardStudio={(b) => {
               setCardSeed({
                 template: 'reading',
@@ -1151,10 +1604,14 @@ export default function App() {
         );
       }
       if (workspace.type === 'meditation') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <MeditationWorkspace
             sessions={state.meditations}
-            linkedTaskId={workspace.taskId}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onSave={(s: MeditationSession, taskId?: string) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, taskId);
@@ -1167,26 +1624,62 @@ export default function App() {
                 };
               })
             }
+            onDelete={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                meditations: prev.meditations.filter((m) => m.id !== id),
+              }))
+            }
+            onStartLinkedTask={handleMarkTaskInProgress}
+            onCompleteLinkedTask={handleToggleComplete}
+            onAbandonLinkedTask={handleAbandonLinkedTask}
+            onOpenCardStudio={(s) => {
+              setCardSeed({
+                template: 'progress',
+                title: 'Meditation & Calm',
+                subtitle: `${s.mode.toUpperCase()} Breathing · ${new Date(s.createdAt).toLocaleDateString()}`,
+                metrics: [
+                  {
+                    key: 'dur',
+                    label: 'Duration',
+                    value: `${Math.max(1, Math.round(s.durationSec / 60))}m`,
+                    enabled: true,
+                  },
+                  { key: 'mode', label: 'Pattern', value: s.mode.toUpperCase(), enabled: true },
+                ],
+              });
+              setCardStudioOpen(true);
+            }}
             onBack={() => setWorkspace(null)}
           />
         );
       }
       if (workspace.type === 'health') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <HealthWorkspace
             habits={state.habits}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onUpdateHabit={(log: DailyHabitLog) =>
               mutate((prev) => ({ ...prev, habits: { ...prev.habits, [log.date]: log } }))
             }
+            onCompleteLinkedTask={handleToggleComplete}
             onBack={() => setWorkspace(null)}
           />
         );
       }
       if (workspace.type === 'social') {
+        const linkedTask = workspace.taskId
+          ? state.tasks.find((t) => t.id === workspace.taskId)
+          : undefined;
         return (
           <SocialWorkspace
             logs={state.relationships}
-            linkedTaskId={workspace.taskId}
+            linkedTask={linkedTask}
+            returnRouteLabel={returnRouteLabel}
             onAddLog={(log: RelationshipLog, taskId?: string) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, taskId);
@@ -1199,14 +1692,31 @@ export default function App() {
                 };
               })
             }
+            onUpdateLog={(log: RelationshipLog) =>
+              mutate((prev) => ({
+                ...prev,
+                relationships: prev.relationships.map((r) => (r.id === log.id ? log : r)),
+              }))
+            }
+            onDeleteLog={(id: string) =>
+              mutate((prev) => ({
+                ...prev,
+                relationships: prev.relationships.filter((r) => r.id !== id),
+              }))
+            }
+            onCompleteLinkedTask={handleToggleComplete}
             onBack={() => setWorkspace(null)}
           />
         );
       }
+      const linkedJournalTask = workspace.taskId
+        ? state.tasks.find((t) => t.id === workspace.taskId)
+        : undefined;
       return (
         <JournalWorkspace
           entries={state.journals}
-          linkedTaskId={workspace.taskId}
+          linkedTask={linkedJournalTask}
+          returnRouteLabel={returnRouteLabel}
           onAddEntry={(entry: JournalEntry, taskId?: string) =>
             mutate((prev) => {
               const cleaned = removeTaskAutoStubs(prev, taskId);
@@ -1219,6 +1729,19 @@ export default function App() {
               };
             })
           }
+          onUpdateEntry={(entry: JournalEntry) =>
+            mutate((prev) => ({
+              ...prev,
+              journals: prev.journals.map((j) => (j.id === entry.id ? entry : j)),
+            }))
+          }
+          onDeleteEntry={(id: string) =>
+            mutate((prev) => ({
+              ...prev,
+              journals: prev.journals.filter((j) => j.id !== id),
+            }))
+          }
+          onCompleteLinkedTask={handleToggleComplete}
           onBack={() => setWorkspace(null)}
         />
       );
@@ -1312,7 +1835,15 @@ export default function App() {
           />
         );
       case 'stats':
-        return <StatisticsView state={state} />;
+        return (
+          <StatisticsView
+            state={state}
+            onOpenCardStudio={(seed) => {
+              setCardSeed(seed);
+              setCardStudioOpen(true);
+            }}
+          />
+        );
       case 'settings':
         return (
           <SettingsView
@@ -1474,7 +2005,7 @@ export default function App() {
 
       {/* Offline Status Notice */}
       {!isOnline && (
-        <div className="fixed bottom-20 lg:bottom-5 left-4 z-40 rounded-xl bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-medium flex items-center gap-2 shadow-lg">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-5 left-4 z-40 rounded-xl bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-medium flex items-center gap-2 shadow-lg">
           <WifiOff className="w-3.5 h-3.5" />
           <span>Offline Mode — Local data active</span>
         </div>
@@ -1484,7 +2015,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 lg:bottom-6 right-4 z-40 max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl flex items-start gap-3 animate-lu-rise"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-40 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl flex items-start gap-3 animate-lu-rise"
         >
           <Award className="w-5 h-5 text-[var(--gold)] shrink-0 mt-0.5" />
           <div className="min-w-0">
@@ -1545,6 +2076,7 @@ export default function App() {
       {notificationCentreOpen && (
         <NotificationCentreModal
           records={state.notificationHistory || []}
+          tasks={state.tasks}
           dismissStats={state.notificationDismissStats || {}}
           onClose={() => setNotificationCentreOpen(false)}
           onMarkRead={(id) =>
@@ -1659,6 +2191,7 @@ export default function App() {
           onOpenCardStudio={(seedFromProgress) => {
             setProgressLogOpen(false);
             setCardSeed(seedFromProgress);
+            setCardStudioReturnTarget('progress_log');
             setCardStudioOpen(true);
           }}
           onClose={() => setProgressLogOpen(false)}

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BellOff,
   CheckCheck,
@@ -13,11 +14,13 @@ import type {
   NotificationCategoryId,
   NotificationDismissalStat,
   NotificationRecord,
+  TaskItem,
 } from '../types/levelup';
 import { NOTIFICATION_CATEGORY_META } from '../lib/notifications';
 
 interface NotificationCentreModalProps {
   records: NotificationRecord[];
+  tasks?: TaskItem[];
   dismissStats: Record<string, NotificationDismissalStat>;
   onClose: () => void;
   onMarkRead: (id: string) => void;
@@ -33,6 +36,7 @@ type FilterTab = 'all' | 'unread' | 'reminder' | 'achievement' | 'insight' | 'sy
 
 export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = ({
   records,
+  tasks = [],
   dismissStats,
   onClose,
   onMarkRead,
@@ -45,6 +49,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
 }) => {
   const [filter, setFilter] = useState<FilterTab>('all');
   const [confirmClear, setConfirmClear] = useState(false);
+  const taskById = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
 
   const unreadCount = useMemo(
     () => records.filter((r) => !r.read && !r.dismissed).length,
@@ -69,9 +74,28 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
     });
   }, [records, filter]);
 
-  return (
-    <div className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4">
-      <div className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl animate-lu-rise">
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -220,29 +244,44 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
                   {n.body}
                 </p>
 
-                {n.actions.length > 0 && !n.dismissed && (
-                  <div
-                    className="flex flex-wrap items-center gap-1.5 pt-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {n.actions.map((act) => (
-                      <button
-                        key={act.id}
-                        type="button"
-                        onClick={() =>
-                          act.type === 'dismiss' ? onDismiss(n) : onAction(n, act)
-                        }
-                        className={`min-h-[30px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ${
-                          act.type === 'dismiss'
-                            ? 'bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]'
-                            : 'bg-[var(--accent)]/15 text-[var(--accent-2)] hover:bg-[var(--accent)]/25'
-                        }`}
-                      >
-                        {act.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                {(() => {
+                  if (n.dismissed) return null;
+                  const visibleActions = n.actions.filter((act) => {
+                    if (act.type === 'complete_task') {
+                      if (!act.targetId) return false;
+                      const t = taskById.get(act.targetId);
+                      return Boolean(t && t.status !== 'completed');
+                    }
+                    if (act.type === 'open_task' && act.targetId) {
+                      return taskById.has(act.targetId);
+                    }
+                    return true;
+                  });
+                  if (visibleActions.length === 0) return null;
+                  return (
+                    <div
+                      className="flex flex-wrap items-center gap-1.5 pt-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {visibleActions.map((act) => (
+                        <button
+                          key={act.id}
+                          type="button"
+                          onClick={() =>
+                            act.type === 'dismiss' ? onDismiss(n) : onAction(n, act)
+                          }
+                          className={`min-h-[30px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ${
+                            act.type === 'dismiss'
+                              ? 'bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]'
+                              : 'bg-[var(--accent)]/15 text-[var(--accent-2)] hover:bg-[var(--accent)]/25'
+                          }`}
+                        >
+                          {act.label}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
               </div>
             ))
           )}
@@ -287,6 +326,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

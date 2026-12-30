@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-Ckp0OdrP.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-Ba0AWJBw.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-D5IMcnEX.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-CS81KAlJ.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -22801,6 +22801,30 @@ var Cloud = createLucideIcon("cloud", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Coffee = createLucideIcon("coffee", [
+	["path", {
+		d: "M10 2v2",
+		key: "7u0qdc"
+	}],
+	["path", {
+		d: "M14 2v2",
+		key: "6buw04"
+	}],
+	["path", {
+		d: "M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1",
+		key: "pwadti"
+	}],
+	["path", {
+		d: "M6 2v2",
+		key: "colzsn"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Compass = createLucideIcon("compass", [["path", {
 	d: "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z",
 	key: "9ktpf1"
@@ -23023,6 +23047,30 @@ var Flame = createLucideIcon("flame", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Footprints = createLucideIcon("footprints", [
+	["path", {
+		d: "M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z",
+		key: "1dudjm"
+	}],
+	["path", {
+		d: "M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z",
+		key: "l2t8xc"
+	}],
+	["path", {
+		d: "M16 17h4",
+		key: "1dejxt"
+	}],
+	["path", {
+		d: "M4 13h4",
+		key: "1bwh8b"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var GitMerge = createLucideIcon("git-merge", [
 	["circle", {
 		cx: "18",
@@ -23164,6 +23212,48 @@ var Inbox = createLucideIcon("inbox", [["polyline", {
 	d: "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
 	key: "oot6mr"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Info = createLucideIcon("info", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M12 16v-4",
+		key: "1dtifu"
+	}],
+	["path", {
+		d: "M12 8h.01",
+		key: "e9boi3"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Layers = createLucideIcon("layers", [
+	["path", {
+		d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z",
+		key: "zw3jo"
+	}],
+	["path", {
+		d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12",
+		key: "1wduqc"
+	}],
+	["path", {
+		d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17",
+		key: "kqbvx6"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -23314,10 +23404,52 @@ var MessageSquarePlus = createLucideIcon("message-square-plus", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Minus = createLucideIcon("minus", [["path", {
+	d: "M5 12h14",
+	key: "1ays0h"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Moon = createLucideIcon("moon", [["path", {
 	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
 	key: "kfwtm"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var NotebookPen = createLucideIcon("notebook-pen", [
+	["path", {
+		d: "M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4",
+		key: "re6nr2"
+	}],
+	["path", {
+		d: "M2 6h4",
+		key: "aawbzj"
+	}],
+	["path", {
+		d: "M2 10h4",
+		key: "l0bgd4"
+	}],
+	["path", {
+		d: "M2 14h4",
+		key: "1gsvsf"
+	}],
+	["path", {
+		d: "M2 18h4",
+		key: "1bu2t1"
+	}],
+	["path", {
+		d: "M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z",
+		key: "pqwjuv"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -23391,6 +23523,19 @@ var PenLine = createLucideIcon("pen-line", [["path", {
 }], ["path", {
 	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
 	key: "1a8usu"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -24064,6 +24209,92 @@ var Zap = createLucideIcon("zap", [["path", {
 	d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z",
 	key: "1xq2db"
 }]]);
+// src/types/levelup.ts
+var CATEGORY_META = {
+	btech_study: {
+		label: "BTech Study",
+		shortLabel: "BTech",
+		workspace: "study",
+		color: "#8b5cf6"
+	},
+	gate_prep: {
+		label: "GATE Prep",
+		shortLabel: "GATE",
+		workspace: "gate",
+		color: "#a855f7"
+	},
+	reading: {
+		label: "Personal Reading",
+		shortLabel: "Reading",
+		workspace: "reading",
+		color: "#22d3ee"
+	},
+	running_jog: {
+		label: "Endurance / Jog",
+		shortLabel: "Jog",
+		workspace: "running",
+		color: "#10b981"
+	},
+	running_sprint: {
+		label: "Sprint / Intervals",
+		shortLabel: "Sprint",
+		workspace: "running",
+		color: "#f59e0b"
+	},
+	gym: {
+		label: "Gym & Strength",
+		shortLabel: "Gym",
+		workspace: "gym",
+		color: "#f97316"
+	},
+	meditation: {
+		label: "Meditation & Calm",
+		shortLabel: "Calm",
+		workspace: "meditation",
+		color: "#38bdf8"
+	},
+	health_habit: {
+		label: "Sleep & Health",
+		shortLabel: "Health",
+		workspace: "health",
+		color: "#34d399"
+	},
+	family: {
+		label: "Family Connection",
+		shortLabel: "Family",
+		workspace: "social",
+		color: "#fbbf24"
+	},
+	relationship: {
+		label: "Relationship Time",
+		shortLabel: "Partner",
+		workspace: "social",
+		color: "#f472b6"
+	},
+	social: {
+		label: "Friends & Social",
+		shortLabel: "Friends",
+		workspace: "social",
+		color: "#60a5fa"
+	},
+	general: {
+		label: "General & Growth",
+		shortLabel: "General",
+		workspace: "general",
+		color: "#94a3b8"
+	}
+};
+var WORKSPACE_LABELS = {
+	study: "BTech Study Workspace",
+	gate: "GATE Preparation Workspace",
+	reading: "Personal Reading Workspace",
+	running: "Running GPS Tracker",
+	gym: "Gym & Calisthenics Workspace",
+	meditation: "Meditation & Breathing",
+	health: "Sleep & Health Habits",
+	social: "Family, Partner & Friends",
+	general: "Tasks & Journaling"
+};
 // src/lib/streak.ts
 var STREAK_MILESTONES = [
 	3,
@@ -24143,6 +24374,20 @@ function collectQualifyingActivityDays(state) {
 		}
 		srcSet.add(source);
 	};
+	const dayTaskSummary = /* @__PURE__ */ new Map();
+	for (const t of state.tasks || []) {
+		const key = toLocalDateKey(t.scheduledDate);
+		if (!key) continue;
+		const entry = dayTaskSummary.get(key) || {
+			total: 0,
+			completed: 0
+		};
+		entry.total++;
+		if (t.status === "completed") entry.completed++;
+		dayTaskSummary.set(key, entry);
+	}
+	const qualifiedStreakDays = /* @__PURE__ */ new Set();
+	for (const [key, stat] of dayTaskSummary.entries()) if (stat.total > 0 && stat.completed === stat.total) qualifiedStreakDays.add(key);
 	for (const t of state.tasks || []) if (t.status === "completed") markDay(toLocalDateKey(t.completedAt) || toLocalDateKey(t.scheduledDate), "task", t.id);
 	for (const r of state.runs || []) if ((r.distanceM || 0) > 0 || (r.movingSec || 0) > 0 || (r.elapsedSec || 0) > 0) markDay(r.createdAt, "run", r.id);
 	for (const g of state.gymSessions || []) if ((g.durationSec || 0) > 0 || (g.totalVolumeKg || 0) > 0 || g.exercises && g.exercises.length > 0) markDay(g.createdAt, "gym", g.id);
@@ -24158,19 +24403,21 @@ function collectQualifyingActivityDays(state) {
 	for (const [dateKey, habit] of Object.entries(state.habits || {})) if (habit && typeof habit.recoveryNote === "string" && habit.recoveryNote.trim().length > 0) markDay(habit.date || dateKey, "recovery", `recovery_${dateKey}`);
 	return {
 		dayCounts,
-		daySources
+		daySources,
+		qualifiedStreakDays,
+		dayTaskSummary
 	};
 }
 /**
 * Computes the complete, authoritative streak analytics purely from real saved records
 * in the user's device local timezone.
-* Multiple activities on one calendar day count as ONE successful streak day.
+* Streak continuation strictly requires 100% completion of the day's scheduled tasks.
 */
 function computeStreakAnalytics(state, now = /* @__PURE__ */ new Date()) {
 	const today = toLocalDateKey(now) || formatLocalYMD(/* @__PURE__ */ new Date());
 	const todayDayNum = dateKeyToDayNumber(today);
-	const { dayCounts } = collectQualifyingActivityDays(state);
-	const qualifiedDays = Array.from(dayCounts.keys()).filter((d) => dateKeyToDayNumber(d) <= todayDayNum).sort();
+	const { dayCounts, qualifiedStreakDays } = collectQualifyingActivityDays(state);
+	const qualifiedDays = Array.from(qualifiedStreakDays).filter((d) => dateKeyToDayNumber(d) <= todayDayNum).sort();
 	const qualifiedSet = new Set(qualifiedDays);
 	const todayCompleted = qualifiedSet.has(today);
 	let currentStreak = 0;
@@ -24332,7 +24579,7 @@ var DEFAULT_SETTINGS = {
 };
 function createInitialState() {
 	return {
-		schemaVersion: 2,
+		schemaVersion: 4,
 		version: 1,
 		updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
 		deviceId: getDeviceId(),
@@ -24342,6 +24589,7 @@ function createInitialState() {
 		gymRoutines: [],
 		gymSessions: [],
 		calisthenicsLogs: [],
+		customExercises: [],
 		studyRecords: [],
 		gateTopics: [],
 		gateMocks: [],
@@ -24371,7 +24619,7 @@ function normalizeState(raw) {
 	return {
 		...base,
 		...raw,
-		schemaVersion: typeof raw.schemaVersion === "number" && raw.schemaVersion >= 1 ? raw.schemaVersion : 2,
+		schemaVersion: typeof raw.schemaVersion === "number" && raw.schemaVersion >= 1 ? raw.schemaVersion : 4,
 		ownerUid: typeof raw.ownerUid === "string" && raw.ownerUid.trim() ? raw.ownerUid : void 0,
 		version: typeof raw.version === "number" && raw.version >= 1 ? Math.floor(raw.version) : 1,
 		updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : base.updatedAt,
@@ -24381,7 +24629,9 @@ function normalizeState(raw) {
 		runs: dedupeById(Array.isArray(raw.runs) ? raw.runs : []),
 		gymRoutines: dedupeById(Array.isArray(raw.gymRoutines) ? raw.gymRoutines : []),
 		gymSessions: dedupeById(Array.isArray(raw.gymSessions) ? raw.gymSessions : []),
+		weeklyWorkoutPlan: normalizeWeeklyWorkoutPlan(raw.weeklyWorkoutPlan),
 		calisthenicsLogs: dedupeById(Array.isArray(raw.calisthenicsLogs) ? raw.calisthenicsLogs : []),
+		customExercises: dedupeById(Array.isArray(raw.customExercises) ? raw.customExercises : []),
 		studyRecords: dedupeById(Array.isArray(raw.studyRecords) ? raw.studyRecords : []),
 		gateTopics: dedupeById(Array.isArray(raw.gateTopics) ? raw.gateTopics : []),
 		gateMocks: dedupeById(Array.isArray(raw.gateMocks) ? raw.gateMocks : []),
@@ -24433,10 +24683,69 @@ function migrateAndNormalizeState(raw) {
 		};
 		schema = 2;
 	}
+	if (schema < 3) {
+		working = {
+			...working,
+			schemaVersion: 3,
+			customExercises: Array.isArray(working.customExercises) ? working.customExercises : []
+		};
+		schema = 3;
+	}
+	if (schema < 4) {
+		working = {
+			...working,
+			schemaVersion: 4
+		};
+		schema = 4;
+	}
 	return normalizeState({
 		...working,
-		schemaVersion: Math.max(schema, 2)
+		schemaVersion: Math.max(schema, 4)
 	});
+}
+function normalizeWeeklyWorkoutPlan(raw) {
+	if (!raw || typeof raw !== "object") return void 0;
+	const r = raw;
+	const dayKeys = [
+		"mon",
+		"tue",
+		"wed",
+		"thu",
+		"fri",
+		"sat",
+		"sun"
+	];
+	const dayLabels = {
+		mon: "Monday",
+		tue: "Tuesday",
+		wed: "Wednesday",
+		thu: "Thursday",
+		fri: "Friday",
+		sat: "Saturday",
+		sun: "Sunday"
+	};
+	const rawDays = r.days && typeof r.days === "object" ? r.days : {};
+	const normalizedDays = {};
+	for (const k of dayKeys) {
+		const d = rawDays[k];
+		const isRest = Boolean(d?.isRestDay);
+		normalizedDays[k] = {
+			day: k,
+			label: typeof d?.label === "string" && d.label.trim() ? d.label : isRest ? "Rest & Recovery" : `${dayLabels[k]} Workout`,
+			isRestDay: isRest,
+			routineId: typeof d?.routineId === "string" ? d.routineId : void 0,
+			exercises: Array.isArray(d?.exercises) ? d.exercises : [],
+			notes: typeof d?.notes === "string" ? d.notes : void 0,
+			scheduledTime: typeof d?.scheduledTime === "string" ? d.scheduledTime : void 0
+		};
+	}
+	return {
+		id: typeof r.id === "string" && r.id ? r.id : makeId("wplan"),
+		name: typeof r.name === "string" && r.name.trim() ? r.name : "My Weekly Workout Plan",
+		syncToTasks: r.syncToTasks !== false,
+		days: normalizedDays,
+		updatedAt: typeof r.updatedAt === "string" ? r.updatedAt : (/* @__PURE__ */ new Date()).toISOString()
+	};
 }
 function loadState() {
 	try {
@@ -24477,7 +24786,7 @@ function computeProgressMetrics(state, referenceDate = /* @__PURE__ */ new Date(
 		const dayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === key);
 		const dayDone = dayTasks.filter((t) => t.status === "completed").length;
 		const active = qualifiedSet.has(key);
-		const pct = dayTasks.length > 0 ? Math.round(dayDone / dayTasks.length * 100) : active ? 100 : 0;
+		const pct = dayTasks.length > 0 ? Math.round(dayDone / dayTasks.length * 100) : 0;
 		weekDays.push({
 			label: localMidday.toLocaleDateString("en-US", { weekday: "narrow" }),
 			date: key,
@@ -24622,7 +24931,7 @@ async function saveSnapshotToDb(state, label) {
 async function saveStateToDb(state) {
 	const stamped = {
 		...state,
-		schemaVersion: 2
+		schemaVersion: 4
 	};
 	let savedIdb = false;
 	try {
@@ -24652,23 +24961,23 @@ async function bootLoadDatabase() {
 		if (idbRecord && typeof idbRecord === "object") {
 			const prevSchema = typeof idbRecord.schemaVersion === "number" ? idbRecord.schemaVersion : 1;
 			try {
-				if (prevSchema < 2) await idbPut(db, STORE_SNAPSHOTS, {
-					id: `snap_mig_${prevSchema}_to_2_${Date.now()}`,
-					label: `Pre-migration backup (schema v${prevSchema} → v2)`,
+				if (prevSchema < 4) await idbPut(db, STORE_SNAPSHOTS, {
+					id: `snap_mig_${prevSchema}_to_4_${Date.now()}`,
+					label: `Pre-migration backup (schema v${prevSchema} → v4)`,
 					createdAt: (/* @__PURE__ */ new Date()).toISOString(),
 					version: typeof idbRecord.version === "number" ? idbRecord.version : 1,
 					taskCount: Array.isArray(idbRecord.tasks) ? idbRecord.tasks.length : 0,
 					payload: JSON.stringify(idbRecord)
 				});
 				const migrated = migrateAndNormalizeState(idbRecord);
-				if (prevSchema < 2) await idbPut(db, STORE_STATE, migrated, STATE_RECORD_KEY);
+				if (prevSchema < 4) await idbPut(db, STORE_STATE, migrated, STATE_RECORD_KEY);
 				const finalSnaps = await idbGetAll(db, STORE_SNAPSHOTS);
 				finalSnaps.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 				db.close();
 				return {
 					state: migrated,
 					snapshots: finalSnaps,
-					migratedFrom: prevSchema < 2 ? `schema v${prevSchema}` : void 0,
+					migratedFrom: prevSchema < 4 ? `schema v${prevSchema}` : void 0,
 					storageEngine: "indexeddb"
 				};
 			} catch (err) {
@@ -24715,7 +25024,7 @@ async function bootLoadDatabase() {
 			};
 		}
 		const initial = createInitialState();
-		initial.schemaVersion = 2;
+		initial.schemaVersion = 4;
 		await idbPut(db, STORE_STATE, initial, STATE_RECORD_KEY);
 		db.close();
 		return {
@@ -24945,7 +25254,7 @@ function mergeLevelUpStates(localRaw, remoteRaw, ownerUid) {
 		...local.reviewNotes
 	};
 	const mergedBase = normalizeState({
-		schemaVersion: 2,
+		schemaVersion: 4,
 		ownerUid,
 		version: Math.max(local.version, remote.version) + 1,
 		updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
@@ -24956,7 +25265,14 @@ function mergeLevelUpStates(localRaw, remoteRaw, ownerUid) {
 		runs: mergeById(local.runs, remote.runs),
 		gymRoutines: mergeById(local.gymRoutines, remote.gymRoutines),
 		gymSessions: mergeById(local.gymSessions, remote.gymSessions),
+		weeklyWorkoutPlan: (() => {
+			if (!local.weeklyWorkoutPlan && !remote.weeklyWorkoutPlan) return void 0;
+			if (!local.weeklyWorkoutPlan) return remote.weeklyWorkoutPlan;
+			if (!remote.weeklyWorkoutPlan) return local.weeklyWorkoutPlan;
+			return (new Date(local.weeklyWorkoutPlan.updatedAt || 0).getTime() || 0) >= (new Date(remote.weeklyWorkoutPlan.updatedAt || 0).getTime() || 0) ? local.weeklyWorkoutPlan : remote.weeklyWorkoutPlan;
+		})(),
 		calisthenicsLogs: mergeById(local.calisthenicsLogs, remote.calisthenicsLogs),
+		customExercises: mergeById(local.customExercises || [], remote.customExercises || []),
 		studyRecords: mergeById(local.studyRecords, remote.studyRecords),
 		gateTopics: mergeById(local.gateTopics, remote.gateTopics),
 		gateMocks: mergeById(local.gateMocks, remote.gateMocks),
@@ -54011,92 +54327,6 @@ function evaluateAchievements(state) {
 	if (state.goals.some((g) => g.scope === "weekly" && g.completed)) award("first_weekly_goal", "Weekly Goal Fulfilled", "You achieved a flexible weekly goal on your own schedule.", "Take two minutes to reflect in your weekly review before setting next week’s plan.");
 	return newlyEarned;
 }
-// src/types/levelup.ts
-var CATEGORY_META = {
-	btech_study: {
-		label: "BTech Study",
-		shortLabel: "BTech",
-		workspace: "study",
-		color: "#8b5cf6"
-	},
-	gate_prep: {
-		label: "GATE Prep",
-		shortLabel: "GATE",
-		workspace: "gate",
-		color: "#a855f7"
-	},
-	reading: {
-		label: "Personal Reading",
-		shortLabel: "Reading",
-		workspace: "reading",
-		color: "#22d3ee"
-	},
-	running_jog: {
-		label: "Endurance / Jog",
-		shortLabel: "Jog",
-		workspace: "running",
-		color: "#10b981"
-	},
-	running_sprint: {
-		label: "Sprint / Intervals",
-		shortLabel: "Sprint",
-		workspace: "running",
-		color: "#f59e0b"
-	},
-	gym: {
-		label: "Gym & Strength",
-		shortLabel: "Gym",
-		workspace: "gym",
-		color: "#f97316"
-	},
-	meditation: {
-		label: "Meditation & Calm",
-		shortLabel: "Calm",
-		workspace: "meditation",
-		color: "#38bdf8"
-	},
-	health_habit: {
-		label: "Sleep & Health",
-		shortLabel: "Health",
-		workspace: "health",
-		color: "#34d399"
-	},
-	family: {
-		label: "Family Connection",
-		shortLabel: "Family",
-		workspace: "social",
-		color: "#fbbf24"
-	},
-	relationship: {
-		label: "Relationship Time",
-		shortLabel: "Partner",
-		workspace: "social",
-		color: "#f472b6"
-	},
-	social: {
-		label: "Friends & Social",
-		shortLabel: "Friends",
-		workspace: "social",
-		color: "#60a5fa"
-	},
-	general: {
-		label: "General & Growth",
-		shortLabel: "General",
-		workspace: "general",
-		color: "#94a3b8"
-	}
-};
-var WORKSPACE_LABELS = {
-	study: "BTech Study Workspace",
-	gate: "GATE Preparation Workspace",
-	reading: "Personal Reading Workspace",
-	running: "Running GPS Tracker",
-	gym: "Gym & Calisthenics Workspace",
-	meditation: "Meditation & Breathing",
-	health: "Sleep & Health Habits",
-	social: "Family, Partner & Friends",
-	general: "Tasks & Journaling"
-};
 // src/lib/activitySync.ts
 var TASK_PROGRESS_PREFIX = "prg_tsk_";
 var TASK_STUDY_PREFIX = "std_tsk_";
@@ -54138,8 +54368,17 @@ function attachStructuredProgressForCompletedTask(state, task, completedAtIso) {
 	const hasLinkedProgress = existingProgress.some((p) => p.linkedTaskId === task.id);
 	const autoPrgId = autoProgressIdForTask(task.id);
 	const hasLinkedRun = state.runs.some((r) => r.taskId === task.id);
+	const hasLinkedGym = state.gymSessions.some((g) => g.taskId === task.id);
+	const hasLinkedCalisthenics = state.calisthenicsLogs.some((c) => c.taskId === task.id);
+	const hasLinkedStudy = existingStudy.some((s) => s.taskId === task.id);
+	const hasLinkedGate = state.gateMocks.some((m) => m.taskId === task.id) || state.gateTopics.some((t) => t.taskId === task.id);
+	const hasLinkedBook = state.books.some((b) => b.taskId === task.id);
+	const hasLinkedMed = state.meditations.some((m) => m.taskId === task.id);
+	const hasLinkedSocial = state.relationships.some((r) => r.taskId === task.id);
+	const hasLinkedJournal = state.journals.some((j) => j.taskId === task.id);
+	const hasDetailedWorkspaceRecord = hasLinkedProgress || hasLinkedRun || hasLinkedGym || hasLinkedCalisthenics || hasLinkedStudy || hasLinkedGate || hasLinkedBook || hasLinkedMed || hasLinkedSocial || hasLinkedJournal;
 	let nextProgressLogs = existingProgress;
-	if (!hasLinkedProgress && !hasLinkedRun) {
+	if (!hasDetailedWorkspaceRecord) {
 		const meta = CATEGORY_META[task.category] || CATEGORY_META.general;
 		const distanceUnit = state.settings.distanceUnit || "km";
 		nextProgressLogs = [{
@@ -54162,10 +54401,11 @@ function attachStructuredProgressForCompletedTask(state, task, completedAtIso) {
 	let nextStudyRecords = existingStudy;
 	const isAcademic = task.category === "btech_study" || task.category === "gate_prep";
 	const autoStdId = autoStudyIdForTask(task.id);
-	const hasAutoStudy = existingStudy.some((s) => s.id === autoStdId);
-	if (isAcademic && !hasAutoStudy && task.targetMinutes && task.targetMinutes > 0) {
+	const hasAutoStudy = existingStudy.some((s) => s.id === autoStdId || s.taskId === task.id);
+	if (isAcademic && !hasAutoStudy && !hasLinkedGate && task.targetMinutes && task.targetMinutes > 0) {
 		const rec = {
 			id: autoStdId,
+			taskId: task.id,
 			subject: task.category === "gate_prep" ? "GATE Preparation" : task.title,
 			topic: task.title,
 			kind: task.category === "gate_prep" ? "exam" : "revision",
@@ -54181,6 +54421,1013 @@ function attachStructuredProgressForCompletedTask(state, task, completedAtIso) {
 		progressLogs: nextProgressLogs,
 		studyRecords: nextStudyRecords
 	};
+}
+// src/data/exerciseLibrary.ts
+var BUNDLED_EXERCISE_LIBRARY = [
+	{
+		id: "ex_bench_press",
+		name: "Barbell Bench Press",
+		muscleGroup: "Chest",
+		secondaryMuscles: ["Triceps", "Front Delts"],
+		equipment: "Barbell",
+		inputMode: "weight_reps",
+		restSeconds: 120,
+		instructions: [
+			"Retract shoulder blades gently into the bench and plant both feet flat.",
+			"Lower the bar under control to mid-chest with elbows around 45 degrees.",
+			"Drive upward smoothly without bouncing the bar off the sternum."
+		]
+	},
+	{
+		id: "ex_incline_db_press",
+		name: "Incline Dumbbell Press",
+		muscleGroup: "Chest",
+		secondaryMuscles: ["Shoulders", "Triceps"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 90,
+		instructions: [
+			"Set the bench to 30 degrees to bias upper chest without straining shoulders.",
+			"Lower dumbbells beside upper chest until forearms remain vertical.",
+			"Press up cleanly in a slight arc without clanking bells together."
+		]
+	},
+	{
+		id: "ex_pushups",
+		name: "Push-Ups",
+		muscleGroup: "Chest",
+		secondaryMuscles: ["Core", "Triceps"],
+		equipment: "Bodyweight",
+		inputMode: "bodyweight_reps",
+		restSeconds: 60,
+		variations: [
+			"Standard",
+			"Diamond",
+			"Decline",
+			"Incline",
+			"Wide-Grip",
+			"Archer"
+		],
+		instructions: [
+			"Keep a straight plank line from heels to crown with ribs braced.",
+			"Lower chest close to the floor with elbows tucked ~45 degrees.",
+			"Press away explosively while maintaining core tension."
+		]
+	},
+	{
+		id: "ex_dips",
+		name: "Parallel Bar Dips",
+		muscleGroup: "Chest",
+		secondaryMuscles: ["Triceps", "Shoulders"],
+		equipment: "Bodyweight",
+		inputMode: "weighted_or_assisted",
+		restSeconds: 90,
+		variations: [
+			"Bodyweight",
+			"Chest Lean",
+			"Bench Dip"
+		],
+		instructions: [
+			"Support weight on straight arms with depressed shoulders.",
+			"Descend with control until upper arms are roughly parallel to the floor.",
+			"Press back up cleanly without shrugging ears toward shoulders."
+		]
+	},
+	{
+		id: "ex_cable_fly",
+		name: "Cable Chest Fly",
+		muscleGroup: "Chest",
+		secondaryMuscles: ["Front Delts"],
+		equipment: "Cable",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: [
+			"Step forward into a stable staggered stance with soft elbows.",
+			"Bring handles together in front of lower sternum by squeezing pecs.",
+			"Control the stretch back without letting shoulders roll forward."
+		]
+	},
+	{
+		id: "ex_pullups",
+		name: "Pull-Ups",
+		muscleGroup: "Back",
+		secondaryMuscles: ["Biceps", "Forearms"],
+		equipment: "Bodyweight",
+		inputMode: "weighted_or_assisted",
+		restSeconds: 105,
+		variations: [
+			"Standard Overhand",
+			"Chin-Up",
+			"Neutral Grip",
+			"Wide-Grip",
+			"Commando"
+		],
+		instructions: [
+			"Start from an active dead hang with shoulder blades pulled slightly down.",
+			"Pull chest toward the bar while driving elbows down toward hips.",
+			"Lower under control all the way to full elbow extension."
+		]
+	},
+	{
+		id: "ex_barbell_row",
+		name: "Barbell Bent-Over Row",
+		muscleGroup: "Back",
+		secondaryMuscles: ["Biceps", "Posterior Chain"],
+		equipment: "Barbell",
+		inputMode: "weight_reps",
+		restSeconds: 90,
+		instructions: [
+			"Hinge at the hips with a neutral spine until torso sits around 45 degrees.",
+			"Row the bar cleanly toward lower ribs/navel, pausing briefly at the top.",
+			"Avoid jerking with the lower back on heavier sets."
+		]
+	},
+	{
+		id: "ex_db_row",
+		name: "One-Arm Dumbbell Row",
+		muscleGroup: "Back",
+		secondaryMuscles: ["Biceps", "Rear Delts"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 75,
+		instructions: [
+			"Brace non-working hand firmly on bench with flat back.",
+			"Sweep the dumbbell back toward the hip rather than straight up to shoulder.",
+			"Stretch fully at the bottom before the next rep."
+		]
+	},
+	{
+		id: "ex_lat_pulldown",
+		name: "Lat Pulldown",
+		muscleGroup: "Back",
+		secondaryMuscles: ["Biceps"],
+		equipment: "Cable",
+		inputMode: "weight_reps",
+		restSeconds: 75,
+		instructions: [
+			"Lock thighs under pad and grip slightly wider than shoulder width.",
+			"Pull bar to upper chest while keeping torso mostly upright.",
+			"Control the eccentric return to stretch the lats fully."
+		]
+	},
+	{
+		id: "ex_seated_cable_row",
+		name: "Seated Cable Row",
+		muscleGroup: "Back",
+		secondaryMuscles: ["Rear Delts", "Biceps"],
+		equipment: "Cable",
+		inputMode: "weight_reps",
+		restSeconds: 75,
+		instructions: [
+			"Sit tall with knees slightly bent and chest lifted.",
+			"Pull handle toward midsection while squeezing shoulder blades together.",
+			"Return slowly forward without rounding the lumbar spine."
+		]
+	},
+	{
+		id: "ex_ohp",
+		name: "Overhead Press",
+		muscleGroup: "Shoulders",
+		secondaryMuscles: ["Triceps", "Core"],
+		equipment: "Barbell",
+		inputMode: "weight_reps",
+		restSeconds: 105,
+		instructions: [
+			"Grip just outside shoulder width, brace glutes and abs.",
+			"Press vertically past the face and lock out directly over mid-foot.",
+			"Lower back to upper chest without excessive lumbar arch."
+		]
+	},
+	{
+		id: "ex_db_shoulder_press",
+		name: "Seated Dumbbell Press",
+		muscleGroup: "Shoulders",
+		secondaryMuscles: ["Triceps"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 90,
+		instructions: [
+			"Sit tall with elbows angled slightly in front of torso.",
+			"Press smoothly overhead without touching dumbbells together aggressively.",
+			"Lower until bells reach ear height."
+		]
+	},
+	{
+		id: "ex_lateral_raise",
+		name: "Dumbbell Lateral Raise",
+		muscleGroup: "Shoulders",
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: [
+			"Start with slight forward torso lean and soft elbows.",
+			"Raise arms out toward side walls up to shoulder height.",
+			"Control the lowering phase for steady deltoid tension."
+		]
+	},
+	{
+		id: "ex_face_pull",
+		name: "Cable Face Pull",
+		muscleGroup: "Shoulders",
+		secondaryMuscles: ["Upper Back"],
+		equipment: "Cable",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: [
+			"Set rope attachment at upper-chest height.",
+			"Pull rope toward forehead while externally rotating hands back.",
+			"Hold briefly at peak contraction for shoulder health."
+		]
+	},
+	{
+		id: "ex_pike_pushups",
+		name: "Pike Push-Ups",
+		muscleGroup: "Shoulders",
+		secondaryMuscles: ["Triceps"],
+		equipment: "Bodyweight",
+		inputMode: "bodyweight_reps",
+		restSeconds: 75,
+		variations: ["Floor Pike", "Elevated Feet"],
+		instructions: [
+			"Set hands shoulder-width in an inverted V pike posture.",
+			"Lower forehead forward in front of hands rather than straight down.",
+			"Press back through palms to full extension."
+		]
+	},
+	{
+		id: "ex_back_squat",
+		name: "Back Squat",
+		muscleGroup: "Legs",
+		secondaryMuscles: ["Glutes", "Core"],
+		equipment: "Barbell",
+		inputMode: "weight_reps",
+		restSeconds: 150,
+		instructions: [
+			"Brace midsection deeply before descending.",
+			"Sit hips down and track knees cleanly over toes to desired depth.",
+			"Drive through full foot to stand strong."
+		]
+	},
+	{
+		id: "ex_goblet_squat",
+		name: "Goblet Squat",
+		muscleGroup: "Legs",
+		secondaryMuscles: ["Core", "Glutes"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 90,
+		instructions: [
+			"Hold dumbbell/kettlebell vertically tight against upper chest.",
+			"Keep elbows tucked inside knees at the bottom.",
+			"Stand upright smoothly without heels lifting."
+		]
+	},
+	{
+		id: "ex_rdl",
+		name: "Romanian Deadlift",
+		muscleGroup: "Legs",
+		secondaryMuscles: [
+			"Hamstrings",
+			"Glutes",
+			"Lower Back"
+		],
+		equipment: "Barbell",
+		inputMode: "weight_reps",
+		restSeconds: 120,
+		instructions: [
+			"Unlock knees slightly and keep bar/dumbbells shaving thighs.",
+			"Push hips straight back until a strong hamstring stretch is felt.",
+			"Drive hips forward cleanly without hyperextending lower back."
+		]
+	},
+	{
+		id: "ex_bulgarian_split_squat",
+		name: "Bulgarian Split Squat",
+		muscleGroup: "Legs",
+		secondaryMuscles: ["Glutes"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 90,
+		instructions: [
+			"Place rear laces lightly on bench; most weight remains on front leg.",
+			"Lower straight down until front thigh is parallel to floor.",
+			"Drive smoothly through front mid-foot."
+		]
+	},
+	{
+		id: "ex_leg_press",
+		name: "Leg Press",
+		muscleGroup: "Legs",
+		secondaryMuscles: ["Glutes"],
+		equipment: "Machine",
+		inputMode: "weight_reps",
+		restSeconds: 105,
+		instructions: [
+			"Keep lower back and hips pressed flush against the pad.",
+			"Lower sled until knees reach deep flexion without tailbone tucking.",
+			"Press evenly without locking knees forcefully."
+		]
+	},
+	{
+		id: "ex_calf_raise",
+		name: "Standing Calf Raise",
+		muscleGroup: "Legs",
+		equipment: "Bodyweight",
+		inputMode: "weighted_or_assisted",
+		restSeconds: 45,
+		variations: ["Two-Leg", "Single-Leg"],
+		instructions: ["Pause 1 second in the full bottom stretch on every rep.", "Rise smoothly onto balls of feet and squeeze at the top."]
+	},
+	{
+		id: "ex_bodyweight_squat",
+		name: "Bodyweight Squats",
+		muscleGroup: "Legs",
+		secondaryMuscles: ["Glutes"],
+		equipment: "Bodyweight",
+		inputMode: "bodyweight_reps",
+		restSeconds: 60,
+		variations: [
+			"Standard",
+			"Jump Squat",
+			"Tempo 3-1-1"
+		],
+		instructions: ["Set feet shoulder-width and keep chest tall.", "Lower hips below parallel cleanly, then stand upright."]
+	},
+	{
+		id: "ex_bicep_curl",
+		name: "Dumbbell Bicep Curls",
+		muscleGroup: "Arms",
+		secondaryMuscles: ["Forearms"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: ["Pin elbows softly beside ribcage without swinging torso.", "Curl smoothly with palms rotating up; lower for 2 full seconds."]
+	},
+	{
+		id: "ex_hammer_curl",
+		name: "Hammer Curls",
+		muscleGroup: "Arms",
+		secondaryMuscles: ["Forearms"],
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: ["Maintain neutral palms facing inward throughout the lift.", "Keep upper arms steady while curling to shoulder level."]
+	},
+	{
+		id: "ex_tricep_pushdown",
+		name: "Tricep Rope Pushdown",
+		muscleGroup: "Arms",
+		equipment: "Cable",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: ["Keep upper arms locked beside torso.", "Extend forearms down and spread rope handles slightly at bottom lockout."]
+	},
+	{
+		id: "ex_overhead_tricep",
+		name: "Overhead Dumbbell Tricep Extension",
+		muscleGroup: "Arms",
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 60,
+		instructions: ["Brace ribs down and keep elbows pointing upward.", "Lower behind head slowly for a long-head stretch, then extend cleanly."]
+	},
+	{
+		id: "ex_plank",
+		name: "Plank Hold",
+		muscleGroup: "Core",
+		equipment: "Bodyweight",
+		inputMode: "timed_hold",
+		restSeconds: 45,
+		variations: [
+			"Forearm Plank",
+			"High Plank",
+			"Side Plank",
+			"RKC Plank"
+		],
+		instructions: ["Squeeze glutes and brace abs as if preparing for a gentle tap.", "Keep neck neutral and avoid letting hips sag toward the mat."]
+	},
+	{
+		id: "ex_dead_hang",
+		name: "Dead Hang",
+		muscleGroup: "Core",
+		secondaryMuscles: ["Back", "Forearms"],
+		equipment: "Bodyweight",
+		inputMode: "timed_hold",
+		restSeconds: 60,
+		variations: ["Relaxed Shoulder Stretch", "Active Scapular Hang"],
+		instructions: ["Grip bar firmly with thumbs wrapped around.", "Breathe steadily through nose and control shoulder stability."]
+	},
+	{
+		id: "ex_hanging_leg_raise",
+		name: "Hanging Knee / Leg Raises",
+		muscleGroup: "Core",
+		equipment: "Bodyweight",
+		inputMode: "bodyweight_reps",
+		restSeconds: 60,
+		variations: [
+			"Bent Knee",
+			"Straight Leg",
+			"Toes to Bar"
+		],
+		instructions: ["Control swing first, then curl pelvis upward—not just hip flexors.", "Lower slowly to prevent swinging."]
+	},
+	{
+		id: "ex_russian_twist",
+		name: "Russian Twists",
+		muscleGroup: "Core",
+		equipment: "Kettlebell",
+		inputMode: "weight_reps",
+		restSeconds: 45,
+		instructions: ["Sit balanced on sit-bones with chest lifted and torso hinged back.", "Rotate ribcage calmly side to side rather than whipping arms."]
+	},
+	{
+		id: "ex_cable_crunch",
+		name: "Cable Kneeling Crunches",
+		muscleGroup: "Core",
+		equipment: "Cable",
+		inputMode: "weight_reps",
+		restSeconds: 45,
+		variations: [
+			"Rope Crunch",
+			"Straight Bar Crunch",
+			"Single Arm Cable Crunch"
+		],
+		instructions: [
+			"Kneel facing cable stack holding rope attachment beside ears.",
+			"Flex spine downward, bringing ribcage toward pelvis rather than just hinging hips.",
+			"Return with control maintaining constant tension on abdominals."
+		]
+	},
+	{
+		id: "ex_weighted_crunch",
+		name: "Weighted Floor Crunches",
+		muscleGroup: "Core",
+		equipment: "Dumbbell",
+		inputMode: "weight_reps",
+		restSeconds: 45,
+		variations: ["Plate Chest Crunch", "Decline Bench Crunch"],
+		instructions: ["Hold plate or dumbbell across chest securely.", "Lift shoulder blades off floor by contracting upper abs, breathing out as you crunch."]
+	},
+	{
+		id: "ex_bicycle_crunch",
+		name: "Bicycle Crunches",
+		muscleGroup: "Core",
+		equipment: "Bodyweight",
+		inputMode: "bodyweight_reps",
+		restSeconds: 45,
+		variations: ["Slow Controlled", "Standard Pace"],
+		instructions: [
+			"Lie flat with hands gently behind ears and knees raised to 90 degrees.",
+			"Rotate opposite elbow toward opposing knee while extending the other leg fully.",
+			"Focus on ribcage rotation rather than yoking your neck."
+		]
+	},
+	{
+		id: "ex_side_plank",
+		name: "Side Plank Hold",
+		muscleGroup: "Core",
+		equipment: "Bodyweight",
+		inputMode: "timed_hold",
+		restSeconds: 45,
+		variations: [
+			"Forearm Side Plank",
+			"Raised Leg Side Plank",
+			"Knee Side Plank"
+		],
+		instructions: ["Support body on forearm with elbow directly beneath shoulder.", "Lift hips so body forms a straight diagonal line from head to feet."]
+	},
+	{
+		id: "ex_lying_leg_raise",
+		name: "Lying Leg Raises",
+		muscleGroup: "Core",
+		equipment: "Bodyweight",
+		inputMode: "bodyweight_reps",
+		restSeconds: 45,
+		variations: [
+			"Flat Bench Leg Raises",
+			"Floor Leg Raises",
+			"Flutter Kicks"
+		],
+		instructions: ["Lie flat on back with hands under glutes or gripping bench edges.", "Raise straight legs upward under control until vertical, then lower without arching lower back."]
+	}
+];
+function inferExerciseDefinition(name, customExercises = []) {
+	const lower = name.trim().toLowerCase();
+	const exact = [...customExercises, ...BUNDLED_EXERCISE_LIBRARY].find((e) => e.name.toLowerCase() === lower);
+	if (exact) return exact;
+	let inputMode = "weight_reps";
+	if (/(plank|hold|hang|wall sit|isometric|hollow)/i.test(lower)) inputMode = "timed_hold";
+	else if (/(pull[- ]?up|chin[- ]?up|dip)/i.test(lower)) inputMode = "weighted_or_assisted";
+	else if (/(push[- ]?up|burpee|sit[- ]?up|crunch|leg raise|pike|jumping)/i.test(lower)) inputMode = "bodyweight_reps";
+	let muscleGroup = "Strength";
+	if (/(bench|chest|pec|push[- ]?up|fly)/i.test(lower)) muscleGroup = "Chest";
+	else if (/(row|pull[- ]?up|chin[- ]?up|lat|pulldown)/i.test(lower)) muscleGroup = "Back";
+	else if (/(squat|leg|rdl|deadlift|lunge|calf|hamstring)/i.test(lower)) muscleGroup = "Legs";
+	else if (/(press|shoulder|delt|lateral|face pull|pike)/i.test(lower)) muscleGroup = "Shoulders";
+	else if (/(curl|tricep|bicep|arm|dip)/i.test(lower)) muscleGroup = "Arms";
+	else if (/(plank|ab|core|twist|leg raise|hang)/i.test(lower)) muscleGroup = "Core";
+	const equipment = inputMode === "bodyweight_reps" || inputMode === "timed_hold" ? "Bodyweight" : /(dumbbell|db)/i.test(lower) ? "Dumbbell" : /(cable|pulldown|pushdown|rope)/i.test(lower) ? "Cable" : /(machine|leg press)/i.test(lower) ? "Machine" : /(kettlebell|kb)/i.test(lower) ? "Kettlebell" : "Barbell";
+	return {
+		id: `inferred_${lower.replace(/[^a-z0-9]+/g, "_")}`,
+		name: name.trim(),
+		muscleGroup,
+		equipment,
+		inputMode,
+		restSeconds: inputMode === "timed_hold" ? 45 : 75
+	};
+}
+// src/lib/workoutPlans.ts
+var WEEKDAY_ORDER_MON = [
+	"mon",
+	"tue",
+	"wed",
+	"thu",
+	"fri",
+	"sat",
+	"sun"
+];
+var WEEKDAY_ORDER_SUN = [
+	"sun",
+	"mon",
+	"tue",
+	"wed",
+	"thu",
+	"fri",
+	"sat"
+];
+var WEEKDAY_META = {
+	mon: {
+		label: "Monday",
+		short: "Mon",
+		jsDay: 1
+	},
+	tue: {
+		label: "Tuesday",
+		short: "Tue",
+		jsDay: 2
+	},
+	wed: {
+		label: "Wednesday",
+		short: "Wed",
+		jsDay: 3
+	},
+	thu: {
+		label: "Thursday",
+		short: "Thu",
+		jsDay: 4
+	},
+	fri: {
+		label: "Friday",
+		short: "Fri",
+		jsDay: 5
+	},
+	sat: {
+		label: "Saturday",
+		short: "Sat",
+		jsDay: 6
+	},
+	sun: {
+		label: "Sunday",
+		short: "Sun",
+		jsDay: 0
+	}
+};
+var JS_DAY_TO_KEY = {
+	0: "sun",
+	1: "mon",
+	2: "tue",
+	3: "wed",
+	4: "thu",
+	5: "fri",
+	6: "sat"
+};
+function getWeekdayOrder(weekStart = "monday") {
+	return weekStart === "sunday" ? WEEKDAY_ORDER_SUN : WEEKDAY_ORDER_MON;
+}
+function getWeekdayKeyForDate(dateKey) {
+	const [y, m, d] = (toLocalDateKey(dateKey) || todayISO()).split("-").map(Number);
+	return JS_DAY_TO_KEY[new Date(y, m - 1, d, 12, 0, 0).getDay()] || "mon";
+}
+function getCurrentWeekDates(weekStart = "monday", refDateKey = todayISO()) {
+	const cleanRef = toLocalDateKey(refDateKey) || todayISO();
+	const [y, m, d] = cleanRef.split("-").map(Number);
+	const jsDay = new Date(y, m - 1, d, 12, 0, 0).getDay();
+	const startDateKey = addDaysToKey(cleanRef, -(weekStart === "sunday" ? jsDay : (jsDay + 6) % 7));
+	const order = getWeekdayOrder(weekStart);
+	const result = {};
+	order.forEach((dayKey, idx) => {
+		result[dayKey] = addDaysToKey(startDateKey, idx);
+	});
+	return result;
+}
+function makeDefaultWeeklyDay(day, isRestDay = false) {
+	return {
+		day,
+		label: isRestDay ? "Rest & Recovery" : `${WEEKDAY_META[day].label} Workout`,
+		isRestDay,
+		exercises: []
+	};
+}
+function createEmptyWeeklyPlan(name = "My Weekly Workout Plan") {
+	const days = {};
+	for (const key of WEEKDAY_ORDER_MON) days[key] = makeDefaultWeeklyDay(key, key === "sun");
+	return {
+		id: makeId("wplan"),
+		name,
+		syncToTasks: true,
+		days,
+		updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+	};
+}
+function buildExercisesFromNames(names, customExercises, prevSessions, setsPerExercise = 3, targetReps = 10) {
+	return names.map((nm) => {
+		const def = inferExerciseDefinition(nm, customExercises);
+		let lastW = 0;
+		for (let i = prevSessions.length - 1; i >= 0; i--) {
+			const m = prevSessions[i].exercises.find((e) => e.name.toLowerCase() === def.name.toLowerCase());
+			if (m) {
+				const w = m.sets.reduce((best, s) => Math.max(best, s.weightKg || 0), 0);
+				if (w > 0) {
+					lastW = w;
+					break;
+				}
+			}
+		}
+		const sets = [];
+		for (let i = 0; i < setsPerExercise; i++) sets.push({
+			id: makeId("s"),
+			type: "working",
+			weightKg: def.inputMode === "weight_reps" ? lastW : 0,
+			reps: def.inputMode === "timed_hold" ? 0 : targetReps,
+			durationSec: def.inputMode === "timed_hold" ? 45 : void 0,
+			variation: def.variations?.[0],
+			completed: false
+		});
+		return {
+			id: makeId("ex"),
+			name: def.name,
+			muscleGroup: def.muscleGroup,
+			equipment: def.equipment,
+			inputMode: def.inputMode,
+			restSeconds: def.restSeconds,
+			sets
+		};
+	});
+}
+function buildWeeklySplitPreset(preset, customExercises = [], prevSessions = []) {
+	const plan = createEmptyWeeklyPlan(preset === "ppl" ? "Push / Pull / Legs (6-Day)" : preset === "upper_lower" ? "Upper / Lower (4-Day)" : "3-Day Full Body Split");
+	const pushEx = [
+		"Barbell Bench Press",
+		"Incline Dumbbell Press",
+		"Overhead Barbell Press",
+		"Lateral Raises",
+		"Tricep Rope Pushdowns"
+	];
+	const pullEx = [
+		"Barbell Bent-Over Row",
+		"Lat Pulldowns",
+		"Seated Cable Row",
+		"Dumbbell Bicep Curls",
+		"Pull-Ups"
+	];
+	const legsEx = [
+		"Back Squat",
+		"Romanian Deadlift",
+		"Leg Press",
+		"Walking Lunges",
+		"Plank Hold"
+	];
+	const upperEx = [
+		"Barbell Bench Press",
+		"Barbell Bent-Over Row",
+		"Overhead Barbell Press",
+		"Lat Pulldowns",
+		"Dumbbell Bicep Curls"
+	];
+	const lowerEx = [
+		"Back Squat",
+		"Romanian Deadlift",
+		"Bulgarian Split Squat",
+		"Calf Raises",
+		"Hanging Leg Raises"
+	];
+	const fullEx = [
+		"Back Squat",
+		"Barbell Bench Press",
+		"Barbell Bent-Over Row",
+		"Overhead Barbell Press",
+		"Plank Hold"
+	];
+	if (preset === "ppl") {
+		plan.days.mon = {
+			day: "mon",
+			label: "Push Day (Chest & Shoulders)",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(pushEx, customExercises, prevSessions)
+		};
+		plan.days.tue = {
+			day: "tue",
+			label: "Pull Day (Back & Biceps)",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(pullEx, customExercises, prevSessions)
+		};
+		plan.days.wed = {
+			day: "wed",
+			label: "Legs & Core",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(legsEx, customExercises, prevSessions)
+		};
+		plan.days.thu = {
+			day: "thu",
+			label: "Push Day B",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(pushEx, customExercises, prevSessions)
+		};
+		plan.days.fri = {
+			day: "fri",
+			label: "Pull Day B",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(pullEx, customExercises, prevSessions)
+		};
+		plan.days.sat = {
+			day: "sat",
+			label: "Legs & Conditioning",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(legsEx, customExercises, prevSessions)
+		};
+		plan.days.sun = makeDefaultWeeklyDay("sun", true);
+	} else if (preset === "upper_lower") {
+		plan.days.mon = {
+			day: "mon",
+			label: "Upper Body A",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(upperEx, customExercises, prevSessions)
+		};
+		plan.days.tue = {
+			day: "tue",
+			label: "Lower Body A",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(lowerEx, customExercises, prevSessions)
+		};
+		plan.days.wed = makeDefaultWeeklyDay("wed", true);
+		plan.days.thu = {
+			day: "thu",
+			label: "Upper Body B",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(upperEx, customExercises, prevSessions)
+		};
+		plan.days.fri = {
+			day: "fri",
+			label: "Lower Body B",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(lowerEx, customExercises, prevSessions)
+		};
+		plan.days.sat = makeDefaultWeeklyDay("sat", true);
+		plan.days.sun = makeDefaultWeeklyDay("sun", true);
+	} else {
+		plan.days.mon = {
+			day: "mon",
+			label: "Full Body A",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(fullEx, customExercises, prevSessions)
+		};
+		plan.days.tue = makeDefaultWeeklyDay("tue", true);
+		plan.days.wed = {
+			day: "wed",
+			label: "Full Body B",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(fullEx, customExercises, prevSessions)
+		};
+		plan.days.thu = makeDefaultWeeklyDay("thu", true);
+		plan.days.fri = {
+			day: "fri",
+			label: "Full Body C",
+			isRestDay: false,
+			exercises: buildExercisesFromNames(fullEx, customExercises, prevSessions)
+		};
+		plan.days.sat = makeDefaultWeeklyDay("sat", true);
+		plan.days.sun = makeDefaultWeeklyDay("sun", true);
+	}
+	return plan;
+}
+function planTaskIdForDate(dateKey) {
+	return `tsk_gplan_${dateKey}`;
+}
+function isPlanDayCompletedOnDate(dateKey, sessions, tasks, plannedDay) {
+	const sessionOnDate = [...sessions].reverse().find((s) => {
+		if ((s.scheduledDate || toLocalDateKey(s.createdAt)) !== dateKey) return false;
+		if (!plannedDay) return true;
+		return s.plannedDay === plannedDay.day || Boolean(s.fromWeeklyPlan) || s.routineName.trim().toLowerCase() === plannedDay.label.trim().toLowerCase() || Boolean(plannedDay.routineId && s.routineId === plannedDay.routineId);
+	});
+	if (sessionOnDate) return {
+		completed: true,
+		session: sessionOnDate
+	};
+	const anyGymOnDate = [...sessions].reverse().find((s) => (s.scheduledDate || toLocalDateKey(s.createdAt)) === dateKey);
+	if (anyGymOnDate) return {
+		completed: true,
+		session: anyGymOnDate
+	};
+	const linkedPlanTask = tasks.find((t) => t.id === planTaskIdForDate(dateKey) && t.status === "completed");
+	return {
+		completed: Boolean(linkedPlanTask),
+		session: void 0
+	};
+}
+/**
+* Synchronizes upcoming days of the current week from the user's WeeklyWorkoutPlan
+* into state.tasks without duplicating tasks or altering completed/manual tasks.
+*/
+function syncWeeklyPlanToTasks(prev, plan) {
+	const today = todayISO();
+	const weekDates = getCurrentWeekDates(prev.settings.weekStart, today);
+	const validWeekPlanIds = new Set(Object.values(weekDates).map((dKey) => planTaskIdForDate(dKey)));
+	const tasks = [...prev.tasks];
+	if (!plan || !plan.syncToTasks) return tasks.filter((t) => !(t.id.startsWith("tsk_gplan_") && t.status !== "completed"));
+	const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+	const byId = new Map(tasks.map((t) => [t.id, t]));
+	for (const dayKey of WEEKDAY_ORDER_MON) {
+		const dateKey = weekDates[dayKey];
+		if (!dateKey || dateKey < today) continue;
+		const dayPlan = plan.days[dayKey];
+		const id = planTaskIdForDate(dateKey);
+		const existing = byId.get(id);
+		if (!(dayPlan && !dayPlan.isRestDay && (dayPlan.exercises.length > 0 || Boolean(dayPlan.label.trim())))) {
+			if (existing && existing.status !== "completed") byId.delete(id);
+			continue;
+		}
+		const doneInfo = isPlanDayCompletedOnDate(dateKey, prev.gymSessions, prev.tasks, dayPlan);
+		const estimatedMin = Math.max(20, dayPlan.exercises.length * 10 || 45);
+		const nextNotes = dayPlan.exercises.length > 0 ? `${dayPlan.exercises.length} exercises: ${dayPlan.exercises.slice(0, 4).map((e) => e.name).join(", ")}${dayPlan.exercises.length > 4 ? "…" : ""}` : dayPlan.notes || "Pre-planned workout";
+		if (existing) byId.set(id, {
+			...existing,
+			title: dayPlan.label.trim() || `${WEEKDAY_META[dayKey].label} Workout`,
+			notes: nextNotes,
+			scheduledDate: dateKey,
+			scheduledTime: dayPlan.scheduledTime || existing.scheduledTime,
+			targetMinutes: estimatedMin,
+			status: doneInfo.completed ? "completed" : existing.status,
+			completedAt: doneInfo.completed && !existing.completedAt ? nowIso : existing.completedAt,
+			updatedAt: nowIso
+		});
+		else {
+			if (tasks.some((t) => !t.id.startsWith("tsk_gplan_") && t.category === "gym" && t.scheduledDate === dateKey)) continue;
+			byId.set(id, {
+				id,
+				title: dayPlan.label.trim() || `${WEEKDAY_META[dayKey].label} Workout`,
+				notes: nextNotes,
+				category: "gym",
+				workspaceType: "gym",
+				status: doneInfo.completed ? "completed" : "pending",
+				targetMinutes: estimatedMin,
+				scheduledDate: dateKey,
+				scheduledTime: dayPlan.scheduledTime || void 0,
+				completedAt: doneInfo.completed ? nowIso : void 0,
+				createdAt: nowIso,
+				updatedAt: nowIso
+			});
+		}
+	}
+	return Array.from(byId.values()).filter((t) => {
+		if (!t.id.startsWith("tsk_gplan_")) return true;
+		if (t.status === "completed") return true;
+		return validWeekPlanIds.has(t.id) && t.scheduledDate >= today;
+	});
+}
+/**
+* Finds the most recent completed sets for an exercise to help users track progressive overload.
+*/
+function getLastExercisePerformance(sessions, exerciseName) {
+	const target = exerciseName.trim().toLowerCase();
+	for (let i = sessions.length - 1; i >= 0; i--) {
+		const sess = sessions[i];
+		const match = sess.exercises.find((e) => e.name.trim().toLowerCase() === target);
+		if (match && match.sets.length > 0) {
+			const completed = match.sets.filter((s) => s.completed || s.reps > 0 || s.weightKg > 0 || (s.durationSec || 0) > 0);
+			if (completed.length === 0) continue;
+			return {
+				date: toLocalDateKey(sess.createdAt) || sess.createdAt.slice(0, 10),
+				sets: completed,
+				bestWeightKg: completed.reduce((m, s) => Math.max(m, s.assisted ? 0 : s.weightKg), 0),
+				bestReps: completed.reduce((m, s) => Math.max(m, s.reps), 0)
+			};
+		}
+	}
+	return null;
+}
+function cloneExercisesFreshForWorkout(exercises, prevSessions) {
+	return exercises.map((ex) => {
+		const lastPerf = getLastExercisePerformance(prevSessions, ex.name);
+		return {
+			...ex,
+			id: makeId("ex"),
+			sets: ex.sets.map((s, idx) => {
+				const prevSet = lastPerf?.sets[idx] || lastPerf?.sets[lastPerf.sets.length - 1];
+				return {
+					...s,
+					id: makeId("s"),
+					weightKg: s.weightKg > 0 ? s.weightKg : prevSet?.weightKg || 0,
+					completed: false
+				};
+			})
+		};
+	});
+}
+// src/lib/backNavigation.ts
+var ROUTE_LABELS = {
+	home: "Home",
+	tasks: "Tasks",
+	planning: "Plan",
+	discipline: "Discipline",
+	ai: "LEVEL UP AI",
+	stats: "Stats",
+	settings: "Settings"
+};
+/**
+* Deduplicated tab history push:
+* - Never pushes consecutive duplicate entries
+* - Collapses A -> B -> A cycles cleanly instead of creating circular loops
+* - Supports replacing the current entry (e.g. Active Session -> Summary) so Back
+*   returns to the screen before the session rather than back into a finished form.
+*/
+function pushTabHistory(stack, next, options) {
+	const maxLen = options?.maxLength ?? 12;
+	const base = options?.replaceCurrent && stack.length > 0 ? stack.slice(0, -1) : stack;
+	if (base[base.length - 1] === next) return base.length > 0 ? base : [next];
+	if (base.length >= 2 && base[base.length - 2] === next) return base.slice(0, -1);
+	const nextStack = [...base, next];
+	return nextStack.length > maxLen ? nextStack.slice(nextStack.length - maxLen) : nextStack;
+}
+function popTabHistory(stack) {
+	if (stack.length <= 1) return null;
+	const nextStack = stack.slice(0, -1);
+	return {
+		target: nextStack[nextStack.length - 1],
+		nextStack
+	};
+}
+function pushRouteHistory(stack, next) {
+	const cleanBase = stack.length > 0 ? stack : ["home"];
+	if (cleanBase[cleanBase.length - 1] === next) return cleanBase;
+	if (cleanBase.length >= 2 && cleanBase[cleanBase.length - 2] === next) return cleanBase.slice(0, -1);
+	const appended = [...cleanBase, next];
+	return appended.length > 16 ? appended.slice(appended.length - 16) : appended;
+}
+var nextInterceptorId = 1;
+var interceptors = [];
+var navListeners = /* @__PURE__ */ new Set();
+function notifyNavListeners() {
+	for (const listener of navListeners) try {
+		listener();
+	} catch {}
+}
+function subscribeBackNavigation(listener) {
+	navListeners.add(listener);
+	return () => {
+		navListeners.delete(listener);
+	};
+}
+function registerBackInterceptor(priority, handler) {
+	const id = nextInterceptorId++;
+	interceptors.push({
+		id,
+		priority,
+		handler
+	});
+	interceptors.sort((a, b) => b.priority - a.priority || b.id - a.id);
+	notifyNavListeners();
+	return () => {
+		const idx = interceptors.findIndex((item) => item.id === id);
+		if (idx >= 0) {
+			interceptors.splice(idx, 1);
+			notifyNavListeners();
+		}
+	};
+}
+function dispatchBackInterceptor(minPriority = 0) {
+	const snapshot = [...interceptors];
+	for (const entry of snapshot) {
+		if (entry.priority < minPriority) continue;
+		try {
+			if (entry.handler()) return true;
+		} catch {}
+	}
+	return false;
+}
+function hasActiveBackInterceptor(minPriority = 0) {
+	return interceptors.some((entry) => entry.priority >= minPriority);
+}
+/**
+* React hook for components to participate in Android/browser context-aware back
+* using latest state via ref without tearing down listeners on every render.
+*/
+function useBackInterceptor(enabled, priority, handler) {
+	const handlerRef = import_react.useRef(handler);
+	handlerRef.current = handler;
+	import_react.useEffect(() => {
+		if (!enabled) return;
+		return registerBackInterceptor(priority, () => handlerRef.current());
+	}, [enabled, priority]);
 }
 // src/lib/aiJobs.ts
 var CLIENT_ID_KEY = "levelup_ai_client_id_v1";
@@ -57613,7 +58860,7 @@ var HomeView = ({ state, onGoToTasks }) => {
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-[10px] sm:text-[11px] text-[var(--muted)] leading-snug line-clamp-1",
-								children: metrics.todayCompleted ? "Today complete — active" : metrics.pendingToday ? "Open until midnight" : "One step starts today"
+								children: metrics.todayCompleted ? "100% complete — streak active" : metrics.totalToday === 0 ? "Plan tasks to begin streak" : metrics.pendingToday ? `${metrics.completedToday}/${metrics.totalToday} tasks (open until midnight)` : `${metrics.completedToday}/${metrics.totalToday} tasks — complete all for streak`
 							})
 						]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -57846,7 +59093,207 @@ function classifyLocally(rawText) {
 		offlineFallback: true
 	};
 }
+// src/lib/workspaceDrafts.ts
+var DRAFT_KEYS = {
+	gym: "lu_draft_gym_v1",
+	running: "lu_draft_running_v1",
+	study: "lu_draft_study_v1",
+	reading: "lu_draft_reading_v1",
+	meditation: "lu_draft_meditation_v1"
+};
+function saveWorkspaceDraft(key, draft) {
+	try {
+		localStorage.setItem(DRAFT_KEYS[key], JSON.stringify(draft));
+	} catch {}
+}
+function loadWorkspaceDraft(key) {
+	try {
+		const raw = localStorage.getItem(DRAFT_KEYS[key]);
+		if (!raw) return null;
+		return JSON.parse(raw);
+	} catch {
+		return null;
+	}
+}
+function clearWorkspaceDraft(key) {
+	try {
+		localStorage.removeItem(DRAFT_KEYS[key]);
+	} catch {}
+}
+function hasActiveWorkspaceDraft(key) {
+	return loadWorkspaceDraft(key) !== null;
+}
+// src/components/OptionSelect.tsx
+var import_react_dom = require_react_dom();
+/**
+* Custom accessible selector modal that renders consistently across Android WebView
+* (including HyperOS) and desktop browsers without native select popup glitches.
+*/
+function OptionSelect({ label, value, options, onChange, title, className = "", triggerClassName = "" }) {
+	const [open, setOpen] = import_react.useState(false);
+	const selected = options.find((opt) => opt.value === value) || options[0];
+	useBackInterceptor(open, 60, () => {
+		setOpen(false);
+		return true;
+	});
+	import_react.useEffect(() => {
+		if (!open) return;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [open]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: `${label ? "space-y-1 " : ""}${className}`,
+		children: [
+			label && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "text-[var(--muted)] block",
+				children: label
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				onClick: () => setOpen(true),
+				"aria-haspopup": "listbox",
+				"aria-expanded": open,
+				className: `w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--accent)]/50 transition-colors ${triggerClassName}`,
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "truncate",
+					children: selected?.label ?? value
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-3.5 h-3.5 text-[var(--muted)] shrink-0" })]
+			}),
+			open && import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[70] flex items-end sm:items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/70 backdrop-blur-sm",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": title || label,
+				onClick: () => setOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-sm max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+							className: "font-display text-sm font-semibold text-[var(--fg)] truncate",
+							children: title || label
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setOpen(false),
+							"aria-label": "Close",
+							className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						role: "listbox",
+						className: "flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1",
+						children: options.map((opt) => {
+							const active = opt.value === value;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								role: "option",
+								"aria-selected": active,
+								onClick: () => {
+									onChange(opt.value);
+									setOpen(false);
+								},
+								className: `w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--fg)]" : "border border-transparent hover:bg-[var(--surface-2)] text-[var(--fg)]"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium leading-snug text-[var(--fg)]",
+										children: opt.label
+									}), opt.description && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[11px] text-[var(--muted)] leading-snug mt-0.5",
+										children: opt.description
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${active ? "bg-[var(--accent)] border-[var(--accent)] text-white" : "border-[var(--border)] bg-transparent"}`,
+									children: active && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3" })
+								})]
+							}, opt.value);
+						})
+					})]
+				})
+			}), document.body)
+		]
+	});
+}
 // src/components/TasksView.tsx
+var WORKSPACE_APPS = [
+	{
+		ws: "gym",
+		label: "Gym & Strength",
+		subtitle: "Workouts, sets, PRs",
+		color: "#f97316",
+		draftKey: "gym",
+		icon: Dumbbell
+	},
+	{
+		ws: "running",
+		label: "Running GPS",
+		subtitle: "Live route & pace",
+		color: "#10b981",
+		draftKey: "running",
+		icon: Footprints
+	},
+	{
+		ws: "study",
+		label: "BTech Study",
+		subtitle: "Focus blocks & notes",
+		color: "#8b5cf6",
+		draftKey: "study",
+		icon: GraduationCap
+	},
+	{
+		ws: "gate",
+		label: "GATE Prep",
+		subtitle: "Syllabus & mocks",
+		color: "#a855f7",
+		icon: Target
+	},
+	{
+		ws: "reading",
+		label: "Reading Tracker",
+		subtitle: "Books & page timer",
+		color: "#22d3ee",
+		draftKey: "reading",
+		icon: BookOpen
+	},
+	{
+		ws: "meditation",
+		label: "Breathing & Calm",
+		subtitle: "Box, 4-7-8, timer",
+		color: "#38bdf8",
+		draftKey: "meditation",
+		icon: Wind
+	},
+	{
+		ws: "health",
+		label: "Sleep & Water",
+		subtitle: "Hydration & recovery",
+		color: "#34d399",
+		icon: Moon
+	},
+	{
+		ws: "social",
+		label: "People",
+		subtitle: "Family & friends",
+		color: "#f472b6",
+		icon: Heart
+	},
+	{
+		ws: "general",
+		label: "Journal & Skills",
+		subtitle: "Notes & reflection",
+		color: "#94a3b8",
+		icon: NotebookPen
+	}
+];
 var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete, onSetStatus, onDeleteTask, onOpenWorkspace, onOpenProgressLog }) => {
 	const [inputText, setInputText] = import_react.useState("");
 	const [classifying, setClassifying] = import_react.useState(false);
@@ -57856,6 +59303,12 @@ var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete,
 	const [draftDate, setDraftDate] = import_react.useState(todayISO());
 	const [filter, setFilter] = import_react.useState("today");
 	const [classifyError, setClassifyError] = import_react.useState("");
+	const [detailTaskId, setDetailTaskId] = import_react.useState(null);
+	const detailTask = import_react.useMemo(() => detailTaskId ? state.tasks.find((t) => t.id === detailTaskId) || null : null, [detailTaskId, state.tasks]);
+	useBackInterceptor(Boolean(detailTask), 58, () => {
+		setDetailTaskId(null);
+		return true;
+	});
 	const today = todayISO();
 	const handleInterpret = async (e) => {
 		e.preventDefault();
@@ -57933,66 +59386,6 @@ var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete,
 		className: "space-y-6 animate-lu-rise",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "space-y-2.5",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "font-display text-lg font-semibold text-[var(--fg)]",
-						children: "Activity Workspaces"
-					}), onOpenProgressLog && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: onOpenProgressLog,
-						className: "min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CirclePlus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Log Progress", (state.progressLogs?.length || 0) > 0 ? ` (${state.progressLogs?.length})` : ""] })]
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "flex gap-2 overflow-x-auto pb-1",
-					children: [
-						{
-							ws: "running",
-							label: "Running GPS"
-						},
-						{
-							ws: "gym",
-							label: "Gym & Push-Ups"
-						},
-						{
-							ws: "study",
-							label: "BTech Study"
-						},
-						{
-							ws: "gate",
-							label: "GATE Prep"
-						},
-						{
-							ws: "reading",
-							label: "Personal Reading"
-						},
-						{
-							ws: "meditation",
-							label: "Breathing"
-						},
-						{
-							ws: "health",
-							label: "Sleep & Water"
-						},
-						{
-							ws: "social",
-							label: "People"
-						},
-						{
-							ws: "general",
-							label: "Journal"
-						}
-					].map((item) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => onOpenWorkspace(item.ws),
-						className: "min-h-[40px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] whitespace-nowrap shrink-0 cursor-pointer transition-colors",
-						children: item.label
-					}, item.ws))
-				})]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -58064,22 +59457,19 @@ var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete,
 										"aria-label": "Task title",
 										className: "sm:col-span-2 min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
 										value: draft.category,
-										onChange: (e) => {
-											const cat = e.target.value;
-											setDraft({
-												...draft,
-												category: cat,
-												workspaceType: CATEGORY_META[cat].workspace
-											});
-										},
-										"aria-label": "Override category",
-										className: "min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]",
-										children: Object.keys(CATEGORY_META).map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										title: "Activity Category",
+										options: Object.keys(CATEGORY_META).map((cat) => ({
 											value: cat,
-											children: CATEGORY_META[cat].label
-										}, cat))
+											label: CATEGORY_META[cat].label
+										})),
+										onChange: (cat) => setDraft({
+											...draft,
+											category: cat,
+											workspaceType: CATEGORY_META[cat].workspace
+										}),
+										triggerClassName: "min-h-[40px] text-xs"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "date",
@@ -58187,10 +59577,12 @@ var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete,
 									"aria-label": isDone ? "Undo completion" : "Mark as complete",
 									className: "min-w-[44px] min-h-[44px] -ml-2 -my-1 flex items-center justify-center rounded-xl hover:bg-[var(--surface-2)] cursor-pointer shrink-0",
 									children: isDone ? /* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-5 h-5 text-[var(--emerald)]" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Circle, { className: "w-5 h-5 text-[var(--muted)]" })
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0 space-y-1",
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setDetailTaskId(t.id),
+									className: "min-w-0 space-y-1 text-left cursor-pointer group",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: `text-sm font-medium leading-snug ${isDone ? "line-through text-[var(--muted)]" : "text-[var(--fg)]"}`,
+										className: `text-sm font-medium leading-snug group-hover:text-[var(--accent)] transition-colors ${isDone ? "line-through text-[var(--muted)]" : "text-[var(--fg)]"}`,
 										children: t.title
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "text-xs text-[var(--muted)] flex flex-wrap items-center gap-1.5",
@@ -58238,25 +59630,25 @@ var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete,
 										onClick: () => onUndoComplete(t.id),
 										className: "min-h-[38px] px-3 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1 cursor-pointer",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Undo" })]
-									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
 										value: t.status,
-										onChange: (e) => onSetStatus(t.id, e.target.value),
-										"aria-label": "Task status",
-										className: "min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--muted)]",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										title: "Task Status",
+										onChange: (val) => onSetStatus(t.id, val),
+										options: [
+											{
 												value: "pending",
-												children: "Pending"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												label: "Pending"
+											},
+											{
 												value: "in_progress",
-												children: "In Progress"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												label: "In Progress"
+											},
+											{
 												value: "missed",
-												children: "Missed"
-											})
-										]
+												label: "Missed"
+											}
+										],
+										triggerClassName: "min-h-[38px] px-2.5 text-xs text-[var(--muted)]"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
@@ -58270,7 +59662,205 @@ var TasksView = ({ state, isOnline, onAddTask, onToggleComplete, onUndoComplete,
 						}, t.id);
 					})
 				})]
-			})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "font-display text-lg font-semibold text-[var(--fg)]",
+						children: "Activity Workspaces"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--muted)]",
+						children: "Open any dedicated workspace directly or launch one from a scheduled task below."
+					})] }), onOpenProgressLog && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onOpenProgressLog,
+						className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CirclePlus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Log Progress", (state.progressLogs?.length || 0) > 0 ? ` (${state.progressLogs?.length})` : ""] })]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5",
+					children: WORKSPACE_APPS.map((item) => {
+						const Icon = item.icon;
+						const hasDraft = item.draftKey ? hasActiveWorkspaceDraft(item.draftKey) : false;
+						let gymPlanSubtitle = null;
+						if (item.ws === "gym" && !hasDraft && state.weeklyWorkoutPlan) {
+							const todayKey = getWeekdayKeyForDate(today);
+							const todayPlan = state.weeklyWorkoutPlan.days[todayKey];
+							if (todayPlan) {
+								if (todayPlan.isRestDay) gymPlanSubtitle = "Today: Rest Day";
+								else gymPlanSubtitle = isPlanDayCompletedOnDate(today, state.gymSessions, state.tasks, todayPlan).completed ? `Done: ${todayPlan.label}` : `Today: ${todayPlan.label}`;
+							}
+						}
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => onOpenWorkspace(item.ws),
+							className: "group min-h-[68px] p-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-2)]/70 text-left flex items-center gap-3 cursor-pointer transition-colors",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-10 h-10 rounded-xl flex items-center justify-center shrink-0",
+								style: {
+									backgroundColor: `${item.color}1a`,
+									color: item.color
+								},
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-5 h-5" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs font-semibold text-[var(--fg)] truncate",
+									children: item.label
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[11px] text-[var(--muted)] truncate",
+									children: hasDraft ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "inline-flex items-center gap-1 font-medium text-[var(--accent-2)]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "w-3 h-3" }), " Resume active"]
+									}) : gymPlanSubtitle ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-medium text-orange-400",
+										children: gymPlanSubtitle
+									}) : item.subtitle
+								})]
+							})]
+						}, item.ws);
+					})
+				})]
+			}),
+			detailTask && (() => {
+				const meta = CATEGORY_META[detailTask.category] || CATEGORY_META.general;
+				const isDone = detailTask.status === "completed";
+				return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4",
+					role: "dialog",
+					"aria-modal": "true",
+					onClick: () => setDetailTaskId(null),
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl",
+						onClick: (e) => e.stopPropagation(),
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setDetailTaskId(null),
+									className: "min-h-[38px] px-2.5 -ml-1.5 rounded-xl text-xs font-medium text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tasks" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setDetailTaskId(null),
+									"aria-label": "Close task details",
+									className: "min-w-[36px] min-h-[36px] rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs font-medium",
+										style: { color: meta.color },
+										children: [
+											meta.label,
+											" · ",
+											WORKSPACE_LABELS[detailTask.workspaceType]
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: `font-display text-lg font-semibold ${isDone ? "line-through text-[var(--muted)]" : "text-[var(--fg)]"}`,
+										children: detailTask.title
+									}),
+									detailTask.classificationReason && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--muted)] leading-relaxed",
+										children: detailTask.classificationReason
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-2.5 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl bg-[var(--surface-2)]/60 p-3 space-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] text-[var(--muted)] flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-3.5 h-3.5" }), " Date"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-mono-num text-[var(--fg)] font-medium",
+										children: detailTask.scheduledDate
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl bg-[var(--surface-2)]/60 p-3 space-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] text-[var(--muted)] flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5" }), " Time / Target"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-[var(--fg)] font-medium",
+										children: [
+											detailTask.scheduledTime || "Flexible",
+											detailTask.targetMinutes ? ` · ${detailTask.targetMinutes}m` : "",
+											detailTask.targetDistanceKm ? ` · ${detailTask.targetDistanceKm} km` : ""
+										]
+									})]
+								})]
+							}),
+							detailTask.alarmEnabled && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2 text-xs text-[var(--gold)] bg-[var(--gold)]/10 border border-[var(--gold)]/25 rounded-xl px-3 py-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Scheduled alarm active for ", detailTask.scheduledTime] })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]",
+								children: [
+									!isDone && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											const target = detailTask;
+											setDetailTaskId(null);
+											onOpenWorkspace(target.workspaceType, target.id, target.runType);
+										},
+										className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" }), "Open Workspace"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											if (isDone) onUndoComplete(detailTask.id);
+											else onToggleComplete(detailTask.id);
+										},
+										className: "min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+										children: isDone ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3.5 h-3.5" }), " Undo Complete"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5 text-[var(--emerald)]" }), " Mark Complete"] })
+									}),
+									!isDone && /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										value: detailTask.status,
+										title: "Task Status",
+										onChange: (val) => onSetStatus(detailTask.id, val),
+										options: [
+											{
+												value: "pending",
+												label: "Pending"
+											},
+											{
+												value: "in_progress",
+												label: "In Progress"
+											},
+											{
+												value: "missed",
+												label: "Missed"
+											}
+										],
+										triggerClassName: "min-h-[40px] px-2.5 text-xs"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											onDeleteTask(detailTask.id);
+											setDetailTaskId(null);
+										},
+										"aria-label": "Delete task",
+										className: "min-w-[40px] min-h-[40px] rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer ml-auto",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
+									})
+								]
+							})
+						]
+					})
+				});
+			})()
 		]
 	});
 };
@@ -58424,14 +60014,15 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 										placeholder: "Scheduled activity...",
 										className: "sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
 										value: dCat,
-										onChange: (e) => setDCat(e.target.value),
-										className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]",
-										children: Object.keys(CATEGORY_META).map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										title: "Activity Category",
+										onChange: setDCat,
+										options: Object.keys(CATEGORY_META).map((c) => ({
 											value: c,
-											children: CATEGORY_META[c].label
-										}, c))
+											label: CATEGORY_META[c].label
+										})),
+										triggerClassName: "min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "time",
@@ -58456,28 +60047,29 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 												className: "w-16 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
 											})]
 										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-											value: dRecur,
-											onChange: (e) => setDRecur(e.target.value),
-											className: "min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											value: dRecur || "none",
+											title: "Recurrence",
+											onChange: setDRecur,
+											options: [
+												{
 													value: "none",
-													children: "One-time"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													label: "One-time"
+												},
+												{
 													value: "daily",
-													children: "Daily"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													label: "Daily"
+												},
+												{
 													value: "weekdays",
-													children: "Weekdays"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+													label: "Weekdays"
+												},
+												{
 													value: "weekly",
-													children: "Weekly"
-												})
-											]
+													label: "Weekly"
+												}
+											],
+											triggerClassName: "min-h-[34px] px-2.5 bg-[var(--surface-2)]/60 text-xs"
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 											className: "flex items-center gap-1.5 text-[var(--muted)] cursor-pointer",
@@ -58517,35 +60109,41 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 								selectedDate,
 								"."
 							]
-						}) : dailyTasks.map((t) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "p-4 flex flex-wrap items-center justify-between gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-sm font-medium text-[var(--fg)]",
-									children: t.title
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-xs text-[var(--muted)] font-mono-num",
-									children: [
-										t.scheduledTime || "Flexible time",
-										" · ",
-										t.targetMinutes || 30,
-										"m · ",
-										CATEGORY_META[t.category].label,
-										t.alarmEnabled ? " · Alarm on" : ""
-									]
+						}) : dailyTasks.map((t) => {
+							const isDone = t.status === "completed";
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-4 flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: `text-sm font-medium ${isDone ? "line-through text-[var(--muted)]" : "text-[var(--fg)]"}`,
+										children: t.title
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)] font-mono-num",
+										children: [
+											t.scheduledTime || "Flexible time",
+											" · ",
+											t.targetMinutes || 30,
+											"m · ",
+											CATEGORY_META[t.category].label,
+											t.alarmEnabled ? " · Alarm on" : ""
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex items-center gap-2",
+									children: isDone ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "inline-flex items-center gap-1 text-xs font-medium text-[var(--emerald)]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5" }), " Completed"]
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "time",
+										value: t.scheduledTime || "",
+										onChange: (e) => onRescheduleTask(t.id, t.scheduledDate, e.target.value),
+										"aria-label": "Reschedule time",
+										className: "min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+									})
 								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex items-center gap-2",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "time",
-									value: t.scheduledTime || "",
-									onChange: (e) => onRescheduleTask(t.id, t.scheduledDate, e.target.value),
-									"aria-label": "Reschedule time",
-									className: "min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
-								})
-							})]
-						}, t.id))
+							}, t.id);
+						})
 					})
 				]
 			}),
@@ -58595,14 +60193,15 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap items-center justify-between gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
 										value: gCat,
-										onChange: (e) => setGCat(e.target.value),
-										className: "min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]",
-										children: Object.keys(CATEGORY_META).map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										title: "Goal Category",
+										onChange: setGCat,
+										options: Object.keys(CATEGORY_META).map((c) => ({
 											value: c,
-											children: CATEGORY_META[c].label
-										}, c))
+											label: CATEGORY_META[c].label
+										})),
+										triggerClassName: "min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => handleAddGoal(level),
@@ -58671,8 +60270,11 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 											})
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex gap-2",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											className: "flex flex-wrap items-center gap-2",
+											children: [g.completed || g.currentValue >= g.targetValue ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "min-h-[36px] inline-flex items-center gap-1.5 text-xs font-medium text-[var(--emerald)]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5" }), " Goal Reached"]
+											}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 												type: "button",
 												onClick: () => {
 													const nextVal = Math.min(g.targetValue, g.currentValue + 1);
@@ -58685,7 +60287,7 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 												},
 												className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer",
 												children: ["+1 ", g.unit]
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											}), g.currentValue > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => {
 													const nextVal = Math.max(0, g.currentValue - 1);
@@ -59124,7 +60726,6 @@ function isDisciplinePaused(discipline, now = /* @__PURE__ */ new Date()) {
 	return false;
 }
 // src/components/discipline/DoomscrollingPanel.tsx
-var import_react_dom = require_react_dom();
 var APP_CATEGORIES = [
 	{
 		id: "social",
@@ -59938,23 +61539,22 @@ var MorningRoutinePanel = ({ discipline, onUpdate, onOpenReading }) => {
 											" ",
 											isDone ? "Update Reading" : "Log Reading"
 										]
+									}) : isDone ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "min-h-[34px] px-3 rounded-lg bg-emerald-500/15 text-emerald-300 text-[11px] font-medium inline-flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), " Completed"]
 									}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => logStepStatus(step, "completed"),
 										className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1 cursor-pointer",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }),
-											" ",
-											isDone ? "Done" : "Complete"
-										]
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), " Complete"]
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									!isDone && !isSkipped && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => logStepStatus(step, "skipped"),
 										className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[11px] text-[var(--muted)] flex items-center gap-1 cursor-pointer",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(SkipForward, { className: "w-3 h-3" }), " Skip"]
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									!isDone && !isResched && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										onClick: () => logStepStatus(step, "rescheduled"),
 										className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[11px] text-[var(--muted)] flex items-center gap-1 cursor-pointer",
@@ -60316,6 +61916,16 @@ function b64UrlToBytes(b64url) {
 	const pad = "=".repeat((4 - b64url.length % 4) % 4);
 	return b64ToBytes(b64url.replace(/-/g, "+").replace(/_/g, "/") + pad);
 }
+function toArrayBuffer(arr) {
+	return arr.buffer.slice(arr.byteOffset, arr.byteOffset + arr.byteLength);
+}
+function isEmbeddedFrame() {
+	try {
+		return typeof window !== "undefined" && window.self !== window.top;
+	} catch {
+		return true;
+	}
+}
 function openBioDb() {
 	return new Promise((resolve, reject) => {
 		if (typeof indexedDB === "undefined") {
@@ -60373,24 +61983,32 @@ function hasBiometricEnabled() {
 	return Boolean(readBioMeta()?.credentialId);
 }
 async function checkBiometricSupport() {
+	const inIframe = isEmbeddedFrame();
 	if (typeof window === "undefined" || !window.PublicKeyCredential) return {
 		supported: false,
-		reason: "This browser does not support WebAuthn fingerprint/biometric unlock."
+		reason: "This browser or device does not support WebAuthn biometric sensors.",
+		isIframe: inIframe
 	};
 	if (!window.isSecureContext) return {
 		supported: false,
-		reason: "Biometric unlock requires a secure HTTPS connection."
+		reason: "Biometric unlock requires a secure HTTPS connection.",
+		isIframe: inIframe
 	};
 	try {
 		if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return {
 			supported: false,
-			reason: "No device fingerprint or screen-lock authenticator was detected."
+			reason: "No device fingerprint or screen-lock sensor was detected on this device.",
+			isIframe: inIframe
 		};
-		return { supported: true };
+		return {
+			supported: true,
+			isIframe: inIframe
+		};
 	} catch {
 		return {
 			supported: false,
-			reason: "Could not verify biometric availability in this browser context."
+			reason: "Could not query biometric availability on this browser.",
+			isIframe: inIframe
 		};
 	}
 }
@@ -60404,20 +62022,27 @@ async function enableBiometricUnlock(currentPin) {
 		const challenge = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(32));
 		const userId = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
 		const credential = await navigator.credentials.create({ publicKey: {
-			challenge,
+			challenge: toArrayBuffer(challenge),
 			rp: { name: "LEVEL UP Secret Chamber" },
 			user: {
-				id: userId,
+				id: toArrayBuffer(userId),
 				name: "secret-chamber-local",
 				displayName: "LEVEL UP Vault Owner"
 			},
-			pubKeyCredParams: [{
-				type: "public-key",
-				alg: -7
-			}, {
-				type: "public-key",
-				alg: -257
-			}],
+			pubKeyCredParams: [
+				{
+					type: "public-key",
+					alg: -7
+				},
+				{
+					type: "public-key",
+					alg: -257
+				},
+				{
+					type: "public-key",
+					alg: -8
+				}
+			],
 			authenticatorSelection: {
 				authenticatorAttachment: "platform",
 				userVerification: "required",
@@ -60451,9 +62076,19 @@ async function enableBiometricUnlock(currentPin) {
 		return { ok: true };
 	} catch (err) {
 		const name = err instanceof DOMException ? err.name : "";
-		if (name === "SecurityError" || name === "NotAllowedError") return {
+		if (name === "SecurityError" || name === "NotAllowedError") {
+			if (isEmbeddedFrame()) return {
+				ok: false,
+				error: "Fingerprint sensor access is restricted inside this preview frame. Open LEVEL UP directly in Chrome or as an installed app on your phone to register your fingerprint."
+			};
+			return {
+				ok: false,
+				error: "Fingerprint prompt was canceled or timed out."
+			};
+		}
+		if (name === "AbortError") return {
 			ok: false,
-			error: "Fingerprint prompt was blocked or canceled. If you are inside an embedded preview frame, open the app directly in Chrome on your phone (or installed PWA) to register your fingerprint."
+			error: "Fingerprint prompt was dismissed."
 		};
 		return {
 			ok: false,
@@ -60494,10 +62129,11 @@ async function unlockWithBiometric() {
 	};
 	try {
 		const challenge = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(32));
+		const credentialBuffer = toArrayBuffer(b64UrlToBytes(meta.credentialId));
 		if (!await navigator.credentials.get({ publicKey: {
-			challenge,
+			challenge: toArrayBuffer(challenge),
 			allowCredentials: [{
-				id: b64UrlToBytes(meta.credentialId),
+				id: credentialBuffer,
 				type: "public-key"
 			}],
 			userVerification: "required",
@@ -60513,17 +62149,27 @@ async function unlockWithBiometric() {
 		};
 		const plainBuf = await crypto.subtle.decrypt({
 			name: "AES-GCM",
-			iv: b64ToBytes(meta.iv)
-		}, wrapKey, b64ToBytes(meta.ciphertext));
+			iv: toArrayBuffer(b64ToBytes(meta.iv))
+		}, wrapKey, toArrayBuffer(b64ToBytes(meta.ciphertext)));
 		return {
 			ok: true,
 			pin: new TextDecoder().decode(plainBuf)
 		};
 	} catch (err) {
 		const name = err instanceof DOMException ? err.name : "";
-		if (name === "SecurityError" || name === "NotAllowedError") return {
+		if (name === "SecurityError" || name === "NotAllowedError") {
+			if (isEmbeddedFrame()) return {
+				ok: false,
+				error: "Fingerprint sensor access is restricted inside this preview frame. Enter your PIN below or open LEVEL UP directly in Chrome."
+			};
+			return {
+				ok: false,
+				error: "Fingerprint scan was canceled. Touch the sensor to try again or enter your PIN."
+			};
+		}
+		if (name === "AbortError") return {
 			ok: false,
-			error: "Fingerprint unlock was canceled or blocked in this preview frame. Enter your PIN or open the installed PWA directly in Chrome."
+			error: "Fingerprint prompt was dismissed. Tap button to try again."
 		};
 		return {
 			ok: false,
@@ -60592,9 +62238,13 @@ var PrivateUrgeControl = () => {
 	const [pinConfirm, setPinConfirm] = import_react.useState("");
 	const [authError, setAuthError] = import_react.useState("");
 	const [lockoutSec, setLockoutSec] = import_react.useState(() => Math.ceil(getPinLockoutRemainingMs() / 1e3));
-	const [bioEnabled] = import_react.useState(() => hasBiometricEnabled());
+	const [bioEnabled, setBioEnabled] = import_react.useState(() => hasBiometricEnabled());
 	const [bioSupported, setBioSupported] = import_react.useState(false);
 	const [bioBusy, setBioBusy] = import_react.useState(false);
+	const [enableBioOnUnlock, setEnableBioOnUnlock] = import_react.useState(true);
+	const [enableBioOnSetup, setEnableBioOnSetup] = import_react.useState(true);
+	const [autoBioTriggered, setAutoBioTriggered] = import_react.useState(false);
+	const [showPinFallback, setShowPinFallback] = import_react.useState(false);
 	const [vault, setVault] = import_react.useState(null);
 	const [vaultVersion, setVaultVersion] = import_react.useState(0);
 	const [statusMsg, setStatusMsg] = import_react.useState("");
@@ -60629,6 +62279,21 @@ var PrivateUrgeControl = () => {
 		}, 1e3);
 		return () => window.clearInterval(id);
 	}, [lockoutSec]);
+	import_react.useEffect(() => {
+		if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
+			setAutoBioTriggered(true);
+			const timer = window.setTimeout(() => {
+				handleBiometricUnlock();
+			}, 250);
+			return () => window.clearTimeout(timer);
+		}
+	}, [
+		unlockedPin,
+		pinConfigured,
+		bioEnabled,
+		autoBioTriggered,
+		lockoutSec
+	]);
 	import_react.useEffect(() => {
 		if (!unlockedPin) return;
 		const autoLockMs = getAutoLockMs();
@@ -60697,6 +62362,17 @@ var PrivateUrgeControl = () => {
 			await setupVaultPin(pinInput);
 			setPinConfigured(true);
 			setUnlockedPin(pinInput);
+			if (enableBioOnSetup && bioSupported) {
+				setBioBusy(true);
+				try {
+					if ((await enableBiometricUnlock(pinInput)).ok) {
+						setBioEnabled(true);
+						setStatusMsg("Vault created & Fingerprint unlock activated!");
+					}
+				} catch {} finally {
+					setBioBusy(false);
+				}
+			}
 			await loadUrgeVault(pinInput);
 			setPinInput("");
 			setPinConfirm("");
@@ -60710,6 +62386,17 @@ var PrivateUrgeControl = () => {
 			} else setAuthError(`Incorrect PIN (${check.attemptsRemaining ?? 0} attempts remaining).`);
 			return;
 		}
+		if (enableBioOnUnlock && !bioEnabled && bioSupported) {
+			setBioBusy(true);
+			try {
+				if ((await enableBiometricUnlock(pinInput)).ok) {
+					setBioEnabled(true);
+					setStatusMsg("Fingerprint unlock linked successfully!");
+				}
+			} catch {} finally {
+				setBioBusy(false);
+			}
+		}
 		setUnlockedPin(pinInput);
 		await loadUrgeVault(pinInput);
 		setPinInput("");
@@ -60721,6 +62408,7 @@ var PrivateUrgeControl = () => {
 			const res = await unlockWithBiometric();
 			if (!res.ok || !res.pin) {
 				setAuthError(res.error || "Biometric unlock unavailable. Use your PIN.");
+				setShowPinFallback(true);
 				return;
 			}
 			setUnlockedPin(res.pin);
@@ -60784,7 +62472,70 @@ var PrivateUrgeControl = () => {
 				className: "text-xs text-[var(--muted)] mt-1.5 leading-relaxed",
 				children: "Optional, non-judgmental space to manage unwanted compulsive urges. Everything here is AES-256 encrypted locally inside an isolated vault using your private Secret Chamber PIN. It never appears in Progress, Statistics, Activity Cards, notifications, or normal AI chats."
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+			pinConfigured && bioEnabled ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "mt-5 space-y-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "text-center py-2 space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: handleBiometricUnlock,
+							disabled: lockoutSec > 0 || bioBusy,
+							className: "relative group mx-auto flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-to-b from-[var(--accent)]/20 to-[var(--accent)]/5 border-2 border-[var(--accent)]/40 hover:border-[var(--accent)] cursor-pointer transition-all hover:scale-105 active:scale-95 disabled:opacity-50",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: `w-10 h-10 text-[var(--accent)] ${bioBusy ? "animate-pulse scale-110" : ""}` }), bioBusy && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute inset-0 rounded-2xl border-2 border-[var(--accent)] animate-ping opacity-50 pointer-events-none" })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-[var(--muted)]",
+							children: bioBusy ? "Scanning fingerprint..." : "Touch sensor or tap button to unlock"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleBiometricUnlock,
+						disabled: bioBusy || lockoutSec > 0,
+						className: "w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[var(--accent)]/20 disabled:opacity-50",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: bioBusy ? "Verifying…" : "Unlock with Fingerprint" })]
+					}),
+					authError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-rose-400 text-center",
+							children: authError
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: handleBiometricUnlock,
+							disabled: bioBusy || lockoutSec > 0,
+							className: "w-full min-h-[36px] px-3 rounded-lg bg-[var(--accent)]/15 hover:bg-[var(--accent)]/25 text-[var(--accent)] font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tap to Retry Fingerprint Scan" })]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "pt-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setShowPinFallback((prev) => !prev),
+							className: "w-full py-1 text-center text-xs text-[var(--accent)] hover:underline font-medium cursor-pointer",
+							children: showPinFallback ? "Hide PIN Input" : "Or unlock with PIN →"
+						}), showPinFallback && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							onSubmit: handleUnlock,
+							className: "mt-3 space-y-3 pt-3 border-t border-[var(--border)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "password",
+								inputMode: "numeric",
+								value: pinInput,
+								onChange: (e) => setPinInput(e.target.value),
+								disabled: lockoutSec > 0,
+								placeholder: "Enter PIN",
+								className: "w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] text-center font-mono-num tracking-widest focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "submit",
+								disabled: lockoutSec > 0,
+								className: "w-full min-h-[42px] rounded-xl bg-[var(--surface-2)] hover:bg-[var(--border)] border border-[var(--border)] text-sm font-medium text-[var(--fg)] cursor-pointer",
+								children: "Unlock with PIN"
+							})]
+						})]
+					})
+				]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 				onSubmit: handleUnlock,
 				className: "mt-5 space-y-3",
 				children: [
@@ -60811,6 +62562,21 @@ var PrivateUrgeControl = () => {
 						placeholder: "••••",
 						className: "w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
 					})] }),
+					bioSupported && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+						className: "flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer select-none py-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "checkbox",
+							checked: pinConfigured ? enableBioOnUnlock : enableBioOnSetup,
+							onChange: (e) => {
+								if (pinConfigured) setEnableBioOnUnlock(e.target.checked);
+								else setEnableBioOnSetup(e.target.checked);
+							},
+							className: "w-4 h-4 rounded border-[var(--border)] text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "flex items-center gap-1.5 text-[var(--fg)] font-medium",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-3.5 h-3.5 text-[var(--accent)]" }), "Enable Fingerprint unlock on this device"]
+						})]
+					}),
 					authError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-xs text-rose-400",
 						children: authError
@@ -60825,16 +62591,9 @@ var PrivateUrgeControl = () => {
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "submit",
-						disabled: lockoutSec > 0,
+						disabled: lockoutSec > 0 || bioBusy,
 						className: "w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LockOpen, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: pinConfigured ? "Unlock Private Section" : "Protect & Set Up Vault" })]
-					}),
-					pinConfigured && bioEnabled && bioSupported && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: handleBiometricUnlock,
-						disabled: bioBusy,
-						className: "w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-sm text-[var(--fg)] flex items-center justify-center gap-2 cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: bioBusy ? "Verifying…" : "Unlock with Biometric" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LockOpen, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: pinConfigured ? enableBioOnUnlock && bioSupported ? "Unlock & Link Fingerprint" : "Unlock Private Section" : enableBioOnSetup && bioSupported ? "Set PIN & Enable Fingerprint" : "Protect & Set Up Vault" })]
 					})
 				]
 			})
@@ -61149,7 +62908,27 @@ var PrivateUrgeControl = () => {
 // src/components/DisciplineView.tsx
 var DisciplineView = ({ state, onUpdateDiscipline, onOpenWorkspace }) => {
 	const [tab, setTab] = import_react.useState("overview");
+	const [tabHistory, setTabHistory] = import_react.useState(["overview"]);
 	const [exceptionInput, setExceptionInput] = import_react.useState("");
+	const navigateTab = (next) => {
+		setTab(next);
+		setTabHistory((prev) => pushTabHistory(prev, next));
+	};
+	const handleDisciplineBack = () => {
+		const popped = popTabHistory(tabHistory);
+		if (popped) {
+			setTabHistory(popped.nextStack);
+			setTab(popped.target);
+			return true;
+		}
+		if (tab !== "overview") {
+			setTab("overview");
+			setTabHistory(["overview"]);
+			return true;
+		}
+		return false;
+	};
+	useBackInterceptor(tab !== "overview" || tabHistory.length > 1, 10, handleDisciplineBack);
 	const discipline = import_react.useMemo(() => getEffectiveDiscipline(state.discipline), [state.discipline]);
 	const rec = import_react.useMemo(() => computeAdaptiveRecommendation(discipline), [discipline]);
 	const guidance = import_react.useMemo(() => buildDailyDisciplineGuidance(state), [state]);
@@ -61170,10 +62949,20 @@ var DisciplineView = ({ state, onUpdateDiscipline, onOpenWorkspace }) => {
 				className: "flex flex-wrap items-start justify-between gap-3",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-5 h-5 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-						className: "font-display text-2xl font-bold text-[var(--fg)]",
-						children: "Discipline"
-					})]
+					children: [
+						tab !== "overview" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => handleDisciplineBack(),
+							"aria-label": "Back in Discipline",
+							className: "min-w-[34px] min-h-[34px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" })
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-5 h-5 text-[var(--accent)]" }),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+							className: "font-display text-2xl font-bold text-[var(--fg)]",
+							children: "Discipline"
+						})
+					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					className: "text-xs text-[var(--muted)] mt-1",
 					children: "Adaptive self-control, intentional screen use, flexible morning routines, and private recovery tools."
@@ -61220,7 +63009,7 @@ var DisciplineView = ({ state, onUpdateDiscipline, onOpenWorkspace }) => {
 				].map(([id, label, Icon]) => {
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
-						onClick: () => setTab(id),
+						onClick: () => navigateTab(id),
 						className: `min-h-[40px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition-colors ${tab === id ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: label })]
 					}, id);
@@ -61366,7 +63155,7 @@ var DisciplineView = ({ state, onUpdateDiscipline, onOpenWorkspace }) => {
 										},
 										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 									});
-									setTab("routine");
+									navigateTab("routine");
 								},
 								className: "min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
 								children: [
@@ -63249,6 +65038,16 @@ function buildPersonalDevelopmentContext(state, options = {}) {
 			fitParts.push(`Gym: ${gym7.length} session(s) in last 7d (${state.gymSessions.length} total).`);
 			if (cali7.length > 0) fitParts.push(`Calisthenics: ${cali7.length} session(s) in last 7d.`);
 		}
+		if (state.weeklyWorkoutPlan) {
+			const plan = state.weeklyWorkoutPlan;
+			const todayKey = getWeekdayKeyForDate(today);
+			const todayPlan = plan.days[todayKey];
+			if (todayPlan) {
+				const doneInfo = isPlanDayCompletedOnDate(today, state.gymSessions, state.tasks, todayPlan);
+				const exSummary = !compact && !todayPlan.isRestDay && todayPlan.exercises.length > 0 ? ` (${todayPlan.exercises.slice(0, 5).map((e) => e.name).join(", ")})` : "";
+				fitParts.push(`Weekly workout plan "${plan.name}" — Today (${WEEKDAY_META[todayKey].label}): ${todayPlan.isRestDay ? "Rest & Recovery" : `${todayPlan.label}${exSummary}`} [${doneInfo.completed ? "Completed today" : "Scheduled / Pending"}].`);
+			}
+		}
 		sections.push(`Physical: ${fitParts.join(" ")}`);
 	}
 	if (state.settings.aiShareStudy) {
@@ -64849,8 +66648,57 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 	});
 };
 // src/components/StatisticsView.tsx
-var StatisticsView = ({ state }) => {
+function formatDurationSec(sec) {
+	if (sec <= 0) return "0s";
+	const m = Math.floor(sec / 60);
+	const s = sec % 60;
+	if (m === 0) return `${s}s`;
+	if (s === 0) return `${m}m`;
+	return `${m}m ${s}s`;
+}
+function formatTimeOnly(isoOrDate) {
+	try {
+		const d = new Date(isoOrDate);
+		if (Number.isNaN(d.getTime())) return "";
+		return d.toLocaleTimeString([], {
+			hour: "numeric",
+			minute: "2-digit"
+		});
+	} catch {
+		return "";
+	}
+}
+function formatHistoryDateHeader(dateKey, todayKey) {
+	const d = /* @__PURE__ */ new Date(`${dateKey}T00:00:00`);
+	const today = /* @__PURE__ */ new Date(`${todayKey}T00:00:00`);
+	const diffDays = Math.round((today.getTime() - d.getTime()) / 864e5);
+	const weekday = d.toLocaleDateString(void 0, { weekday: "long" });
+	const formattedDate = d.toLocaleDateString(void 0, {
+		month: "short",
+		day: "numeric",
+		year: "numeric"
+	});
+	if (diffDays === 0) return {
+		title: `${weekday}, ${formattedDate}`,
+		relative: "Today",
+		weekday
+	};
+	if (diffDays === 1) return {
+		title: `${weekday}, ${formattedDate}`,
+		relative: "Yesterday",
+		weekday
+	};
+	return {
+		title: `${weekday}, ${formattedDate}`,
+		weekday
+	};
+}
+var StatisticsView = ({ state, onOpenCardStudio }) => {
 	const [period, setPeriod] = import_react.useState("weekly");
+	const [historyRange, setHistoryRange] = import_react.useState("7d");
+	const [historyCategory, setHistoryCategory] = import_react.useState("all");
+	const [historySearch, setHistorySearch] = import_react.useState("");
+	const [expandedGymSessionIds, setExpandedGymSessionIds] = import_react.useState(/* @__PURE__ */ new Set());
 	const unitMeters = state.settings.distanceUnit === "mi" ? 1609.344 : 1e3;
 	const weightMult = state.settings.weightUnit === "lb" ? 2.20462 : 1;
 	const progress = computeProgressMetrics(state);
@@ -64875,7 +66723,10 @@ var StatisticsView = ({ state }) => {
 		const gym = state.gymSessions.filter((g) => inRange(g.createdAt));
 		const gymVolume = gym.reduce((s, g) => s + g.totalVolumeKg, 0) * weightMult;
 		const studyMin = state.studyRecords.filter((s) => inRange(s.date)).reduce((sum, s) => sum + s.durationMin, 0);
-		const readingMin = state.books.reduce((sum, b) => sum + (inRange(b.updatedAt) ? b.totalMinutes : 0), 0);
+		const readingMin = state.books.reduce((sum, b) => {
+			if (Array.isArray(b.readingSessions) && b.readingSessions.length > 0) return sum + b.readingSessions.filter((sess) => inRange(sess.date || sess.createdAt)).reduce((sSum, sess) => sSum + (sess.minutes || 0), 0);
+			return sum + (inRange(b.updatedAt) ? b.totalMinutes : 0);
+		}, 0);
 		const goalScope = period === "monthly" ? "monthly" : "weekly";
 		const goalKey = period === "monthly" ? getMonthKey() : getISOWeekKey();
 		const relevantGoals = state.goals.filter((g) => g.scope === goalScope && g.periodKey === goalKey);
@@ -64887,7 +66738,14 @@ var StatisticsView = ({ state }) => {
 		}
 		const pushups = state.calisthenicsLogs.filter((l) => l.exercise === "pushup" && inRange(l.date)).reduce((s, l) => s + l.sets.reduce((a, b) => a + b, 0), 0);
 		const pullups = state.calisthenicsLogs.filter((l) => l.exercise === "pullup" && inRange(l.date)).reduce((s, l) => s + l.sets.reduce((a, b) => a + b, 0), 0);
-		const timeInvestedMin = doneTasks.reduce((s, t) => s + (t.targetMinutes || 25), 0) + studyMin + Math.round(runs.reduce((s, r) => s + r.movingSec, 0) / 60);
+		const linkedStudyTaskIds = new Set(state.studyRecords.map((s) => s.taskId).filter((id) => Boolean(id)));
+		const linkedRunTaskIds = new Set(state.runs.map((r) => r.taskId).filter((id) => Boolean(id)));
+		const linkedGymTaskIds = new Set(state.gymSessions.map((g) => g.taskId).filter((id) => Boolean(id)));
+		const autoStudyIds = new Set(state.studyRecords.filter((s) => s.id.startsWith("std_tsk_")).map((s) => s.id.replace("std_tsk_", "")));
+		const standaloneDoneTaskMin = doneTasks.filter((t) => !linkedStudyTaskIds.has(t.id) && !autoStudyIds.has(t.id) && !linkedRunTaskIds.has(t.id) && !linkedGymTaskIds.has(t.id)).reduce((s, t) => s + (t.targetMinutes || 25), 0);
+		const gymMin = Math.round(gym.reduce((s, g) => s + g.durationSec, 0) / 60);
+		const medMin = Math.round(state.meditations.filter((m) => inRange(m.createdAt)).reduce((s, m) => s + m.durationSec, 0) / 60);
+		const timeInvestedMin = standaloneDoneTaskMin + studyMin + readingMin + gymMin + medMin + Math.round(runs.reduce((s, r) => s + r.movingSec, 0) / 60);
 		return {
 			tasksCount: tasks.length,
 			doneCount: doneTasks.length,
@@ -64916,6 +66774,226 @@ var StatisticsView = ({ state }) => {
 	]);
 	const catEntries = Object.entries(stats.catCounts).sort((a, b) => b[1] - a[1]);
 	const maxCatCount = catEntries.length > 0 ? catEntries[0][1] : 1;
+	const toggleGymSessionExpanded = (sessionId) => {
+		setExpandedGymSessionIds((prev) => {
+			const next = new Set(prev);
+			if (next.has(sessionId)) next.delete(sessionId);
+			else next.add(sessionId);
+			return next;
+		});
+	};
+	const historyData = import_react.useMemo(() => {
+		const items = [];
+		const now = /* @__PURE__ */ new Date();
+		const cutoffDate = /* @__PURE__ */ new Date();
+		if (historyRange === "7d") {
+			cutoffDate.setDate(now.getDate() - 6);
+			cutoffDate.setHours(0, 0, 0, 0);
+		} else if (historyRange === "30d") {
+			cutoffDate.setDate(now.getDate() - 29);
+			cutoffDate.setHours(0, 0, 0, 0);
+		}
+		const isDateInFilter = (dateKey) => {
+			if (!dateKey) return false;
+			if (historyRange === "all") return true;
+			return (/* @__PURE__ */ new Date(`${dateKey}T00:00:00`)).getTime() >= cutoffDate.getTime();
+		};
+		for (const session of state.gymSessions) {
+			const dateKey = toLocalDateKey(session.scheduledDate || session.createdAt);
+			if (!dateKey || !isDateInFilter(dateKey)) continue;
+			const completedSetsCount = session.exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => s.completed).length, 0);
+			const totalRepsCount = session.exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => s.completed).reduce((rSum, s) => rSum + (s.reps || 0), 0), 0);
+			items.push({
+				id: `gym_${session.id}`,
+				kind: "gym",
+				dateKey,
+				timestamp: new Date(session.createdAt).getTime() || 0,
+				timeLabel: formatTimeOnly(session.createdAt),
+				title: session.routineName || "Gym Workout",
+				subtitle: `${session.exercises.length} exercise${session.exercises.length === 1 ? "" : "s"} · ${completedSetsCount} sets · ${totalRepsCount} total reps`,
+				category: "workout",
+				gymSession: session
+			});
+		}
+		for (const log of state.calisthenicsLogs) {
+			const dateKey = toLocalDateKey(log.date || log.createdAt);
+			if (!dateKey || !isDateInFilter(dateKey)) continue;
+			const totalReps = log.sets.reduce((a, b) => a + b, 0);
+			const exerciseTitle = log.exercise === "pushup" ? "Push-Ups" : "Pull-Ups";
+			const setsStr = log.sets.join(", ");
+			const loadStr = log.loadType === "weighted" ? `+${log.loadKg}kg` : log.loadType;
+			items.push({
+				id: `cal_${log.id}`,
+				kind: "calisthenics",
+				dateKey,
+				timestamp: new Date(log.createdAt || `${dateKey}T12:00:00`).getTime() || 0,
+				timeLabel: formatTimeOnly(log.createdAt),
+				title: `${exerciseTitle} — ${totalReps} Reps`,
+				subtitle: `${log.sets.length} sets (${setsStr} reps) · ${log.variation} · ${loadStr}`,
+				category: "fitness",
+				calisthenicsLog: log
+			});
+		}
+		for (const run of state.runs) {
+			const dateKey = toLocalDateKey(run.createdAt);
+			if (!dateKey || !isDateInFilter(dateKey)) continue;
+			const dist = (run.distanceM / unitMeters).toFixed(2);
+			items.push({
+				id: `run_${run.id}`,
+				kind: "run",
+				dateKey,
+				timestamp: new Date(run.createdAt).getTime() || 0,
+				timeLabel: formatTimeOnly(run.createdAt),
+				title: run.title || `${run.runType.toUpperCase()} Run`,
+				subtitle: `${dist} ${state.settings.distanceUnit} in ${formatDurationSec(run.movingSec)} · ${run.runType}`,
+				category: "fitness",
+				run
+			});
+		}
+		for (const study of state.studyRecords) {
+			const dateKey = toLocalDateKey(study.date || study.createdAt);
+			if (!dateKey || !isDateInFilter(dateKey)) continue;
+			items.push({
+				id: `study_${study.id}`,
+				kind: "study",
+				dateKey,
+				timestamp: new Date(study.createdAt || `${dateKey}T12:00:00`).getTime() || 0,
+				timeLabel: formatTimeOnly(study.createdAt),
+				title: `${study.subject} — ${study.topic}`,
+				subtitle: `${study.durationMin} min focus · ${study.kind.replace("_", " ")}`,
+				category: "academic",
+				studyRecord: study
+			});
+		}
+		for (const book of state.books) if (Array.isArray(book.readingSessions) && book.readingSessions.length > 0) for (const session of book.readingSessions) {
+			const dateKey = toLocalDateKey(session.date || session.createdAt);
+			if (!dateKey || !isDateInFilter(dateKey)) continue;
+			items.push({
+				id: `read_sess_${session.id}`,
+				kind: "reading",
+				dateKey,
+				timestamp: new Date(session.createdAt || `${dateKey}T12:00:00`).getTime() || 0,
+				timeLabel: formatTimeOnly(session.createdAt),
+				title: `Reading: ${book.title}`,
+				subtitle: `${session.pages} pages in ${session.minutes}m · by ${book.author}`,
+				category: "reading",
+				bookSession: {
+					book,
+					session
+				}
+			});
+		}
+		else if (book.finished && isDateInFilter(toLocalDateKey(book.updatedAt))) {
+			const dateKey = toLocalDateKey(book.updatedAt);
+			items.push({
+				id: `read_fin_${book.id}`,
+				kind: "reading",
+				dateKey,
+				timestamp: new Date(book.updatedAt).getTime() || 0,
+				timeLabel: formatTimeOnly(book.updatedAt),
+				title: `Finished Book: ${book.title}`,
+				subtitle: `Completed ${book.totalPages} pages · by ${book.author}`,
+				category: "reading"
+			});
+		}
+		for (const task of state.tasks) {
+			if (task.status !== "completed") continue;
+			const dateKey = toLocalDateKey(task.completedAt || task.scheduledDate);
+			if (!dateKey || !isDateInFilter(dateKey)) continue;
+			items.push({
+				id: `task_${task.id}`,
+				kind: "task",
+				dateKey,
+				timestamp: task.completedAt ? new Date(task.completedAt).getTime() : (/* @__PURE__ */ new Date(`${dateKey}T12:00:00`)).getTime(),
+				timeLabel: task.completedAt ? formatTimeOnly(task.completedAt) : "",
+				title: task.title,
+				subtitle: `Completed task · ${CATEGORY_META[task.category]?.label || task.category}${task.targetMinutes ? ` · ${task.targetMinutes}m target` : ""}`,
+				category: task.category,
+				task
+			});
+		}
+		const categoryFiltered = items.filter((item) => {
+			if (historyCategory === "all") return true;
+			if (historyCategory === "gym") return item.kind === "gym" || item.kind === "calisthenics";
+			if (historyCategory === "cardio") return item.kind === "run";
+			if (historyCategory === "academic") return item.kind === "study" || item.kind === "reading";
+			if (historyCategory === "tasks") return item.kind === "task";
+			return true;
+		});
+		const searchLower = historySearch.trim().toLowerCase();
+		const searched = searchLower ? categoryFiltered.filter((item) => {
+			if (item.title.toLowerCase().includes(searchLower)) return true;
+			if (item.subtitle?.toLowerCase().includes(searchLower)) return true;
+			if (item.gymSession) {
+				if (item.gymSession.routineName.toLowerCase().includes(searchLower)) return true;
+				if (item.gymSession.exercises.some((e) => e.name.toLowerCase().includes(searchLower))) return true;
+			}
+			if (item.calisthenicsLog) {
+				if (item.calisthenicsLog.exercise.toLowerCase().includes(searchLower)) return true;
+				if (item.calisthenicsLog.variation.toLowerCase().includes(searchLower)) return true;
+			}
+			if (item.studyRecord) {
+				if (item.studyRecord.subject.toLowerCase().includes(searchLower)) return true;
+				if (item.studyRecord.topic.toLowerCase().includes(searchLower)) return true;
+			}
+			if (item.bookSession) {
+				if (item.bookSession.book.title.toLowerCase().includes(searchLower)) return true;
+				if (item.bookSession.book.author.toLowerCase().includes(searchLower)) return true;
+			}
+			return false;
+		}) : categoryFiltered;
+		const dayMap = /* @__PURE__ */ new Map();
+		for (const item of searched) {
+			const existing = dayMap.get(item.dateKey) || [];
+			existing.push(item);
+			dayMap.set(item.dateKey, existing);
+		}
+		if (historyCategory === "all" || historyCategory === "tasks") {
+			const allScheduledDates = /* @__PURE__ */ new Set();
+			for (const t of state.tasks) {
+				const dKey = toLocalDateKey(t.scheduledDate);
+				if (dKey && isDateInFilter(dKey)) allScheduledDates.add(dKey);
+			}
+			for (const dKey of allScheduledDates) if (!dayMap.has(dKey)) dayMap.set(dKey, []);
+		}
+		const dayBuckets = Array.from(dayMap.keys()).sort((a, b) => b.localeCompare(a)).map((dateKey) => {
+			const dayItems = dayMap.get(dateKey) || [];
+			dayItems.sort((a, b) => b.timestamp - a.timestamp);
+			const dayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === dateKey);
+			const totalScheduled = dayTasks.length;
+			const completedScheduled = dayTasks.filter((t) => t.status === "completed").length;
+			const isStreakQualified = totalScheduled > 0 && completedScheduled === totalScheduled;
+			const completionPct = totalScheduled > 0 ? Math.round(completedScheduled / totalScheduled * 100) : 0;
+			return {
+				dateKey,
+				header: formatHistoryDateHeader(dateKey, progress.today),
+				items: dayItems,
+				taskCompliance: {
+					totalScheduled,
+					completedScheduled,
+					isStreakQualified,
+					completionPct
+				}
+			};
+		});
+		return {
+			totalItems: searched.length,
+			dayBuckets
+		};
+	}, [
+		state.gymSessions,
+		state.calisthenicsLogs,
+		state.runs,
+		state.studyRecords,
+		state.books,
+		state.tasks,
+		state.settings.distanceUnit,
+		unitMeters,
+		historyRange,
+		historyCategory,
+		historySearch,
+		progress.today
+	]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-6 animate-lu-rise",
 		children: [
@@ -65147,7 +67225,7 @@ var StatisticsView = ({ state }) => {
 								children: "Streak & Recovery Rhythm"
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-[11px] text-[var(--muted)]",
-								children: streak.todayCompleted ? "Today logged" : streak.pendingToday ? "Pending today" : "Ready to start"
+								children: streak.todayCompleted ? "Today logged (100%)" : streak.pendingToday ? "Pending today" : "Ready to start"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -65242,7 +67320,7 @@ var StatisticsView = ({ state }) => {
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs text-[var(--muted)] leading-relaxed",
-							children: "One genuine activity makes a day count — multiple activities still equal one streak day. Intentional rest and returning after a break are always respected without guilt."
+							children: "Streaks advance when all scheduled tasks for the day reach 100% completion. Days stay open until midnight with zero guilt."
 						})
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -65364,7 +67442,7 @@ var StatisticsView = ({ state }) => {
 						})]
 					}), streak.history.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-sm text-[var(--muted)] py-6 text-center",
-						children: "Your consecutive-day runs will appear here once you complete or log a genuine activity."
+						children: "Your consecutive-day runs will appear here once you complete a 100% scheduled day."
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "divide-y divide-[var(--border)] max-h-56 overflow-y-auto",
 						children: streak.history.slice(0, 10).map((span) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -65389,6 +67467,698 @@ var StatisticsView = ({ state }) => {
 						}, `${span.startDate}_${span.endDate}`))
 					})]
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "space-y-4 pt-2",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)] pb-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "w-6 h-6 text-[var(--accent-2)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+									className: "font-display text-xl font-bold text-[var(--fg)]",
+									children: "Universal Activity History & Daily Audit"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)]",
+								children: "Chronological log of your completed gym workouts, push-ups, runs, study, and daily task completion."
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-center gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] self-start sm:self-auto",
+							children: [
+								{
+									id: "7d",
+									label: "7 Days"
+								},
+								{
+									id: "30d",
+									label: "30 Days"
+								},
+								{
+									id: "all",
+									label: "All Time"
+								}
+							].map((r) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setHistoryRange(r.id),
+								className: `min-h-[34px] px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${historyRange === r.id ? "bg-[var(--accent)] text-white shadow-sm" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+								children: r.label
+							}, r.id))
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col md:flex-row items-stretch md:items-center gap-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none",
+							children: [
+								{
+									id: "all",
+									label: "All Activities",
+									icon: Activity
+								},
+								{
+									id: "gym",
+									label: "Gym & Calisthenics",
+									icon: Dumbbell
+								},
+								{
+									id: "cardio",
+									label: "Running & Cardio",
+									icon: Zap
+								},
+								{
+									id: "academic",
+									label: "Study & Reading",
+									icon: BookOpen
+								},
+								{
+									id: "tasks",
+									label: "Completed Tasks",
+									icon: CircleCheck
+								}
+							].map((tab) => {
+								const Icon = tab.icon;
+								const isActive = historyCategory === tab.id;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setHistoryCategory(tab.id),
+									className: `min-h-[36px] px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 shrink-0 border transition-colors cursor-pointer ${isActive ? "border-[var(--accent-2)] bg-[var(--accent-2)]/15 text-[var(--fg)] font-semibold" : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: tab.label })]
+								}, tab.id);
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative flex-1 min-w-[200px]",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none" }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: historySearch,
+									onChange: (e) => setHistorySearch(e.target.value),
+									placeholder: "Search exercise, workout, topic, book...",
+									className: "w-full h-9 pl-9 pr-3 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--fg)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent-2)]"
+								}),
+								historySearch && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setHistorySearch(""),
+									className: "absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--muted)] hover:text-[var(--fg)] p-0.5 cursor-pointer",
+									children: "Clear"
+								})
+							]
+						})]
+					}),
+					historyData.dayBuckets.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "w-10 h-10 text-[var(--muted)] mx-auto opacity-50" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-sm font-medium text-[var(--fg)]",
+								children: "No recorded activities found"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)] max-w-sm mx-auto",
+								children: historySearch ? `No items matched "${historySearch}". Try clearing your search or switching categories.` : "As you complete workouts, calisthenics, runs, study blocks, reading sessions, and daily tasks, they will appear here."
+							})
+						]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "space-y-4",
+						children: historyData.dayBuckets.map((bucket) => {
+							const { taskCompliance, items, header, dateKey } = bucket;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)]/90 overflow-hidden shadow-sm hover:border-[var(--border)]/90 transition-colors",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "p-4 sm:p-5 border-b border-[var(--border)]/70 flex flex-wrap items-center justify-between gap-3 bg-[var(--surface-2)]/30",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2.5 flex-wrap",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "w-2.5 h-2.5 rounded-full bg-[var(--accent-2)] shrink-0" }),
+											/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+												className: "font-display text-base font-semibold text-[var(--fg)]",
+												children: header.title
+											}),
+											header.relative && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--accent)]/15 text-[var(--accent-2)] border border-[var(--accent-2)]/30",
+												children: header.relative
+											})
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-center gap-2",
+										children: taskCompliance.totalScheduled > 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: `flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono-num font-medium border ${taskCompliance.isStreakQualified ? "bg-[var(--emerald)]/15 border-[var(--emerald)]/30 text-[var(--emerald)]" : "bg-[var(--gold)]/10 border-[var(--gold)]/30 text-[var(--gold)]"}`,
+											children: taskCompliance.isStreakQualified ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "100% Tasks Complete · Streak Continued" }),
+												/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+													className: "opacity-80",
+													children: [
+														"(",
+														taskCompliance.completedScheduled,
+														"/",
+														taskCompliance.totalScheduled,
+														")"
+													]
+												})
+											] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+												taskCompliance.completedScheduled,
+												"/",
+												taskCompliance.totalScheduled,
+												" tasks (",
+												taskCompliance.completionPct,
+												"%)"
+											] })] })
+										}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[11px] text-[var(--muted)] italic",
+											children: "No tasks scheduled"
+										})
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "p-4 sm:p-5 space-y-3.5",
+									children: items.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)] py-2 italic",
+										children: taskCompliance.totalScheduled > 0 ? `Scheduled ${taskCompliance.totalScheduled} tasks on this day (${taskCompliance.completedScheduled} completed).` : "No activities logged for this day."
+									}) : items.map((item) => {
+										if (item.kind === "gym" && item.gymSession) {
+											const s = item.gymSession;
+											const isCollapsed = expandedGymSessionIds.has(s.id);
+											const sessionVolume = Math.round(s.totalVolumeKg * weightMult);
+											const prs = s.personalRecords || [];
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-3",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex flex-wrap items-center justify-between gap-2",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "flex items-center gap-2.5",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																className: "p-2 rounded-lg bg-[var(--gold)]/15 text-[var(--gold)] shrink-0",
+																children: /* @__PURE__ */ import_jsx_runtime.jsx(Dumbbell, { className: "w-4 h-4" })
+															}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "flex items-center gap-2",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																	className: "font-display font-semibold text-sm text-[var(--fg)]",
+																	children: s.routineName || "Custom Gym Workout"
+																}), item.timeLabel && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																	className: "text-[11px] text-[var(--muted)]",
+																	children: item.timeLabel
+																})]
+															}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+																className: "text-xs text-[var(--muted)]",
+																children: [
+																	s.exercises.length,
+																	" exercise",
+																	s.exercises.length === 1 ? "" : "s",
+																	" performed"
+																]
+															})] })]
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "flex items-center gap-2",
+															children: [onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																onClick: () => {
+																	onOpenCardStudio({
+																		template: "gym",
+																		title: s.routineName || "Gym Workout",
+																		subtitle: `${header.weekday} · ${s.exercises.length} exercises completed`,
+																		metrics: [
+																			{
+																				key: "vol",
+																				label: `Volume (${state.settings.weightUnit})`,
+																				value: String(sessionVolume),
+																				enabled: true
+																			},
+																			{
+																				key: "dur",
+																				label: "Duration",
+																				value: formatDurationSec(s.durationSec),
+																				enabled: true
+																			},
+																			{
+																				key: "sets",
+																				label: "Sets",
+																				value: String(s.exercises.reduce((acc, ex) => acc + ex.sets.filter((st) => st.completed).length, 0)),
+																				enabled: true
+																			}
+																		]
+																	});
+																},
+																className: "min-h-[30px] px-2.5 rounded-lg text-xs font-medium border border-[var(--accent-2)]/40 text-[var(--accent-2)] hover:bg-[var(--accent-2)]/10 flex items-center gap-1 cursor-pointer transition-colors",
+																title: "Generate shareable activity card",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Card" })]
+															}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+																type: "button",
+																onClick: () => toggleGymSessionExpanded(s.id),
+																className: "min-h-[30px] px-2 rounded-lg text-xs font-medium text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1 cursor-pointer",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isCollapsed ? "Show Sets" : "Hide Sets" }), isCollapsed ? /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(ChevronUp, { className: "w-3.5 h-3.5" })]
+															})]
+														})]
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs",
+														children: [
+															/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "text-[10px] text-[var(--muted)]",
+																	children: "Duration"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "font-mono-num font-semibold text-[var(--fg)]",
+																	children: formatDurationSec(s.durationSec)
+																})]
+															}),
+															/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "text-[10px] text-[var(--muted)]",
+																	children: "Total Volume"
+																}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																	className: "font-mono-num font-semibold text-[var(--gold)]",
+																	children: [
+																		sessionVolume,
+																		" ",
+																		state.settings.weightUnit
+																	]
+																})]
+															}),
+															/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "text-[10px] text-[var(--muted)]",
+																	children: "Completed Sets"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "font-mono-num font-semibold text-[var(--fg)]",
+																	children: s.exercises.reduce((acc, ex) => acc + ex.sets.filter((st) => st.completed).length, 0)
+																})]
+															}),
+															/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "rounded-lg bg-[var(--surface)] p-2.5 border border-[var(--border)]",
+																children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "text-[10px] text-[var(--muted)]",
+																	children: "Total Reps"
+																}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																	className: "font-mono-num font-semibold text-[var(--fg)]",
+																	children: s.exercises.reduce((acc, ex) => acc + ex.sets.filter((st) => st.completed).reduce((rSum, st) => rSum + (st.reps || 0), 0), 0)
+																})]
+															})
+														]
+													}),
+													prs.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "rounded-lg bg-[var(--gold)]/10 border border-[var(--gold)]/30 p-2.5 text-xs text-[var(--gold)] space-y-1",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "flex items-center gap-1.5 font-semibold",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trophy, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Personal Records Achieved" })]
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+															className: "list-disc list-inside space-y-0.5 text-[11px] opacity-90 pl-1",
+															children: prs.map((pr, pIdx) => /* @__PURE__ */ import_jsx_runtime.jsx("li", { children: pr }, pIdx))
+														})]
+													}),
+													!isCollapsed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "space-y-2 pt-1 border-t border-[var(--border)]/70",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "text-xs font-semibold text-[var(--fg)] flex items-center justify-between",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Exercise & Set Log" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "text-[10px] text-[var(--muted)] font-normal",
+																children: "Real performed weights & reps"
+															})]
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+															className: "space-y-2",
+															children: s.exercises.map((ex, exIdx) => {
+																const completedSets = ex.sets.filter((st) => st.completed);
+																return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																	className: "rounded-lg bg-[var(--surface)] p-3 border border-[var(--border)] space-y-1.5",
+																	children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																		className: "flex items-center justify-between text-xs",
+																		children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																			className: "font-medium text-[var(--fg)]",
+																			children: ex.name
+																		}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+																			className: "text-[11px] text-[var(--muted)]",
+																			children: [
+																				completedSets.length,
+																				"/",
+																				ex.sets.length,
+																				" sets completed"
+																			]
+																		})]
+																	}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																		className: "flex flex-wrap gap-1.5",
+																		children: ex.sets.map((set, sIdx) => {
+																			const weight = Math.round(set.weightKg * weightMult);
+																			return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																				className: `px-2 py-1 rounded text-[11px] font-mono-num border flex items-center gap-1 ${set.completed ? "border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-[var(--fg)]" : "border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)] line-through"}`,
+																				children: [
+																					/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+																						className: "text-[10px] text-[var(--muted)]",
+																						children: [
+																							"#",
+																							sIdx + 1,
+																							":"
+																						]
+																					}),
+																					/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+																						weight > 0 ? `${weight}${state.settings.weightUnit} × ` : "",
+																						set.reps,
+																						" reps"
+																					] }),
+																					set.durationSec ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+																						className: "text-[10px] text-[var(--muted)]",
+																						children: [
+																							"(",
+																							formatDurationSec(set.durationSec),
+																							")"
+																						]
+																					}) : null,
+																					set.completed && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3 text-[var(--emerald)]" })
+																				]
+																			}, set.id || sIdx);
+																		})
+																	})]
+																}, ex.id || exIdx);
+															})
+														})]
+													}),
+													s.notes && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+														className: "text-xs text-[var(--muted)] italic border-t border-[var(--border)]/50 pt-2",
+														children: ["Notes: ", s.notes]
+													})
+												]
+											}, item.id);
+										}
+										if (item.kind === "calisthenics" && item.calisthenicsLog) {
+											const log = item.calisthenicsLog;
+											const totalReps = log.sets.reduce((a, b) => a + b, 0);
+											const isPushup = log.exercise === "pushup";
+											const exerciseName = isPushup ? "Push-Ups" : "Pull-Ups";
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-2.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center justify-between gap-2",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex items-center gap-2.5",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+															className: "p-2 rounded-lg bg-[var(--emerald)]/15 text-[var(--emerald)] shrink-0",
+															children: /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-4 h-4" })
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "flex items-center gap-2",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+																className: "font-display font-semibold text-sm text-[var(--fg)]",
+																children: [
+																	exerciseName,
+																	" — ",
+																	totalReps,
+																	" Reps on ",
+																	header.weekday
+																]
+															}), item.timeLabel && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "text-[11px] text-[var(--muted)]",
+																children: item.timeLabel
+															})]
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+															className: "text-xs text-[var(--muted)]",
+															children: [
+																log.variation,
+																" variation ·",
+																" ",
+																log.loadType === "weighted" ? `Weighted (+${log.loadKg}kg)` : "Bodyweight"
+															]
+														})] })]
+													}), onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+														type: "button",
+														onClick: () => {
+															const bestSet = Math.max(...log.sets, 0);
+															onOpenCardStudio({
+																template: isPushup ? "pushups" : "pullups",
+																title: `${exerciseName} (${totalReps} Total)`,
+																subtitle: `${header.weekday} · ${log.variation} · ${log.loadType}`,
+																metrics: [
+																	{
+																		key: "tot",
+																		label: "Total Reps",
+																		value: String(totalReps),
+																		enabled: true
+																	},
+																	{
+																		key: "sets",
+																		label: "Sets Done",
+																		value: String(log.sets.length),
+																		enabled: true
+																	},
+																	{
+																		key: "best",
+																		label: "Best Set",
+																		value: `${bestSet} reps`,
+																		enabled: true
+																	}
+																]
+															});
+														},
+														className: "min-h-[30px] px-2.5 rounded-lg text-xs font-medium border border-[var(--emerald)]/40 text-[var(--emerald)] hover:bg-[var(--emerald)]/10 flex items-center gap-1 cursor-pointer transition-colors",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Card" })]
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center gap-1.5 flex-wrap pt-1",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-xs text-[var(--muted)] mr-1",
+														children: "Sets Breakdown:"
+													}), log.sets.map((rep, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+														className: "px-2.5 py-1 rounded-md text-xs font-mono-num font-medium bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)]",
+														children: [
+															"Set ",
+															idx + 1,
+															": ",
+															/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+																className: "text-[var(--emerald)]",
+																children: rep
+															}),
+															" reps"
+														]
+													}, idx))]
+												})]
+											}, item.id);
+										}
+										if (item.kind === "run" && item.run) {
+											const r = item.run;
+											const dist = (r.distanceM / unitMeters).toFixed(2);
+											const paceSec = r.distanceM > 0 ? r.movingSec / (r.distanceM / unitMeters) : 0;
+											const paceMin = Math.floor(paceSec / 60);
+											const paceRem = Math.floor(paceSec % 60);
+											const paceStr = `${paceMin}:${String(paceRem).padStart(2, "0")} /${state.settings.distanceUnit}`;
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-2.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center justify-between gap-2",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "flex items-center gap-2.5",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+															className: "p-2 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] shrink-0",
+															children: /* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "w-4 h-4" })
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "flex items-center gap-2",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "font-display font-semibold text-sm text-[var(--fg)]",
+																children: r.title || "Running Session"
+															}), item.timeLabel && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "text-[11px] text-[var(--muted)]",
+																children: item.timeLabel
+															})]
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+															className: "text-xs text-[var(--muted)]",
+															children: [
+																r.runType.toUpperCase(),
+																" Run · ",
+																dist,
+																" ",
+																state.settings.distanceUnit
+															]
+														})] })]
+													}), onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+														type: "button",
+														onClick: () => {
+															onOpenCardStudio({
+																template: "running",
+																title: r.title || "Run",
+																subtitle: `${header.weekday} · ${r.runType.toUpperCase()}`,
+																routePoints: r.points,
+																metrics: [
+																	{
+																		key: "dist",
+																		label: "Distance",
+																		value: `${dist} ${state.settings.distanceUnit}`,
+																		enabled: true
+																	},
+																	{
+																		key: "dur",
+																		label: "Moving Time",
+																		value: formatDurationSec(r.movingSec),
+																		enabled: true
+																	},
+																	{
+																		key: "pace",
+																		label: "Pace",
+																		value: paceStr,
+																		enabled: true
+																	}
+																]
+															});
+														},
+														className: "min-h-[30px] px-2.5 rounded-lg text-xs font-medium border border-[var(--accent)]/40 text-[var(--accent)] hover:bg-[var(--accent)]/10 flex items-center gap-1 cursor-pointer transition-colors",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Card" })]
+													})]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "grid grid-cols-3 gap-2 text-xs",
+													children: [
+														/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																className: "text-[10px] text-[var(--muted)]",
+																children: "Distance"
+															}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+																className: "font-mono-num font-semibold text-[var(--fg)]",
+																children: [
+																	dist,
+																	" ",
+																	state.settings.distanceUnit
+																]
+															})]
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																className: "text-[10px] text-[var(--muted)]",
+																children: "Moving Time"
+															}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																className: "font-mono-num font-semibold text-[var(--fg)]",
+																children: formatDurationSec(r.movingSec)
+															})]
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+															className: "rounded-lg bg-[var(--surface)] p-2 border border-[var(--border)]",
+															children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																className: "text-[10px] text-[var(--muted)]",
+																children: "Average Pace"
+															}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+																className: "font-mono-num font-semibold text-[var(--emerald)]",
+																children: paceStr
+															})]
+														})
+													]
+												})]
+											}, item.id);
+										}
+										if (item.kind === "study" && item.studyRecord) {
+											const st = item.studyRecord;
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3.5 flex flex-wrap items-center justify-between gap-3",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center gap-2.5",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "p-2 rounded-lg bg-[var(--accent-2)]/15 text-[var(--accent-2)] shrink-0",
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(GraduationCap, { className: "w-4 h-4" })
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "font-display font-semibold text-sm text-[var(--fg)]",
+														children: [
+															st.subject,
+															" — ",
+															st.topic
+														]
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+														className: "text-xs text-[var(--muted)]",
+														children: [
+															st.durationMin,
+															" min focus · Mode: ",
+															st.kind.replace("_", " ")
+														]
+													})] })]
+												}), onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => {
+														onOpenCardStudio({
+															template: "study",
+															title: st.subject,
+															subtitle: st.topic,
+															metrics: [{
+																key: "dur",
+																label: "Focus Time",
+																value: `${st.durationMin}m`,
+																enabled: true
+															}, {
+																key: "kind",
+																label: "Mode",
+																value: st.kind,
+																enabled: true
+															}]
+														});
+													},
+													className: "min-h-[30px] px-2.5 rounded-lg text-xs font-medium border border-[var(--accent-2)]/40 text-[var(--accent-2)] hover:bg-[var(--accent-2)]/10 flex items-center gap-1 cursor-pointer transition-colors",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Card" })]
+												})]
+											}, item.id);
+										}
+										if (item.kind === "reading") return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3.5 flex flex-wrap items-center justify-between gap-3",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "p-2 rounded-lg bg-[var(--emerald)]/15 text-[var(--emerald)] shrink-0",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-4 h-4" })
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "font-display font-semibold text-sm text-[var(--fg)]",
+													children: item.title
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: "text-xs text-[var(--muted)]",
+													children: item.subtitle
+												})] })]
+											}), item.bookSession && onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => {
+													const b = item.bookSession.book;
+													const sess = item.bookSession.session;
+													onOpenCardStudio({
+														template: "reading",
+														title: b.title,
+														subtitle: `by ${b.author}`,
+														metrics: [{
+															key: "pg",
+															label: "Pages Read",
+															value: `${sess.pages}`,
+															enabled: true
+														}, {
+															key: "time",
+															label: "Session Time",
+															value: `${sess.minutes}m`,
+															enabled: true
+														}]
+													});
+												},
+												className: "min-h-[30px] px-2.5 rounded-lg text-xs font-medium border border-[var(--emerald)]/40 text-[var(--emerald)] hover:bg-[var(--emerald)]/10 flex items-center gap-1 cursor-pointer transition-colors",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Card" })]
+											})]
+										}, item.id);
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "rounded-xl border border-[var(--border)]/70 bg-[var(--surface)] p-3 flex items-center justify-between gap-2 text-xs",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2.5 min-w-0",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 text-[var(--emerald)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "truncate",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "font-medium text-[var(--fg)]",
+														children: item.title
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-[11px] text-[var(--muted)] ml-2",
+														children: item.subtitle
+													})]
+												})]
+											}), item.timeLabel && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[10px] font-mono-num text-[var(--muted)] shrink-0",
+												children: item.timeLabel
+											})]
+										}, item.id);
+									})
+								})]
+							}, dateKey);
+						})
+					})
+				]
 			})
 		]
 	});
@@ -66840,103 +69610,12 @@ function markNotificationPromptDismissed() {
 		localStorage.setItem(NOTIF_PROMPT_KEY, "1");
 	} catch {}
 }
-// src/components/OptionSelect.tsx
-/**
-* Custom accessible selector modal that renders consistently across Android WebView
-* (including HyperOS) and desktop browsers without native select popup glitches.
-*/
-function OptionSelect({ label, value, options, onChange, title, className = "", triggerClassName = "" }) {
-	const [open, setOpen] = import_react.useState(false);
-	const selected = options.find((opt) => opt.value === value) || options[0];
-	import_react.useEffect(() => {
-		if (!open) return;
-		const prevOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		const onKeyDown = (e) => {
-			if (e.key === "Escape") setOpen(false);
-		};
-		window.addEventListener("keydown", onKeyDown);
-		return () => {
-			document.body.style.overflow = prevOverflow;
-			window.removeEventListener("keydown", onKeyDown);
-		};
-	}, [open]);
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: `space-y-1 ${className}`,
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-				className: "text-[var(--muted)] block",
-				children: label
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: () => setOpen(true),
-				"aria-haspopup": "listbox",
-				"aria-expanded": open,
-				className: `w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--accent)]/50 transition-colors ${triggerClassName}`,
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-					className: "truncate",
-					children: selected?.label ?? value
-				}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-3.5 h-3.5 text-[var(--muted)] shrink-0" })]
-			}),
-			open && import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "fixed inset-0 z-[70] flex items-end sm:items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/70 backdrop-blur-sm",
-				role: "dialog",
-				"aria-modal": "true",
-				"aria-label": title || label,
-				onClick: () => setOpen(false),
-				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "w-full max-w-sm max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden",
-					onClick: (e) => e.stopPropagation(),
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
-							className: "font-display text-sm font-semibold text-[var(--fg)] truncate",
-							children: title || label
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => setOpen(false),
-							"aria-label": "Close",
-							className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						role: "listbox",
-						className: "flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1",
-						children: options.map((opt) => {
-							const active = opt.value === value;
-							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								role: "option",
-								"aria-selected": active,
-								onClick: () => {
-									onChange(opt.value);
-									setOpen(false);
-								},
-								className: `w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--fg)]" : "border border-transparent hover:bg-[var(--surface-2)] text-[var(--fg)]"}`,
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-sm font-medium leading-snug text-[var(--fg)]",
-										children: opt.label
-									}), opt.description && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-[11px] text-[var(--muted)] leading-snug mt-0.5",
-										children: opt.description
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${active ? "bg-[var(--accent)] border-[var(--accent)] text-white" : "border-[var(--border)] bg-transparent"}`,
-									children: active && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3" })
-								})]
-							}, opt.value);
-						})
-					})]
-				})
-			}), document.body)
-		]
-	});
-}
 // src/components/PermissionDialog.tsx
 var PermissionDialog = ({ open, title, description, accessLevel, deniedNote, primaryLabel = "Continue", secondaryLabel = "Not now", settingsLabel = "Open Android Settings", isSettingsFallback = false, onConfirm, onCancel, onOpenSettings }) => {
+	useBackInterceptor(open, 60, () => {
+		onCancel();
+		return true;
+	});
 	import_react.useEffect(() => {
 		if (!open) return;
 		const prevOverflow = document.body.style.overflow;
@@ -68207,8 +70886,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-mya04x7m",
-			"builtAt": "2026-12-30T10:38:20.962Z",
+			"buildId": "1.0.1-myabvdq3",
+			"builtAt": "2026-12-30T16:06:51.195Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}
@@ -68744,12 +71423,130 @@ async function dismissAppUpdateBanner() {
 	});
 }
 // src/components/SettingsView.tsx
+var THEME_OPTIONS = [{
+	value: "dark",
+	label: "Midnight Dark",
+	description: "Deep dark theme built for focus and OLED screens."
+}, {
+	value: "light",
+	label: "Clean Light",
+	description: "Bright high-contrast surface for daylight reading."
+}];
+var ACCENT_OPTIONS = [
+	{
+		value: "purple",
+		label: "Electric Purple"
+	},
+	{
+		value: "cyan",
+		label: "Cyan Aura"
+	},
+	{
+		value: "gold",
+		label: "Achievement Gold"
+	},
+	{
+		value: "emerald",
+		label: "Nature Emerald"
+	}
+];
+var FONT_SCALE_OPTIONS = [
+	{
+		value: "compact",
+		label: "Compact",
+		description: "Fit more details on screen."
+	},
+	{
+		value: "comfortable",
+		label: "Comfortable",
+		description: "Balanced default spacing and readability."
+	},
+	{
+		value: "large",
+		label: "Large",
+		description: "Larger text across cards and views."
+	}
+];
+var SPARK_INTENSITY_OPTIONS = [
+	{
+		value: "subtle",
+		label: "Subtle"
+	},
+	{
+		value: "balanced",
+		label: "Balanced"
+	},
+	{
+		value: "vivid",
+		label: "Vivid"
+	}
+];
+var SPARK_SPEED_OPTIONS = [
+	{
+		value: "slow",
+		label: "Slow & Calm"
+	},
+	{
+		value: "normal",
+		label: "Normal"
+	},
+	{
+		value: "dynamic",
+		label: "Dynamic"
+	}
+];
+var SPARK_BG_OPTIONS = [
+	{
+		value: "adaptive",
+		label: "Adaptive (Matches Scene)"
+	},
+	{
+		value: "midnight",
+		label: "Midnight Navy"
+	},
+	{
+		value: "aurora",
+		label: "Aurora Glow"
+	},
+	{
+		value: "minimal",
+		label: "Minimal Surface"
+	}
+];
+var ALARM_SOUND_OPTIONS = [
+	{
+		value: "bell",
+		label: "Resonant Bell"
+	},
+	{
+		value: "pulse",
+		label: "Sharp Pulse"
+	},
+	{
+		value: "rise",
+		label: "Gentle Rise"
+	}
+];
+var DISTANCE_UNIT_OPTIONS = [{
+	value: "km",
+	label: "Kilometers (km)"
+}, {
+	value: "mi",
+	label: "Miles (mi)"
+}];
+var WEIGHT_UNIT_OPTIONS = [{
+	value: "kg",
+	label: "Kilograms (kg)"
+}, {
+	value: "lb",
+	label: "Pounds (lb)"
+}];
 var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAccountCentre, onOpenNotificationCentre, onRunNotificationCheck, appUpdate, onCheckAppUpdate, onApplyAppUpdate, onScheduleMidnightUpdate, onCancelAppUpdateDownload, onOpenInstallPermissionSettings, onOpenReleaseNotes, onUpdateAppPreferences, onExportAll, onImportAll, onLoadSampleWeek }) => {
 	const s = state.settings;
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 	const [permSnap, setPermSnap] = import_react.useState(null);
 	const [notifDialogOpen, setNotifDialogOpen] = import_react.useState(false);
-	const [importMsg, setImportMsg] = import_react.useState("");
+	const [importMsg, setImportMsg] = import_react.useState(null);
 	const notifLabel = permSnap ? getPermissionDisplay(permSnap.notifications).label : typeof Notification !== "undefined" ? Notification.permission === "granted" ? "Granted" : Notification.permission === "denied" ? "Denied in Settings" : "Not granted" : "Not supported";
 	const handleOpenNotifPrompt = async () => {
 		const snap = await getPermissionsSnapshot();
@@ -68813,77 +71610,29 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "space-y-1.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[var(--muted)]",
-								children: "Theme"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-								value: s.theme,
-								onChange: (e) => onUpdateSettings({ theme: e.target.value }),
-								className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "dark",
-									children: "Midnight Dark"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "light",
-									children: "Clean Light"
-								})]
-							})]
+						/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+							label: "Theme",
+							title: "Choose Theme",
+							value: s.theme,
+							options: THEME_OPTIONS,
+							onChange: (val) => onUpdateSettings({ theme: val }),
+							triggerClassName: "min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "space-y-1.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[var(--muted)]",
-								children: "Accent Color"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-								value: s.accent,
-								onChange: (e) => onUpdateSettings({ accent: e.target.value }),
-								className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "purple",
-										children: "Electric Purple"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "cyan",
-										children: "Cyan Aura"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "gold",
-										children: "Achievement Gold"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "emerald",
-										children: "Nature Emerald"
-									})
-								]
-							})]
+						/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+							label: "Accent Color",
+							title: "Choose Accent Color",
+							value: s.accent,
+							options: ACCENT_OPTIONS,
+							onChange: (val) => onUpdateSettings({ accent: val }),
+							triggerClassName: "min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "space-y-1.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[var(--muted)]",
-								children: "Typography Scale"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-								value: s.fontScale,
-								onChange: (e) => onUpdateSettings({ fontScale: e.target.value }),
-								className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "compact",
-										children: "Compact"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "comfortable",
-										children: "Comfortable"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "large",
-										children: "Large"
-									})
-								]
-							})]
+						/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+							label: "Typography Scale",
+							title: "Typography Scale",
+							value: s.fontScale,
+							options: FONT_SCALE_OPTIONS,
+							onChange: (val) => onUpdateSettings({ fontScale: val }),
+							triggerClassName: "min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
 						})
 					]
 				})]
@@ -68924,101 +71673,31 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs",
+						className: "grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1.5 sm:col-span-2 lg:col-span-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Selected Style"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									value: s.sparkStyle,
-									onChange: (e) => onUpdateSettings({ sparkStyle: e.target.value }),
-									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-									children: SPARK_STYLE_META.map((opt) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: opt.id,
-										children: opt.label
-									}, opt.id))
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Animation Intensity",
+								title: "Animation Intensity",
+								value: s.sparkIntensity,
+								options: SPARK_INTENSITY_OPTIONS,
+								onChange: (val) => onUpdateSettings({ sparkIntensity: val }),
+								triggerClassName: "min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Animation Intensity"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: s.sparkIntensity,
-									onChange: (e) => onUpdateSettings({ sparkIntensity: e.target.value }),
-									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "subtle",
-											children: "Subtle"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "balanced",
-											children: "Balanced"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "vivid",
-											children: "Vivid"
-										})
-									]
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Animation Speed",
+								title: "Animation Speed",
+								value: s.sparkSpeed,
+								options: SPARK_SPEED_OPTIONS,
+								onChange: (val) => onUpdateSettings({ sparkSpeed: val }),
+								triggerClassName: "min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Animation Speed"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: s.sparkSpeed,
-									onChange: (e) => onUpdateSettings({ sparkSpeed: e.target.value }),
-									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "slow",
-											children: "Slow & Calm"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "normal",
-											children: "Normal"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "dynamic",
-											children: "Dynamic"
-										})
-									]
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Background Style"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: s.sparkBackground,
-									onChange: (e) => onUpdateSettings({ sparkBackground: e.target.value }),
-									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "adaptive",
-											children: "Adaptive (Matches Scene)"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "midnight",
-											children: "Midnight Navy"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "aurora",
-											children: "Aurora Glow"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "minimal",
-											children: "Minimal Surface"
-										})
-									]
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Background Style",
+								title: "Background Style",
+								value: s.sparkBackground,
+								options: SPARK_BG_OPTIONS,
+								onChange: (val) => onUpdateSettings({ sparkBackground: val }),
+								triggerClassName: "min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
 							})
 						]
 					}),
@@ -69052,7 +71731,10 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "font-display text-base font-semibold",
 							children: "Alarms & Notifications"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						}), notifLabel === "Granted" ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "min-h-[36px] px-3 rounded-lg bg-emerald-500/15 text-xs text-emerald-300 inline-flex items-center gap-1.5 font-medium",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-3.5 h-3.5" }), " Notifications: Granted"]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => void handleOpenNotifPrompt(),
 							className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
@@ -69066,36 +71748,25 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
+									className: "text-[var(--muted)] block",
 									children: "Alarm Sound"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex gap-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									className: "flex gap-1.5 items-center",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										title: "Alarm Sound",
 										value: s.alarmSound,
-										onChange: (e) => onUpdateSettings({ alarmSound: e.target.value }),
-										className: "flex-1 min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "bell",
-												children: "Resonant Bell"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "pulse",
-												children: "Sharp Pulse"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "rise",
-												children: "Gentle Rise"
-											})
-										]
+										options: ALARM_SOUND_OPTIONS,
+										onChange: (val) => onUpdateSettings({ alarmSound: val }),
+										className: "flex-1 min-w-0",
+										triggerClassName: "min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
 										onClick: () => playAlarmTone(s.alarmSound),
 										"aria-label": "Test alarm sound",
-										className: "min-w-[38px] min-h-[38px] rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center cursor-pointer",
+										className: "min-w-[38px] min-h-[38px] rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0 cursor-pointer",
 										children: /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
 									})]
 								})]
@@ -69230,40 +71901,20 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "grid grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Distance Unit"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: s.distanceUnit,
-									onChange: (e) => onUpdateSettings({ distanceUnit: e.target.value }),
-									className: "w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "km",
-										children: "Kilometers (km)"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "mi",
-										children: "Miles (mi)"
-									})]
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Weight Unit"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: s.weightUnit,
-									onChange: (e) => onUpdateSettings({ weightUnit: e.target.value }),
-									className: "w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "kg",
-										children: "Kilograms (kg)"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "lb",
-										children: "Pounds (lb)"
-									})]
-								})]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Distance Unit",
+								title: "Distance Unit",
+								value: s.distanceUnit,
+								options: DISTANCE_UNIT_OPTIONS,
+								onChange: (val) => onUpdateSettings({ distanceUnit: val }),
+								triggerClassName: "min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Weight Unit",
+								title: "Weight Unit",
+								value: s.weightUnit,
+								options: WEIGHT_UNIT_OPTIONS,
+								onChange: (val) => onUpdateSettings({ weightUnit: val }),
+								triggerClassName: "min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
@@ -69307,12 +71958,32 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 										accept: "application/json",
 										className: "hidden",
 										onChange: (e) => {
-											const file = e.target.files?.[0];
+											const input = e.target;
+											const file = input.files?.[0];
 											if (!file) return;
 											const reader = new FileReader();
 											reader.onload = () => {
-												onImportAll(String(reader.result || ""));
-												setImportMsg("Backup imported safely.");
+												const raw = String(reader.result || "");
+												try {
+													const parsed = JSON.parse(raw);
+													if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Invalid JSON structure");
+													onImportAll(raw);
+													setImportMsg({ text: "Backup imported safely." });
+												} catch {
+													setImportMsg({
+														text: "Selected file is not a valid LEVEL UP JSON backup.",
+														error: true
+													});
+												} finally {
+													input.value = "";
+												}
+											};
+											reader.onerror = () => {
+												setImportMsg({
+													text: "Could not read the selected file.",
+													error: true
+												});
+												input.value = "";
 											};
 											reader.readAsText(file);
 										}
@@ -69328,8 +71999,8 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 						]
 					}),
 					importMsg && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-xs text-[var(--emerald)]",
-						children: importMsg
+						className: `text-xs ${importMsg.error ? "text-amber-400" : "text-[var(--emerald)]"}`,
+						children: importMsg.text
 					})
 				]
 			}),
@@ -69530,6 +72201,444 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 		]
 	});
 };
+// src/lib/nativeLocation.ts
+var LevelUpLocationNative = registerPlugin("LevelUpLocation");
+function isNativeLocationTrackingAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("LevelUpLocation");
+	} catch {
+		return false;
+	}
+}
+async function startNativeRunTracking(options) {
+	if (!isNativeLocationTrackingAvailable()) return null;
+	try {
+		return await LevelUpLocationNative.startTracking(options);
+	} catch {
+		return null;
+	}
+}
+async function pauseNativeRunTracking() {
+	if (!isNativeLocationTrackingAvailable()) return null;
+	try {
+		return await LevelUpLocationNative.pauseTracking();
+	} catch {
+		return null;
+	}
+}
+async function resumeNativeRunTracking() {
+	if (!isNativeLocationTrackingAvailable()) return null;
+	try {
+		return await LevelUpLocationNative.resumeTracking();
+	} catch {
+		return null;
+	}
+}
+async function stopNativeRunTracking() {
+	if (!isNativeLocationTrackingAvailable()) return null;
+	try {
+		return await LevelUpLocationNative.stopTracking();
+	} catch {
+		return null;
+	}
+}
+async function getNativeRunSnapshot() {
+	if (!isNativeLocationTrackingAvailable()) return null;
+	try {
+		return await LevelUpLocationNative.getSnapshot();
+	} catch {
+		return null;
+	}
+}
+async function subscribeNativeRunTicks(cb) {
+	if (!isNativeLocationTrackingAvailable()) return null;
+	try {
+		const handle = await LevelUpLocationNative.addListener("locationTick", cb);
+		return () => {
+			handle.remove();
+		};
+	} catch {
+		return null;
+	}
+}
+// src/lib/recommendations.ts
+var GYM_GOAL_TYPES = [
+	"Full Body",
+	"Push",
+	"Pull",
+	"Legs",
+	"Upper Body",
+	"Lower Body",
+	"Core",
+	"Bodyweight",
+	"Strength",
+	"General Fitness"
+];
+function defaultSetsForMode(mode, repsCount, setsCount, prevSessionWeightKg = 0) {
+	const sets = [];
+	for (let i = 0; i < setsCount; i++) sets.push({
+		id: makeId("s"),
+		type: i === 0 && prevSessionWeightKg >= 20 ? "warmup" : "working",
+		weightKg: mode === "weight_reps" ? prevSessionWeightKg : 0,
+		reps: mode === "timed_hold" ? 0 : repsCount,
+		durationSec: mode === "timed_hold" ? 40 : void 0,
+		completed: false,
+		variation: mode === "bodyweight_reps" || mode === "weighted_or_assisted" ? "Standard" : void 0
+	});
+	return sets;
+}
+function lastBestWeightKg(sessions, exerciseName) {
+	for (let i = sessions.length - 1; i >= 0; i--) {
+		const match = sessions[i].exercises.find((e) => e.name.toLowerCase() === exerciseName.toLowerCase());
+		if (match) {
+			const maxW = match.sets.reduce((m, s) => Math.max(m, s.weightKg || 0), 0);
+			if (maxW > 0) return maxW;
+		}
+	}
+	return 0;
+}
+function filterByEquipment(equipment, itemEquip) {
+	if (equipment === "full_gym") return true;
+	if (equipment === "dumbbells_only") return itemEquip === "Dumbbell" || itemEquip === "Bodyweight" || itemEquip === "Kettlebell";
+	return itemEquip === "Bodyweight";
+}
+function pickExercisesForGoal(goal, equipment, availableMin, sessions) {
+	const targetExCount = availableMin <= 25 ? 3 : availableMin <= 45 ? 4 : 5;
+	const targetSets = availableMin <= 25 ? 2 : 3;
+	const desiredGroups = {
+		"Full Body": [
+			"Chest",
+			"Back",
+			"Legs",
+			"Shoulders",
+			"Core"
+		],
+		Push: [
+			"Chest",
+			"Shoulders",
+			"Arms"
+		],
+		Pull: [
+			"Back",
+			"Arms",
+			"Core"
+		],
+		Legs: ["Legs", "Core"],
+		"Upper Body": [
+			"Chest",
+			"Back",
+			"Shoulders",
+			"Arms"
+		],
+		"Lower Body": ["Legs", "Core"],
+		Core: ["Core", "Full Body"],
+		Bodyweight: [
+			"Chest",
+			"Back",
+			"Legs",
+			"Shoulders",
+			"Core"
+		],
+		Strength: [
+			"Legs",
+			"Chest",
+			"Back",
+			"Shoulders"
+		],
+		"General Fitness": [
+			"Legs",
+			"Chest",
+			"Back",
+			"Core"
+		]
+	}[goal];
+	const effectiveEquipment = goal === "Bodyweight" ? "bodyweight_only" : equipment;
+	const pool = BUNDLED_EXERCISE_LIBRARY.filter((ex) => {
+		if (!filterByEquipment(effectiveEquipment, ex.equipment)) return false;
+		if (goal === "Push" && ex.muscleGroup === "Arms" && !/tricep|dip/i.test(ex.name)) return false;
+		if (goal === "Pull" && ex.muscleGroup === "Arms" && !/curl/i.test(ex.name)) return false;
+		return desiredGroups.includes(ex.muscleGroup);
+	});
+	const chosen = [];
+	const usedIds = /* @__PURE__ */ new Set();
+	for (const grp of desiredGroups) {
+		if (chosen.length >= targetExCount) break;
+		const candidate = pool.find((p) => p.muscleGroup === grp && !usedIds.has(p.id));
+		if (candidate) {
+			chosen.push(candidate);
+			usedIds.add(candidate.id);
+		}
+	}
+	for (const candidate of pool) {
+		if (chosen.length >= targetExCount) break;
+		if (!usedIds.has(candidate.id)) {
+			chosen.push(candidate);
+			usedIds.add(candidate.id);
+		}
+	}
+	const baseReps = goal === "Strength" ? 5 : goal === "Core" || goal === "Bodyweight" ? 12 : 10;
+	return chosen.map((ex) => {
+		const prevW = lastBestWeightKg(sessions, ex.name);
+		const setsCount = goal === "Strength" ? Math.max(3, targetSets) : targetSets;
+		return {
+			id: makeId("ex"),
+			name: ex.name,
+			muscleGroup: ex.muscleGroup,
+			equipment: ex.equipment,
+			inputMode: ex.inputMode,
+			restSeconds: goal === "Strength" ? Math.max(ex.restSeconds, 120) : ex.restSeconds,
+			sets: defaultSetsForMode(ex.inputMode, baseReps, setsCount, prevW)
+		};
+	});
+}
+/**
+* Generates an optional, transparent offline workout recommendation strictly from
+* bundled exercise metadata and user's recorded training history (zero cloud AI required).
+*/
+function buildOfflineGymRecommendation(state, options = {}) {
+	const equipment = options.equipment || "full_gym";
+	const availableMin = Math.max(15, Math.min(90, options.availableMinutes || 45));
+	const lastSession = state.gymSessions[state.gymSessions.length - 1];
+	const recentMuscles = /* @__PURE__ */ new Set();
+	let daysSinceLast = 999;
+	if (lastSession) {
+		const dKey = toLocalDateKey(lastSession.createdAt);
+		if (dKey) {
+			const diffMs = Date.now() - (/* @__PURE__ */ new Date(`${dKey}T12:00:00`)).getTime();
+			daysSinceLast = Math.max(0, Math.round(diffMs / 864e5));
+		}
+		for (const ex of lastSession.exercises) {
+			const inf = inferExerciseDefinition(ex.name, []);
+			recentMuscles.add(inf.muscleGroup);
+		}
+	}
+	let pickedGoal = options.goal || "Full Body";
+	let rationale = "Balanced template scaled to your equipment and available time.";
+	if (!options.goal) {
+		if (daysSinceLast <= 1 && recentMuscles.size > 0) {
+			if (recentMuscles.has("Chest") && !recentMuscles.has("Back")) {
+				pickedGoal = "Pull";
+				rationale = "Your last workout emphasized Chest/Push, so Pull balances recovery cleanly.";
+			} else if (recentMuscles.has("Legs") && !recentMuscles.has("Chest") && !recentMuscles.has("Back")) {
+				pickedGoal = "Upper Body";
+				rationale = "Your recent session focused on lower body; Upper Body lets legs recover.";
+			} else if ((recentMuscles.has("Chest") || recentMuscles.has("Back")) && !recentMuscles.has("Legs")) {
+				pickedGoal = "Legs";
+				rationale = "Fresh lower-body option after recent upper-body training.";
+			} else {
+				pickedGoal = "Core";
+				rationale = "Recent multi-group training detected — lighter Core stability keeps recovery steady.";
+			}
+		} else {
+			pickedGoal = "Full Body";
+			rationale = state.gymSessions.length === 0 ? "Starter Full Body session with compound movements." : `${daysSinceLast} days since last gym log — Full Body hits major patterns efficiently.`;
+		}
+	} else rationale = `${pickedGoal} template built locally for ${availableMin} min (${equipment.replace("_", " ")}).`;
+	const exercises = pickExercisesForGoal(pickedGoal, equipment, availableMin, state.gymSessions);
+	return {
+		goal: pickedGoal,
+		title: `${pickedGoal} · ${availableMin} min`,
+		rationale,
+		estimatedMinutes: availableMin,
+		exercises
+	};
+}
+function getOfflineRunRecommendation(runs) {
+	if (runs.length === 0) return {
+		headline: "Starter Aerobic Run",
+		detail: "Try a relaxed 15–20 min Easy Jog at a conversational pace to establish a GPS baseline."
+	};
+	const recent = runs.slice(-3);
+	const last = recent[recent.length - 1];
+	if (last.runType === "sprint" || last.runType === "interval") return {
+		headline: "Easy Recovery Follow-Up",
+		detail: "Your previous session was speed work — an Easy Jog helps keep aerobic consistency high."
+	};
+	return {
+		headline: "Tempo / Progression Option",
+		detail: `Recent runs average ${(recent.reduce((s, r) => s + r.distanceM, 0) / recent.length / 1e3).toFixed(1)} km. Try steady Endurance or short Tempo segments today.`
+	};
+}
+function getOfflineStudyRecommendation(topics) {
+	const weak = topics.filter((t) => typeof t.accuracyPct === "number" && t.accuracyPct < 65).sort((a, b) => (a.accuracyPct || 0) - (b.accuracyPct || 0))[0];
+	if (weak) return {
+		headline: `Revision Priority: ${weak.topic}`,
+		detail: `${weak.subject} accuracy is ${weak.accuracyPct}% — schedule a focused practice block here.`
+	};
+	const todo = topics.find((t) => t.status === "todo" || t.status === "studying");
+	if (todo) return {
+		headline: `Continue: ${todo.topic}`,
+		detail: `${todo.subject} is marked "${todo.status}" in your syllabus tracker.`
+	};
+	return null;
+}
+function getOfflineReadingRecommendation(books) {
+	const active = [...books].filter((b) => !b.finished && b.totalPages > 0).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+	if (!active) return null;
+	const remaining = Math.max(0, active.totalPages - active.currentPage);
+	return {
+		headline: `Resume "${active.title}"`,
+		detail: `${remaining} pages remaining (${active.currentPage}/${active.totalPages}). Even 15 focused minutes builds the habit.`
+	};
+}
+// src/components/workspaces/WorkspaceShell.tsx
+var WorkspaceShell = ({ appTitle, appSubtitle, accentColor, icon, linkedTask, hasActiveSession = false, canGoBackInternally = false, backLabel = "Tasks", activeSessionSummary, onCompleteLinkedTask, onAbandonLinkedTask, onDiscardActiveSession, onBack, headerRight, children }) => {
+	const [exitConfirmOpen, setExitConfirmOpen] = import_react.useState(false);
+	useBackInterceptor(exitConfirmOpen, 55, () => {
+		setExitConfirmOpen(false);
+		return true;
+	});
+	useBackInterceptor(!canGoBackInternally && hasActiveSession && !exitConfirmOpen, 15, () => {
+		setExitConfirmOpen(true);
+		return true;
+	});
+	const handleBackClick = () => {
+		if (!canGoBackInternally && hasActiveSession) {
+			setExitConfirmOpen(true);
+			return;
+		}
+		onBack();
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4 animate-lu-rise min-w-0 max-w-full",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3",
+				style: { backgroundImage: `radial-gradient(circle at 100% 0%, ${accentColor}16, transparent 58%)` },
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2.5 min-w-0 flex-1",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: handleBackClick,
+							"aria-label": `Back to ${backLabel}`,
+							title: `Back to ${backLabel}`,
+							className: "min-h-[40px] min-w-[40px] px-2.5 rounded-xl bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer shrink-0 transition-colors max-w-[124px] sm:max-w-[168px]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "truncate",
+								children: backLabel
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)]",
+							style: {
+								backgroundColor: `${accentColor}18`,
+								color: accentColor
+							},
+							children: icon
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+								className: "font-display text-base sm:text-lg font-semibold text-[var(--fg)] truncate leading-tight",
+								children: appTitle
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] sm:text-xs text-[var(--muted)] truncate",
+								children: appSubtitle
+							})]
+						})
+					]
+				}), headerRight && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex items-center gap-2 shrink-0 ml-auto",
+					children: headerRight
+				})]
+			}),
+			linkedTask && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "min-w-0 space-y-0.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "text-[11px] text-[var(--muted)]",
+						children: [
+							"Active task · ",
+							linkedTask.scheduledDate,
+							linkedTask.scheduledTime ? ` at ${linkedTask.scheduledTime}` : "",
+							linkedTask.targetMinutes ? ` · ${linkedTask.targetMinutes} min` : ""
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "text-sm font-medium text-[var(--fg)] truncate",
+						children: linkedTask.title
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex items-center gap-2 shrink-0",
+					children: linkedTask.status === "completed" ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "inline-flex items-center gap-1 text-xs font-medium text-[var(--emerald)]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4" }), "Completed"]
+					}) : onCompleteLinkedTask && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onCompleteLinkedTask(linkedTask.id),
+						className: "min-h-[38px] px-3.5 rounded-xl bg-[var(--emerald)]/15 border border-[var(--emerald)]/40 text-xs font-medium text-[var(--emerald)] hover:bg-[var(--emerald)]/25 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5" }), "Mark Done"]
+					})
+				})]
+			}),
+			children,
+			exitConfirmOpen && import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": "Leave active session",
+				onClick: () => setExitConfirmOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-10 h-10 rounded-xl bg-[var(--gold)]/15 text-[var(--gold)] flex items-center justify-center shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-5 h-5" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "font-display text-base font-semibold text-[var(--fg)]",
+								children: "Session in Progress"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)] mt-1 leading-relaxed",
+								children: activeSessionSummary || "Your active progress is saved as a draft so you can resume anytime from this workspace."
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setExitConfirmOpen(false),
+							"aria-label": "Stay here",
+							className: "min-w-[32px] min-h-[32px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col gap-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setExitConfirmOpen(false);
+									onBack();
+								},
+								className: "w-full min-h-[44px] px-4 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer",
+								children: "Save Draft & Exit"
+							}),
+							onDiscardActiveSession && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									onDiscardActiveSession();
+									if (linkedTask && onAbandonLinkedTask && linkedTask.status !== "completed") onAbandonLinkedTask(linkedTask.id);
+									setExitConfirmOpen(false);
+									onBack();
+								},
+								className: "w-full min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--danger)] hover:bg-[var(--surface-2)] cursor-pointer",
+								children: "Discard Session"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setExitConfirmOpen(false),
+								className: "w-full min-h-[40px] px-4 rounded-xl text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer",
+								children: "Resume Session"
+							})
+						]
+					})]
+				})
+			}), document.body)
+		]
+	});
+};
 // src/components/workspaces/RunningWorkspace.tsx
 var RUN_MODES = [
 	{
@@ -69579,40 +72688,76 @@ function formatPace(secPerUnit) {
 	const s = Math.round(secPerUnit % 60);
 	return `${m}:${String(s).padStart(2, "0")}`;
 }
-var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTaskId, onSaveRun, onOpenCardStudio, onBack }) => {
+function computeSplitsFromPoints(pts, unitMeters) {
+	if (pts.length < 2) return [];
+	const splits = [];
+	let accumDist = 0;
+	let splitStartTime = pts[0].ts;
+	let nextSplitThreshold = unitMeters;
+	let idx = 1;
+	for (let i = 1; i < pts.length; i++) {
+		const d = haversineM(pts[i - 1], pts[i]);
+		accumDist += d;
+		while (accumDist >= nextSplitThreshold) {
+			const dur = Math.max(1, Math.round((pts[i].ts - splitStartTime) / 1e3));
+			splits.push({
+				index: idx,
+				distanceM: unitMeters,
+				durationSec: dur,
+				paceSecPerUnit: dur
+			});
+			idx += 1;
+			nextSplitThreshold += unitMeters;
+			splitStartTime = pts[i].ts;
+		}
+	}
+	return splits;
+}
+var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTask, onSaveRun, onUpdateRun, onDeleteRun, onStartLinkedTask, onCompleteLinkedTask, onAbandonLinkedTask, onOpenCardStudio, returnRouteLabel = "Tasks", onBack }) => {
 	const unitMeters = distanceUnit === "mi" ? 1609.344 : 1e3;
-	const [runType, setRunType] = import_react.useState(defaultRunType);
-	const [title, setTitle] = import_react.useState("");
-	const [targetDist, setTargetDist] = import_react.useState("");
-	const [autoPause, setAutoPause] = import_react.useState(true);
-	const [audioEnabled, setAudioEnabled] = import_react.useState(true);
-	const [trackingState, setTrackingState] = import_react.useState("idle");
-	const [points, setPoints] = import_react.useState([]);
-	const [distanceM, setDistanceM] = import_react.useState(0);
-	const [elapsedSec, setElapsedSec] = import_react.useState(0);
-	const [movingSec, setMovingSec] = import_react.useState(0);
-	const [elevationGainM, setElevationGainM] = import_react.useState(0);
+	const nativeTracking = isNativeLocationTrackingAvailable();
+	const initialDraft = import_react.useMemo(() => loadWorkspaceDraft("running"), []);
+	const [tab, setTab] = import_react.useState(() => initialDraft ? "live" : "dashboard");
+	const [tabHistory, setTabHistory] = import_react.useState(() => initialDraft ? ["dashboard", "live"] : ["dashboard"]);
+	const [runType, setRunType] = import_react.useState(() => initialDraft?.runType || linkedTask?.runType || defaultRunType);
+	const [title, setTitle] = import_react.useState(() => initialDraft?.title || linkedTask?.title || "");
+	const [targetDist, setTargetDist] = import_react.useState(() => initialDraft?.targetDist || (linkedTask?.targetDistanceKm ? String(Math.round(linkedTask.targetDistanceKm * 1e3 / unitMeters * 10) / 10) : ""));
+	const [autoPause, setAutoPause] = import_react.useState(() => initialDraft?.autoPause ?? true);
+	const [audioEnabled, setAudioEnabled] = import_react.useState(() => initialDraft?.audioEnabled ?? true);
+	const [trackingState, setTrackingState] = import_react.useState(() => initialDraft ? "paused" : "idle");
+	const [points, setPoints] = import_react.useState(() => initialDraft?.points || []);
+	const [distanceM, setDistanceM] = import_react.useState(() => initialDraft?.distanceM || 0);
+	const [elapsedSec, setElapsedSec] = import_react.useState(() => initialDraft?.elapsedSec || 0);
+	const [movingSec, setMovingSec] = import_react.useState(() => initialDraft?.movingSec || 0);
+	const [elevationGainM, setElevationGainM] = import_react.useState(() => initialDraft?.elevationGainM || 0);
 	const [lastAccuracy, setLastAccuracy] = import_react.useState(null);
-	const [splits, setSplits] = import_react.useState([]);
+	const [splits, setSplits] = import_react.useState(() => initialDraft?.splits || []);
 	const [gpsError, setGpsError] = import_react.useState("");
 	const [selectedRun, setSelectedRun] = import_react.useState(null);
 	const [locDialogOpen, setLocDialogOpen] = import_react.useState(false);
 	const [locSnap, setLocSnap] = import_react.useState(null);
+	const [tipDismissed, setTipDismissed] = import_react.useState(false);
+	const [editingNotes, setEditingNotes] = import_react.useState(false);
+	const [notesDraft, setNotesDraft] = import_react.useState("");
+	const [rpeDraft, setRpeDraft] = import_react.useState(void 0);
 	const watchIdRef = import_react.useRef(null);
+	const nativeUnsubRef = import_react.useRef(null);
 	const wakeLockRef = import_react.useRef(null);
 	const lastSplitDistRef = import_react.useRef(0);
 	const lastSplitTimeRef = import_react.useRef(0);
 	const lastMoveTsRef = import_react.useRef(Date.now());
 	const pointsRef = import_react.useRef([]);
 	const movingSecRef = import_react.useRef(0);
-	const elapsedSecRef = import_react.useRef(0);
 	pointsRef.current = points;
 	movingSecRef.current = movingSec;
-	elapsedSecRef.current = elapsedSec;
 	const stopGpsWatch = () => {
 		if (watchIdRef.current !== null && "geolocation" in navigator) {
 			navigator.geolocation.clearWatch(watchIdRef.current);
 			watchIdRef.current = null;
+		}
+		if (nativeUnsubRef.current) {
+			nativeUnsubRef.current();
+			nativeUnsubRef.current = null;
 		}
 		if (wakeLockRef.current) {
 			wakeLockRef.current.release().catch(() => {});
@@ -69623,23 +72768,86 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 		return () => stopGpsWatch();
 	}, []);
 	import_react.useEffect(() => {
-		if (trackingState !== "running") return;
+		if (!nativeTracking) return;
+		let cancelled = false;
+		getNativeRunSnapshot().then(async (snap) => {
+			if (cancelled || !snap || !snap.active) return;
+			applyNativeSnapshot(snap);
+			setTrackingState(snap.paused ? "paused" : "running");
+			navigateTab("live");
+			if (!snap.paused && !nativeUnsubRef.current) {
+				const unsub = await subscribeNativeRunTicks((nextSnap) => applyNativeSnapshot(nextSnap));
+				if (unsub && !cancelled) nativeUnsubRef.current = unsub;
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [nativeTracking]);
+	const applyNativeSnapshot = (snap) => {
+		setPoints(snap.points || []);
+		setDistanceM(snap.distanceM || 0);
+		setElapsedSec(snap.elapsedSec || 0);
+		setMovingSec(snap.movingSec || 0);
+		setElevationGainM(snap.elevationGainM || 0);
+		if (typeof snap.lastAccuracyM === "number") setLastAccuracy(snap.lastAccuracyM);
+		const computedSplits = computeSplitsFromPoints(snap.points || [], unitMeters);
+		if (computedSplits.length > splits.length && audioEnabled) {
+			const latest = computedSplits[computedSplits.length - 1];
+			speakCue(`${latest.index} ${distanceUnit === "mi" ? "mile" : "kilometer"} completed. Pace ${formatPace(latest.paceSecPerUnit)}.`);
+		}
+		setSplits(computedSplits);
+	};
+	import_react.useEffect(() => {
+		if (trackingState === "idle") return;
+		saveWorkspaceDraft("running", {
+			runType,
+			title,
+			targetDist,
+			autoPause,
+			audioEnabled,
+			trackingState: trackingState === "running" ? "running" : "paused",
+			points,
+			distanceM,
+			elapsedSec,
+			movingSec,
+			elevationGainM,
+			splits,
+			lastTickAt: Date.now(),
+			linkedTaskId: linkedTask?.id,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		});
+	}, [
+		trackingState,
+		runType,
+		title,
+		targetDist,
+		autoPause,
+		audioEnabled,
+		points,
+		distanceM,
+		elapsedSec,
+		movingSec,
+		elevationGainM,
+		splits,
+		linkedTask?.id
+	]);
+	import_react.useEffect(() => {
+		if (trackingState !== "running" || nativeTracking) return;
 		const id = window.setInterval(() => {
 			setElapsedSec((prev) => prev + 1);
 			if (!autoPause || Date.now() - lastMoveTsRef.current < 8e3) setMovingSec((prev) => prev + 1);
 		}, 1e3);
 		return () => window.clearInterval(id);
-	}, [trackingState, autoPause]);
+	}, [
+		trackingState,
+		autoPause,
+		nativeTracking
+	]);
 	const startGpsWatchNow = async () => {
 		setGpsError("");
-		if (!("geolocation" in navigator)) {
-			setGpsError("GPS geolocation is not available on this device.");
-			return;
-		}
-		try {
-			if ("wakeLock" in navigator) wakeLockRef.current = await navigator.wakeLock.request("screen");
-		} catch {}
-		if (trackingState === "idle") {
+		const isFreshStart = trackingState === "idle";
+		if (isFreshStart) {
 			setPoints([]);
 			setDistanceM(0);
 			setElapsedSec(0);
@@ -69650,8 +72858,36 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 			lastSplitTimeRef.current = 0;
 			if (audioEnabled) speakCue(`Starting ${runType} run. GPS tracking active.`);
 		}
+		if (linkedTask && linkedTask.status === "pending") onStartLinkedTask?.(linkedTask.id);
+		navigateTab("live");
 		lastMoveTsRef.current = Date.now();
 		setTrackingState("running");
+		if (nativeTracking) {
+			const snap = isFreshStart ? await startNativeRunTracking({
+				runType,
+				title: title.trim() || `${RUN_MODES.find((m) => m.id === runType)?.label || "Run"} Session`,
+				unit: distanceUnit,
+				autoPause
+			}) : await resumeNativeRunTracking();
+			if (snap && snap.error) {
+				setTrackingState("idle");
+				setGpsError("Location permission denied. Enable location access to record real GPS runs.");
+				return;
+			}
+			if (!nativeUnsubRef.current) {
+				const unsub = await subscribeNativeRunTicks((nextSnap) => applyNativeSnapshot(nextSnap));
+				if (unsub) nativeUnsubRef.current = unsub;
+			}
+			return;
+		}
+		if (!("geolocation" in navigator)) {
+			setGpsError("GPS geolocation is not available on this device.");
+			setTrackingState("idle");
+			return;
+		}
+		try {
+			if ("wakeLock" in navigator) wakeLockRef.current = await navigator.wakeLock.request("screen");
+		} catch {}
 		watchIdRef.current = navigator.geolocation.watchPosition((pos) => {
 			const pt = {
 				lat: pos.coords.latitude,
@@ -69699,7 +72935,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 	};
 	const startTracking = async () => {
 		setGpsError("");
-		if (!("geolocation" in navigator)) {
+		if (!nativeTracking && !("geolocation" in navigator)) {
 			setGpsError("GPS geolocation is not available on this device.");
 			return;
 		}
@@ -69731,36 +72967,78 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 		}
 		await startGpsWatchNow();
 	};
-	const pauseTracking = () => {
-		stopGpsWatch();
+	const pauseTracking = async () => {
+		if (nativeTracking) {
+			const snap = await pauseNativeRunTracking();
+			if (snap) applyNativeSnapshot(snap);
+		} else stopGpsWatch();
 		setTrackingState("paused");
 		if (audioEnabled) speakCue("Run paused.");
 	};
-	const finishTracking = () => {
+	const discardCurrentRun = async () => {
+		if (nativeTracking) await stopNativeRunTracking();
 		stopGpsWatch();
-		if (distanceM < 10 && points.length < 2) {
+		clearWorkspaceDraft("running");
+		setTrackingState("idle");
+		setPoints([]);
+		setDistanceM(0);
+		setElapsedSec(0);
+		setMovingSec(0);
+		setElevationGainM(0);
+		setSplits([]);
+		setTab("dashboard");
+		setTabHistory(["dashboard"]);
+	};
+	const finishTracking = async () => {
+		let finalPoints = points;
+		let finalDistM = distanceM;
+		let finalElapsed = elapsedSec;
+		let finalMoving = movingSec;
+		let finalElev = elevationGainM;
+		let finalSplits = splits;
+		if (nativeTracking) {
+			const snap = await stopNativeRunTracking();
+			if (snap) {
+				finalPoints = snap.points || points;
+				finalDistM = snap.distanceM ?? distanceM;
+				finalElapsed = snap.elapsedSec ?? elapsedSec;
+				finalMoving = snap.movingSec ?? movingSec;
+				finalElev = snap.elevationGainM ?? elevationGainM;
+				finalSplits = computeSplitsFromPoints(finalPoints, unitMeters);
+			}
+		}
+		stopGpsWatch();
+		if (finalDistM < 10 && finalPoints.length < 2) {
+			clearWorkspaceDraft("running");
 			setTrackingState("idle");
 			setGpsError("Not enough real GPS movement recorded to save a route. No data was fabricated.");
 			return;
 		}
-		const avgAcc = points.length > 0 ? Math.round(points.reduce((s, p) => s + p.accuracy, 0) / points.length) : 0;
+		const avgAcc = finalPoints.length > 0 ? Math.round(finalPoints.reduce((s, p) => s + p.accuracy, 0) / finalPoints.length) : 0;
+		const parsedTarget = parseFloat(targetDist);
+		const targetDistanceM = Number.isFinite(parsedTarget) && parsedTarget > 0 ? Math.round(parsedTarget * unitMeters) : void 0;
 		const modeLabel = RUN_MODES.find((m) => m.id === runType)?.label || "Run";
 		const record = {
 			id: makeId("run"),
-			taskId: linkedTaskId,
+			taskId: linkedTask?.id,
 			runType,
 			title: title.trim() || `${modeLabel} Session`,
-			points,
-			distanceM: Math.round(distanceM),
-			elapsedSec,
-			movingSec,
-			elevationGainM: Math.round(elevationGainM),
-			splits,
+			points: finalPoints,
+			distanceM: Math.round(finalDistM),
+			targetDistanceM,
+			elapsedSec: finalElapsed,
+			movingSec: finalMoving,
+			elevationGainM: Math.round(finalElev),
+			splits: finalSplits,
 			avgAccuracyM: avgAcc,
 			createdAt: (/* @__PURE__ */ new Date()).toISOString()
 		};
-		onSaveRun(record, linkedTaskId);
+		onSaveRun(record, linkedTask?.id);
+		clearWorkspaceDraft("running");
 		setSelectedRun(record);
+		setNotesDraft("");
+		setRpeDraft(void 0);
+		setEditingNotes(false);
 		setTrackingState("idle");
 		setTitle("");
 		setPoints([]);
@@ -69769,10 +73047,13 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 		setMovingSec(0);
 		setElevationGainM(0);
 		setSplits([]);
+		navigateTab("summary", { replaceCurrent: true });
 		if (audioEnabled) speakCue("Run saved.");
 	};
 	const displayDist = distanceM / unitMeters;
 	const avgPaceSec = displayDist > .02 ? movingSec / displayDist : 0;
+	const parsedTargetUnit = parseFloat(targetDist);
+	const targetPct = Number.isFinite(parsedTargetUnit) && parsedTargetUnit > 0 ? Math.min(100, Math.round(displayDist / parsedTargetUnit * 100)) : null;
 	const currentPaceSec = import_react.useMemo(() => {
 		if (points.length < 2) return 0;
 		const recent = points.slice(-6);
@@ -69782,14 +73063,35 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 		if (d < 8 || dt < 2) return 0;
 		return dt / d * unitMeters;
 	}, [points, unitMeters]);
-	const personalBest5k = import_react.useMemo(() => {
-		const fiveKs = runs.filter((r) => r.distanceM >= 5e3);
-		if (fiveKs.length === 0) return null;
-		return fiveKs.reduce((best, r) => {
-			return r.movingSec / (r.distanceM / unitMeters) < best.movingSec / (best.distanceM / unitMeters) ? r : best;
-		});
+	const runStats = import_react.useMemo(() => {
+		let totalDistanceM = 0;
+		let longestRun = null;
+		let bestPace1k = null;
+		let bestPace5k = null;
+		let bestPace10k = null;
+		for (const r of runs) {
+			totalDistanceM += r.distanceM;
+			if (!longestRun || r.distanceM > longestRun.distanceM) longestRun = r;
+			if (r.distanceM >= 1e3) {
+				if (r.movingSec / (r.distanceM / unitMeters) < (bestPace1k ? bestPace1k.movingSec / (bestPace1k.distanceM / unitMeters) : 1e400)) bestPace1k = r;
+			}
+			if (r.distanceM >= 5e3) {
+				if (r.movingSec / (r.distanceM / unitMeters) < (bestPace5k ? bestPace5k.movingSec / (bestPace5k.distanceM / unitMeters) : 1e400)) bestPace5k = r;
+			}
+			if (r.distanceM >= 1e4) {
+				if (r.movingSec / (r.distanceM / unitMeters) < (bestPace10k ? bestPace10k.movingSec / (bestPace10k.distanceM / unitMeters) : 1e400)) bestPace10k = r;
+			}
+		}
+		return {
+			totalDistanceM,
+			longestRun,
+			bestPace1k,
+			bestPace5k,
+			bestPace10k
+		};
 	}, [runs, unitMeters]);
-	const renderRouteSvg = (routePts) => {
+	const secondaryTip = import_react.useMemo(() => getOfflineRunRecommendation(runs), [runs]);
+	const renderRouteSvg = (routePts, typeForColor = runType) => {
 		if (routePts.length < 2) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "h-44 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 flex flex-col items-center justify-center gap-2 text-center p-4",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsx(Compass, { className: "w-6 h-6 text-[var(--muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -69823,7 +73125,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 				/* @__PURE__ */ import_jsx_runtime.jsx("polyline", {
 					points: poly,
 					fill: "none",
-					stroke: runType === "sprint" ? "var(--gold)" : "var(--accent-2)",
+					stroke: typeForColor === "sprint" ? "var(--gold)" : "#10b981",
 					strokeWidth: "3.5",
 					strokeLinecap: "round",
 					strokeLinejoin: "round"
@@ -69843,78 +73145,348 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 			]
 		});
 	};
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
+	const navigateTab = (next, options) => {
+		setTab(next);
+		setTabHistory((prev) => pushTabHistory(prev, next, options));
+	};
+	const RUN_TAB_LABELS = {
+		dashboard: "Overview",
+		live: "Live Tracker",
+		summary: "Run Detail",
+		history: "History"
+	};
+	const handleRunBack = () => {
+		if (tab === "summary" && editingNotes) {
+			setEditingNotes(false);
+			return true;
+		}
+		const popped = popTabHistory(tabHistory);
+		if (popped) {
+			if (tab === "summary" && popped.target !== "summary") setSelectedRun(null);
+			setTabHistory(popped.nextStack);
+			setTab(popped.target);
+			return true;
+		}
+		if (tab !== "dashboard") {
+			setSelectedRun(null);
+			setTab("dashboard");
+			setTabHistory(["dashboard"]);
+			return true;
+		}
+		return false;
+	};
+	useBackInterceptor(true, 25, handleRunBack);
+	const summaryOriginLabel = RUN_TAB_LABELS[tab === "summary" && tabHistory.length > 1 ? tabHistory[tabHistory.length - 2] : "dashboard"] || "Overview";
+	const shellBackLabel = (() => {
+		if (tab === "summary" && editingNotes) return "Run Detail";
+		if (tabHistory.length > 1) return RUN_TAB_LABELS[tabHistory[tabHistory.length - 2]];
+		if (tab !== "dashboard") return "Overview";
+		return returnRouteLabel;
+	})();
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "running",
+		appTitle: "Running & Outdoor",
+		appSubtitle: "Live GPS · Splits · Pace · PRs",
+		accentColor: "#10b981",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(Footprints, { className: "w-5 h-5" }),
+		linkedTask,
+		hasActiveSession: trackingState !== "idle",
+		activeSessionSummary: `Active run (${displayDist.toFixed(2)} ${distanceUnit} · ${formatDuration(movingSec)}) is saved as a draft.`,
+		canGoBackInternally: tab !== "dashboard" || editingNotes,
+		backLabel: shellBackLabel,
+		onCompleteLinkedTask,
+		onAbandonLinkedTask,
+		onDiscardActiveSession: () => void discardCurrentRun(),
+		onBack: () => {
+			if (!handleRunBack()) onBack();
+		},
+		headerRight: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+			type: "button",
+			onClick: () => setAudioEnabled((a) => !a),
+			"aria-label": "Toggle audio announcements",
+			className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+			children: [audioEnabled ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4 text-emerald-400" }) : /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4 text-[var(--muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "hidden sm:inline",
+				children: audioEnabled ? "Audio On" : "Muted"
+			})]
+		}),
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center justify-between gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "flex gap-1.5 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-x-auto",
+				children: [
+					{
+						id: "dashboard",
+						label: "Start & Overview"
+					},
+					{
+						id: "live",
+						label: trackingState !== "idle" ? "Live Tracker ●" : "Live Tracker"
+					},
+					...selectedRun ? [{
+						id: "summary",
+						label: "Run Detail"
+					}] : [],
+					{
+						id: "history",
+						label: `History (${runs.length})`
+					}
+				].map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
-					onClick: onBack,
-					className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Back to Tasks" })]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: () => setAudioEnabled((a) => !a),
-					"aria-label": "Toggle audio announcements",
-					className: "min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
-					children: [audioEnabled ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4 text-[var(--accent-2)]" }) : /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4 text-[var(--muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: audioEnabled ? "Audio cues on" : "Muted" })]
-				})]
+					onClick: () => navigateTab(t.id),
+					className: `min-h-[42px] px-4 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-colors shrink-0 ${tab === t.id ? "bg-emerald-500 text-slate-950 font-semibold" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+					children: t.label
+				}, t.id))
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			tab === "dashboard" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-4",
+				children: [
+					trackingState !== "idle" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-emerald-500/45 bg-[var(--surface)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-semibold text-emerald-400",
+							children: trackingState === "running" ? "Run Recording Live" : "Paused Run Draft"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "font-mono-num text-lg font-semibold text-[var(--fg)]",
+							children: [
+								displayDist.toFixed(2),
+								" ",
+								distanceUnit,
+								" · ",
+								formatDuration(movingSec)
+							]
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => navigateTab("live"),
+								className: "min-h-[42px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer",
+								children: "Open Live Tracker"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => void discardCurrentRun(),
+								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer",
+								children: "Discard"
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "font-display text-lg font-semibold",
+									children: "Start Outdoor Run"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Real device GPS · automatic split alerts · zero fabricated routes"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsx(Activity, { className: "w-5 h-5 text-emerald-400" })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex flex-wrap gap-1.5",
+								children: RUN_MODES.map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									disabled: trackingState !== "idle",
+									onClick: () => setRunType(m.id),
+									className: `min-h-[40px] px-3.5 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${runType === m.id ? "bg-emerald-500 text-slate-950 font-semibold" : "bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
+									children: m.label
+								}, m.id))
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)] leading-relaxed",
+								children: RUN_MODES.find((m) => m.id === runType)?.guide
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									disabled: trackingState !== "idle",
+									value: title,
+									onChange: (e) => setTitle(e.target.value),
+									placeholder: "Session title (optional)",
+									className: "w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "number",
+									min: "0",
+									step: "0.5",
+									disabled: trackingState !== "idle",
+									value: targetDist,
+									onChange: (e) => setTargetDist(e.target.value),
+									placeholder: `Target distance (${distanceUnit}, optional)`,
+									className: "w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)]"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-3 pt-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "checkbox",
+										checked: autoPause,
+										onChange: (e) => setAutoPause(e.target.checked),
+										className: "accent-emerald-500 w-4 h-4"
+									}), "Auto-pause when stationary"]
+								}), trackingState === "idle" ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => void startTracking(),
+									className: "min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), "Start Run"]
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => navigateTab("live"),
+									className: "min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold cursor-pointer",
+									children: "Return to Live Run"
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 lg:grid-cols-4 gap-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Total Distance"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-2xl font-semibold text-[var(--fg)]",
+										children: [
+											(runStats.totalDistanceM / unitMeters).toFixed(1),
+											" ",
+											distanceUnit
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: [runs.length, " recorded runs"]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Longest Run"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-mono-num text-2xl font-semibold text-emerald-400",
+										children: runStats.longestRun ? `${(runStats.longestRun.distanceM / unitMeters).toFixed(2)} ${distanceUnit}` : "--"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)] truncate",
+										children: runStats.longestRun?.title || "No runs yet"
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Best 1K+ Pace"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-mono-num text-2xl font-semibold text-[var(--gold)]",
+										children: runStats.bestPace1k ? formatPace(runStats.bestPace1k.movingSec / (runStats.bestPace1k.distanceM / unitMeters)) : "--:--"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: ["min/", distanceUnit]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Best 5K+ Pace"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-mono-num text-2xl font-semibold text-[var(--gold)]",
+										children: runStats.bestPace5k ? formatPace(runStats.bestPace5k.movingSec / (runStats.bestPace5k.distanceM / unitMeters)) : "--:--"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: ["min/", distanceUnit]
+									})
+								]
+							})
+						]
+					}),
+					secondaryTip && !tipDismissed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5 flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4 text-emerald-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-xs font-semibold text-[var(--fg)]",
+								children: secondaryTip.headline
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)] mt-0.5",
+								children: secondaryTip.detail
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setTipDismissed(true),
+							"aria-label": "Dismiss suggestion",
+							className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+						})]
+					})
+				]
+			}),
+			tab === "live" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-xl font-semibold",
-							children: "Running GPS Tracker"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--muted)] mt-0.5",
-							children: "Real device geolocation · zero fabricated routes or pace data"
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-xs uppercase tracking-wider text-emerald-400 font-semibold",
+							children: [
+								RUN_MODES.find((m) => m.id === runType)?.label || "Run",
+								" ·",
+								" ",
+								trackingState === "running" ? "Live Recording" : trackingState === "paused" ? "Paused" : "Ready"
+							]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "font-display text-lg font-semibold text-[var(--fg)]",
+							children: title.trim() || `${RUN_MODES.find((m) => m.id === runType)?.label || "Run"} Session`
 						})] }), lastAccuracy !== null && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-1.5 text-xs font-mono-num text-[var(--muted)]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, { className: "w-3.5 h-3.5 text-[var(--emerald)]" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-								"±",
+							className: "flex items-center gap-1.5 text-xs font-mono-num text-[var(--muted)] px-2.5 py-1 rounded-lg bg-[var(--surface-2)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, { className: "w-3.5 h-3.5 text-emerald-400" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+								"GPS ±",
 								lastAccuracy,
 								"m"
 							] })]
 						})]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex flex-wrap gap-1.5",
-						children: RUN_MODES.map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							disabled: trackingState !== "idle",
-							onClick: () => setRunType(m.id),
-							className: `min-h-[40px] px-3.5 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${runType === m.id ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
-							children: m.label
-						}, m.id))
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-xs text-[var(--muted)] leading-relaxed",
-						children: RUN_MODES.find((m) => m.id === runType)?.guide
-					}),
-					trackingState === "idle" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							value: title,
-							onChange: (e) => setTitle(e.target.value),
-							placeholder: "Session title (optional)",
-							className: "w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "number",
-							min: "0",
-							step: "0.5",
-							value: targetDist,
-							onChange: (e) => setTargetDist(e.target.value),
-							placeholder: `Target distance (${distanceUnit}, optional)`,
-							className: "w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+					targetPct !== null && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex justify-between text-xs font-mono-num text-[var(--muted)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+								"Target Progress (",
+								parsedTargetUnit,
+								" ",
+								distanceUnit,
+								")"
+							] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-emerald-400 font-semibold",
+								children: [targetPct, "%"]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-emerald-500 transition-all duration-300",
+								style: { width: `${targetPct}%` }
+							})
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2",
+						className: "grid grid-cols-2 sm:grid-cols-4 gap-3",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "rounded-xl bg-[var(--surface-2)]/70 p-3.5",
@@ -69926,7 +73498,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 										")"
 									]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "font-mono-num text-2xl font-semibold mt-1",
+									className: "font-mono-num text-3xl font-semibold mt-1 text-[var(--fg)]",
 									children: displayDist.toFixed(2)
 								})]
 							}),
@@ -69936,7 +73508,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 									className: "text-xs text-[var(--muted)]",
 									children: "Moving Time"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "font-mono-num text-2xl font-semibold mt-1",
+									className: "font-mono-num text-3xl font-semibold mt-1 text-[var(--fg)]",
 									children: formatDuration(movingSec)
 								})]
 							}),
@@ -69946,7 +73518,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 									className: "text-xs text-[var(--muted)]",
 									children: ["Avg Pace /", distanceUnit]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "font-mono-num text-2xl font-semibold mt-1",
+									className: "font-mono-num text-2xl font-semibold mt-1.5 text-emerald-400",
 									children: formatPace(avgPaceSec)
 								})]
 							}),
@@ -69956,7 +73528,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 									className: "text-xs text-[var(--muted)]",
 									children: "Current / Elev"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "font-mono-num text-lg font-semibold mt-1.5",
+									className: "font-mono-num text-lg font-semibold mt-2 text-[var(--fg)]",
 									children: [
 										formatPace(currentPaceSec),
 										" · +",
@@ -69967,7 +73539,7 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 							})
 						]
 					}),
-					renderRouteSvg(selectedRun && trackingState === "idle" ? selectedRun.points : points),
+					renderRouteSvg(points),
 					gpsError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-xs text-[var(--danger)] bg-[var(--surface-2)] rounded-xl px-3.5 py-2.5",
 						children: gpsError
@@ -69980,130 +73552,268 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 								type: "checkbox",
 								checked: autoPause,
 								onChange: (e) => setAutoPause(e.target.checked),
-								className: "accent-[var(--accent)] w-4 h-4"
-							}), "Auto-pause when stationary"]
+								className: "accent-emerald-500 w-4 h-4"
+							}), "Auto-pause stationary"]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-center gap-2.5",
 							children: [trackingState !== "running" ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: startTracking,
-								className: "min-h-[46px] px-6 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center gap-2 cursor-pointer",
+								onClick: () => void startTracking(),
+								className: "min-h-[48px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: trackingState === "paused" ? "Resume GPS" : "Start Run" })]
 							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: pauseTracking,
-								className: "min-h-[46px] px-5 rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-sm font-medium flex items-center gap-2 cursor-pointer",
+								onClick: () => void pauseTracking(),
+								className: "min-h-[48px] px-5 rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-sm font-medium flex items-center gap-2 cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Pause" })]
 							}), trackingState !== "idle" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
-								onClick: finishTracking,
-								className: "min-h-[46px] px-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-medium text-[var(--emerald)] flex items-center gap-2 cursor-pointer",
+								onClick: () => void finishTracking(),
+								className: "min-h-[48px] px-5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-sm font-semibold text-emerald-400 flex items-center gap-2 cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Finish & Save" })]
 							})]
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-[11px] text-[var(--muted)]",
-						children: "Keep LEVEL UP open during your run for continuous GPS route recording. Screen sleep is paused automatically while tracking."
+						children: nativeTracking ? "Native Android foreground GPS service keeps tracking during active runs while locked or minimized." : "Keep LEVEL UP open during your run for continuous GPS route recording. Screen wake-lock is requested automatically."
 					})
 				]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionDialog, {
-				open: locDialogOpen,
-				title: "Enable Running GPS",
-				description: "LEVEL UP needs location access to record your running route, calculate distance, and measure live pace.",
-				accessLevel: "While using the app only (foreground location). LEVEL UP does not request background location.",
-				deniedNote: locSnap?.location === "permanently_denied" ? "Location is currently turned off in system settings. Enable it there to record outdoor GPS routes." : "If you decline, all other features—Gym, Study, Planning, and manual logs—remain available.",
-				isSettingsFallback: locSnap?.location === "permanently_denied",
-				onConfirm: () => void handleConfirmLocation(),
-				onCancel: () => setLocDialogOpen(false),
-				onOpenSettings: () => {
-					setLocDialogOpen(false);
-					openSystemPermissionSettings("app");
-				}
-			}),
-			selectedRun && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-wrap items-center justify-between gap-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-						className: "font-display text-lg font-semibold",
-						children: selectedRun.title
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-						className: "text-xs text-[var(--muted)]",
-						children: [
-							new Date(selectedRun.createdAt).toLocaleString(),
-							" · ",
-							selectedRun.runType,
-							" · avg accuracy ±",
-							selectedRun.avgAccuracyM,
-							"m"
-						]
-					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: () => onOpenCardStudio(selectedRun),
-						className: "min-h-[42px] px-4 rounded-xl bg-[var(--accent-soft)] text-[var(--fg)] text-xs font-medium flex items-center gap-2 cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Generate Activity Card" })]
-					})]
-				}), selectedRun.splits.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "overflow-x-auto",
-					children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
-						className: "w-full text-xs text-left",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", {
-							className: "text-[var(--muted)] border-b border-[var(--border)]",
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", { children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("th", {
-									className: "py-2 pr-4",
+			tab === "summary" && selectedRun && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "font-display text-lg font-semibold text-[var(--fg)]",
+							children: selectedRun.title
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: [
+								new Date(selectedRun.createdAt).toLocaleString(),
+								" · ",
+								selectedRun.runType,
+								" · avg accuracy ±",
+								selectedRun.avgAccuracyM,
+								"m"
+							]
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => handleRunBack(),
+									className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
 									children: [
-										"Split (",
-										distanceUnit,
-										")"
+										/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }),
+										"Back to ",
+										summaryOriginLabel
 									]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("th", {
-									className: "py-2 pr-4",
-									children: "Duration"
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => onOpenCardStudio(selectedRun),
+									className: "min-h-[42px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-2 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4" }), "Activity Card"]
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("th", {
-									className: "py-2",
-									children: ["Pace /", distanceUnit]
+								onUpdateRun && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										setNotesDraft(selectedRun.notes || "");
+										setRpeDraft(selectedRun.rpe);
+										setEditingNotes((v) => !v);
+									},
+									"aria-label": "Edit notes or effort",
+									className: "min-w-[40px] min-h-[42px] rounded-xl border border-[var(--border)] flex items-center justify-center text-[var(--muted)] cursor-pointer",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-4 h-4" })
 								})
-							] })
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
-							className: "font-mono-num",
-							children: selectedRun.splits.map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
-								className: "border-b border-[var(--border)]/60",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-										className: "py-2 pr-4",
-										children: s.index
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-										className: "py-2 pr-4",
-										children: formatDuration(s.durationSec)
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("td", {
-										className: "py-2",
-										children: formatPace(s.paceSecPerUnit)
-									})
-								]
-							}, s.index))
+							]
 						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 sm:grid-cols-4 gap-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/60 p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Distance"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-xl font-semibold",
+									children: [
+										(selectedRun.distanceM / unitMeters).toFixed(2),
+										" ",
+										distanceUnit
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/60 p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Moving Time"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-mono-num text-xl font-semibold",
+									children: formatDuration(selectedRun.movingSec)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/60 p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Avg Pace"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-xl font-semibold text-emerald-400",
+									children: [
+										formatPace(selectedRun.movingSec / Math.max(.01, selectedRun.distanceM / unitMeters)),
+										" /",
+										distanceUnit
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/60 p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Elevation Gain"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-xl font-semibold",
+									children: [
+										"+",
+										selectedRun.elevationGainM,
+										"m"
+									]
+								})]
+							})
+						]
+					}),
+					renderRouteSvg(selectedRun.points, selectedRun.runType),
+					editingNotes && onUpdateRun && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs font-medium text-[var(--fg)]",
+									children: "Perceived Effort (RPE 1–10)"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex flex-wrap gap-1.5",
+									children: [
+										1,
+										2,
+										3,
+										4,
+										5,
+										6,
+										7,
+										8,
+										9,
+										10
+									].map((val) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setRpeDraft(val),
+										className: `min-w-[34px] min-h-[34px] rounded-lg font-mono-num text-xs cursor-pointer ${rpeDraft === val ? "bg-emerald-500 text-slate-950 font-semibold" : "bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]"}`,
+										children: val
+									}, val))
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+								rows: 2,
+								value: notesDraft,
+								onChange: (e) => setNotesDraft(e.target.value),
+								placeholder: "How did breathing, legs, and pacing feel?",
+								className: "w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									const updated = {
+										...selectedRun,
+										rpe: rpeDraft,
+										notes: notesDraft.trim() || void 0
+									};
+									onUpdateRun(updated);
+									setSelectedRun(updated);
+									setEditingNotes(false);
+								},
+								className: "min-h-[38px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer",
+								children: "Save Run Notes"
+							})
+						]
+					}),
+					(selectedRun.notes || selectedRun.rpe) && !editingNotes && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl bg-[var(--surface-2)]/40 px-4 py-3 text-xs text-[var(--muted)] space-y-1",
+						children: [selectedRun.rpe && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-[var(--fg)] font-medium",
+							children: [
+								"Effort RPE: ",
+								selectedRun.rpe,
+								"/10"
+							]
+						}), selectedRun.notes && /* @__PURE__ */ import_jsx_runtime.jsx("div", { children: selectedRun.notes })]
+					}),
+					selectedRun.splits.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "overflow-x-auto",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("table", {
+							className: "w-full text-xs text-left",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("thead", {
+								className: "text-[var(--muted)] border-b border-[var(--border)]",
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("tr", { children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("th", {
+										className: "py-2 pr-4",
+										children: [
+											"Split (",
+											distanceUnit,
+											")"
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("th", {
+										className: "py-2 pr-4",
+										children: "Duration"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("th", {
+										className: "py-2",
+										children: ["Pace /", distanceUnit]
+									})
+								] })
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("tbody", {
+								className: "font-mono-num",
+								children: selectedRun.splits.map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("tr", {
+									className: "border-b border-[var(--border)]/60",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2 pr-4",
+											children: s.index
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2 pr-4",
+											children: formatDuration(s.durationSec)
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("td", {
+											className: "py-2",
+											children: formatPace(s.paceSecPerUnit)
+										})
+									]
+								}, s.index))
+							})]
+						})
 					})
-				})]
+				]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			tab === "history" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-						className: "font-display text-base font-semibold",
-						children: "Running History"
-					}), personalBest5k && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "text-xs font-mono-num text-[var(--gold)]",
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+						className: "font-display text-base font-semibold flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "w-4 h-4 text-emerald-400" }), "Running History"]
+					}), runStats.bestPace5k && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "text-xs font-mono-num text-[var(--gold)] flex items-center gap-1",
 						children: [
-							"Best 5K+ pace: ",
-							formatPace(personalBest5k.movingSec / (personalBest5k.distanceM / unitMeters)),
+							/* @__PURE__ */ import_jsx_runtime.jsx(Trophy, { className: "w-3.5 h-3.5" }),
+							"Best 5K+: ",
+							formatPace(runStats.bestPace5k.movingSec / (runStats.bestPace5k.distanceM / unitMeters)),
 							" /",
 							distanceUnit
 						]
@@ -70117,7 +73827,10 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 						className: "py-3 flex items-center justify-between gap-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: () => setSelectedRun(r),
+							onClick: () => {
+								setSelectedRun(r);
+								navigateTab("summary");
+							},
 							className: "text-left flex-1 min-w-0 cursor-pointer",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "text-sm font-medium text-[var(--fg)] truncate",
@@ -70125,80 +73838,1721 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "text-xs text-[var(--muted)] font-mono-num",
 								children: [
+									new Date(r.createdAt).toLocaleDateString(),
+									" · ",
 									(r.distanceM / unitMeters).toFixed(2),
 									" ",
 									distanceUnit,
-									" · ",
+									" ·",
+									" ",
 									formatDuration(r.movingSec),
 									" · ",
 									r.runType
 								]
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => onOpenCardStudio(r),
-							className: "min-h-[38px] px-3 rounded-lg text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer shrink-0",
-							children: "Card"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-1 shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onOpenCardStudio(r),
+								className: "min-h-[36px] px-3 rounded-lg text-xs text-emerald-400 hover:bg-emerald-500/10 cursor-pointer",
+								children: "Card"
+							}), onDeleteRun && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									onDeleteRun(r.id);
+									if (selectedRun?.id === r.id) setSelectedRun(null);
+								},
+								"aria-label": "Delete run",
+								className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+							})]
 						})]
 					}, r.id))
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionDialog, {
+				open: locDialogOpen,
+				title: "Enable Running GPS",
+				description: "LEVEL UP needs location access to record your running route, calculate distance, and measure live pace.",
+				accessLevel: nativeTracking ? "While using the app or during an active tracked run with the ongoing GPS notification." : "While using the app (foreground location).",
+				deniedNote: locSnap?.location === "permanently_denied" ? "Location is currently turned off in system settings. Enable it there to record outdoor GPS routes." : "If you decline, all other features—Gym, Study, Planning, and manual logs—remain available.",
+				isSettingsFallback: locSnap?.location === "permanently_denied",
+				onConfirm: () => void handleConfirmLocation(),
+				onCancel: () => setLocDialogOpen(false),
+				onOpenSettings: () => {
+					setLocDialogOpen(false);
+					openSystemPermissionSettings("app");
+				}
+			})
+		]
+	});
+};
+// src/components/workspaces/ExerciseDiagram.tsx
+function classifyPattern(name, muscleGroup) {
+	const n = name.toLowerCase();
+	if (/(crunch|sit[- ]?up|woodchopper|twist)/i.test(n)) return "crunch";
+	if (/(push[- ]?up|pike)/i.test(n)) return "pushup";
+	if (/(pull[- ]?up|chin[- ]?up|lat pulldown)/i.test(n)) return "pullup";
+	if (/(dip)/i.test(n)) return "dip";
+	if (/(hang|dead hang)/i.test(n)) return "hang";
+	if (/(plank|side plank|hollow)/i.test(n)) return "plank";
+	if (/(bench|fly)/i.test(n)) return "bench";
+	if (/(row)/i.test(n)) return "row";
+	if (/(squat|leg press|calf)/i.test(n)) return "squat";
+	if (/(lunge|split squat)/i.test(n)) return "lunge";
+	if (/(deadlift|rdl|hinge|swing)/i.test(n)) return "hinge";
+	if (/(kettlebell)/i.test(n)) return "kettlebell";
+	if (/(overhead|shoulder press|lateral raise|face pull)/i.test(n)) return "overhead";
+	if (/(curl)/i.test(n)) return "curl";
+	if (/(tricep|pushdown|extension)/i.test(n)) return "tricep";
+	const mg = muscleGroup.toLowerCase();
+	if (mg.includes("chest")) return "bench";
+	if (mg.includes("back")) return "row";
+	if (mg.includes("leg")) return "squat";
+	if (mg.includes("shoulder")) return "overhead";
+	if (mg.includes("core")) return "crunch";
+	return "curl";
+}
+var ExerciseDiagram = ({ name, muscleGroup, accent = "#F97316", className = "w-14 h-14" }) => {
+	const pattern = classifyPattern(name, muscleGroup);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+		viewBox: "0 0 64 64",
+		fill: "none",
+		xmlns: "http://www.w3.org/2000/svg",
+		"aria-hidden": "true",
+		className: `${className} shrink-0`,
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+				x: "2",
+				y: "2",
+				width: "60",
+				height: "60",
+				rx: "14",
+				fill: "var(--surface-2)",
+				stroke: "var(--border)",
+				strokeWidth: "1.5"
+			}),
+			pattern === "bench" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "44",
+						x2: "52",
+						y2: "44",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "20",
+						y1: "44",
+						x2: "20",
+						y2: "52",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "44",
+						y1: "44",
+						x2: "44",
+						y2: "52",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "16",
+						cy: "38",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M20 39 L40 39",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M28 36 L36 36",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M20 39 L26 28 L32 22",
+						stroke: "#FFFFFF",
+						strokeWidth: "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M40 39 L38 28 L32 22",
+						stroke: "#FFFFFF",
+						strokeWidth: "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "14",
+						y1: "22",
+						x2: "50",
+						y2: "22",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					})
+				]
+			}),
+			pattern === "pushup" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "10",
+						y1: "50",
+						x2: "54",
+						y2: "50",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "48",
+						cy: "26",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M16 44 L44 32",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M30 38 L38 42",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M44 32 L44 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M16 44 L14 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "pullup" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "10",
+						y1: "14",
+						x2: "54",
+						y2: "14",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "20",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 14 L28 28",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M42 14 L36 28",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 24 L32 42",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M28 28 L36 28",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 42 L28 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 42 L36 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "dip" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "16",
+						y1: "18",
+						x2: "16",
+						y2: "50",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "48",
+						y1: "18",
+						x2: "48",
+						y2: "50",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "22",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M20 26 L44 26",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 26 L32 44",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M28 32 L36 32",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L28 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L36 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "hang" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "14",
+						x2: "52",
+						y2: "14",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "24",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M26 14 L28 28",
+						stroke: accent,
+						strokeWidth: "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M38 14 L36 28",
+						stroke: accent,
+						strokeWidth: "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 28 L32 44",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L30 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L34 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "plank" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "10",
+						y1: "48",
+						x2: "54",
+						y2: "48",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "48",
+						cy: "30",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M14 44 L44 34",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M28 32 L38 36",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M44 34 L46 48",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M14 44 L18 48",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "crunch" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "48",
+						x2: "52",
+						y2: "48",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "22",
+						cy: "34",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 38 Q 34 26 44 40",
+						stroke: "#FFFFFF",
+						"stroke-width": "3",
+						fill: "none"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M30 32 L38 36",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M44 40 L48 48 L40 48",
+						stroke: "#FFFFFF",
+						"stroke-width": "3",
+						fill: "none"
+					})
+				]
+			}),
+			pattern === "row" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "50",
+						x2: "52",
+						y2: "50",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "44",
+						cy: "22",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 36 L42 26",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M26 30 L36 34",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 36 L18 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 36 L28 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M36 30 L38 42",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "squat" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "52",
+						x2: "52",
+						y2: "52",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "18",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 22 L24 36",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M24 36 L40 36",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M40 36 L36 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M24 22 L18 18",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M40 22 L46 18",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "16",
+						y1: "18",
+						x2: "48",
+						y2: "18",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					})
+				]
+			}),
+			pattern === "lunge" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "50",
+						x2: "52",
+						y2: "50",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "18",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 22 L32 38",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 38 L20 48",
+						stroke: accent,
+						strokeWidth: "4",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 38 L44 48",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "hinge" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "52",
+						x2: "52",
+						y2: "52",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "44",
+						cy: "24",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 34 L42 26",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M24 32 L30 36",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M22 34 L25 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M40 30 L38 46",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "38",
+						cy: "48",
+						r: "3",
+						fill: "#64748B"
+					})
+				]
+			}),
+			pattern === "overhead" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "14",
+						y1: "16",
+						x2: "50",
+						y2: "16",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "24",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 28 L32 44",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M28 26 L36 26",
+						stroke: accent,
+						strokeWidth: "5",
+						strokeLinecap: "round"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 28 L24 16",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 28 L40 16",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L28 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L36 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "curl" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "18",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 22 L32 42",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 42 L28 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 42 L36 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 26 L38 34 L43 26",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "43",
+						cy: "24",
+						r: "3.5",
+						fill: accent
+					})
+				]
+			}),
+			pattern === "tricep" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "16",
+						y1: "20",
+						x2: "48",
+						y2: "20",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "32",
+						cy: "24",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 28 L32 44",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 28 L38 20 L42 28",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "42",
+						cy: "30",
+						r: "3.5",
+						fill: accent
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L28 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M32 44 L36 52",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					})
+				]
+			}),
+			pattern === "kettlebell" && /* @__PURE__ */ import_jsx_runtime.jsxs("g", {
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("line", {
+						x1: "12",
+						y1: "52",
+						x2: "52",
+						y2: "52",
+						stroke: "#64748B",
+						strokeWidth: "2"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "30",
+						cy: "20",
+						r: "4",
+						fill: "#FFFFFF"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M26 34 L30 24",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M26 34 L22 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M26 34 L30 50",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("path", {
+						d: "M30 26 L44 32",
+						stroke: "#FFFFFF",
+						"stroke-width": "3"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+						cx: "46",
+						cy: "34",
+						r: "4.5",
+						fill: accent
+					})
+				]
+			})
+		]
+	});
+};
+// src/components/workspaces/WorkoutPlanBuilder.tsx
+var MUSCLE_FILTER_GROUPS$1 = [
+	"All",
+	"Chest",
+	"Back",
+	"Shoulders",
+	"Legs",
+	"Arms",
+	"Core",
+	"Full Body"
+];
+var EQUIPMENT_LIST$1 = [
+	"Barbell",
+	"Dumbbell",
+	"Bodyweight",
+	"Cable",
+	"Machine",
+	"Kettlebell"
+];
+var WorkoutPlanEditor = ({ mode, titleInitial, notesInitial = "", scheduledTimeInitial = "", exercisesInitial, dayKey, allLibraryExercises, customExercises, sessions, weightUnit, weekOrder, initialAssignedDays = [], onSave, onCancel }) => {
+	const unitMult = weightUnit === "lb" ? 2.20462 : 1;
+	const toDisplayWeight = (kg) => Math.round(kg * unitMult * 10) / 10;
+	const [name, setName] = import_react.useState(titleInitial);
+	const [notes, setNotes] = import_react.useState(notesInitial);
+	const [scheduledTime, setScheduledTime] = import_react.useState(scheduledTimeInitial);
+	const [exercises, setExercises] = import_react.useState(() => exercisesInitial.map((e) => ({
+		...e,
+		sets: e.sets.map((s) => ({
+			...s,
+			completed: false
+		}))
+	})));
+	const [assignedDays, setAssignedDays] = import_react.useState(initialAssignedDays);
+	const [alsoSaveAsRoutine, setAlsoSaveAsRoutine] = import_react.useState(false);
+	const [discardConfirmOpen, setDiscardConfirmOpen] = import_react.useState(false);
+	const [pickerOpen, setPickerOpen] = import_react.useState(exercisesInitial.length === 0);
+	const [searchQ, setSearchQ] = import_react.useState("");
+	const [muscleFilter, setMuscleFilter] = import_react.useState("All");
+	const [equipFilter, setEquipFilter] = import_react.useState("All");
+	const isDirty = import_react.useMemo(() => {
+		if (name.trim() !== titleInitial.trim()) return true;
+		if (notes.trim() !== notesInitial.trim()) return true;
+		if (scheduledTime.trim() !== scheduledTimeInitial.trim()) return true;
+		if (alsoSaveAsRoutine) return true;
+		if (JSON.stringify(assignedDays) !== JSON.stringify(initialAssignedDays)) return true;
+		const serializeExercises = (list) => JSON.stringify(list.map((ex) => ({
+			name: ex.name,
+			restSeconds: ex.restSeconds,
+			sets: ex.sets.map((s) => ({
+				type: s.type,
+				weightKg: s.weightKg,
+				reps: s.reps,
+				durationSec: s.durationSec ?? null,
+				variation: s.variation ?? null,
+				assisted: Boolean(s.assisted)
+			}))
+		})));
+		return serializeExercises(exercises) !== serializeExercises(exercisesInitial);
+	}, [
+		name,
+		titleInitial,
+		notes,
+		notesInitial,
+		scheduledTime,
+		scheduledTimeInitial,
+		alsoSaveAsRoutine,
+		assignedDays,
+		initialAssignedDays,
+		exercises,
+		exercisesInitial
+	]);
+	const requestClose = () => {
+		if (isDirty) setDiscardConfirmOpen(true);
+		else onCancel();
+	};
+	useBackInterceptor(discardConfirmOpen, 55, () => {
+		setDiscardConfirmOpen(false);
+		return true;
+	});
+	useBackInterceptor(!discardConfirmOpen, 28, () => {
+		requestClose();
+		return true;
+	});
+	const filteredExercises = import_react.useMemo(() => {
+		const q = searchQ.trim().toLowerCase();
+		return allLibraryExercises.filter((ex) => {
+			if (muscleFilter !== "All" && ex.muscleGroup !== muscleFilter) return false;
+			if (equipFilter !== "All" && ex.equipment !== equipFilter) return false;
+			if (q && !ex.name.toLowerCase().includes(q) && !ex.muscleGroup.toLowerCase().includes(q) && !ex.equipment.toLowerCase().includes(q)) return false;
+			return true;
+		});
+	}, [
+		allLibraryExercises,
+		searchQ,
+		muscleFilter,
+		equipFilter
+	]);
+	const addExercise = (def) => {
+		const lastPerf = getLastExercisePerformance(sessions, def.name);
+		const defaultW = def.inputMode === "weight_reps" ? lastPerf?.bestWeightKg || 0 : 0;
+		const defaultSets = [
+			0,
+			1,
+			2
+		].map(() => ({
+			id: makeId("s"),
+			type: "working",
+			weightKg: defaultW,
+			reps: def.inputMode === "timed_hold" ? 0 : 10,
+			durationSec: def.inputMode === "timed_hold" ? 45 : void 0,
+			variation: def.variations?.[0],
+			completed: false
+		}));
+		setExercises((prev) => [...prev, {
+			id: makeId("ex"),
+			name: def.name,
+			muscleGroup: def.muscleGroup,
+			equipment: def.equipment,
+			inputMode: def.inputMode,
+			restSeconds: def.restSeconds,
+			sets: defaultSets
+		}]);
+	};
+	const moveExercise = (idx, dir) => {
+		setExercises((prev) => {
+			const target = idx + dir;
+			if (target < 0 || target >= prev.length) return prev;
+			const next = [...prev];
+			[next[idx], next[target]] = [next[target], next[idx]];
+			return next;
+		});
+	};
+	const addSet = (exId) => {
+		setExercises((prev) => prev.map((ex) => {
+			if (ex.id !== exId) return ex;
+			const last = ex.sets[ex.sets.length - 1];
+			return {
+				...ex,
+				sets: [...ex.sets, {
+					id: makeId("s"),
+					type: last?.type || "working",
+					weightKg: last?.weightKg || 0,
+					reps: last?.reps ?? 10,
+					durationSec: last?.durationSec,
+					variation: last?.variation,
+					assisted: last?.assisted,
+					completed: false
+				}]
+			};
+		}));
+	};
+	const removeSet = (exId, setId) => {
+		setExercises((prev) => prev.map((ex) => {
+			if (ex.id !== exId || ex.sets.length <= 1) return ex;
+			return {
+				...ex,
+				sets: ex.sets.filter((s) => s.id !== setId)
+			};
+		}));
+	};
+	const updateSet = (exId, setId, patch) => {
+		setExercises((prev) => prev.map((ex) => ex.id === exId ? {
+			...ex,
+			sets: ex.sets.map((s) => s.id === setId ? {
+				...s,
+				...patch
+			} : s)
+		} : ex));
+	};
+	const toggleAssignDay = (d) => {
+		setAssignedDays((prev) => prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]);
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "rounded-2xl border border-orange-500/40 bg-[var(--surface)] p-4 sm:p-5 space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-start justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2.5 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: requestClose,
+						"aria-label": mode === "weekday" ? "Back to weekly schedule" : "Back to saved plans",
+						className: "min-w-[36px] min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer shrink-0 mt-0.5",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "font-display text-base font-semibold text-[var(--fg)]",
+							children: mode === "weekday" && dayKey ? `Edit ${WEEKDAY_META[dayKey].label} Workout` : titleInitial ? `Edit Workout Plan` : "Create Custom Workout Plan"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Add exercises, target sets, reps, and weights — opening a plan later will keep the timer stopped until you press Start."
+						})]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: requestClose,
+					"aria-label": "Close plan editor",
+					className: "min-w-[40px] min-h-[40px] rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-5 h-5" })
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+					className: "sm:col-span-2 block space-y-1 text-xs",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[var(--muted)]",
+						children: "Plan / Split Name"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						value: name,
+						onChange: (e) => setName(e.target.value),
+						placeholder: "e.g., Push Day, Upper Strength, Full Body",
+						className: "w-full min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+					})]
+				}), mode === "weekday" ? /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+					className: "block space-y-1 text-xs",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[var(--muted)]",
+						children: "Preferred Time (optional)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "time",
+						value: scheduledTime,
+						onChange: (e) => setScheduledTime(e.target.value),
+						className: "w-full min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+					})]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+					className: "block space-y-1 text-xs",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[var(--muted)]",
+						children: "Plan Focus Note (optional)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						value: notes,
+						onChange: (e) => setNotes(e.target.value),
+						placeholder: "e.g., Progressive overload focus",
+						className: "w-full min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+					})]
+				})]
+			}),
+			mode === "weekday" && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+				type: "text",
+				value: notes,
+				onChange: (e) => setNotes(e.target.value),
+				placeholder: "Optional workout notes (warm-up focus, tempo, target RPE)...",
+				className: "w-full min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+			}),
+			mode === "routine" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-1.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "text-xs text-[var(--muted)]",
+					children: "Assign to Weekly Schedule days (optional)"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex flex-wrap gap-1.5",
+					children: weekOrder.map((dKey) => {
+						const selected = assignedDays.includes(dKey);
+						return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => toggleAssignDay(dKey),
+							className: `min-h-[38px] px-3 rounded-xl text-xs font-medium cursor-pointer border transition-colors ${selected ? "bg-orange-500 text-white border-orange-500" : "bg-[var(--surface-2)]/60 text-[var(--muted)] border-[var(--border)] hover:text-[var(--fg)]"}`,
+							children: WEEKDAY_META[dKey].short
+						}, dKey);
+					})
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "text-xs font-semibold text-[var(--fg)]",
+						children: [
+							"Planned Exercises (",
+							exercises.length,
+							")"
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => setPickerOpen((o) => !o),
+						className: "min-h-[38px] px-3.5 rounded-xl bg-orange-500/15 border border-orange-500/40 text-orange-400 text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), pickerOpen ? "Hide Exercise Picker" : "Add Exercises"]
+					})]
+				}), exercises.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "rounded-xl border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--muted)]",
+					children: "No exercises added yet. Pick exercises below to build your plan."
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "space-y-2.5",
+					children: exercises.map((ex, idx) => {
+						const def = inferExerciseDefinition(ex.name, customExercises);
+						const exMode = ex.inputMode || def.inputMode;
+						const lastPerf = getLastExercisePerformance(sessions, ex.name);
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3.5 space-y-2.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2.5 min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExerciseDiagram, {
+											name: ex.name,
+											muscleGroup: ex.muscleGroup,
+											className: "w-10 h-10"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "text-sm font-semibold text-[var(--fg)] truncate",
+												children: [
+													idx + 1,
+													". ",
+													ex.name
+												]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "text-[11px] text-[var(--muted)] font-mono-num",
+												children: [
+													ex.muscleGroup,
+													" · Rest ",
+													ex.restSeconds,
+													"s",
+													lastPerf ? ` · Last: ${lastPerf.bestWeightKg > 0 ? `${toDisplayWeight(lastPerf.bestWeightKg)}${weightUnit} × ` : ""}${lastPerf.bestReps}r` : ""
+												]
+											})]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1 shrink-0",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => moveExercise(idx, -1),
+												"aria-label": "Move up",
+												className: "min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUp, { className: "w-3.5 h-3.5" })
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => moveExercise(idx, 1),
+												"aria-label": "Move down",
+												className: "min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowDown, { className: "w-3.5 h-3.5" })
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setExercises((prev) => prev.filter((item) => item.id !== ex.id)),
+												"aria-label": "Remove exercise",
+												className: "min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-1.5 text-[11px]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[var(--muted)] mr-1",
+										children: "Rest:"
+									}), [
+										45,
+										60,
+										90,
+										120,
+										150
+									].map((sec) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => setExercises((prev) => prev.map((item) => item.id === ex.id ? {
+											...item,
+											restSeconds: sec
+										} : item)),
+										className: `px-2 py-0.5 rounded-md font-mono-num cursor-pointer ${ex.restSeconds === sec ? "bg-orange-500 text-white" : "bg-[var(--surface)] text-[var(--muted)]"}`,
+										children: [sec, "s"]
+									}, sec))]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "space-y-1.5",
+									children: ex.sets.map((s, sIdx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "grid grid-cols-12 items-center gap-1.5 text-xs",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "col-span-1 text-center font-mono-num text-[var(--muted)]",
+												children: sIdx + 1
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "col-span-3",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+													value: s.type,
+													title: "Set Type",
+													onChange: (val) => updateSet(ex.id, s.id, { type: val }),
+													options: [
+														{
+															value: "warmup",
+															label: "Warm"
+														},
+														{
+															value: "working",
+															label: "Work"
+														},
+														{
+															value: "drop",
+															label: "Drop"
+														},
+														{
+															value: "superset",
+															label: "Super"
+														}
+													],
+													triggerClassName: "min-h-[36px] px-2 text-xs bg-[var(--surface)]"
+												})
+											}),
+											exMode === "weight_reps" || exMode === "weighted_or_assisted" ? /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "number",
+												min: "0",
+												step: "0.5",
+												value: s.weightKg === 0 ? "" : toDisplayWeight(s.weightKg),
+												onChange: (e) => updateSet(ex.id, s.id, { weightKg: e.target.value === "" ? 0 : Math.max(0, parseFloat(e.target.value) || 0) / unitMult }),
+												placeholder: weightUnit,
+												"aria-label": `Target weight (${weightUnit})`,
+												className: "col-span-3 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+											}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "col-span-3 text-center text-[11px] text-[var(--muted)]",
+												children: exMode === "timed_hold" ? "Hold" : "Bodywt"
+											}),
+											exMode === "timed_hold" ? /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "number",
+												min: "0",
+												value: (s.durationSec ?? 0) === 0 ? "" : s.durationSec,
+												onChange: (e) => updateSet(ex.id, s.id, { durationSec: e.target.value === "" ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0) }),
+												placeholder: "sec",
+												"aria-label": "Target seconds",
+												className: "col-span-3 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+											}) : /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "number",
+												min: "0",
+												value: s.reps === 0 ? "" : s.reps,
+												onChange: (e) => updateSet(ex.id, s.id, { reps: e.target.value === "" ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0) }),
+												placeholder: "reps",
+												"aria-label": "Target reps",
+												className: "col-span-3 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "col-span-2 flex justify-end",
+												children: ex.sets.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => removeSet(ex.id, s.id),
+													"aria-label": "Remove target set",
+													className: "min-w-[32px] min-h-[34px] rounded-lg text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+													children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+												})
+											})
+										]
+									}, s.id))
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => addSet(ex.id),
+									className: "min-h-[32px] px-2.5 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 flex items-center gap-1 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), " Add Set"]
+								})
+							]
+						}, ex.id);
+					})
+				})]
+			}),
+			pickerOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/35 p-3.5 space-y-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-3 gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: searchQ,
+								onChange: (e) => setSearchQ(e.target.value),
+								placeholder: "Search exercises...",
+								className: "w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+							value: muscleFilter,
+							title: "Muscle Group",
+							onChange: setMuscleFilter,
+							options: MUSCLE_FILTER_GROUPS$1.map((m) => ({
+								value: m,
+								label: m === "All" ? "All Muscles" : m
+							})),
+							triggerClassName: "min-h-[40px] text-xs"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+							value: equipFilter,
+							title: "Equipment",
+							onChange: setEquipFilter,
+							options: ["All", ...EQUIPMENT_LIST$1].map((eq) => ({
+								value: eq,
+								label: eq === "All" ? "All Equipment" : eq
+							})),
+							triggerClassName: "min-h-[40px] text-xs"
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1",
+					children: filteredExercises.map((lib) => {
+						const countInPlan = exercises.filter((e) => e.name.toLowerCase() === lib.name.toLowerCase()).length;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => addExercise(lib),
+							className: "min-h-[54px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/45 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs font-semibold text-[var(--fg)] truncate",
+									children: lib.name
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-[11px] text-[var(--muted)] truncate",
+									children: [
+										lib.muscleGroup,
+										" · ",
+										lib.equipment
+									]
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-xs font-semibold text-orange-400 shrink-0",
+								children: countInPlan > 0 ? `+ Add (${countInPlan})` : "+ Add"
+							})]
+						}, lib.id);
+					})
+				})]
+			}),
+			mode === "weekday" && exercises.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+				className: "flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer pt-1",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+					type: "checkbox",
+					checked: alsoSaveAsRoutine,
+					onChange: (e) => setAlsoSaveAsRoutine(e.target.checked),
+					className: "w-4 h-4 accent-orange-500"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Also save a copy to Reusable Saved Plans" })]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--border)]",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: requestClose,
+					className: "min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted)] cursor-pointer",
+					children: "Cancel"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => {
+						onSave({
+							name: name.trim() || titleInitial || "Custom Workout Plan",
+							notes: notes.trim() || void 0,
+							scheduledTime: scheduledTime.trim() || void 0,
+							exercises,
+							assignedDays: mode === "routine" ? assignedDays : void 0,
+							alsoSaveAsRoutine: mode === "weekday" ? alsoSaveAsRoutine : void 0
+						});
+					},
+					className: "min-h-[42px] px-5 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+					children: mode === "weekday" ? "Save Day Workout" : "Save Workout Plan"
+				})]
+			}),
+			discardConfirmOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4",
+				role: "dialog",
+				"aria-modal": "true",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+							className: "font-display text-base font-semibold text-[var(--fg)]",
+							children: "Unsaved Plan Changes"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-[var(--muted)] leading-relaxed",
+							children: "You have unsaved changes to this workout plan. Leave without saving or keep editing?"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setDiscardConfirmOpen(false),
+								className: "w-full min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+								children: "Keep Editing"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setDiscardConfirmOpen(false);
+									onCancel();
+								},
+								className: "w-full min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer",
+								children: "Discard Unsaved Changes"
+							})]
+						})
+					]
+				})
+			})
+		]
+	});
+};
+var WeeklyPlanManager = ({ plan, routines, sessions, tasks, customExercises, allLibraryExercises, weekStart, weightUnit, onSaveWeeklyPlan, onSaveRoutine, onPrepareDayWorkout }) => {
+	const today = todayISO();
+	const todayKey = getWeekdayKeyForDate(today);
+	const weekOrder = getWeekdayOrder(weekStart);
+	const weekDates = import_react.useMemo(() => getCurrentWeekDates(weekStart, today), [weekStart, today]);
+	const activePlan = import_react.useMemo(() => plan || createEmptyWeeklyPlan("My Weekly Workout Plan"), [plan]);
+	const [editingDayKey, setEditingDayKey] = import_react.useState(null);
+	const [editingPlanName, setEditingPlanName] = import_react.useState(activePlan.name);
+	const updatePlan = (nextDays, patch) => {
+		onSaveWeeklyPlan({
+			...activePlan,
+			...patch,
+			name: (patch?.name ?? editingPlanName).trim() || "My Weekly Workout Plan",
+			days: nextDays,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		});
+	};
+	const applyPreset = (preset) => {
+		if (preset === "blank") {
+			const blank = createEmptyWeeklyPlan("My Custom Weekly Plan");
+			setEditingPlanName(blank.name);
+			onSaveWeeklyPlan({
+				...blank,
+				syncToTasks: activePlan.syncToTasks
+			});
+			return;
+		}
+		const built = buildWeeklySplitPreset(preset, customExercises, sessions);
+		setEditingPlanName(built.name);
+		onSaveWeeklyPlan({
+			...built,
+			id: activePlan.id,
+			syncToTasks: activePlan.syncToTasks
+		});
+	};
+	const applySavedRoutineToDay = (dayKey, routineId) => {
+		const rt = routines.find((r) => r.id === routineId);
+		if (!rt) return;
+		const nextDay = {
+			...activePlan.days[dayKey],
+			day: dayKey,
+			label: rt.name,
+			isRestDay: false,
+			routineId: rt.id,
+			exercises: rt.exercises.map((e) => ({
+				...e,
+				id: makeId("ex"),
+				sets: e.sets.map((s) => ({
+					...s,
+					id: makeId("s"),
+					completed: false
+				}))
+			}))
+		};
+		updatePlan({
+			...activePlan.days,
+			[dayKey]: nextDay
+		});
+	};
+	const editingDay = editingDayKey ? activePlan.days[editingDayKey] : null;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-start justify-between gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex-1 min-w-[220px] space-y-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							className: "text-xs text-[var(--muted)] block",
+							children: "Weekly Plan Name"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: editingPlanName,
+								onChange: (e) => setEditingPlanName(e.target.value),
+								onBlur: () => {
+									if (plan && editingPlanName.trim() !== activePlan.name) updatePlan(activePlan.days, { name: editingPlanName });
+								},
+								placeholder: "My Weekly Workout Plan",
+								className: "flex-1 min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-display text-sm font-semibold text-[var(--fg)]"
+							}), !plan && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => updatePlan(activePlan.days),
+								className: "min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer shrink-0",
+								children: "Save Week"
+							})]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+						className: "flex items-center gap-2 text-xs text-[var(--fg)] cursor-pointer pt-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "checkbox",
+							checked: activePlan.syncToTasks,
+							onChange: (e) => updatePlan(activePlan.days, { syncToTasks: e.target.checked }),
+							className: "w-4 h-4 accent-orange-500"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Sync planned days to Daily Tasks & Schedule" })]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-1.5 pt-1 border-t border-[var(--border)]",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "text-xs text-[var(--muted)] flex items-center gap-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3.5 h-3.5 text-orange-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Start from a custom blank week or load a starter split to customize:" })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap gap-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => applyPreset("ppl"),
+								className: "min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)] hover:bg-orange-500/15 text-xs font-medium text-[var(--fg)] cursor-pointer",
+								children: "Push / Pull / Legs (6d)"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => applyPreset("upper_lower"),
+								className: "min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)] hover:bg-orange-500/15 text-xs font-medium text-[var(--fg)] cursor-pointer",
+								children: "Upper / Lower (4d)"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => applyPreset("full_body_3"),
+								className: "min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)] hover:bg-orange-500/15 text-xs font-medium text-[var(--fg)] cursor-pointer",
+								children: "3-Day Full Body"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => applyPreset("blank"),
+								className: "min-h-[38px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer",
+								children: "Blank Custom Week"
+							})
+						]
+					})]
+				})]
+			}),
+			editingDayKey && editingDay && /* @__PURE__ */ import_jsx_runtime.jsx(WorkoutPlanEditor, {
+				mode: "weekday",
+				dayKey: editingDayKey,
+				titleInitial: editingDay.label,
+				notesInitial: editingDay.notes,
+				scheduledTimeInitial: editingDay.scheduledTime,
+				exercisesInitial: editingDay.exercises,
+				allLibraryExercises,
+				customExercises,
+				sessions,
+				weightUnit,
+				weekOrder,
+				onSave: (payload) => {
+					const nextDay = {
+						...editingDay,
+						day: editingDayKey,
+						label: payload.name,
+						notes: payload.notes,
+						scheduledTime: payload.scheduledTime,
+						isRestDay: false,
+						exercises: payload.exercises
+					};
+					updatePlan({
+						...activePlan.days,
+						[editingDayKey]: nextDay
+					});
+					if (payload.alsoSaveAsRoutine && payload.exercises.length > 0) onSaveRoutine({
+						id: makeId("rt"),
+						name: payload.name,
+						notes: payload.notes,
+						exercises: payload.exercises,
+						updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+					});
+					setEditingDayKey(null);
+				},
+				onCancel: () => setEditingDayKey(null)
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "grid grid-cols-1 md:grid-cols-2 gap-3",
+				children: weekOrder.map((dKey) => {
+					const day = activePlan.days[dKey] || makeDefaultWeeklyDay(dKey, dKey === "sun");
+					const dateKey = weekDates[dKey];
+					const isToday = dKey === todayKey;
+					const doneStatus = isPlanDayCompletedOnDate(dateKey, sessions, tasks, day);
+					const totalSets = day.exercises.reduce((s, e) => s + e.sets.length, 0);
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: `rounded-2xl border p-4 space-y-3 transition-colors ${isToday ? "border-orange-500/60 bg-[var(--surface)]" : "border-[var(--border)] bg-[var(--surface)]"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2 text-xs text-[var(--muted)]",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: isToday ? "font-semibold text-orange-400" : "font-medium text-[var(--fg)]",
+												children: WEEKDAY_META[dKey].label
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-mono-num",
+												children: dateKey
+											}),
+											isToday && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-semibold text-orange-400",
+												children: "Today"
+											})] }),
+											doneStatus.completed && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "inline-flex items-center gap-1 font-semibold text-[var(--emerald)]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), " Done"]
+											})] })
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+										className: "font-display text-base font-semibold text-[var(--fg)] truncate mt-0.5",
+										children: day.isRestDay ? "Rest & Active Recovery" : day.label
+									}),
+									!day.isRestDay && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)] font-mono-num",
+										children: [
+											day.exercises.length,
+											" exercises · ",
+											totalSets,
+											" planned sets",
+											day.scheduledTime ? ` · ${day.scheduledTime}` : ""
+										]
+									})
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									const toggled = {
+										...day,
+										isRestDay: !day.isRestDay,
+										label: !day.isRestDay ? "Rest & Recovery" : day.label === "Rest & Recovery" ? `${WEEKDAY_META[dKey].label} Workout` : day.label
+									};
+									updatePlan({
+										...activePlan.days,
+										[dKey]: toggled
+									});
+								},
+								className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] text-[11px] font-medium text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer shrink-0",
+								children: day.isRestDay ? "Make Training Day" : "Set Rest Day"
+							})]
+						}), !day.isRestDay && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [day.exercises.length > 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-xs text-[var(--muted)] space-y-0.5",
+							children: [day.exercises.slice(0, 4).map((ex, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "truncate text-[var(--fg)]",
+									children: [
+										i + 1,
+										". ",
+										ex.name
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono-num text-[11px] shrink-0",
+									children: [
+										ex.sets.length,
+										" × ",
+										ex.sets[0]?.durationSec ? `${ex.sets[0].durationSec}s` : `${ex.sets[0]?.reps || 10}`
+									]
+								})]
+							}, ex.id)), day.exercises.length > 4 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-[11px] text-[var(--muted)]",
+								children: [
+									"+",
+									day.exercises.length - 4,
+									" more exercises"
+								]
+							})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: "No exercises planned for this day yet."
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center gap-2 pt-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setEditingDayKey(dKey),
+									className: "min-h-[38px] px-3 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" }), day.exercises.length > 0 ? "Edit Exercises" : "Add Exercises"]
+								}),
+								routines.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "min-w-[140px] flex-1",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										value: "",
+										title: `Load Saved Plan for ${WEEKDAY_META[dKey].label}`,
+										onChange: (rtId) => {
+											if (rtId) applySavedRoutineToDay(dKey, rtId);
+										},
+										options: [{
+											value: "",
+											label: "Load Saved Plan..."
+										}, ...routines.map((r) => ({
+											value: r.id,
+											label: `${r.name} (${r.exercises.length})`
+										}))],
+										triggerClassName: "min-h-[38px] text-xs"
+									})
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => onPrepareDayWorkout(day, dateKey),
+									className: `min-h-[38px] px-3.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer shrink-0 ${isToday ? "bg-orange-500 text-white" : "bg-[var(--surface-2)] text-[var(--fg)] hover:bg-orange-500/20"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), isToday ? "Open Today's Workout" : "Open Workout"]
+								})
+							]
+						})] })]
+					}, dKey);
+				})
 			})
 		]
 	});
 };
 // src/components/workspaces/GymWorkspace.tsx
-var EXERCISE_LIBRARY = [
-	{
-		name: "Barbell Bench Press",
-		muscleGroup: "Chest",
-		restSeconds: 90
-	},
-	{
-		name: "Incline Dumbbell Press",
-		muscleGroup: "Chest",
-		restSeconds: 75
-	},
-	{
-		name: "Push-Ups",
-		muscleGroup: "Chest / Core",
-		restSeconds: 60
-	},
-	{
-		name: "Pull-Ups",
-		muscleGroup: "Back / Biceps",
-		restSeconds: 90
-	},
-	{
-		name: "Barbell Row",
-		muscleGroup: "Back",
-		restSeconds: 90
-	},
-	{
-		name: "Bicep Curls",
-		muscleGroup: "Biceps",
-		restSeconds: 60
-	},
-	{
-		name: "Overhead Press",
-		muscleGroup: "Shoulders",
-		restSeconds: 90
-	},
-	{
-		name: "Back Squat",
-		muscleGroup: "Legs",
-		restSeconds: 120
-	},
-	{
-		name: "Romanian Deadlift",
-		muscleGroup: "Legs / Posterior",
-		restSeconds: 120
-	},
-	{
-		name: "Tricep Rope Pushdown",
-		muscleGroup: "Triceps",
-		restSeconds: 60
-	}
-];
 var PUSHUP_VARIATIONS = [
 	"Standard",
 	"Diamond",
@@ -70214,39 +75568,142 @@ var PULLUP_VARIATIONS = [
 	"Wide-Grip",
 	"Commando"
 ];
-var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTaskId, onSaveRoutine, onDeleteRoutine, onSaveSession, onSaveCalisthenics, onOpenCardStudio, onBack }) => {
-	const [tab, setTab] = import_react.useState("workout");
-	const [routineName, setRoutineName] = import_react.useState("Custom Session");
-	const [exercises, setExercises] = import_react.useState([{
+var MUSCLE_FILTER_GROUPS = [
+	"All",
+	"Chest",
+	"Back",
+	"Shoulders",
+	"Legs",
+	"Arms",
+	"Core",
+	"Full Body"
+];
+var EQUIPMENT_LIST = [
+	"Barbell",
+	"Dumbbell",
+	"Bodyweight",
+	"Cable",
+	"Machine",
+	"Kettlebell"
+];
+function formatClock(sec) {
+	const h = Math.floor(sec / 3600);
+	const m = Math.floor(sec % 3600 / 60);
+	const s = Math.floor(sec % 60);
+	return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+function estimateOneRmKg(weightKg, reps) {
+	if (weightKg <= 0 || reps <= 0) return 0;
+	if (reps === 1) return weightKg;
+	return weightKg * (1 + Math.min(12, reps) / 30);
+}
+function serializePlanSignature(name, list) {
+	return JSON.stringify({
+		name: name.trim().toLowerCase(),
+		exercises: list.map((ex) => ({
+			name: ex.name.trim().toLowerCase(),
+			rest: ex.restSeconds || 0,
+			sets: ex.sets.map((s) => ({
+				t: s.type,
+				w: Math.round((s.weightKg || 0) * 100) / 100,
+				r: s.reps || 0,
+				d: s.durationSec || 0,
+				v: (s.variation || "").trim().toLowerCase(),
+				a: Boolean(s.assisted)
+			}))
+		}))
+	});
+}
+function cleanExercisesForRoutine(list) {
+	return list.map((ex) => ({
+		...ex,
 		id: makeId("ex"),
-		name: "Push-Ups",
-		muscleGroup: "Chest / Core",
-		restSeconds: 60,
-		sets: [{
+		sets: ex.sets.map((s) => ({
+			...s,
 			id: makeId("s"),
-			type: "warmup",
-			weightKg: 0,
-			reps: 20,
 			completed: false
-		}]
-	}]);
-	const [newExName, setNewExName] = import_react.useState("");
-	const [sessionSec, setSessionSec] = import_react.useState(0);
-	const [sessionActive, setSessionActive] = import_react.useState(false);
+		}))
+	}));
+}
+var GymWorkspace = ({ routines, sessions, weeklyPlan, tasks = [], calisthenicsLogs, customExercises = [], weightUnit, weekStart = "monday", linkedTask, onSaveWeeklyPlan, onSaveRoutine, onDeleteRoutine, onSaveSession, onUpdateSession, onDeleteSession, onSaveCalisthenics, onDeleteCalisthenics, onSaveCustomExercise, onDeleteCustomExercise, onStartLinkedTask, onCompleteLinkedTask, onAbandonLinkedTask, onOpenCardStudio, returnRouteLabel = "Tasks", onBack }) => {
+	const unitMult = weightUnit === "lb" ? 2.20462 : 1;
+	const toDisplayWeight = (kg) => Math.round(kg * unitMult * 10) / 10;
+	const initialDraft = import_react.useMemo(() => loadWorkspaceDraft("gym"), []);
+	const [tab, setTab] = import_react.useState(() => initialDraft ? "active" : "dashboard");
+	const [tabHistory, setTabHistory] = import_react.useState(() => initialDraft ? ["dashboard", "active"] : ["dashboard"]);
+	const [summaryReturnTab, setSummaryReturnTab] = import_react.useState("dashboard");
+	const [hasWorkoutInProgress, setHasWorkoutInProgress] = import_react.useState(() => Boolean(initialDraft));
+	const [routineName, setRoutineName] = import_react.useState(() => initialDraft?.routineName || "Custom Strength");
+	const [sessionMeta, setSessionMeta] = import_react.useState(() => ({
+		routineId: initialDraft?.routineId,
+		plannedDay: initialDraft?.plannedDay,
+		scheduledDate: initialDraft?.scheduledDate,
+		fromWeeklyPlan: initialDraft?.fromWeeklyPlan
+	}));
+	const [exercises, setExercises] = import_react.useState(() => initialDraft?.exercises || []);
+	const [sessionNotes, setSessionNotes] = import_react.useState(() => initialDraft?.notes || "");
+	const [sessionStarted, setSessionStarted] = import_react.useState(() => Boolean(initialDraft?.sessionStarted ?? initialDraft?.sessionActive));
+	const [sessionSec, setSessionSec] = import_react.useState(() => {
+		if (!initialDraft) return 0;
+		if (initialDraft.sessionActive && initialDraft.lastTickAt) {
+			const delta = Math.max(0, Math.floor((Date.now() - initialDraft.lastTickAt) / 1e3));
+			return initialDraft.sessionSec + Math.min(delta, 7200);
+		}
+		return initialDraft.sessionSec;
+	});
+	const [sessionActive, setSessionActive] = import_react.useState(() => Boolean(initialDraft?.sessionActive));
+	const [routineBuilderOpen, setRoutineBuilderOpen] = import_react.useState(false);
+	const [editingRoutineTarget, setEditingRoutineTarget] = import_react.useState(null);
 	const [restRemaining, setRestRemaining] = import_react.useState(0);
+	const [restTarget, setRestTarget] = import_react.useState(60);
+	const [restPaused, setRestPaused] = import_react.useState(false);
+	const [activeHoldSetId, setActiveHoldSetId] = import_react.useState(null);
+	const [holdSecLive, setHoldSecLive] = import_react.useState(0);
+	const [expandedInfoId, setExpandedInfoId] = import_react.useState(null);
+	const [expandedNotesId, setExpandedNotesId] = import_react.useState(null);
+	const [suggestionOpen, setSuggestionOpen] = import_react.useState(false);
+	const [sugGoal, setSugGoal] = import_react.useState("auto");
+	const [sugEquip, setSugEquip] = import_react.useState("full_gym");
+	const [sugMinutes, setSugMinutes] = import_react.useState(45);
+	const [suggestionDismissed, setSuggestionDismissed] = import_react.useState(false);
+	const [libSearch, setLibSearch] = import_react.useState("");
+	const [libMuscle, setLibMuscle] = import_react.useState("All");
+	const [libEquip, setLibEquip] = import_react.useState("All");
+	const [expandedLibId, setExpandedLibId] = import_react.useState(null);
+	const [customFormOpen, setCustomFormOpen] = import_react.useState(false);
+	const [customName, setCustomName] = import_react.useState("");
+	const [customMuscle, setCustomMuscle] = import_react.useState("Chest");
+	const [customEquip, setCustomEquip] = import_react.useState("Dumbbell");
+	const [customMode, setCustomMode] = import_react.useState("weight_reps");
+	const [customRest, setCustomRest] = import_react.useState("75");
+	const [customGuide, setCustomGuide] = import_react.useState("");
 	const [calEx, setCalEx] = import_react.useState("pushup");
 	const [calVar, setCalVar] = import_react.useState("Standard");
 	const [calLoadType, setCalLoadType] = import_react.useState("bodyweight");
-	const [calLoadKg, setCalLoadKg] = import_react.useState(0);
+	const [calLoadInput, setCalLoadInput] = import_react.useState("");
+	const [calLiveCount, setCalLiveCount] = import_react.useState(0);
+	const [calQueuedSets, setCalQueuedSets] = import_react.useState([]);
 	const [calRepsInput, setCalRepsInput] = import_react.useState("20, 20, 15");
-	const unitMult = weightUnit === "lb" ? 2.20462 : 1;
+	const [originalPlanSignature, setOriginalPlanSignature] = import_react.useState(() => initialDraft ? initialDraft.originalPlanSignature || serializePlanSignature(initialDraft.routineName || "Custom Strength", initialDraft.exercises || []) : "");
+	const [activePlanSaved, setActivePlanSaved] = import_react.useState(false);
+	const [activeUpdateConfirmOpen, setActiveUpdateConfirmOpen] = import_react.useState(false);
+	const [savedSuggestionKeys, setSavedSuggestionKeys] = import_react.useState({});
+	const [completedSummary, setCompletedSummary] = import_react.useState(null);
+	const [summaryRoutineSaved, setSummaryRoutineSaved] = import_react.useState(false);
+	const [summaryRoutineUpdated, setSummaryRoutineUpdated] = import_react.useState(false);
+	const [summaryUpdateConfirmOpen, setSummaryUpdateConfirmOpen] = import_react.useState(false);
+	const [editingSessionId, setEditingSessionId] = import_react.useState(null);
+	const [editRoutineName, setEditRoutineName] = import_react.useState("");
+	const [editSessionNotes, setEditSessionNotes] = import_react.useState("");
+	const [feedbackBanner, setFeedbackBanner] = import_react.useState("");
+	const allLibraryExercises = import_react.useMemo(() => [...customExercises, ...BUNDLED_EXERCISE_LIBRARY], [customExercises]);
 	import_react.useEffect(() => {
 		if (!sessionActive) return;
 		const id = window.setInterval(() => setSessionSec((s) => s + 1), 1e3);
 		return () => window.clearInterval(id);
 	}, [sessionActive]);
 	import_react.useEffect(() => {
-		if (restRemaining <= 0) return;
+		if (restRemaining <= 0 || restPaused) return;
 		const id = window.setInterval(() => {
 			setRestRemaining((r) => {
 				if (r <= 1) {
@@ -70262,23 +75719,235 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 			});
 		}, 1e3);
 		return () => window.clearInterval(id);
-	}, [restRemaining]);
-	const addExercise = (name, muscleGroup = "Strength", restSeconds = 75) => {
-		if (!name.trim()) return;
-		setExercises((prev) => [...prev, {
+	}, [restRemaining, restPaused]);
+	import_react.useEffect(() => {
+		if (!activeHoldSetId) return;
+		const id = window.setInterval(() => setHoldSecLive((s) => s + 1), 1e3);
+		return () => window.clearInterval(id);
+	}, [activeHoldSetId]);
+	import_react.useEffect(() => {
+		if (!hasWorkoutInProgress) return;
+		saveWorkspaceDraft("gym", {
+			routineName,
+			routineId: sessionMeta.routineId,
+			plannedDay: sessionMeta.plannedDay,
+			scheduledDate: sessionMeta.scheduledDate,
+			fromWeeklyPlan: sessionMeta.fromWeeklyPlan,
+			originalPlanSignature: originalPlanSignature || void 0,
+			exercises,
+			sessionSec,
+			sessionActive,
+			sessionStarted,
+			lastTickAt: Date.now(),
+			startedAt: initialDraft?.startedAt || (/* @__PURE__ */ new Date()).toISOString(),
+			linkedTaskId: linkedTask?.id,
+			notes: sessionNotes,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		});
+	}, [
+		hasWorkoutInProgress,
+		routineName,
+		sessionMeta,
+		originalPlanSignature,
+		exercises,
+		sessionSec,
+		sessionActive,
+		sessionStarted,
+		sessionNotes,
+		linkedTask?.id,
+		initialDraft?.startedAt
+	]);
+	const liftRecords = import_react.useMemo(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const sess of sessions) for (const ex of sess.exercises) {
+			const key = ex.name.trim().toLowerCase();
+			const cur = map.get(key) || {
+				bestWeightKg: 0,
+				bestEst1RmKg: 0,
+				bestReps: 0,
+				bestHoldSec: 0,
+				lastText: ""
+			};
+			let sessionBestText = cur.lastText;
+			let sessionBestScore = -1;
+			for (const s of ex.sets) {
+				if (!s.completed && s.weightKg === 0 && s.reps === 0 && !s.durationSec) continue;
+				if (s.weightKg > cur.bestWeightKg) cur.bestWeightKg = s.weightKg;
+				const e1rm = estimateOneRmKg(s.weightKg, s.reps);
+				if (e1rm > cur.bestEst1RmKg) cur.bestEst1RmKg = e1rm;
+				if (s.reps > cur.bestReps) cur.bestReps = s.reps;
+				if ((s.durationSec || 0) > cur.bestHoldSec) cur.bestHoldSec = s.durationSec || 0;
+				const score = (s.weightKg || 1) * Math.max(s.reps, s.durationSec || 0);
+				if (score > sessionBestScore) {
+					sessionBestScore = score;
+					if (s.durationSec && s.durationSec > 0 && s.reps === 0) sessionBestText = `${s.durationSec}s hold`;
+					else if (s.weightKg > 0) sessionBestText = `${toDisplayWeight(s.weightKg)}${weightUnit} × ${s.reps}`;
+					else if (s.reps > 0) sessionBestText = `${s.reps} reps`;
+				}
+			}
+			cur.lastText = sessionBestText;
+			map.set(key, cur);
+		}
+		return map;
+	}, [sessions, weightUnit]);
+	const volumeStats = import_react.useMemo(() => {
+		const now = Date.now();
+		const weekMs = 6048e5;
+		let last7Kg = 0;
+		let prev7Kg = 0;
+		let last7Count = 0;
+		for (const s of sessions) {
+			const age = now - new Date(s.createdAt).getTime();
+			if (age >= 0 && age <= weekMs) {
+				last7Kg += s.totalVolumeKg || 0;
+				last7Count++;
+			} else if (age > weekMs && age <= weekMs * 2) prev7Kg += s.totalVolumeKg || 0;
+		}
+		return {
+			last7Kg,
+			prev7Kg,
+			last7Count
+		};
+	}, [sessions]);
+	const offlineSuggestion = import_react.useMemo(() => buildOfflineGymRecommendation({
+		gymSessions: sessions,
+		calisthenicsLogs,
+		runs: []
+	}, {
+		goal: sugGoal === "auto" ? void 0 : sugGoal,
+		equipment: sugEquip,
+		availableMinutes: sugMinutes
+	}), [
+		sessions,
+		calisthenicsLogs,
+		sugGoal,
+		sugEquip,
+		sugMinutes
+	]);
+	const navigateTab = (next, options) => {
+		setTab(next);
+		setTabHistory((prev) => pushTabHistory(prev, next, options));
+	};
+	/**
+	* Opens a workout plan, routine, or custom canvas in a PREPARED (ready) state.
+	* Never auto-starts the session timer — user presses "Start Session" when ready.
+	*/
+	const activeSourceRoutine = import_react.useMemo(() => sessionMeta.routineId ? routines.find((r) => r.id === sessionMeta.routineId) : void 0, [routines, sessionMeta.routineId]);
+	const currentWorkoutSignature = import_react.useMemo(() => serializePlanSignature(routineName, exercises), [routineName, exercises]);
+	const isActiveWorkoutModified = Boolean(originalPlanSignature && currentWorkoutSignature !== originalPlanSignature);
+	const activeMatchesExistingRoutine = import_react.useMemo(() => routines.some((r) => serializePlanSignature(r.name, r.exercises) === currentWorkoutSignature), [routines, currentWorkoutSignature]);
+	const prepareWorkoutSession = (name, starterExercises, meta) => {
+		setRoutineName(name);
+		setSessionMeta(meta || {});
+		setExercises(starterExercises);
+		setOriginalPlanSignature(serializePlanSignature(name, starterExercises));
+		setActivePlanSaved(false);
+		setActiveUpdateConfirmOpen(false);
+		setSummaryRoutineSaved(false);
+		setSummaryRoutineUpdated(false);
+		setSummaryUpdateConfirmOpen(false);
+		setSessionSec(0);
+		setSessionNotes("");
+		setSessionActive(false);
+		setSessionStarted(false);
+		setHasWorkoutInProgress(true);
+		setRestRemaining(0);
+		navigateTab("active");
+	};
+	const startSessionClock = () => {
+		if (!hasWorkoutInProgress) setHasWorkoutInProgress(true);
+		setSessionStarted(true);
+		setSessionActive(true);
+		if (linkedTask && linkedTask.status === "pending") onStartLinkedTask?.(linkedTask.id);
+	};
+	const prepareDayWorkoutFromPlan = (dayPlan, dateKey) => {
+		const freshExercises = cloneExercisesFreshForWorkout(dayPlan.exercises, sessions);
+		prepareWorkoutSession(dayPlan.label || `${WEEKDAY_META[dayPlan.day].label} Workout`, freshExercises, {
+			routineId: dayPlan.routineId,
+			plannedDay: dayPlan.day,
+			scheduledDate: dateKey,
+			fromWeeklyPlan: true
+		});
+	};
+	const startQuickCompoundWorkout = () => {
+		const starterEx = [
+			"Barbell Bench Press",
+			"Back Squat",
+			"Barbell Bent-Over Row",
+			"Plank Hold"
+		].map((nm) => {
+			const def = inferExerciseDefinition(nm, customExercises);
+			const prev = liftRecords.get(def.name.toLowerCase());
+			const defaultW = def.inputMode === "weight_reps" ? Math.max(0, Math.round((prev?.bestWeightKg || 20) * .8)) : 0;
+			return {
+				id: makeId("ex"),
+				name: def.name,
+				muscleGroup: def.muscleGroup,
+				equipment: def.equipment,
+				inputMode: def.inputMode,
+				restSeconds: def.restSeconds,
+				sets: [{
+					id: makeId("s"),
+					type: "warmup",
+					weightKg: Math.round(defaultW * .6),
+					reps: def.inputMode === "timed_hold" ? 0 : 10,
+					durationSec: def.inputMode === "timed_hold" ? 30 : void 0,
+					completed: false,
+					variation: def.variations?.[0]
+				}, {
+					id: makeId("s"),
+					type: "working",
+					weightKg: defaultW,
+					reps: def.inputMode === "timed_hold" ? 0 : 8,
+					durationSec: def.inputMode === "timed_hold" ? 45 : void 0,
+					completed: false,
+					variation: def.variations?.[0]
+				}]
+			};
+		});
+		prepareWorkoutSession("Compound Strength Starter", starterEx);
+	};
+	const startEmptyWorkout = () => {
+		prepareWorkoutSession("Custom Strength Session", []);
+	};
+	const discardDraftSession = () => {
+		clearWorkspaceDraft("gym");
+		setHasWorkoutInProgress(false);
+		setSessionActive(false);
+		setSessionStarted(false);
+		setSessionSec(0);
+		setSessionMeta({});
+		setExercises([]);
+		setRestRemaining(0);
+		setTab("dashboard");
+		setTabHistory(["dashboard"]);
+	};
+	const addExerciseToWorkout = (def) => {
+		const prev = liftRecords.get(def.name.toLowerCase());
+		const newEx = {
 			id: makeId("ex"),
-			name: name.trim(),
-			muscleGroup,
-			restSeconds,
+			name: def.name,
+			muscleGroup: def.muscleGroup,
+			equipment: def.equipment,
+			inputMode: def.inputMode,
+			restSeconds: def.restSeconds,
 			sets: [{
 				id: makeId("s"),
 				type: "working",
-				weightKg: 0,
-				reps: 10,
-				completed: false
+				weightKg: def.inputMode === "weight_reps" ? prev?.bestWeightKg || 0 : 0,
+				reps: def.inputMode === "timed_hold" ? 0 : 10,
+				durationSec: def.inputMode === "timed_hold" ? 45 : void 0,
+				completed: false,
+				variation: def.variations?.[0]
 			}]
-		}]);
-		setNewExName("");
+		};
+		setExercises((prevList) => [...prevList, newEx]);
+		if (!hasWorkoutInProgress) {
+			setRoutineName("Custom Strength Session");
+			setHasWorkoutInProgress(true);
+		}
+		setFeedbackBanner(`Added ${def.name} to workout`);
+		window.setTimeout(() => setFeedbackBanner(""), 2500);
 	};
 	const moveExercise = (idx, dir) => {
 		setExercises((prev) => {
@@ -70300,8 +75969,20 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 					type,
 					weightKg: last ? last.weightKg : 0,
 					reps: last ? last.reps : 10,
+					durationSec: last?.durationSec,
+					variation: last?.variation,
+					assisted: last?.assisted,
 					completed: false
 				}]
+			};
+		}));
+	};
+	const removeSet = (exId, setId) => {
+		setExercises((prev) => prev.map((ex) => {
+			if (ex.id !== exId || ex.sets.length <= 1) return ex;
+			return {
+				...ex,
+				sets: ex.sets.filter((s) => s.id !== setId)
 			};
 		}));
 	};
@@ -70317,338 +75998,1582 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 			};
 		}));
 	};
-	const getPreviousStats = (exName) => {
-		for (let i = sessions.length - 1; i >= 0; i--) {
-			const found = sessions[i].exercises.find((e) => e.name.toLowerCase() === exName.toLowerCase());
-			if (found) {
-				const best = found.sets.reduce((acc, s) => s.weightKg * s.reps > acc.score ? {
-					score: s.weightKg * s.reps,
-					txt: `${Math.round(s.weightKg * unitMult)}${weightUnit} × ${s.reps}`
-				} : acc, {
-					score: -1,
-					txt: ""
-				});
-				return best.txt ? `Prev best: ${best.txt}` : "";
-			}
-		}
-		return "";
-	};
 	const totalVolumeKg = import_react.useMemo(() => {
-		return exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => s.completed).reduce((es, s) => es + Math.max(0, s.weightKg) * Math.max(0, s.reps), 0), 0);
+		return exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => s.completed).reduce((es, s) => es + Math.max(0, s.assisted ? 0 : s.weightKg) * Math.max(0, s.reps), 0), 0);
 	}, [exercises]);
+	const completedSetsTotal = import_react.useMemo(() => exercises.reduce((sum, ex) => sum + ex.sets.filter((s) => s.completed).length, 0), [exercises]);
+	const totalSetsCount = import_react.useMemo(() => exercises.reduce((sum, ex) => sum + ex.sets.length, 0), [exercises]);
 	const finishWorkout = () => {
-		if (exercises.reduce((s, e) => s + e.sets.filter((st) => st.completed).length, 0) === 0) return;
-		onSaveSession({
+		if (completedSetsTotal === 0) {
+			setFeedbackBanner("Mark at least one set completed before finishing your workout.");
+			window.setTimeout(() => setFeedbackBanner(""), 3500);
+			return;
+		}
+		const achievedPrs = [];
+		let totalReps = 0;
+		for (const ex of exercises) {
+			const prevRec = liftRecords.get(ex.name.trim().toLowerCase());
+			let exBestW = 0;
+			let exBest1Rm = 0;
+			let exBestReps = 0;
+			let exBestHold = 0;
+			for (const s of ex.sets) {
+				if (!s.completed) continue;
+				totalReps += Math.max(0, s.reps);
+				if (!s.assisted && s.weightKg > exBestW) exBestW = s.weightKg;
+				const e1rm = !s.assisted ? estimateOneRmKg(s.weightKg, s.reps) : 0;
+				if (e1rm > exBest1Rm) exBest1Rm = e1rm;
+				if (s.reps > exBestReps) exBestReps = s.reps;
+				if ((s.durationSec || 0) > exBestHold) exBestHold = s.durationSec || 0;
+			}
+			if (exBestW > 0 && (!prevRec || exBestW > prevRec.bestWeightKg)) achievedPrs.push(`${ex.name}: ${toDisplayWeight(exBestW)} ${weightUnit} max weight`);
+			else if (exBest1Rm > 0 && prevRec && exBest1Rm > prevRec.bestEst1RmKg + .5) achievedPrs.push(`${ex.name}: ${toDisplayWeight(exBest1Rm)} ${weightUnit} est. 1RM`);
+			else if (exBestHold > 0 && (!prevRec || exBestHold > prevRec.bestHoldSec)) achievedPrs.push(`${ex.name}: ${exBestHold}s hold record`);
+			else if (exBestReps > 0 && exBestW === 0 && (!prevRec || exBestReps > prevRec.bestReps)) achievedPrs.push(`${ex.name}: ${exBestReps} reps set PR`);
+		}
+		const todayKey = todayISO();
+		const savedSession = {
 			id: makeId("gym"),
-			routineName: routineName.trim() || "Gym Session",
-			durationSec: sessionSec || 60,
+			taskId: linkedTask?.id,
+			routineId: sessionMeta.routineId,
+			plannedDay: sessionMeta.plannedDay || getWeekdayKeyForDate(todayKey),
+			scheduledDate: sessionMeta.scheduledDate || todayKey,
+			fromWeeklyPlan: sessionMeta.fromWeeklyPlan,
+			routineName: routineName.trim() || "Strength Session",
+			durationSec: Math.max(0, sessionSec),
 			totalVolumeKg: Math.round(totalVolumeKg),
-			exercises,
+			exercises: exercises.filter((e) => e.sets.some((s) => s.completed)),
+			personalRecords: achievedPrs,
+			notes: sessionNotes.trim() || void 0,
 			createdAt: (/* @__PURE__ */ new Date()).toISOString()
-		}, linkedTaskId);
+		};
+		const priorTab = tabHistory.length >= 2 ? tabHistory[tabHistory.length - 2] : "dashboard";
+		const returnTarget = sessionMeta.fromWeeklyPlan ? "weekly" : priorTab === "weekly" || priorTab === "routines" ? priorTab : "dashboard";
+		setSummaryReturnTab(returnTarget);
+		const sigNow = serializePlanSignature(routineName.trim() || "Strength Session", exercises);
+		const modifiedFromOriginal = Boolean(originalPlanSignature && sigNow !== originalPlanSignature);
+		const sourceRoutineIdForSummary = sessionMeta.routineId;
+		const fromWeeklyPlanForSummary = Boolean(sessionMeta.fromWeeklyPlan);
+		const fullModifiedForRoutine = cleanExercisesForRoutine(exercises);
+		onSaveSession(savedSession, linkedTask?.id);
+		clearWorkspaceDraft("gym");
+		setHasWorkoutInProgress(false);
 		setSessionActive(false);
+		setSessionStarted(false);
 		setSessionSec(0);
-		setTab("history");
+		setSessionMeta({});
+		setOriginalPlanSignature("");
+		setActiveUpdateConfirmOpen(false);
+		setRestRemaining(0);
+		setSummaryRoutineSaved(false);
+		setSummaryRoutineUpdated(false);
+		setSummaryUpdateConfirmOpen(false);
+		setCompletedSummary({
+			session: savedSession,
+			prs: achievedPrs,
+			totalReps,
+			completedSets: completedSetsTotal,
+			sourceRoutineId: sourceRoutineIdForSummary,
+			fromWeeklyPlan: fromWeeklyPlanForSummary,
+			modifiedFromOriginal,
+			fullModifiedExercises: fullModifiedForRoutine,
+			routineSignature: sigNow
+		});
+		setTab("summary");
+		setTabHistory(() => returnTarget === "dashboard" ? ["dashboard", "summary"] : [
+			"dashboard",
+			returnTarget,
+			"summary"
+		]);
+	};
+	const filteredLibrary = import_react.useMemo(() => {
+		const q = libSearch.trim().toLowerCase();
+		return allLibraryExercises.filter((ex) => {
+			if (libMuscle !== "All" && ex.muscleGroup !== libMuscle) return false;
+			if (libEquip !== "All" && ex.equipment !== libEquip) return false;
+			if (q && !ex.name.toLowerCase().includes(q) && !ex.muscleGroup.toLowerCase().includes(q) && !ex.equipment.toLowerCase().includes(q)) return false;
+			return true;
+		});
+	}, [
+		allLibraryExercises,
+		libSearch,
+		libMuscle,
+		libEquip
+	]);
+	const handleSaveCustomExercise = () => {
+		if (!customName.trim()) return;
+		const def = {
+			id: makeId("cex"),
+			name: customName.trim(),
+			muscleGroup: customMuscle,
+			equipment: customEquip,
+			inputMode: customMode,
+			restSeconds: Math.max(15, parseInt(customRest, 10) || 75),
+			instructions: customGuide.trim() ? customGuide.split("\n").map((l) => l.trim()).filter(Boolean) : void 0,
+			isCustom: true
+		};
+		onSaveCustomExercise?.(def);
+		setCustomName("");
+		setCustomGuide("");
+		setCustomFormOpen(false);
+		setFeedbackBanner(`Saved custom exercise "${def.name}"`);
+		window.setTimeout(() => setFeedbackBanner(""), 2500);
 	};
 	const today = todayISO();
 	const pushupTodayTotal = calisthenicsLogs.filter((l) => l.exercise === "pushup" && l.date === today).reduce((s, l) => s + l.sets.reduce((a, b) => a + b, 0), 0);
 	const pullupTodayTotal = calisthenicsLogs.filter((l) => l.exercise === "pullup" && l.date === today).reduce((s, l) => s + l.sets.reduce((a, b) => a + b, 0), 0);
 	const pushupBestSet = calisthenicsLogs.filter((l) => l.exercise === "pushup").reduce((m, l) => Math.max(m, ...l.sets, 0), 0);
 	const pullupBestSet = calisthenicsLogs.filter((l) => l.exercise === "pullup").reduce((m, l) => Math.max(m, ...l.sets, 0), 0);
-	const logCalisthenics = () => {
-		const sets = calRepsInput.split(/[,\s]+/).map((n) => parseInt(n.trim(), 10)).filter((n) => Number.isFinite(n) && n > 0 && n <= 500);
+	const logCalisthenics = (setsOverride) => {
+		const sets = setsOverride || calRepsInput.split(/[,\s]+/).map((n) => parseInt(n.trim(), 10)).filter((n) => Number.isFinite(n) && n > 0 && n <= 500);
 		if (sets.length === 0) return;
+		const rawLoad = parseFloat(calLoadInput) || 0;
 		onSaveCalisthenics({
 			id: makeId("cal"),
+			taskId: linkedTask?.id,
 			exercise: calEx,
 			variation: calVar,
 			loadType: calLoadType,
-			loadKg: calLoadType === "bodyweight" ? 0 : calLoadKg,
+			loadKg: calLoadType === "bodyweight" ? 0 : Math.round(rawLoad / unitMult * 10) / 10,
 			sets,
 			date: today,
 			createdAt: (/* @__PURE__ */ new Date()).toISOString()
-		}, linkedTaskId);
+		}, linkedTask?.id);
+		setCalQueuedSets([]);
+		setCalLiveCount(0);
+		setFeedbackBanner(`Logged ${sets.reduce((a, b) => a + b, 0)} ${calEx === "pushup" ? "push-ups" : "pull-ups"}!`);
+		window.setTimeout(() => setFeedbackBanner(""), 2500);
 	};
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
+	const todayWeekdayKey = getWeekdayKeyForDate(today);
+	const weekOrder = getWeekdayOrder(weekStart);
+	const weekDates = import_react.useMemo(() => getCurrentWeekDates(weekStart, today), [weekStart, today]);
+	const todayPlanDay = weeklyPlan?.days[todayWeekdayKey];
+	const todayPlanStatus = import_react.useMemo(() => isPlanDayCompletedOnDate(today, sessions, tasks, todayPlanDay), [
+		today,
+		sessions,
+		tasks,
+		todayPlanDay
+	]);
+	const GYM_TAB_LABELS = {
+		dashboard: "Dashboard",
+		weekly: "Weekly Plan",
+		active: "Workout",
+		calisthenics: "Push / Pull-Ups",
+		library: "Exercises",
+		routines: "My Plans",
+		history: "History",
+		summary: "Summary"
+	};
+	const summaryReturnLabel = summaryReturnTab === "weekly" ? "Weekly Plan" : summaryReturnTab === "routines" ? "My Plans" : "Dashboard";
+	const handleGymBack = () => {
+		if (tab === "library" && expandedLibId) {
+			setExpandedLibId(null);
+			return true;
+		}
+		if (tab === "library" && customFormOpen) {
+			setCustomFormOpen(false);
+			return true;
+		}
+		if (tab === "active" && expandedInfoId) {
+			setExpandedInfoId(null);
+			return true;
+		}
+		if (tab === "active" && expandedNotesId) {
+			setExpandedNotesId(null);
+			return true;
+		}
+		if (tab === "history" && editingSessionId) {
+			setEditingSessionId(null);
+			return true;
+		}
+		if (tab === "summary") {
+			setTab(summaryReturnTab);
+			setTabHistory(summaryReturnTab === "dashboard" ? ["dashboard"] : ["dashboard", summaryReturnTab]);
+			return true;
+		}
+		const popped = popTabHistory(tabHistory);
+		if (popped) {
+			setTabHistory(popped.nextStack);
+			setTab(popped.target);
+			return true;
+		}
+		if (tab !== "dashboard") {
+			setTab("dashboard");
+			setTabHistory(["dashboard"]);
+			return true;
+		}
+		return false;
+	};
+	useBackInterceptor(true, 25, handleGymBack);
+	const canGoBackInternally = tab !== "dashboard" || tab === "library" && (Boolean(expandedLibId) || customFormOpen) || tab === "active" && (Boolean(expandedInfoId) || Boolean(expandedNotesId)) || tab === "history" && Boolean(editingSessionId) || tab === "routines" && routineBuilderOpen;
+	const shellBackLabel = (() => {
+		if (tab === "library" && (expandedLibId || customFormOpen)) return "Exercises";
+		if (tab === "active" && (expandedInfoId || expandedNotesId)) return "Workout";
+		if (tab === "history" && editingSessionId) return "History";
+		if (tab === "routines" && routineBuilderOpen) return "My Plans";
+		if (tab === "summary") return summaryReturnLabel;
+		if (tabHistory.length > 1) return GYM_TAB_LABELS[tabHistory[tabHistory.length - 2]];
+		if (tab !== "dashboard") return "Dashboard";
+		return returnRouteLabel;
+	})();
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "gym",
+		appTitle: "Strength & Gym",
+		appSubtitle: "Weekly Split · Custom Plans · Workouts · PRs",
+		accentColor: "#f97316",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(Dumbbell, { className: "w-5 h-5" }),
+		linkedTask,
+		hasActiveSession: hasWorkoutInProgress && (sessionStarted || completedSetsTotal > 0),
+		activeSessionSummary: `"${routineName}" (${formatClock(sessionSec)} · ${completedSetsTotal} completed sets) is saved in your workout draft.`,
+		canGoBackInternally,
+		backLabel: shellBackLabel,
+		onCompleteLinkedTask,
+		onAbandonLinkedTask,
+		onDiscardActiveSession: discardDraftSession,
+		onBack: () => {
+			if (dispatchBackInterceptor(26)) return;
+			if (!handleGymBack()) onBack();
+		},
+		headerRight: hasWorkoutInProgress ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "flex items-center gap-2 font-mono-num text-xs",
+			children: /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+				className: "px-2.5 py-1.5 rounded-xl bg-orange-500/15 text-orange-400 font-semibold flex items-center gap-1.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5" }), sessionStarted ? formatClock(sessionSec) : "Ready"]
+			})
+		}) : void 0,
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-wrap items-center justify-between gap-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-					type: "button",
-					onClick: onBack,
-					className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Back to Tasks" })]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center gap-2 font-mono-num text-xs",
-					children: [restRemaining > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "px-3 py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-2)] flex items-center gap-1.5",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx(Timer, { className: "w-3.5 h-3.5" }),
-							"Rest ",
-							restRemaining,
-							"s"
-						]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-						className: "text-[var(--muted)]",
-						children: [
-							"Session ",
-							Math.floor(sessionSec / 60),
-							":",
-							String(sessionSec % 60).padStart(2, "0")
-						]
-					})]
-				})]
-			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "flex gap-1.5 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-x-auto",
+				className: "flex gap-1.5 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-x-auto",
 				children: [
 					{
-						id: "workout",
-						label: "Active Workout"
+						id: "dashboard",
+						label: "Dashboard"
 					},
 					{
-						id: "calisthenics",
-						label: "Push-Ups & Pull-Ups"
+						id: "weekly",
+						label: "Weekly Plan"
+					},
+					{
+						id: "active",
+						label: hasWorkoutInProgress ? `Workout (${completedSetsTotal}/${totalSetsCount})` : "Workout"
 					},
 					{
 						id: "routines",
-						label: "Routines"
+						label: `My Plans (${routines.length})`
+					},
+					{
+						id: "library",
+						label: "Exercises"
+					},
+					{
+						id: "calisthenics",
+						label: "Push / Pull-Ups"
 					},
 					{
 						id: "history",
-						label: "History"
+						label: `History (${sessions.length})`
 					}
 				].map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
-					onClick: () => setTab(t.id),
-					className: `min-h-[40px] px-4 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${tab === t.id ? "bg-[var(--accent)] text-white" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+					onClick: () => navigateTab(t.id),
+					className: `min-h-[42px] px-3.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-colors shrink-0 ${tab === t.id ? "bg-orange-500 text-white" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
 					children: t.label
 				}, t.id))
 			}),
-			tab === "workout" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			feedbackBanner && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				role: "status",
+				className: "rounded-xl border border-orange-500/35 bg-orange-500/10 px-4 py-2.5 text-xs font-medium text-[var(--fg)] flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: feedbackBanner }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setFeedbackBanner(""),
+					className: "text-[var(--muted)] cursor-pointer",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			tab === "dashboard" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-4",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							value: routineName,
-							onChange: (e) => setRoutineName(e.target.value),
-							className: "font-display text-lg font-semibold bg-transparent border-b border-transparent focus:border-[var(--accent)] focus:outline-none text-[var(--fg)]"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-wrap gap-2",
+					hasWorkoutInProgress && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-orange-500/45 bg-[var(--surface)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1 min-w-0",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setSessionActive((a) => !a),
-									className: "min-h-[40px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer",
-									children: sessionActive ? "Pause Timer" : "Start Timer"
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs font-semibold text-orange-400",
+									children: sessionStarted ? "Session Active" : "Workout Prepared (Timer Not Started)"
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => onSaveRoutine({
-										id: makeId("rt"),
-										name: routineName.trim() || "Saved Routine",
-										exercises,
-										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-									}),
-									className: "min-h-[40px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
-									children: "Save Routine"
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-display text-base font-semibold text-[var(--fg)] truncate",
+									children: routineName
 								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: finishWorkout,
-									className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-xs text-[var(--muted)] font-mono-num",
 									children: [
-										"Finish (",
-										Math.round(totalVolumeKg * unitMult),
-										" ",
-										weightUnit,
-										")"
+										formatClock(sessionSec),
+										" · ",
+										exercises.length,
+										" exercises · ",
+										completedSetsTotal,
+										"/",
+										totalSetsCount,
+										" sets completed"
 									]
+								})
+							]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => navigateTab("active"),
+								className: "min-h-[44px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), sessionStarted ? "Open Active Session" : "Open Prepared Workout"]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: discardDraftSession,
+								className: "min-h-[44px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer",
+								children: "Discard"
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+						children: [weeklyPlan && todayPlanDay ? todayPlanDay.isRestDay ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: [
+											WEEKDAY_META[todayWeekdayKey].label,
+											" · ",
+											weeklyPlan.name
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+										className: "font-display text-lg font-semibold text-[var(--fg)]",
+										children: "Today is a Rest & Recovery Day"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Scheduled rest helps rebuild strength for your upcoming training days."
+									})
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => navigateTab("weekly"),
+									className: "min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+									children: "Edit Weekly Plan"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: startEmptyWorkout,
+									className: "min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-semibold text-[var(--fg)] cursor-pointer",
+									children: "Train Anyway"
+								})]
+							})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-start justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-1 min-w-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-2 text-xs text-[var(--muted)]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [WEEKDAY_META[todayWeekdayKey].label, " · Today's Planned Workout"] }), todayPlanStatus.completed && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												"aria-hidden": "true",
+												children: "·"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "inline-flex items-center gap-1 font-semibold text-[var(--emerald)]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5" }), " Done Today"]
+											})] })]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+											className: "font-display text-xl font-semibold text-[var(--fg)]",
+											children: todayPlanDay.label
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-xs text-[var(--muted)] font-mono-num",
+											children: [
+												todayPlanDay.exercises.length,
+												" exercises ·",
+												" ",
+												todayPlanDay.exercises.reduce((s, e) => s + e.sets.length, 0),
+												" planned sets",
+												todayPlanDay.scheduledTime ? ` · ${todayPlanDay.scheduledTime}` : ""
+											]
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex flex-wrap gap-2 shrink-0",
+									children: todayPlanStatus.completed ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [todayPlanStatus.session && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onOpenCardStudio("gym", todayPlanStatus.session),
+										className: "min-h-[42px] px-4 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), "Share Today's Card"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => prepareDayWorkoutFromPlan(todayPlanDay, today),
+										className: "min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+										children: "Open Again"
+									})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											if (hasWorkoutInProgress && sessionMeta.plannedDay === todayWeekdayKey) navigateTab("active");
+											else prepareDayWorkoutFromPlan(todayPlanDay, today);
+										},
+										className: "min-h-[44px] px-5 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), "Open Today's Workout"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => navigateTab("weekly"),
+										className: "min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+										children: "Edit Plan"
+									})] })
+								})]
+							}), todayPlanDay.exercises.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t border-[var(--border)] text-xs",
+								children: todayPlanDay.exercises.slice(0, 6).map((ex, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-2 py-1 text-[var(--fg)]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "truncate",
+										children: [
+											i + 1,
+											". ",
+											ex.name
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono-num text-[11px] text-[var(--muted)] shrink-0",
+										children: [ex.sets.length, " sets"]
+									})]
+								}, ex.id))
+							})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1 max-w-xl",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "font-display text-lg font-semibold text-[var(--fg)]",
+									children: "Plan Your Whole Week & Custom Workouts"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Build custom splits for Monday–Sunday. When you open Today's planned workout, exercises stay ready and the timer waits until you press Start Session."
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => navigateTab("weekly"),
+									className: "min-h-[44px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-4 h-4" }), "Plan Weekly Split"]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										setEditingRoutineTarget(null);
+										setRoutineBuilderOpen(true);
+										navigateTab("routines");
+									},
+									className: "min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Create Workout Plan"]
+								})]
+							})]
+						}), weeklyPlan && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "pt-3 border-t border-[var(--border)] space-y-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "font-medium text-[var(--fg)]",
+									children: weeklyPlan.name
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => navigateTab("weekly"),
+									className: "text-orange-400 hover:underline cursor-pointer",
+									children: "Manage week →"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-7 gap-1.5",
+								children: weekOrder.map((dKey) => {
+									const day = weeklyPlan.days[dKey] || makeDefaultWeeklyDay(dKey);
+									const dDate = weekDates[dKey];
+									const isToday = dKey === todayWeekdayKey;
+									const done = !day.isRestDay && isPlanDayCompletedOnDate(dDate, sessions, tasks, day).completed;
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => navigateTab("weekly"),
+										className: `p-2 rounded-xl border text-center space-y-0.5 cursor-pointer transition-colors ${isToday ? "border-orange-500 bg-orange-500/12" : done ? "border-[var(--emerald)]/40 bg-[var(--emerald)]/10" : "border-[var(--border)] bg-[var(--surface-2)]/40"}`,
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[11px] font-semibold text-[var(--fg)]",
+											children: WEEKDAY_META[dKey].short
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[10px] text-[var(--muted)] truncate",
+											children: done ? "Done" : day.isRestDay ? "Rest" : day.label.split(" ")[0]
+										})]
+									}, dKey);
+								})
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									setEditingRoutineTarget(null);
+									setRoutineBuilderOpen(true);
+									navigateTab("routines");
+								},
+								className: "rounded-2xl border border-orange-500/40 bg-orange-500/10 hover:bg-orange-500/15 p-4 text-left space-y-2 cursor-pointer transition-colors",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-5 h-5" })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-display text-sm font-semibold text-[var(--fg)]",
+										children: "Create Workout Plan"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Build & save custom exercises, sets, and weekly splits."
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => navigateTab("weekly"),
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/40 p-4 text-left space-y-2 cursor-pointer transition-colors",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-9 h-9 rounded-xl bg-[var(--surface-2)] text-orange-400 flex items-center justify-center",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-5 h-5" })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-display text-sm font-semibold text-[var(--fg)]",
+										children: "Weekly Planner"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Organize Monday–Sunday training and rest days."
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: startEmptyWorkout,
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/40 p-4 text-left space-y-2 cursor-pointer transition-colors",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-9 h-9 rounded-xl bg-[var(--surface-2)] text-[var(--accent-2)] flex items-center justify-center",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Flame, { className: "w-5 h-5" })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-display text-sm font-semibold text-[var(--fg)]",
+										children: "Freestyle Session"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Start an open canvas and pick lifts on the spot."
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => navigateTab("library"),
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/40 p-4 text-left space-y-2 cursor-pointer transition-colors",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-9 h-9 rounded-xl bg-[var(--surface-2)] text-[var(--emerald)] flex items-center justify-center",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-5 h-5" })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-display text-sm font-semibold text-[var(--fg)]",
+										children: "Exercise Library"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-[var(--muted)]",
+										children: [allLibraryExercises.length, " movements · Form & Custom builder"]
+									})
+								]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 md:grid-cols-3 gap-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "7-Day Training Volume"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-2xl font-semibold text-[var(--fg)]",
+										children: [
+											Math.round(volumeStats.last7Kg * unitMult).toLocaleString(),
+											" ",
+											weightUnit
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)] font-mono-num",
+										children: [
+											volumeStats.last7Count,
+											" sessions · Prior 7d: ",
+											Math.round(volumeStats.prev7Kg * unitMult).toLocaleString(),
+											" ",
+											weightUnit
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Push-Ups Today"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-2xl font-semibold text-[var(--accent-2)]",
+										children: [pushupTodayTotal, " reps"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)] font-mono-num",
+										children: [
+											"All-time best set: ",
+											pushupBestSet,
+											" reps"
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-[var(--muted)]",
+										children: "Pull-Ups Today"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-2xl font-semibold text-[var(--gold)]",
+										children: [pullupTodayTotal, " reps"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)] font-mono-num",
+										children: [
+											"All-time best set: ",
+											pullupBestSet,
+											" reps"
+										]
+									})
+								]
+							})
+						]
+					}),
+					liftRecords.size > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+								className: "font-display text-base font-semibold flex items-center gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trophy, { className: "w-4 h-4 text-[var(--gold)]" }), "Recorded Personal Records"]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-xs text-[var(--muted)]",
+								children: [liftRecords.size, " movements tracked"]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5",
+							children: Array.from(liftRecords.entries()).filter(([, rec]) => rec.bestWeightKg > 0 || rec.bestReps > 0 || rec.bestHoldSec > 0).slice(0, 6).map(([key, rec]) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3 flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs font-medium text-[var(--fg)] capitalize truncate",
+										children: key
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[11px] text-[var(--muted)] font-mono-num",
+										children: rec.bestWeightKg > 0 ? `Est. 1RM ${toDisplayWeight(rec.bestEst1RmKg)} ${weightUnit}` : rec.bestHoldSec > 0 ? `Best hold ${rec.bestHoldSec}s` : `Best set ${rec.bestReps} reps`
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "font-mono-num text-xs font-semibold text-[var(--gold)] shrink-0",
+									children: rec.bestWeightKg > 0 ? `${toDisplayWeight(rec.bestWeightKg)} ${weightUnit}` : rec.bestHoldSec > 0 ? `${rec.bestHoldSec}s` : `${rec.bestReps}r`
+								})]
+							}, key))
+						})]
+					}),
+					!suggestionDismissed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => setSuggestionOpen((o) => !o),
+								className: "flex items-center gap-2 text-left cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4 text-orange-400 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-sm font-semibold text-[var(--fg)]",
+									children: "Offline Workout Suggestions"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[11px] text-[var(--muted)]",
+									children: "Built locally from your history & equipment — optional starter template"
+								})] })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setSuggestionOpen((o) => !o),
+									"aria-label": "Toggle suggestions",
+									className: "min-w-[36px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+									children: suggestionOpen ? /* @__PURE__ */ import_jsx_runtime.jsx(ChevronUp, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-4 h-4" })
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setSuggestionDismissed(true),
+									"aria-label": "Dismiss suggestion",
+									className: "min-w-[36px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+								})]
+							})]
+						}), suggestionOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3 pt-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											label: "Goal Focus",
+											value: sugGoal,
+											onChange: setSugGoal,
+											options: [{
+												value: "auto",
+												label: "Auto (Balanced Recovery)"
+											}, ...GYM_GOAL_TYPES.map((g) => ({
+												value: g,
+												label: g
+											}))],
+											triggerClassName: "min-h-[40px]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											label: "Equipment",
+											value: sugEquip,
+											onChange: setSugEquip,
+											options: [
+												{
+													value: "full_gym",
+													label: "Full Gym"
+												},
+												{
+													value: "dumbbells_only",
+													label: "Dumbbells & Bodyweight"
+												},
+												{
+													value: "bodyweight_only",
+													label: "Bodyweight Only"
+												}
+											],
+											triggerClassName: "min-h-[40px]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											label: "Time Available",
+											value: String(sugMinutes),
+											onChange: (v) => setSugMinutes(Number(v)),
+											options: [
+												{
+													value: "20",
+													label: "20 min (Express)"
+												},
+												{
+													value: "30",
+													label: "30 min"
+												},
+												{
+													value: "45",
+													label: "45 min"
+												},
+												{
+													value: "60",
+													label: "60 min"
+												}
+											],
+											triggerClassName: "min-h-[40px]"
+										})
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5 space-y-2",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-between gap-2",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-sm font-semibold text-[var(--fg)]",
+												children: offlineSuggestion.title
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "text-[11px] font-mono-num text-[var(--muted)]",
+												children: [offlineSuggestion.exercises.length, " exercises"]
+											})]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--muted)]",
+											children: offlineSuggestion.rationale
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-xs text-[var(--fg)] flex flex-wrap gap-x-2 gap-y-1",
+											children: offlineSuggestion.exercises.map((e, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+												i > 0 && "· ",
+												e.name,
+												" (",
+												e.sets.length,
+												" sets)"
+											] }, e.id))
+										})
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => prepareWorkoutSession(offlineSuggestion.title, offlineSuggestion.exercises),
+										className: "min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+										children: "Load Into Workout"
+									}), (() => {
+										const sugSig = serializePlanSignature(offlineSuggestion.title, offlineSuggestion.exercises);
+										if (savedSuggestionKeys[sugSig] || routines.some((r) => serializePlanSignature(r.name, r.exercises) === sugSig)) return /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "min-h-[42px] px-4 rounded-xl border border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-xs font-medium text-[var(--emerald)] inline-flex items-center gap-1.5",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5" }), "Saved in My Plans"]
+										});
+										return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												onSaveRoutine({
+													id: makeId("rt"),
+													name: offlineSuggestion.title,
+													exercises: cleanExercisesForRoutine(offlineSuggestion.exercises),
+													updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+												});
+												setSavedSuggestionKeys((prev) => ({
+													...prev,
+													[sugSig]: true
+												}));
+												setFeedbackBanner(`Saved "${offlineSuggestion.title}" to My Plans`);
+												window.setTimeout(() => setFeedbackBanner(""), 2500);
+											},
+											className: "min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+											children: "Save as Plan"
+										});
+									})()]
 								})
 							]
 						})]
 					}),
-					exercises.map((ex, exIdx) => {
-						const prevBest = getPreviousStats(ex.name);
+					sessions.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "font-display text-base font-semibold",
+								children: "Recent Workouts"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => navigateTab("history"),
+								className: "text-xs text-orange-400 hover:underline cursor-pointer",
+								children: "View all"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "divide-y divide-[var(--border)]",
+							children: [...sessions].reverse().slice(0, 3).map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "py-2.5 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium text-[var(--fg)] truncate",
+										children: s.routineName
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-[var(--muted)] font-mono-num",
+										children: [
+											new Date(s.createdAt).toLocaleDateString(),
+											" · ",
+											s.exercises.length,
+											" exercises ·",
+											" ",
+											Math.round(s.totalVolumeKg * unitMult),
+											" ",
+											weightUnit,
+											" · ",
+											Math.round(s.durationSec / 60),
+											"m"
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onOpenCardStudio("gym", s),
+									className: "min-h-[36px] px-3 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 cursor-pointer shrink-0",
+									children: "Card"
+								})]
+							}, s.id))
+						})]
+					})
+				]
+			}),
+			tab === "active" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-4",
+				children: [
+					restRemaining > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "sticky top-2 z-30 rounded-2xl border border-orange-500/50 bg-[var(--surface)] p-3.5 shadow-xl space-y-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Timer, { className: "w-5 h-5 text-orange-400 animate-pulse" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Rest Timer"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-mono-num text-xl font-semibold text-[var(--fg)]",
+									children: formatClock(restRemaining)
+								})] })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-1.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setRestRemaining((r) => Math.max(5, r - 15)),
+										className: "min-h-[38px] px-2.5 rounded-lg bg-[var(--surface-2)] text-xs font-mono-num text-[var(--fg)] cursor-pointer",
+										children: "-15s"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											setRestRemaining((r) => r + 15);
+											setRestTarget((t) => Math.max(t, restRemaining + 15));
+										},
+										className: "min-h-[38px] px-2.5 rounded-lg bg-[var(--surface-2)] text-xs font-mono-num text-[var(--fg)] cursor-pointer",
+										children: "+15s"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setRestPaused((p) => !p),
+										className: "min-h-[38px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] cursor-pointer",
+										children: restPaused ? "Resume" : "Pause"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											setRestRemaining(0);
+											setRestPaused(false);
+										},
+										className: "min-h-[38px] px-3 rounded-lg bg-orange-500 text-white text-xs font-medium flex items-center gap-1 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(SkipForward, { className: "w-3.5 h-3.5" }), "Skip"]
+									})
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-full h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-orange-500 transition-all duration-300",
+								style: { width: `${Math.min(100, Math.round(restRemaining / Math.max(1, restTarget) * 100))}%` }
+							})
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 flex-1 space-y-0.5",
+									children: [sessionMeta.fromWeeklyPlan && sessionMeta.plannedDay && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] font-medium text-orange-400",
+										children: [
+											WEEKDAY_META[sessionMeta.plannedDay].label,
+											" Planned Workout",
+											sessionMeta.scheduledDate === today ? " · Today's Session" : ""
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: routineName,
+										onChange: (e) => setRoutineName(e.target.value),
+										"aria-label": "Workout name",
+										className: "w-full font-display text-lg font-semibold bg-transparent border-b border-transparent focus:border-orange-500 focus:outline-none text-[var(--fg)] min-w-0"
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-2",
+									children: [
+										!sessionStarted ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: startSessionClock,
+											className: "min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), sessionMeta.scheduledDate === today || sessionMeta.fromWeeklyPlan ? "Start Today's Session" : "Start Session"]
+										}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => setSessionActive((a) => !a),
+											className: "min-h-[42px] px-3.5 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+											children: [sessionActive ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), sessionActive ? "Pause Clock" : "Resume Clock"]
+										}),
+										!sessionMeta.fromWeeklyPlan && !activeSourceRoutine && exercises.length > 0 && !activeMatchesExistingRoutine && !activePlanSaved && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												if (exercises.length === 0) return;
+												onSaveRoutine({
+													id: makeId("rt"),
+													name: routineName.trim() || "Saved Plan",
+													exercises: cleanExercisesForRoutine(exercises),
+													updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+												});
+												setActivePlanSaved(true);
+												setFeedbackBanner(`Saved "${routineName.trim() || "Saved Plan"}" to My Plans`);
+												window.setTimeout(() => setFeedbackBanner(""), 2500);
+											},
+											className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+											children: "Save Plan"
+										}),
+										!sessionMeta.fromWeeklyPlan && activeSourceRoutine && isActiveWorkoutModified && exercises.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setActiveUpdateConfirmOpen((v) => !v),
+											className: "min-h-[42px] px-3.5 rounded-xl border border-orange-500/45 bg-orange-500/10 text-xs font-medium text-orange-300 cursor-pointer",
+											children: "Update Routine"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: finishWorkout,
+											className: "min-h-[42px] px-4 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold cursor-pointer",
+											children: sessionMeta.scheduledDate === today || sessionMeta.fromWeeklyPlan ? `Complete Today (${completedSetsTotal}/${totalSetsCount})` : `Complete (${completedSetsTotal}/${totalSetsCount})`
+										})
+									]
+								})]
+							}),
+							activeUpdateConfirmOpen && activeSourceRoutine && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-orange-500/40 bg-orange-500/10 p-3 flex flex-wrap items-center justify-between gap-2 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[var(--fg)]",
+									children: [
+										"Update saved routine “",
+										activeSourceRoutine.name,
+										"” with your current workout edits?"
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											const clean = cleanExercisesForRoutine(exercises);
+											const nextName = routineName.trim() || activeSourceRoutine.name;
+											onSaveRoutine({
+												...activeSourceRoutine,
+												name: nextName,
+												exercises: clean,
+												updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+											});
+											setOriginalPlanSignature(serializePlanSignature(nextName, clean));
+											setActiveUpdateConfirmOpen(false);
+											setFeedbackBanner(`Updated saved routine "${nextName}"`);
+											window.setTimeout(() => setFeedbackBanner(""), 2500);
+										},
+										className: "min-h-[34px] px-3 rounded-lg bg-orange-500 text-white font-semibold cursor-pointer",
+										children: "Confirm Update"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setActiveUpdateConfirmOpen(false),
+										className: "min-h-[34px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted)] cursor-pointer",
+										children: "Cancel"
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-4 text-xs text-[var(--muted)] font-mono-num",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: !sessionStarted ? "Timer ready (00:00 — press Start Session when you begin)" : sessionActive ? `Session Live: ${formatClock(sessionSec)}` : `Paused: ${formatClock(sessionSec)}` }),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+										"Sets: ",
+										completedSetsTotal,
+										"/",
+										totalSetsCount
+									] }),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+										"Volume: ",
+										Math.round(totalVolumeKg * unitMult),
+										" ",
+										weightUnit
+									] })
+								]
+							})
+						]
+					}),
+					exercises.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(Dumbbell, { className: "w-7 h-7 text-orange-400 mx-auto" }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm font-medium text-[var(--fg)]",
+									children: "Your workout canvas is empty"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Pick movements from the Offline Library or quick-add common lifts below."
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap justify-center gap-2 pt-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => navigateTab("library"),
+									className: "min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+									children: "Browse Exercise Library"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: startQuickCompoundWorkout,
+									className: "min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+									children: "Load Compound Starter"
+								})]
+							})
+						]
+					}) : exercises.map((ex, exIdx) => {
+						const def = inferExerciseDefinition(ex.name, customExercises);
+						const mode = ex.inputMode || def.inputMode;
+						const prevRec = liftRecords.get(ex.name.toLowerCase());
+						const infoOpen = expandedInfoId === ex.id;
+						const notesOpen = expandedNotesId === ex.id;
 						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-start justify-between gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-										className: "font-display text-base font-semibold text-[var(--fg)]",
-										children: ex.name
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-[var(--muted)]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-start gap-3 min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExerciseDiagram, {
+											name: ex.name,
+											muscleGroup: ex.muscleGroup,
+											className: "w-12 h-12"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+												className: "font-display text-base font-semibold text-[var(--fg)] truncate",
+												children: ex.name
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-xs text-[var(--muted)]",
+												children: [
+													ex.muscleGroup,
+													" · Rest ",
+													ex.restSeconds,
+													"s",
+													prevRec?.lastText ? ` · Prev ${prevRec.lastText}` : ""
+												]
+											})]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1 shrink-0",
 										children: [
-											ex.muscleGroup,
-											" · Rest ",
-											ex.restSeconds,
-											"s ",
-											prevBest ? `· ${prevBest}` : ""
-										]
-									})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-1",
-										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setExpandedInfoId(infoOpen ? null : ex.id),
+												"aria-label": "Form instructions",
+												className: `min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg cursor-pointer ${infoOpen ? "bg-orange-500/20 text-orange-400" : "hover:bg-[var(--surface-2)] text-[var(--muted)]"}`,
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Info, { className: "w-4 h-4" })
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setExpandedNotesId(notesOpen ? null : ex.id),
+												"aria-label": "Exercise note",
+												className: `min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg cursor-pointer ${notesOpen || ex.notes ? "bg-orange-500/15 text-orange-400" : "hover:bg-[var(--surface-2)] text-[var(--muted)]"}`,
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+											}),
 											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => moveExercise(exIdx, -1),
 												"aria-label": "Move up",
-												className: "min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer",
+												className: "min-w-[34px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer",
 												children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUp, { className: "w-3.5 h-3.5" })
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => moveExercise(exIdx, 1),
 												"aria-label": "Move down",
-												className: "min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer",
+												className: "min-w-[34px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer",
 												children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowDown, { className: "w-3.5 h-3.5" })
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 												type: "button",
 												onClick: () => setExercises((prev) => prev.filter((item) => item.id !== ex.id)),
 												"aria-label": "Remove exercise",
-												className: "min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer",
+												className: "min-w-[34px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer",
 												children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
 											})
 										]
 									})]
 								}),
+								infoOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5 space-y-2.5 text-xs",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "font-semibold text-[var(--fg)]",
+											children: [
+												def.equipment,
+												" · ",
+												def.secondaryMuscles?.length ? `Secondary: ${def.secondaryMuscles.join(", ")}` : def.muscleGroup
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-1.5",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[var(--muted)]",
+												children: "Rest timer:"
+											}), [
+												45,
+												60,
+												90,
+												120,
+												150
+											].map((sec) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => setExercises((prev) => prev.map((item) => item.id === ex.id ? {
+													...item,
+													restSeconds: sec
+												} : item)),
+												className: `px-2 py-1 rounded-md font-mono-num cursor-pointer ${ex.restSeconds === sec ? "bg-orange-500 text-white" : "bg-[var(--surface)] text-[var(--muted)]"}`,
+												children: [sec, "s"]
+											}, sec))]
+										})]
+									}), def.instructions && def.instructions.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+										className: "space-y-1 text-[var(--muted)] list-disc list-inside",
+										children: def.instructions.map((line, i) => /* @__PURE__ */ import_jsx_runtime.jsx("li", { children: line }, i))
+									})]
+								}),
+								notesOpen && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: ex.notes || "",
+									onChange: (e) => setExercises((prev) => prev.map((item) => item.id === ex.id ? {
+										...item,
+										notes: e.target.value
+									} : item)),
+									placeholder: "Set pin height, bench angle, tempo cues...",
+									className: "w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "space-y-2",
-									children: ex.sets.map((s, sIdx) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "grid grid-cols-12 items-center gap-2 text-xs",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "col-span-1 font-mono-num text-[var(--muted)]",
-												children: sIdx + 1
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-												value: s.type,
-												onChange: (e) => updateSet(ex.id, s.id, { type: e.target.value }),
-												className: "col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
+									children: ex.sets.map((s, sIdx) => {
+										const isWeightPr = mode === "weight_reps" && s.completed && s.weightKg > 0 && (!prevRec || s.weightKg > prevRec.bestWeightKg);
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: `rounded-xl p-2 border transition-colors ${s.completed ? "border-[var(--emerald)]/35 bg-[var(--emerald)]/8" : "border-transparent bg-[var(--surface-2)]/35"}`,
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "grid grid-cols-12 items-center gap-1.5 sm:gap-2 text-xs",
 												children: [
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "warmup",
-														children: "Warm-up"
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "col-span-1 font-mono-num text-[var(--muted)] text-center",
+														children: sIdx + 1
 													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "working",
-														children: "Working"
+													mode === "weight_reps" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "col-span-3",
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+															value: s.type,
+															title: "Set Type",
+															onChange: (val) => updateSet(ex.id, s.id, { type: val }),
+															options: [
+																{
+																	value: "warmup",
+																	label: "Warm"
+																},
+																{
+																	value: "working",
+																	label: "Work"
+																},
+																{
+																	value: "drop",
+																	label: "Drop"
+																},
+																{
+																	value: "superset",
+																	label: "Super"
+																}
+															],
+															triggerClassName: "min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+														})
 													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "drop",
-														children: "Drop"
+													mode === "bodyweight_reps" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "col-span-5",
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+															value: s.variation || def.variations?.[0] || "Standard",
+															title: "Variation",
+															onChange: (val) => updateSet(ex.id, s.id, { variation: val }),
+															options: (def.variations || [
+																"Standard",
+																"Tempo",
+																"Paused"
+															]).map((v) => ({
+																value: v,
+																label: v
+															})),
+															triggerClassName: "min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+														})
 													}),
-													/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-														value: "superset",
-														children: "Superset"
+													mode === "weighted_or_assisted" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "col-span-4",
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+															value: s.assisted ? "assisted" : s.weightKg > 0 ? "weighted" : "bw",
+															title: "Load Mode",
+															onChange: (val) => {
+																if (val === "bw") updateSet(ex.id, s.id, {
+																	assisted: false,
+																	weightKg: 0
+																});
+																else if (val === "assisted") updateSet(ex.id, s.id, {
+																	assisted: true,
+																	weightKg: s.weightKg || 10
+																});
+																else updateSet(ex.id, s.id, {
+																	assisted: false,
+																	weightKg: s.weightKg || 5
+																});
+															},
+															options: [
+																{
+																	value: "bw",
+																	label: "Bodyweight"
+																},
+																{
+																	value: "weighted",
+																	label: "+ Weighted"
+																},
+																{
+																	value: "assisted",
+																	label: "- Assisted"
+																}
+															],
+															triggerClassName: "min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+														})
+													}),
+													mode === "timed_hold" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+														className: "col-span-4",
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+															value: s.variation || def.variations?.[0] || "Standard",
+															title: "Hold Variation",
+															onChange: (val) => updateSet(ex.id, s.id, { variation: val }),
+															options: (def.variations || ["Standard", "Weighted"]).map((v) => ({
+																value: v,
+																label: v
+															})),
+															triggerClassName: "min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+														})
+													}),
+													mode === "weight_reps" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "number",
+														min: "0",
+														step: "0.5",
+														value: s.weightKg === 0 ? "" : toDisplayWeight(s.weightKg),
+														onChange: (e) => {
+															const raw = e.target.value;
+															updateSet(ex.id, s.id, { weightKg: raw === "" ? 0 : Math.max(0, parseFloat(raw) || 0) / unitMult });
+														},
+														"aria-label": `Weight (${weightUnit})`,
+														placeholder: weightUnit,
+														className: "col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "number",
+														min: "0",
+														value: s.reps === 0 ? "" : s.reps,
+														onChange: (e) => updateSet(ex.id, s.id, { reps: e.target.value === "" ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0) }),
+														"aria-label": "Reps",
+														placeholder: "reps",
+														className: "col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+													})] }),
+													mode === "bodyweight_reps" && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "number",
+														min: "0",
+														value: s.reps === 0 ? "" : s.reps,
+														onChange: (e) => updateSet(ex.id, s.id, { reps: e.target.value === "" ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0) }),
+														"aria-label": "Reps",
+														placeholder: "reps",
+														className: "col-span-4 min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+													}),
+													mode === "weighted_or_assisted" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "number",
+														min: "0",
+														step: "0.5",
+														disabled: !s.assisted && s.weightKg === 0,
+														value: s.weightKg === 0 ? "" : toDisplayWeight(s.weightKg),
+														onChange: (e) => updateSet(ex.id, s.id, { weightKg: e.target.value === "" ? 0 : Math.max(0, parseFloat(e.target.value) || 0) / unitMult }),
+														"aria-label": `Load (${weightUnit})`,
+														placeholder: s.assisted ? `-${weightUnit}` : `+${weightUnit}`,
+														className: "col-span-2 min-h-[38px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center disabled:opacity-40"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														type: "number",
+														min: "0",
+														value: s.reps === 0 ? "" : s.reps,
+														onChange: (e) => updateSet(ex.id, s.id, { reps: e.target.value === "" ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0) }),
+														"aria-label": "Reps",
+														placeholder: "reps",
+														className: "col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+													})] }),
+													mode === "timed_hold" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "col-span-5 flex items-center gap-1",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+															type: "number",
+															min: "0",
+															value: activeHoldSetId === s.id ? holdSecLive : (s.durationSec ?? 0) === 0 ? "" : s.durationSec,
+															onChange: (e) => updateSet(ex.id, s.id, { durationSec: e.target.value === "" ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0) }),
+															"aria-label": "Hold seconds",
+															placeholder: "sec",
+															className: "flex-1 min-w-0 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
+														}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+															type: "button",
+															onClick: () => {
+																if (activeHoldSetId === s.id) {
+																	updateSet(ex.id, s.id, {
+																		durationSec: holdSecLive,
+																		completed: true
+																	});
+																	setActiveHoldSetId(null);
+																	setRestRemaining(ex.restSeconds);
+																	setRestTarget(ex.restSeconds);
+																	setRestPaused(false);
+																} else {
+																	setHoldSecLive(0);
+																	setActiveHoldSetId(s.id);
+																}
+															},
+															className: `min-h-[38px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer shrink-0 ${activeHoldSetId === s.id ? "bg-orange-500 text-white" : "bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)]"}`,
+															children: activeHoldSetId === s.id ? "Stop" : "Time"
+														})]
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+														type: "button",
+														onClick: () => {
+															const nextDone = !s.completed;
+															updateSet(ex.id, s.id, { completed: nextDone });
+															if (nextDone && sessionStarted) {
+																setRestRemaining(ex.restSeconds);
+																setRestTarget(ex.restSeconds);
+																setRestPaused(false);
+															}
+														},
+														"aria-label": "Toggle set completed",
+														className: `col-span-2 min-h-[38px] rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors ${s.completed ? "bg-[var(--emerald)] text-white" : "bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
+														children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4" })
 													})
 												]
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "number",
-												min: "0",
-												value: Math.round(s.weightKg * unitMult),
-												onChange: (e) => updateSet(ex.id, s.id, { weightKg: (parseFloat(e.target.value) || 0) / unitMult }),
-												"aria-label": `Weight (${weightUnit})`,
-												className: "col-span-3 min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]",
-												placeholder: weightUnit
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-												type: "number",
-												min: "0",
-												value: s.reps,
-												onChange: (e) => updateSet(ex.id, s.id, { reps: parseInt(e.target.value, 10) || 0 }),
-												"aria-label": "Reps",
-												className: "col-span-3 min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]",
-												placeholder: "reps"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-												type: "button",
-												onClick: () => {
-													const nextDone = !s.completed;
-													updateSet(ex.id, s.id, { completed: nextDone });
-													if (nextDone) setRestRemaining(ex.restSeconds);
-												},
-												"aria-label": "Toggle set completed",
-												className: `col-span-2 min-h-[38px] rounded-lg flex items-center justify-center cursor-pointer transition-colors ${s.completed ? "bg-[var(--emerald)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
-												children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4" })
-											})
-										]
-									}, s.id))
+											}), (isWeightPr || ex.sets.length > 1) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center justify-between pt-1 px-1 text-[10px]",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: isWeightPr && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-[var(--gold)] font-semibold",
+													children: "★ New Max Weight PR"
+												}) }), ex.sets.length > 1 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => removeSet(ex.id, s.id),
+													className: "text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer",
+													children: "Remove set"
+												})]
+											})]
+										}, s.id);
+									})
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap gap-2 pt-1",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: () => addSet(ex.id, "working"),
-											className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)] flex items-center gap-1 cursor-pointer",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), " Add working set"]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => addSet(ex.id, "drop"),
-											className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer",
-											children: "+ Drop set"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => addSet(ex.id, "superset"),
-											className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer",
-											children: "+ Superset"
-										})
-									]
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => addSet(ex.id, "working"),
+										className: "min-h-[36px] px-3 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 flex items-center gap-1 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" }), " Add Set"]
+									}), mode === "weight_reps" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => addSet(ex.id, "drop"),
+										className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer",
+										children: "+ Drop Set"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => addSet(ex.id, "superset"),
+										className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer",
+										children: "+ Superset"
+									})] })]
 								})
 							]
 						}, ex.id);
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+					exercises.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-								className: "text-sm font-semibold",
-								children: "Add Exercise"
-							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "text",
-									value: newExName,
-									onChange: (e) => setNewExName(e.target.value),
-									placeholder: "Custom exercise name...",
-									className: "flex-1 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-sm font-semibold text-[var(--fg)]",
+									children: "Quick Add Exercise"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
-									onClick: () => addExercise(newExName),
-									className: "min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
-									children: "Add"
+									onClick: () => navigateTab("library"),
+									className: "text-xs text-orange-400 hover:underline cursor-pointer",
+									children: [
+										"Open full library (",
+										allLibraryExercises.length,
+										") →"
+									]
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "flex flex-wrap gap-1.5",
-								children: EXERCISE_LIBRARY.map((lib) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								children: allLibraryExercises.slice(0, 8).map((lib) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
-									onClick: () => addExercise(lib.name, lib.muscleGroup, lib.restSeconds),
-									className: "px-3 py-1.5 rounded-lg text-xs bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer",
+									onClick: () => addExerciseToWorkout(lib),
+									className: "min-h-[34px] px-3 py-1 rounded-lg text-xs bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer",
 									children: ["+ ", lib.name]
-								}, lib.name))
+								}, lib.id))
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+								rows: 2,
+								value: sessionNotes,
+								onChange: (e) => setSessionNotes(e.target.value),
+								placeholder: "Overall session notes (energy, soreness, targets for next time)...",
+								className: "w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 text-xs text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]",
+								children: [!sessionStarted ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: startSessionClock,
+									className: "min-h-[44px] px-5 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), "Start Session Timer"]
+								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-xs font-mono-num text-[var(--muted)]",
+									children: ["Session Time: ", formatClock(sessionSec)]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: finishWorkout,
+									className: "min-h-[44px] px-5 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer ml-auto",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4" }), sessionMeta.scheduledDate === today || sessionMeta.fromWeeklyPlan ? "Complete Today's Session" : "Complete & Save Session"]
+								})]
 							})
 						]
 					})
 				]
 			}),
+			tab === "weekly" && /* @__PURE__ */ import_jsx_runtime.jsx(WeeklyPlanManager, {
+				plan: weeklyPlan,
+				routines,
+				sessions,
+				tasks,
+				customExercises,
+				allLibraryExercises,
+				weekStart,
+				weightUnit,
+				onSaveWeeklyPlan: (nextPlan) => {
+					onSaveWeeklyPlan?.(nextPlan);
+					setFeedbackBanner(`Saved weekly plan "${nextPlan.name}"`);
+					window.setTimeout(() => setFeedbackBanner(""), 2500);
+				},
+				onSaveRoutine: (rt) => {
+					onSaveRoutine(rt);
+					setFeedbackBanner(`Saved "${rt.name}" to My Plans`);
+					window.setTimeout(() => setFeedbackBanner(""), 2500);
+				},
+				onPrepareDayWorkout: (dayPlan, dateKey) => {
+					prepareDayWorkoutFromPlan(dayPlan, dateKey);
+				}
+			}),
 			tab === "calisthenics" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-4",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-2 gap-4",
+						className: "grid grid-cols-2 gap-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-1",
+							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-1",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "text-xs text-[var(--muted)]",
@@ -70668,7 +77593,7 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 								})
 							]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-1",
+							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-1",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "text-xs text-[var(--muted)]",
@@ -70700,7 +77625,7 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 										setCalEx("pushup");
 										setCalVar("Standard");
 									},
-									className: `min-h-[42px] px-4 rounded-xl text-sm font-medium cursor-pointer ${calEx === "pushup" ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+									className: `min-h-[42px] px-4 rounded-xl text-sm font-medium cursor-pointer ${calEx === "pushup" ? "bg-orange-500 text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
 									children: "Push-Ups"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
@@ -70708,48 +77633,144 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 										setCalEx("pullup");
 										setCalVar("Standard Overhand");
 									},
-									className: `min-h-[42px] px-4 rounded-xl text-sm font-medium cursor-pointer ${calEx === "pullup" ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+									className: `min-h-[42px] px-4 rounded-xl text-sm font-medium cursor-pointer ${calEx === "pullup" ? "bg-orange-500 text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
 									children: "Pull-Ups"
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
 								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										label: "Variation",
 										value: calVar,
-										onChange: (e) => setCalVar(e.target.value),
-										className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]",
-										children: (calEx === "pushup" ? PUSHUP_VARIATIONS : PULLUP_VARIATIONS).map((v) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										onChange: setCalVar,
+										options: (calEx === "pushup" ? PUSHUP_VARIATIONS : PULLUP_VARIATIONS).map((v) => ({
 											value: v,
-											children: v
-										}, v))
+											label: v
+										})),
+										triggerClassName: "min-h-[42px]"
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										label: "Load",
 										value: calLoadType,
-										onChange: (e) => setCalLoadType(e.target.value),
-										className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										onChange: setCalLoadType,
+										options: [
+											{
 												value: "bodyweight",
-												children: "Bodyweight"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												label: "Bodyweight"
+											},
+											{
 												value: "weighted",
-												children: "Weighted (+)"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+												label: "Weighted (+)"
+											},
+											{
 												value: "assisted",
-												children: "Assisted (-)"
+												label: "Assisted (-)"
+											}
+										],
+										triggerClassName: "min-h-[42px]"
+									}),
+									calLoadType !== "bodyweight" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-[var(--muted)] block text-xs",
+											children: [
+												"Extra Load (",
+												weightUnit,
+												")"
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "number",
+											min: "0",
+											value: calLoadInput,
+											onChange: (e) => setCalLoadInput(e.target.value),
+											placeholder: `Load (${weightUnit})`,
+											className: "w-full min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)]"
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center justify-between gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs font-semibold text-[var(--fg)]",
+											children: "Quick Set Rep Counter"
+										}), calQueuedSets.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-xs font-mono-num text-orange-400",
+											children: [
+												"Queued sets: ",
+												calQueuedSets.join(" · "),
+												" (",
+												calQueuedSets.reduce((a, b) => a + b, 0),
+												" reps)"
+											]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setCalLiveCount((c) => Math.max(0, c - 1)),
+												"aria-label": "Subtract 1 rep",
+												className: "min-w-[44px] min-h-[44px] rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Minus, { className: "w-4 h-4" })
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "min-w-[70px] text-center font-mono-num text-2xl font-semibold text-[var(--fg)]",
+												children: calLiveCount
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setCalLiveCount((c) => c + 1),
+												className: "min-h-[44px] px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-mono-num font-semibold cursor-pointer",
+												children: "+1"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setCalLiveCount((c) => c + 5),
+												className: "min-h-[44px] px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-mono-num font-semibold cursor-pointer",
+												children: "+5"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setCalLiveCount((c) => c + 10),
+												className: "min-h-[44px] px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-mono-num font-semibold cursor-pointer",
+												children: "+10"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												disabled: calLiveCount <= 0,
+												onClick: () => {
+													if (calLiveCount <= 0) return;
+													setCalQueuedSets((q) => [...q, calLiveCount]);
+													setCalLiveCount(0);
+												},
+												className: "min-h-[44px] px-4 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-semibold cursor-pointer disabled:opacity-40 ml-auto",
+												children: "Queue Set"
 											})
 										]
 									}),
-									calLoadType !== "bodyweight" && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										type: "number",
-										min: "0",
-										value: calLoadKg,
-										onChange: (e) => setCalLoadKg(parseFloat(e.target.value) || 0),
-										placeholder: `Load (${weightUnit})`,
-										className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)]"
+									calQueuedSets.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => logCalisthenics(calQueuedSets),
+											className: "min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+											children: [
+												"Save Queued Sets (",
+												calQueuedSets.reduce((a, b) => a + b, 0),
+												" reps)"
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setCalQueuedSets([]),
+											className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer",
+											children: "Clear Queue"
+										})]
 									})
 								]
 							}),
@@ -70757,18 +77778,18 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 								className: "space-y-1.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 									className: "text-xs text-[var(--muted)]",
-									children: "Reps per set (comma-separated, e.g. 25, 25, 20)"
+									children: "Or enter sets directly (comma-separated, e.g. 25, 25, 20)"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex gap-2",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 										type: "text",
 										value: calRepsInput,
 										onChange: (e) => setCalRepsInput(e.target.value),
-										className: "flex-1 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+										className: "flex-1 min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 										type: "button",
-										onClick: logCalisthenics,
-										className: "min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer",
+										onClick: () => logCalisthenics(),
+										className: "min-h-[44px] px-5 rounded-xl bg-orange-500 text-white text-sm font-medium cursor-pointer shrink-0",
 										children: "Log Sets"
 									})]
 								})]
@@ -70779,7 +77800,7 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 									total: calEx === "pushup" ? pushupTodayTotal : pullupTodayTotal,
 									bestSet: calEx === "pushup" ? pushupBestSet : pullupBestSet
 								}),
-								className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent-soft)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer",
+								className: "min-h-[42px] px-4 rounded-xl bg-[var(--accent-soft)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4 text-[var(--accent)]" }),
 									"Generate ",
@@ -70799,347 +77820,1557 @@ var GymWorkspace = ({ routines, sessions, calisthenicsLogs, weightUnit, linkedTa
 							children: "No push-up or pull-up sets logged yet."
 						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "divide-y divide-[var(--border)]",
-							children: [...calisthenicsLogs].reverse().slice(0, 12).map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "py-2.5 flex items-center justify-between text-xs",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-medium text-[var(--fg)] capitalize",
-									children: [l.exercise, "s"]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "text-[var(--muted)]",
-									children: [
-										" · ",
-										l.variation,
-										" · ",
-										l.loadType
-									]
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono-num text-[var(--fg)]",
-									children: [
-										l.sets.join(" + "),
-										" = ",
-										l.sets.reduce((a, b) => a + b, 0),
-										" reps"
-									]
+							children: [...calisthenicsLogs].reverse().slice(0, 15).map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "py-2.5 flex items-center justify-between gap-3 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-medium text-[var(--fg)] capitalize",
+										children: [l.exercise, "s"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-[var(--muted)]",
+										children: [
+											" ",
+											"· ",
+											l.variation,
+											" · ",
+											l.loadType,
+											l.loadKg > 0 ? ` (${toDisplayWeight(l.loadKg)}${weightUnit})` : "",
+											" · ",
+											l.date
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2 shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono-num text-[var(--fg)]",
+										children: [
+											l.sets.join(" + "),
+											" = ",
+											l.sets.reduce((a, b) => a + b, 0)
+										]
+									}), onDeleteCalisthenics && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onDeleteCalisthenics(l.id),
+										"aria-label": "Delete log",
+										className: "min-w-[32px] min-h-[32px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+									})]
 								})]
 							}, l.id))
 						})]
 					})
 				]
 			}),
+			tab === "library" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "font-display text-base font-semibold",
+								children: "Offline Exercise Library"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)]",
+								children: "Search movements, view form cues, or create custom exercises."
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => setCustomFormOpen((o) => !o),
+								className: "min-h-[40px] px-3.5 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Create Custom Exercise"]
+							})]
+						}),
+						customFormOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-orange-500/40 bg-[var(--surface-2)]/50 p-4 space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs font-semibold text-[var(--fg)]",
+									children: "New Custom Exercise"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "text",
+											value: customName,
+											onChange: (e) => setCustomName(e.target.value),
+											placeholder: "Exercise name (e.g., Landmine Press)",
+											className: "sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											label: "Muscle Group",
+											value: customMuscle,
+											onChange: setCustomMuscle,
+											options: MUSCLE_FILTER_GROUPS.filter((g) => g !== "All").map((g) => ({
+												value: g,
+												label: g
+											})),
+											triggerClassName: "min-h-[40px]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											label: "Equipment",
+											value: customEquip,
+											onChange: setCustomEquip,
+											options: EQUIPMENT_LIST.map((eq) => ({
+												value: eq,
+												label: eq
+											})),
+											triggerClassName: "min-h-[40px]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+											label: "Logging Mode",
+											value: customMode,
+											onChange: setCustomMode,
+											options: [
+												{
+													value: "weight_reps",
+													label: "Weight & Reps"
+												},
+												{
+													value: "bodyweight_reps",
+													label: "Bodyweight Reps"
+												},
+												{
+													value: "weighted_or_assisted",
+													label: "Weighted / Assisted"
+												},
+												{
+													value: "timed_hold",
+													label: "Timed Hold (sec)"
+												}
+											],
+											triggerClassName: "min-h-[40px]"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "space-y-1",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[var(--muted)] block",
+												children: "Default Rest (sec)"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+												type: "number",
+												min: "15",
+												value: customRest,
+												onChange: (e) => setCustomRest(e.target.value),
+												className: "w-full min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+											})]
+										})
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+									rows: 2,
+									value: customGuide,
+									onChange: (e) => setCustomGuide(e.target.value),
+									placeholder: "Optional form cues (one step per line)...",
+									className: "w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: handleSaveCustomExercise,
+										className: "min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+										children: "Save Exercise"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setCustomFormOpen(false),
+										className: "min-h-[40px] px-4 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer",
+										children: "Cancel"
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "relative",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: libSearch,
+										onChange: (e) => setLibSearch(e.target.value),
+										placeholder: "Search exercises...",
+										className: "w-full min-h-[42px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+									value: libMuscle,
+									title: "Filter by Muscle Group",
+									onChange: setLibMuscle,
+									options: MUSCLE_FILTER_GROUPS.map((m) => ({
+										value: m,
+										label: m === "All" ? "All Muscles" : m
+									})),
+									triggerClassName: "min-h-[42px]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+									value: libEquip,
+									title: "Filter by Equipment",
+									onChange: setLibEquip,
+									options: ["All", ...EQUIPMENT_LIST].map((eq) => ({
+										value: eq,
+										label: eq === "All" ? "All Equipment" : eq
+									})),
+									triggerClassName: "min-h-[42px]"
+								})
+							]
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "grid grid-cols-1 md:grid-cols-2 gap-3",
+					children: filteredLibrary.map((ex) => {
+						const expanded = expandedLibId === ex.id;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start gap-3 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExerciseDiagram, {
+										name: ex.name,
+										muscleGroup: ex.muscleGroup,
+										className: "w-12 h-12"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-sm font-semibold text-[var(--fg)] truncate",
+											children: ex.name
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-xs text-[var(--muted)]",
+											children: [
+												ex.muscleGroup,
+												" · ",
+												ex.equipment,
+												" · ",
+												ex.restSeconds,
+												"s rest",
+												ex.isCustom ? " · Custom" : ""
+											]
+										})]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1.5 shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											addExerciseToWorkout(ex);
+											navigateTab("active");
+										},
+										className: "min-h-[38px] px-3 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer",
+										children: "+ Add"
+									}), ex.isCustom && onDeleteCustomExercise && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onDeleteCustomExercise(ex.id),
+										"aria-label": "Delete custom exercise",
+										className: "min-w-[34px] min-h-[38px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+									})]
+								})]
+							}), ex.instructions && ex.instructions.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setExpandedLibId(expanded ? null : ex.id),
+								className: "text-[11px] text-orange-400 hover:underline cursor-pointer",
+								children: expanded ? "Hide form guide" : "Show form guide"
+							}), expanded && /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+								className: "mt-2 space-y-1 text-xs text-[var(--muted)] list-disc list-inside",
+								children: ex.instructions.map((step, i) => /* @__PURE__ */ import_jsx_runtime.jsx("li", { children: step }, i))
+							})] })]
+						}, ex.id);
+					})
+				})]
+			}),
 			tab === "routines" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "font-display text-base font-semibold",
-					children: "Saved Reusable Routines"
-				}), routines.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm text-[var(--muted)]",
-					children: "Build exercises in Active Workout and click Save Routine to reuse them anytime."
-				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "divide-y divide-[var(--border)]",
-					children: routines.map((rt) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "py-3 flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-sm font-medium text-[var(--fg)]",
-							children: rt.name
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "font-display text-base font-semibold",
+							children: "Custom Workout Plans & Splits"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs text-[var(--muted)]",
-							children: [rt.exercises.length, " exercises"]
+							children: "Create your own exercise routines, assign them to days of the week, or open one ready to train."
 						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							className: "flex flex-wrap gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => navigateTab("weekly"),
+								className: "min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-4 h-4 text-orange-400" }), "Weekly Schedule"]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => {
-									setRoutineName(rt.name);
-									setExercises(rt.exercises.map((e) => ({
-										...e,
-										sets: e.sets.map((s) => ({
-											...s,
-											completed: false
-										}))
-									})));
-									setTab("workout");
+									setEditingRoutineTarget(null);
+									setRoutineBuilderOpen(true);
 								},
-								className: "min-h-[38px] px-3.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
-								children: "Load"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => onDeleteRoutine(rt.id),
-								className: "min-h-[38px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer",
-								children: "Delete"
+								className: "min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), "Create Workout Plan"]
 							})]
 						})]
-					}, rt.id))
-				})]
+					}),
+					routineBuilderOpen && /* @__PURE__ */ import_jsx_runtime.jsx(WorkoutPlanEditor, {
+						mode: "routine",
+						titleInitial: editingRoutineTarget?.name || "",
+						notesInitial: editingRoutineTarget?.notes || "",
+						exercisesInitial: editingRoutineTarget?.exercises || [],
+						allLibraryExercises,
+						customExercises,
+						sessions,
+						weightUnit,
+						weekOrder,
+						initialAssignedDays: editingRoutineTarget && weeklyPlan ? weekOrder.filter((d) => weeklyPlan.days[d]?.routineId === editingRoutineTarget.id) : [],
+						onSave: (payload) => {
+							const savedRoutine = {
+								id: editingRoutineTarget?.id || makeId("rt"),
+								name: payload.name,
+								notes: payload.notes,
+								exercises: payload.exercises,
+								updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+							};
+							onSaveRoutine(savedRoutine);
+							if (payload.assignedDays && payload.assignedDays.length > 0 && onSaveWeeklyPlan) {
+								const basePlan = weeklyPlan || createEmptyWeeklyPlan("My Weekly Workout Plan");
+								const nextDays = { ...basePlan.days };
+								for (const dKey of payload.assignedDays) nextDays[dKey] = {
+									...nextDays[dKey],
+									day: dKey,
+									label: savedRoutine.name,
+									isRestDay: false,
+									routineId: savedRoutine.id,
+									notes: savedRoutine.notes,
+									exercises: savedRoutine.exercises.map((e) => ({
+										...e,
+										id: makeId("ex"),
+										sets: e.sets.map((s) => ({
+											...s,
+											id: makeId("s"),
+											completed: false
+										}))
+									}))
+								};
+								onSaveWeeklyPlan({
+									...basePlan,
+									days: nextDays,
+									updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+								});
+							}
+							setRoutineBuilderOpen(false);
+							setEditingRoutineTarget(null);
+							setFeedbackBanner(payload.assignedDays && payload.assignedDays.length > 0 ? `Saved "${savedRoutine.name}" and assigned to ${payload.assignedDays.map((d) => WEEKDAY_META[d].short).join(", ")}` : `Saved workout plan "${savedRoutine.name}"`);
+							window.setTimeout(() => setFeedbackBanner(""), 3e3);
+						},
+						onCancel: () => {
+							setRoutineBuilderOpen(false);
+							setEditingRoutineTarget(null);
+						}
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+						children: routines.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "py-6 text-center space-y-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Layers, { className: "w-7 h-7 text-[var(--muted)] mx-auto" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm text-[var(--muted)]",
+								children: "No custom workout plans yet. Tap “Create Workout Plan” above to build your first split."
+							})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "divide-y divide-[var(--border)]",
+							children: routines.map((rt) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "py-3.5 flex flex-wrap items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-sm font-medium text-[var(--fg)] truncate",
+											children: rt.name
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-xs text-[var(--muted)]",
+											children: [
+												rt.exercises.length,
+												" exercises · ",
+												rt.exercises.map((e) => e.name).slice(0, 3).join(", "),
+												rt.exercises.length > 3 ? "…" : ""
+											]
+										}),
+										rt.notes && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[11px] text-[var(--muted)] mt-0.5",
+											children: rt.notes
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap gap-2 shrink-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => {
+												prepareWorkoutSession(rt.name, cloneExercisesFreshForWorkout(rt.exercises, sessions), { routineId: rt.id });
+											},
+											className: "min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), "Open Workout"]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setEditingRoutineTarget(rt);
+												setRoutineBuilderOpen(true);
+											},
+											className: "min-h-[40px] px-3 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+											children: "Edit"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onDeleteRoutine(rt.id),
+											className: "min-h-[40px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer",
+											children: "Delete"
+										})
+									]
+								})]
+							}, rt.id))
+						})
+					})
+				]
+			}),
+			tab === "summary" && completedSummary && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-5 sm:p-6 space-y-5",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex items-start justify-between gap-3",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-xs font-semibold text-[var(--emerald)] flex items-center gap-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Award, { className: "w-4 h-4" }), "Workout Saved"]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+									className: "font-display text-xl font-semibold text-[var(--fg)]",
+									children: completedSummary.session.routineName
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--muted)]",
+									children: new Date(completedSummary.session.createdAt).toLocaleString()
+								})
+							]
+						})
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 sm:grid-cols-4 gap-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/70 p-3.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Duration"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-mono-num text-xl font-semibold mt-0.5",
+									children: formatClock(completedSummary.session.durationSec)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/70 p-3.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Total Volume"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "font-mono-num text-xl font-semibold mt-0.5",
+									children: [
+										Math.round(completedSummary.session.totalVolumeKg * unitMult),
+										" ",
+										weightUnit
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/70 p-3.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Completed Sets"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-mono-num text-xl font-semibold mt-0.5",
+									children: completedSummary.completedSets
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[var(--surface-2)]/70 p-3.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--muted)]",
+									children: "Total Reps"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-mono-num text-xl font-semibold mt-0.5",
+									children: completedSummary.totalReps
+								})]
+							})
+						]
+					}),
+					completedSummary.prs.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--gold)]/35 bg-[var(--gold)]/10 p-4 space-y-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-xs font-semibold text-[var(--gold)] flex items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trophy, { className: "w-4 h-4" }), "Personal Records Achieved"]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
+							className: "space-y-1 text-xs text-[var(--fg)]",
+							children: completedSummary.prs.map((pr, idx) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: ["• ", pr] }, idx))
+						})]
+					}),
+					(() => {
+						const summarySourceRoutine = completedSummary.sourceRoutineId ? routines.find((r) => r.id === completedSummary.sourceRoutineId) : void 0;
+						const summaryMatchesExistingRoutine = routines.some((r) => serializePlanSignature(r.name, r.exercises) === completedSummary.routineSignature);
+						const canSaveNewRoutine = !completedSummary.fromWeeklyPlan && !summarySourceRoutine && !summaryMatchesExistingRoutine && !summaryRoutineSaved && completedSummary.fullModifiedExercises.length > 0;
+						const canUpdateExistingRoutine = !completedSummary.fromWeeklyPlan && Boolean(summarySourceRoutine) && completedSummary.modifiedFromOriginal && !summaryRoutineUpdated && completedSummary.fullModifiedExercises.length > 0;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-2.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onOpenCardStudio("gym", completedSummary.session),
+										className: "min-h-[44px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-2 cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4" }), "Share Activity Card"]
+									}),
+									canSaveNewRoutine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											onSaveRoutine({
+												id: makeId("rt"),
+												name: completedSummary.session.routineName,
+												exercises: cleanExercisesForRoutine(completedSummary.fullModifiedExercises),
+												updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+											});
+											setSummaryRoutineSaved(true);
+											setFeedbackBanner("Saved workout as reusable routine");
+										},
+										className: "min-h-[44px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+										children: "Save as Routine"
+									}),
+									summaryRoutineSaved && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "min-h-[44px] px-4 rounded-xl border border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-xs font-medium text-[var(--emerald)] inline-flex items-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4" }), "Saved as Routine"]
+									}),
+									canUpdateExistingRoutine && summarySourceRoutine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setSummaryUpdateConfirmOpen((v) => !v),
+										className: "min-h-[44px] px-4 rounded-xl border border-orange-500/45 bg-orange-500/10 text-xs font-medium text-orange-300 cursor-pointer",
+										children: "Update Existing Routine"
+									}),
+									summaryRoutineUpdated && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "min-h-[44px] px-4 rounded-xl border border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-xs font-medium text-[var(--emerald)] inline-flex items-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4" }), "Routine Updated"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => navigateTab("history"),
+										className: "min-h-[44px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+										children: "View History"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											setTab(summaryReturnTab);
+											setTabHistory(summaryReturnTab === "dashboard" ? ["dashboard"] : ["dashboard", summaryReturnTab]);
+										},
+										className: "min-h-[44px] px-4 rounded-xl border border-orange-500/40 bg-orange-500/10 text-xs font-semibold text-orange-300 flex items-center gap-1.5 cursor-pointer",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }),
+											"Back to ",
+											summaryReturnLabel
+										]
+									})
+								]
+							}), summaryUpdateConfirmOpen && summarySourceRoutine && !summaryRoutineUpdated && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-orange-500/40 bg-orange-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[var(--fg)]",
+									children: [
+										"Overwrite “",
+										summarySourceRoutine.name,
+										"” with the exercise edits you made during this workout?"
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => {
+											onSaveRoutine({
+												...summarySourceRoutine,
+												name: completedSummary.session.routineName || summarySourceRoutine.name,
+												exercises: cleanExercisesForRoutine(completedSummary.fullModifiedExercises),
+												updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+											});
+											setSummaryRoutineUpdated(true);
+											setSummaryUpdateConfirmOpen(false);
+											setFeedbackBanner(`Updated "${summarySourceRoutine.name}"`);
+										},
+										className: "min-h-[36px] px-3.5 rounded-lg bg-orange-500 text-white font-semibold cursor-pointer",
+										children: "Update Routine"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setSummaryUpdateConfirmOpen(false),
+										className: "min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted)] cursor-pointer",
+										children: "Keep Original"
+									})]
+								})]
+							})]
+						});
+					})()
+				]
 			}),
 			tab === "history" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "font-display text-base font-semibold",
-					children: "Workout History"
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+					className: "font-display text-base font-semibold flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(History, { className: "w-4 h-4 text-orange-400" }), "Workout History"]
 				}), sessions.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "py-6 text-center space-y-2",
+					className: "py-8 text-center space-y-2",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Dumbbell, { className: "w-6 h-6 text-[var(--muted)] mx-auto" }), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-sm text-[var(--muted)]",
 						children: "Complete a workout session to track volume and PRs."
 					})]
 				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "divide-y divide-[var(--border)]",
-					children: [...sessions].reverse().map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "py-3 flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "text-sm font-medium text-[var(--fg)]",
-							children: s.routineName
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "text-xs text-[var(--muted)] font-mono-num",
-							children: [
-								new Date(s.createdAt).toLocaleDateString(),
-								" · ",
-								Math.round(s.totalVolumeKg * unitMult),
-								" ",
-								weightUnit,
-								" · ",
-								Math.round(s.durationSec / 60),
-								" min"
-							]
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => onOpenCardStudio("gym", s),
-							className: "min-h-[38px] px-3 rounded-lg text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer",
-							children: "Card"
-						})]
-					}, s.id))
+					children: [...sessions].reverse().map((s) => {
+						const isEditing = editingSessionId === s.id;
+						return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "py-3.5 space-y-2",
+							children: isEditing ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: editRoutineName,
+										onChange: (e) => setEditRoutineName(e.target.value),
+										className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: editSessionNotes,
+										onChange: (e) => setEditSessionNotes(e.target.value),
+										placeholder: "Session notes...",
+										className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												onUpdateSession?.({
+													...s,
+													routineName: editRoutineName.trim() || s.routineName,
+													notes: editSessionNotes.trim() || void 0
+												});
+												setEditingSessionId(null);
+											},
+											className: "min-h-[34px] px-3 rounded-lg bg-orange-500 text-white text-xs font-medium cursor-pointer",
+											children: "Save"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setEditingSessionId(null),
+											className: "min-h-[34px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer",
+											children: "Cancel"
+										})]
+									})
+								]
+							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 space-y-0.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-sm font-medium text-[var(--fg)] truncate",
+											children: s.routineName
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-xs text-[var(--muted)] font-mono-num",
+											children: [
+												new Date(s.createdAt).toLocaleDateString(),
+												" · ",
+												s.exercises.length,
+												" exercises ·",
+												" ",
+												Math.round(s.totalVolumeKg * unitMult),
+												" ",
+												weightUnit,
+												" · ",
+												Math.round(s.durationSec / 60),
+												" min"
+											]
+										}),
+										s.notes && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-xs text-[var(--muted)] italic",
+											children: s.notes
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1 shrink-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onOpenCardStudio("gym", s),
+											className: "min-h-[36px] px-3 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 cursor-pointer",
+											children: "Card"
+										}),
+										onUpdateSession && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setEditingSessionId(s.id);
+												setEditRoutineName(s.routineName);
+												setEditSessionNotes(s.notes || "");
+											},
+											"aria-label": "Edit session",
+											className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+										}),
+										onDeleteSession && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onDeleteSession(s.id),
+											"aria-label": "Delete session",
+											className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+										})
+									]
+								})]
+							})
+						}, s.id);
+					})
 				})]
 			})
 		]
 	});
 };
 // src/components/workspaces/StudyGateReadingWorkspaces.tsx
-var StudyWorkspace = ({ records, linkedTaskId, onAddRecord, onOpenCardStudio, onBack }) => {
-	const [subject, setSubject] = import_react.useState("Engineering Mathematics");
-	const [topic, setTopic] = import_react.useState("");
-	const [kind, setKind] = import_react.useState("revision");
-	const [notes, setNotes] = import_react.useState("");
-	const [timerSec, setTimerSec] = import_react.useState(0);
-	const [running, setRunning] = import_react.useState(false);
-	const [manualMin, setManualMin] = import_react.useState(45);
+function formatTimer(sec) {
+	const h = Math.floor(sec / 3600);
+	const m = Math.floor(sec % 3600 / 60);
+	const s = Math.floor(sec % 60);
+	return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+var DEFAULT_BTECH_SUBJECTS = [
+	"Engineering Mathematics",
+	"Data Structures & Algorithms",
+	"Operating Systems",
+	"Database Management Systems",
+	"Computer Networks",
+	"Digital Logic"
+];
+var StudyWorkspace = ({ records, linkedTask, onAddRecord, onUpdateRecord, onDeleteRecord, onStartLinkedTask, onCompleteLinkedTask, onAbandonLinkedTask, onOpenCardStudio, returnRouteLabel = "Tasks", onBack }) => {
+	const initialDraft = import_react.useMemo(() => loadWorkspaceDraft("study"), []);
+	const [tab, setTab] = import_react.useState("focus");
+	const [tabHistory, setTabHistory] = import_react.useState(["focus"]);
+	const [completedStudySummary, setCompletedStudySummary] = import_react.useState(null);
+	const [subject, setSubject] = import_react.useState(() => initialDraft?.subject || "Engineering Mathematics");
+	const [topic, setTopic] = import_react.useState(() => initialDraft?.topic || linkedTask?.title || "");
+	const [kind, setKind] = import_react.useState(() => initialDraft?.kind || "revision");
+	const [notes, setNotes] = import_react.useState(() => initialDraft?.notes || "");
+	const [manualMinStr, setManualMinStr] = import_react.useState("45");
+	const [mode, setMode] = import_react.useState(() => initialDraft?.mode || "open");
+	const [phase, setPhase] = import_react.useState(() => initialDraft?.phase || "focus");
+	const [focusTargetMin, setFocusTargetMin] = import_react.useState(() => initialDraft?.focusTargetMin || 25);
+	const [breakTargetMin, setBreakTargetMin] = import_react.useState(() => initialDraft?.breakTargetMin || 5);
+	const [focusTotalSec, setFocusTotalSec] = import_react.useState(() => initialDraft?.focusTotalSec || 0);
+	const [breakTotalSec, setBreakTotalSec] = import_react.useState(() => initialDraft?.breakTotalSec || 0);
+	const [cyclesCompleted, setCyclesCompleted] = import_react.useState(() => initialDraft?.cyclesCompleted || 0);
+	const [timerSec, setTimerSec] = import_react.useState(() => {
+		if (!initialDraft) return 0;
+		if (initialDraft.running && initialDraft.lastTickAt) {
+			const delta = Math.max(0, Math.floor((Date.now() - initialDraft.lastTickAt) / 1e3));
+			return initialDraft.timerSec + Math.min(delta, 7200);
+		}
+		return initialDraft.timerSec;
+	});
+	const [running, setRunning] = import_react.useState(() => Boolean(initialDraft?.running));
+	const [editingId, setEditingId] = import_react.useState(null);
+	const [editTopic, setEditTopic] = import_react.useState("");
+	const [editNotes, setEditNotes] = import_react.useState("");
+	const [banner, setBanner] = import_react.useState("");
 	import_react.useEffect(() => {
 		if (!running) return;
-		const id = window.setInterval(() => setTimerSec((s) => s + 1), 1e3);
+		const id = window.setInterval(() => {
+			setTimerSec((prev) => {
+				const next = prev + 1;
+				if (phase === "focus") {
+					setFocusTotalSec((f) => f + 1);
+					if (mode === "pomodoro" && next >= focusTargetMin * 60) {
+						playRestCompleteBeep();
+						vibratePattern([
+							180,
+							90,
+							180
+						]);
+						setCyclesCompleted((c) => c + 1);
+						setPhase("break");
+						setBanner(`Focus block done! ${breakTargetMin}m break started.`);
+						return 0;
+					}
+				} else {
+					setBreakTotalSec((b) => b + 1);
+					if (mode === "pomodoro" && next >= breakTargetMin * 60) {
+						playRestCompleteBeep();
+						vibratePattern([
+							180,
+							90,
+							180
+						]);
+						setPhase("focus");
+						setBanner("Break finished — ready for next focus block.");
+						return 0;
+					}
+				}
+				return next;
+			});
+		}, 1e3);
 		return () => window.clearInterval(id);
-	}, [running]);
-	const handleSave = () => {
+	}, [
+		running,
+		mode,
+		phase,
+		focusTargetMin,
+		breakTargetMin
+	]);
+	import_react.useEffect(() => {
+		if (!running && focusTotalSec === 0 && timerSec === 0) return;
+		saveWorkspaceDraft("study", {
+			subject,
+			topic,
+			kind,
+			notes,
+			mode,
+			phase,
+			focusTargetMin,
+			breakTargetMin,
+			timerSec,
+			focusTotalSec,
+			breakTotalSec,
+			cyclesCompleted,
+			running,
+			lastTickAt: Date.now(),
+			linkedTaskId: linkedTask?.id,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		});
+	}, [
+		running,
+		subject,
+		topic,
+		kind,
+		notes,
+		mode,
+		phase,
+		focusTargetMin,
+		breakTargetMin,
+		timerSec,
+		focusTotalSec,
+		breakTotalSec,
+		cyclesCompleted,
+		linkedTask?.id
+	]);
+	const subjectPresets = import_react.useMemo(() => {
+		const fromHistory = Array.from(new Set(records.map((r) => r.subject).filter(Boolean)));
+		return Array.from(/* @__PURE__ */ new Set([...fromHistory, ...DEFAULT_BTECH_SUBJECTS])).slice(0, 8);
+	}, [records]);
+	const subjectSummary = import_react.useMemo(() => {
+		const map = /* @__PURE__ */ new Map();
+		for (const r of records) {
+			const cur = map.get(r.subject) || {
+				minutes: 0,
+				count: 0
+			};
+			cur.minutes += r.durationMin || 0;
+			cur.count += 1;
+			map.set(r.subject, cur);
+		}
+		return Array.from(map.entries()).map(([name, val]) => ({
+			name,
+			...val
+		})).sort((a, b) => b.minutes - a.minutes);
+	}, [records]);
+	const totalStudyMinutes = import_react.useMemo(() => records.reduce((s, r) => s + (r.durationMin || 0), 0), [records]);
+	const resetTimer = () => {
+		clearWorkspaceDraft("study");
+		setRunning(false);
+		setTimerSec(0);
+		setFocusTotalSec(0);
+		setBreakTotalSec(0);
+		setCyclesCompleted(0);
+		setPhase("focus");
+	};
+	const handleSave = (completeLinked = true) => {
 		if (!subject.trim()) return;
-		const dur = timerSec >= 60 ? Math.round(timerSec / 60) : Math.max(1, manualMin);
-		onAddRecord({
+		const activeFocusMin = Math.round(focusTotalSec / 60);
+		const parsedManual = parseInt(manualMinStr, 10);
+		const dur = focusTotalSec >= 60 ? Math.max(1, activeFocusMin) : Math.max(1, Number.isFinite(parsedManual) ? parsedManual : 30);
+		const savedRecord = {
 			id: makeId("std"),
+			taskId: linkedTask?.id,
 			subject: subject.trim(),
 			topic: topic.trim() || "Focused session",
 			kind,
 			durationMin: dur,
-			notes: notes.trim(),
+			notes: notes.trim() || void 0,
 			completed: true,
 			date: todayISO(),
 			createdAt: (/* @__PURE__ */ new Date()).toISOString()
-		}, linkedTaskId);
+		};
+		onAddRecord(savedRecord, completeLinked ? linkedTask?.id : void 0);
 		setTopic("");
 		setNotes("");
-		setTimerSec(0);
-		setRunning(false);
+		resetTimer();
+		setCompletedStudySummary(savedRecord);
+		setBanner(`Saved ${dur} min of ${subject.trim()}`);
+		window.setTimeout(() => setBanner(""), 3e3);
 	};
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
+	const hasDraftActivity = running || focusTotalSec >= 5 || timerSec >= 5;
+	const pomodoroTargetSec = (phase === "focus" ? focusTargetMin : breakTargetMin) * 60;
+	const displayTime = mode === "pomodoro" ? Math.max(0, pomodoroTargetSec - timerSec) : timerSec;
+	const navigateTab = (next) => {
+		setTab(next);
+		setTabHistory((prev) => pushTabHistory(prev, next));
+	};
+	const handleStudyBack = () => {
+		if (tab === "focus" && completedStudySummary) {
+			setCompletedStudySummary(null);
+			return true;
+		}
+		if (tab === "insights" && editingId) {
+			setEditingId(null);
+			return true;
+		}
+		const popped = popTabHistory(tabHistory);
+		if (popped) {
+			setTabHistory(popped.nextStack);
+			setTab(popped.target);
+			return true;
+		}
+		if (tab !== "focus") {
+			setTab("focus");
+			setTabHistory(["focus"]);
+			return true;
+		}
+		return false;
+	};
+	useBackInterceptor(true, 25, handleStudyBack);
+	const studyHasInternal = tab !== "focus" || Boolean(completedStudySummary) || Boolean(editingId);
+	const studyBackLabel = completedStudySummary ? "Study Workspace" : tab === "insights" && editingId ? "History" : tab !== "focus" ? "Focus & Log" : returnRouteLabel;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "study",
+		appTitle: "BTech Study",
+		appSubtitle: "Focus Timer · Pomodoro · Subject Insights",
+		accentColor: "#8b5cf6",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(GraduationCap, { className: "w-5 h-5" }),
+		linkedTask,
+		hasActiveSession: hasDraftActivity,
+		activeSessionSummary: `Focus session (${Math.round(focusTotalSec / 60)}m focused on ${subject}) is saved as a draft.`,
+		canGoBackInternally: studyHasInternal,
+		backLabel: studyBackLabel,
+		onCompleteLinkedTask,
+		onAbandonLinkedTask,
+		onDiscardActiveSession: resetTimer,
+		onBack: () => {
+			if (!handleStudyBack()) onBack();
+		},
+		headerRight: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "text-xs font-mono-num text-violet-400 px-2.5 py-1.5 rounded-xl bg-violet-500/15",
+			children: [Math.round(totalStudyMinutes / 60 * 10) / 10, "h total"]
+		}),
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "flex gap-1.5 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)] w-full sm:w-fit",
+				children: [{
+					id: "focus",
+					label: "Focus & Log"
+				}, {
+					id: "insights",
+					label: `Subjects & History (${records.length})`
+				}].map((t) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => navigateTab(t.id),
+					className: `min-h-[42px] px-4 rounded-xl text-xs font-medium cursor-pointer transition-colors ${tab === t.id ? "bg-violet-500 text-white" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+					children: t.label
+				}, t.id))
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-xl font-semibold",
-							children: "BTech Academic Study"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+			banner && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				role: "status",
+				className: "rounded-xl border border-violet-500/40 bg-violet-500/10 px-4 py-2.5 text-xs text-[var(--fg)] flex items-center justify-between gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: banner }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setBanner(""),
+					className: "text-[var(--muted)] cursor-pointer",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			tab === "focus" && completedStudySummary && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-5 space-y-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-1",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-xs font-semibold text-[var(--emerald)] flex items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Award, { className: "w-4 h-4" }), "Study Session Saved"]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "font-display text-xl font-semibold text-[var(--fg)]",
+							children: completedStudySummary.subject
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs text-[var(--muted)]",
-							children: "Coursework, problem-solving, assignments & revision — distinct from personal reading."
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx(GraduationCap, { className: "w-5 h-5 text-[var(--accent)]" })]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-xl bg-[var(--surface-2)]/70 p-4 flex flex-wrap items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "font-mono-num text-3xl font-semibold text-[var(--fg)]",
 							children: [
-								String(Math.floor(timerSec / 60)).padStart(2, "0"),
-								":",
-								String(timerSec % 60).padStart(2, "0")
+								completedStudySummary.topic,
+								" · ",
+								completedStudySummary.kind,
+								" · ",
+								completedStudySummary.durationMin,
+								" min"
 							]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: () => setRunning((r) => !r),
-								className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer",
-								children: [running ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), running ? "Pause" : "Start Focus"]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => {
-									setRunning(false);
-									setTimerSec(0);
-								},
-								"aria-label": "Reset timer",
-								className: "min-h-[40px] px-3 rounded-xl border border-[var(--border)] text-[var(--muted)] cursor-pointer",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" })
-							})]
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								value: subject,
-								onChange: (e) => setSubject(e.target.value),
-								placeholder: "Subject (e.g., Engineering Mathematics)",
-								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								value: topic,
-								onChange: (e) => setTopic(e.target.value),
-								placeholder: "Topic / chapter",
-								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-								value: kind,
-								onChange: (e) => setKind(e.target.value),
-								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]",
+						}),
+						completedStudySummary.notes && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-[var(--muted)] pt-1",
+							children: completedStudySummary.notes
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => onOpenCardStudio(completedStudySummary),
+							className: "min-h-[42px] px-4 rounded-xl bg-violet-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), "Share Activity Card"]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								setCompletedStudySummary(null);
+								navigateTab("insights");
+							},
+							className: "min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+							children: "View History"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setCompletedStudySummary(null),
+							className: "min-h-[42px] px-4 rounded-xl border border-violet-500/40 bg-violet-500/10 text-xs font-semibold text-violet-300 flex items-center gap-1.5 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }), "Back to Study Workspace"]
+						})
+					]
+				})]
+			}),
+			tab === "focus" && !completedStudySummary && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "space-y-4",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex gap-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setMode("open"),
+									className: `min-h-[38px] px-3.5 rounded-xl text-xs font-medium cursor-pointer ${mode === "open" ? "bg-violet-500 text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+									children: "Open Stopwatch"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setMode("pomodoro"),
+									className: `min-h-[38px] px-3.5 rounded-xl text-xs font-medium cursor-pointer ${mode === "pomodoro" ? "bg-violet-500 text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+									children: "Pomodoro Focus"
+								})]
+							}), mode === "pomodoro" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex flex-wrap gap-1.5 text-xs",
 								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "lecture",
-										children: "Lecture / Notes"
+									{
+										f: 25,
+										b: 5
+									},
+									{
+										f: 50,
+										b: 10
+									},
+									{
+										f: 45,
+										b: 15
+									}
+								].map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										setFocusTargetMin(p.f);
+										setBreakTargetMin(p.b);
+										setTimerSec(0);
+									},
+									className: `px-2.5 py-1.5 rounded-lg font-mono-num cursor-pointer ${focusTargetMin === p.f ? "bg-violet-500/20 text-violet-300 border border-violet-500/40" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+									children: [
+										p.f,
+										"/",
+										p.b
+									]
+								}, `${p.f}-${p.b}`))
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl bg-[var(--surface-2)]/70 p-4 flex flex-wrap items-center justify-between gap-4",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs font-medium text-[var(--muted)] flex items-center gap-1.5",
+										children: [phase === "break" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Coffee, { className: "w-3.5 h-3.5 text-[var(--emerald)]" }), " Break Phase"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5 text-violet-400" }),
+											" ",
+											mode === "pomodoro" ? `Focus Block (${focusTargetMin}m)` : "Focused Stopwatch"
+										] }), cyclesCompleted > 0 && ` · ${cyclesCompleted} cycles`]
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "practice",
-										children: "Problem Solving"
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-mono-num text-4xl font-semibold text-[var(--fg)]",
+										children: formatTimer(displayTime)
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "assignment",
-										children: "Assignment"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "revision",
-										children: "Revision"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "exam",
-										children: "Exam Prep"
+									focusTotalSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] font-mono-num text-[var(--muted)]",
+										children: [
+											"Total focused: ",
+											Math.floor(focusTotalSec / 60),
+											"m ",
+											focusTotalSec % 60,
+											"s",
+											breakTotalSec > 0 ? ` · Break: ${Math.floor(breakTotalSec / 60)}m` : ""
+										]
 									})
 								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "number",
-								min: "5",
-								value: manualMin,
-								onChange: (e) => setManualMin(parseInt(e.target.value, 10) || 30),
-								placeholder: "Minutes (if not using timer)",
-								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
-							})
-						]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-						value: notes,
-						onChange: (e) => setNotes(e.target.value),
-						rows: 2,
-						placeholder: "Key formulas, doubts, or revision notes...",
-						className: "w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: handleSave,
-						className: "min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer",
-						children: "Save Study Session"
-					})
-				]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "font-display text-base font-semibold",
-					children: "Study History"
-				}), records.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm text-[var(--muted)]",
-					children: "No academic study sessions logged yet."
-				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "divide-y divide-[var(--border)]",
-					children: [...records].reverse().map((r) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "py-3 flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-sm font-medium text-[var(--fg)] truncate",
-								children: [
-									r.subject,
-									" — ",
-									r.topic
-								]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-xs text-[var(--muted)]",
+								className: "flex flex-wrap gap-2",
 								children: [
-									r.date,
-									" · ",
-									r.kind,
-									" · ",
-									r.durationMin,
-									" min"
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											if (!running && linkedTask && linkedTask.status === "pending") onStartLinkedTask?.(linkedTask.id);
+											setRunning((r) => !r);
+										},
+										className: "min-h-[44px] px-5 rounded-xl bg-violet-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+										children: [running ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), running ? "Pause" : "Start Focus"]
+									}),
+									mode === "pomodoro" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => {
+											setPhase((p) => p === "focus" ? "break" : "focus");
+											setTimerSec(0);
+										},
+										className: "min-h-[44px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--fg)] cursor-pointer",
+										children: ["Switch to ", phase === "focus" ? "Break" : "Focus"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: resetTimer,
+										"aria-label": "Reset timer",
+										className: "min-w-[44px] min-h-[44px] rounded-xl border border-[var(--border)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" })
+									})
 								]
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-xs text-[var(--muted)]",
+								children: "Subject"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex flex-wrap gap-1.5",
+								children: subjectPresets.map((sub) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setSubject(sub),
+									className: `min-h-[34px] px-3 rounded-lg text-xs cursor-pointer transition-colors ${subject === sub ? "bg-violet-500/20 border border-violet-500/45 text-[var(--fg)] font-medium" : "bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
+									children: sub
+								}, sub))
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: subject,
+									onChange: (e) => setSubject(e.target.value),
+									placeholder: "Subject (e.g., Engineering Mathematics)",
+									className: "min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: topic,
+									onChange: (e) => setTopic(e.target.value),
+									placeholder: "Topic / chapter covered",
+									className: "min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+									value: kind,
+									title: "Study Mode",
+									onChange: setKind,
+									options: [
+										{
+											value: "lecture",
+											label: "Lecture / Notes"
+										},
+										{
+											value: "practice",
+											label: "Problem Solving"
+										},
+										{
+											value: "assignment",
+											label: "Assignment"
+										},
+										{
+											value: "revision",
+											label: "Revision"
+										},
+										{
+											value: "exam",
+											label: "Exam Prep"
+										}
+									],
+									triggerClassName: "min-h-[44px] px-3.5 rounded-xl bg-[var(--surface-2)]/60 text-sm"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "number",
+									min: "1",
+									value: manualMinStr,
+									onChange: (e) => setManualMinStr(e.target.value),
+									placeholder: "Duration min (if timer not used)",
+									className: "min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							rows: 2,
+							value: notes,
+							onChange: (e) => setNotes(e.target.value),
+							placeholder: "Key formulas, doubts to clarify, or revision summary...",
+							className: "w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
-							onClick: () => onOpenCardStudio(r),
-							className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)] flex items-center gap-1 cursor-pointer shrink-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), " Card"]
-						})]
-					}, r.id))
+							onClick: () => handleSave(true),
+							disabled: !subject.trim(),
+							className: "min-h-[46px] px-6 rounded-xl bg-violet-500 text-white text-sm font-semibold disabled:opacity-45 cursor-pointer",
+							children: "Save Study Session"
+						})
+					]
+				})
+			}),
+			tab === "insights" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-4",
+				children: [subjectSummary.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "font-display text-base font-semibold",
+						children: "Subject Time Breakdown"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "space-y-2.5",
+						children: subjectSummary.map((s) => {
+							const pct = Math.min(100, Math.round(s.minutes / Math.max(1, totalStudyMinutes) * 100));
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between text-xs",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-medium text-[var(--fg)] truncate",
+										children: s.name
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono-num text-[var(--muted)] shrink-0",
+										children: [
+											Math.round(s.minutes / 60 * 10) / 10,
+											"h · ",
+											s.count,
+											" sessions (",
+											pct,
+											"%)"
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "w-full h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "h-full bg-violet-500",
+										style: { width: `${pct}%` }
+									})
+								})]
+							}, s.name);
+						})
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "font-display text-base font-semibold",
+						children: "Study History"
+					}), records.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-sm text-[var(--muted)]",
+						children: "No academic study sessions logged yet."
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "divide-y divide-[var(--border)]",
+						children: [...records].reverse().map((r) => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "py-3 space-y-2",
+							children: editingId === r.id ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: editTopic,
+										onChange: (e) => setEditTopic(e.target.value),
+										className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "text",
+										value: editNotes,
+										onChange: (e) => setEditNotes(e.target.value),
+										placeholder: "Notes...",
+										className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex gap-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												onUpdateRecord?.({
+													...r,
+													topic: editTopic.trim() || r.topic,
+													notes: editNotes.trim() || void 0
+												});
+												setEditingId(null);
+											},
+											className: "min-h-[34px] px-3 rounded-lg bg-violet-500 text-white text-xs font-medium cursor-pointer",
+											children: "Save"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setEditingId(null),
+											className: "min-h-[34px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer",
+											children: "Cancel"
+										})]
+									})
+								]
+							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-sm font-medium text-[var(--fg)] truncate",
+											children: [
+												r.subject,
+												" — ",
+												r.topic
+											]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-xs text-[var(--muted)] font-mono-num",
+											children: [
+												r.date,
+												" · ",
+												r.kind,
+												" · ",
+												r.durationMin,
+												" min"
+											]
+										}),
+										r.notes && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-[var(--muted)] mt-1",
+											children: r.notes
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1 shrink-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onOpenCardStudio(r),
+											className: "min-h-[36px] px-3 rounded-lg text-xs text-violet-400 hover:bg-violet-500/10 flex items-center gap-1 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), " Card"]
+										}),
+										onUpdateRecord && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												setEditingId(r.id);
+												setEditTopic(r.topic);
+												setEditNotes(r.notes || "");
+											},
+											"aria-label": "Edit study record",
+											className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+										}),
+										onDeleteRecord && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onDeleteRecord(r.id),
+											"aria-label": "Delete study record",
+											className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+										})
+									]
+								})]
+							})
+						}, r.id))
+					})]
 				})]
 			})
 		]
 	});
 };
-var GateWorkspace = ({ topics, mocks, linkedTaskId, onSaveTopic, onAddMock, onBack }) => {
+var GateWorkspace = ({ topics, mocks, linkedTask, onSaveTopic, onDeleteTopic, onAddMock, onDeleteMock, onCompleteLinkedTask, onOpenCardStudio, returnRouteLabel = "Tasks", onBack }) => {
+	const [tab, setTab] = import_react.useState("syllabus");
+	const [tabHistory, setTabHistory] = import_react.useState(["syllabus"]);
 	const [subject, setSubject] = import_react.useState("Algorithms");
 	const [topicName, setTopicName] = import_react.useState("");
+	const [searchQ, setSearchQ] = import_react.useState("");
+	const [filterSubject, setFilterSubject] = import_react.useState("All");
+	const [filterStatus, setFilterStatus] = import_react.useState("All");
+	const [tipDismissed, setTipDismissed] = import_react.useState(false);
 	const [mockTitle, setMockTitle] = import_react.useState("");
 	const [score, setScore] = import_react.useState("52");
 	const [maxScore, setMaxScore] = import_react.useState("100");
 	const [accuracy, setAccuracy] = import_react.useState("72");
+	const [durationMin, setDurationMin] = import_react.useState("180");
 	const [weakTopics, setWeakTopics] = import_react.useState("");
+	const masteredCount = topics.filter((t) => t.status === "revised" || t.status === "mastered").length;
+	const totalSolved = topics.reduce((s, t) => s + (t.questionsSolved || 0), 0);
 	const weakList = topics.filter((t) => typeof t.accuracyPct === "number" && t.accuracyPct < 65);
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
+	const avgMockAccuracy = mocks.length > 0 ? Math.round(mocks.reduce((s, m) => s + m.accuracyPct, 0) / mocks.length) : 0;
+	const subjectsList = import_react.useMemo(() => ["All", ...Array.from(new Set(topics.map((t) => t.subject).filter(Boolean)))], [topics]);
+	const filteredTopics = import_react.useMemo(() => {
+		const q = searchQ.trim().toLowerCase();
+		return topics.filter((t) => {
+			if (filterSubject !== "All" && t.subject !== filterSubject) return false;
+			if (filterStatus !== "All" && t.status !== filterStatus) return false;
+			if (q && !t.topic.toLowerCase().includes(q) && !t.subject.toLowerCase().includes(q)) return false;
+			return true;
+		});
+	}, [
+		topics,
+		searchQ,
+		filterSubject,
+		filterStatus
+	]);
+	const studyTip = import_react.useMemo(() => getOfflineStudyRecommendation(topics), [topics]);
+	const navigateTab = (next) => {
+		setTab(next);
+		setTabHistory((prev) => pushTabHistory(prev, next));
+	};
+	const handleGateBack = () => {
+		const popped = popTabHistory(tabHistory);
+		if (popped) {
+			setTabHistory(popped.nextStack);
+			setTab(popped.target);
+			return true;
+		}
+		if (tab !== "syllabus") {
+			setTab("syllabus");
+			setTabHistory(["syllabus"]);
+			return true;
+		}
+		return false;
+	};
+	useBackInterceptor(tab !== "syllabus", 25, handleGateBack);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "gate",
+		appTitle: "GATE Preparation",
+		appSubtitle: "Syllabus Mastery · PYQs · Mock Analytics",
+		accentColor: "#a855f7",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(Target, { className: "w-5 h-5" }),
+		linkedTask,
+		canGoBackInternally: tab !== "syllabus",
+		backLabel: tab !== "syllabus" ? "Syllabus" : returnRouteLabel,
+		onCompleteLinkedTask,
+		onBack: () => {
+			if (!handleGateBack()) onBack();
+		},
+		headerRight: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			className: "text-xs font-mono-num text-purple-400 px-2.5 py-1.5 rounded-xl bg-purple-500/15",
+			children: topics.length > 0 ? `${Math.round(masteredCount / topics.length * 100)}% syllabus` : "0 topics"
+		}),
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
-			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+				className: "grid grid-cols-2 sm:grid-cols-4 gap-3",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-xl font-semibold",
-							children: "GATE Preparation"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "text-xs text-[var(--muted)]",
-							children: "Syllabus progress, mock tests, accuracy & weak-topic identification."
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx(Target, { className: "w-5 h-5 text-[var(--gold)]" })]
+							children: "Revised / Mastered"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-purple-400",
+							children: [
+								masteredCount,
+								"/",
+								topics.length
+							]
+						})]
 					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Questions Solved"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-[var(--fg)]",
+							children: totalSolved
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Mock Tests"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-[var(--fg)]",
+							children: mocks.length
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Avg Mock Accuracy"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-[var(--gold)]",
+							children: mocks.length > 0 ? `${avgMockAccuracy}%` : "--"
+						})]
+					})
+				]
+			}),
+			studyTip && !tipDismissed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 flex items-start justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4 text-purple-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "text-xs font-semibold text-[var(--fg)]",
+						children: studyTip.headline
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--muted)] mt-0.5",
+						children: studyTip.detail
+					})] })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setTipDismissed(true),
+					"aria-label": "Dismiss tip",
+					className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex gap-1.5 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)] w-full sm:w-fit",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => navigateTab("syllabus"),
+					className: `min-h-[42px] px-4 rounded-xl text-xs font-medium cursor-pointer ${tab === "syllabus" ? "bg-purple-500 text-white" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+					children: [
+						"Syllabus Topics (",
+						topics.length,
+						")"
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => navigateTab("mocks"),
+					className: `min-h-[42px] px-4 rounded-xl text-xs font-medium cursor-pointer ${tab === "mocks" ? "bg-purple-500 text-white" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+					children: [
+						"Mock Tests (",
+						mocks.length,
+						")"
+					]
+				})]
+			}),
+			tab === "syllabus" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
 						children: [
@@ -71148,14 +79379,14 @@ var GateWorkspace = ({ topics, mocks, linkedTaskId, onSaveTopic, onAddMock, onBa
 								value: subject,
 								onChange: (e) => setSubject(e.target.value),
 								placeholder: "GATE Subject",
-								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "text",
 								value: topicName,
 								onChange: (e) => setTopicName(e.target.value),
 								placeholder: "Syllabus topic",
-								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
@@ -71163,6 +79394,7 @@ var GateWorkspace = ({ topics, mocks, linkedTaskId, onSaveTopic, onAddMock, onBa
 									if (!topicName.trim()) return;
 									onSaveTopic({
 										id: makeId("gt"),
+										taskId: linkedTask?.id,
 										subject: subject.trim() || "General",
 										topic: topicName.trim(),
 										status: "studying",
@@ -71171,163 +79403,301 @@ var GateWorkspace = ({ topics, mocks, linkedTaskId, onSaveTopic, onAddMock, onBa
 									});
 									setTopicName("");
 								},
-								className: "min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer",
+								className: "min-h-[42px] px-4 rounded-xl bg-purple-500 text-white text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4" }), " Add Topic"]
+							})
+						]
+					}),
+					topics.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "relative",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: searchQ,
+									onChange: (e) => setSearchQ(e.target.value),
+									placeholder: "Search syllabus...",
+									className: "w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								value: filterSubject,
+								title: "Subject Filter",
+								onChange: setFilterSubject,
+								options: subjectsList.map((s) => ({
+									value: s,
+									label: s === "All" ? "All Subjects" : s
+								})),
+								triggerClassName: "min-h-[40px] text-xs"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								value: filterStatus,
+								title: "Status Filter",
+								onChange: setFilterStatus,
+								options: [
+									{
+										value: "All",
+										label: "All Statuses"
+									},
+									{
+										value: "todo",
+										label: "To Do"
+									},
+									{
+										value: "studying",
+										label: "Studying"
+									},
+									{
+										value: "revised",
+										label: "Revised"
+									},
+									{
+										value: "mastered",
+										label: "Mastered"
+									}
+								],
+								triggerClassName: "min-h-[40px] text-xs"
 							})
 						]
 					}),
 					weakList.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-xl bg-[var(--surface-2)]/70 p-3.5 text-xs text-[var(--fg)]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "font-medium text-[var(--gold)]",
-							children: "Weak topics to revise: "
+							className: "font-semibold text-[var(--gold)]",
+							children: "Weak topics to revise (<65%): "
 						}), weakList.map((w) => `${w.topic} (${w.accuracyPct}%)`).join(" · ")]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "divide-y divide-[var(--border)]",
-						children: topics.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "py-3 text-sm text-[var(--muted)]",
-							children: "Add your GATE syllabus topics to track completion and accuracy."
-						}) : topics.map((t) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "py-3 flex flex-wrap items-center justify-between gap-2 text-xs",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "font-medium text-[var(--fg)]",
-								children: t.topic
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "text-[var(--muted)]",
-								children: [" · ", t.subject]
-							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									type: "number",
-									min: "0",
-									max: "100",
-									value: t.accuracyPct ?? "",
-									placeholder: "Acc %",
-									onChange: (e) => onSaveTopic({
-										...t,
-										accuracyPct: e.target.value === "" ? void 0 : Math.min(100, Math.max(0, Number(e.target.value))),
-										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-									}),
-									className: "w-16 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: t.status,
-									onChange: (e) => onSaveTopic({
-										...t,
-										status: e.target.value,
-										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-									}, e.target.value === "revised" || e.target.value === "mastered" ? linkedTaskId : void 0),
-									className: "min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
+						children: filteredTopics.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "py-4 text-sm text-[var(--muted)]",
+							children: topics.length === 0 ? "Add your GATE syllabus topics above to track solved PYQs, status, and accuracy." : "No topics match your current filter."
+						}) : filteredTopics.map((t) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-sm font-medium text-[var(--fg)] truncate",
+									children: t.topic
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-[var(--muted)]",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "todo",
-											children: "To Do"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "studying",
-											children: "Studying"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "revised",
-											children: "Revised"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "mastered",
-											children: "Mastered"
+										t.subject,
+										" · ",
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "font-mono-num",
+											children: [t.questionsSolved || 0, " Qs solved"]
 										})
 									]
 								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-1.5 shrink-0",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onSaveTopic({
+											...t,
+											questionsSolved: (t.questionsSolved || 0) + 5,
+											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+										}),
+										className: "min-h-[36px] px-2.5 rounded-lg bg-[var(--surface-2)] font-mono-num text-[var(--fg)] cursor-pointer",
+										children: "+5 Qs"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "number",
+										min: "0",
+										max: "100",
+										value: t.accuracyPct ?? "",
+										placeholder: "Acc %",
+										onChange: (e) => onSaveTopic({
+											...t,
+											accuracyPct: e.target.value === "" ? void 0 : Math.min(100, Math.max(0, Number(e.target.value))),
+											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+										}),
+										className: "w-16 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)] text-center"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										value: t.status,
+										title: "Topic Status",
+										onChange: (val) => onSaveTopic({
+											...t,
+											status: val,
+											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+										}, val === "revised" || val === "mastered" ? linkedTask?.id : void 0),
+										options: [
+											{
+												value: "todo",
+												label: "To Do"
+											},
+											{
+												value: "studying",
+												label: "Studying"
+											},
+											{
+												value: "revised",
+												label: "Revised"
+											},
+											{
+												value: "mastered",
+												label: "Mastered"
+											}
+										],
+										triggerClassName: "min-h-[36px] px-2.5 text-xs bg-[var(--surface-2)]/60"
+									}),
+									onDeleteTopic && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onDeleteTopic(t.id),
+										"aria-label": "Delete topic",
+										className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+									})
+								]
 							})]
 						}, t.id))
 					})
 				]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+			tab === "mocks" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 						className: "font-display text-base font-semibold",
-						children: "Mock Tests"
+						children: "Log Mock Test"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5",
+						className: "grid grid-cols-2 sm:grid-cols-5 gap-2.5",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "text",
 								value: mockTitle,
 								onChange: (e) => setMockTitle(e.target.value),
 								placeholder: "Mock test name",
-								className: "col-span-2 min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								className: "col-span-2 min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "number",
 								value: score,
 								onChange: (e) => setScore(e.target.value),
 								placeholder: "Score",
-								className: "min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+								"aria-label": "Score",
+								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								type: "number",
+								min: "1",
+								value: maxScore,
+								onChange: (e) => setMaxScore(e.target.value),
+								placeholder: "Max marks",
+								"aria-label": "Max score",
+								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "number",
+								min: "0",
+								max: "100",
 								value: accuracy,
 								onChange: (e) => setAccuracy(e.target.value),
 								placeholder: "Acc %",
-								className: "min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+								"aria-label": "Accuracy percentage",
+								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
 							})
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							value: weakTopics,
-							onChange: (e) => setWeakTopics(e.target.value),
-							placeholder: "Weak topics noticed in this test...",
-							className: "flex-1 min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => {
-								if (!mockTitle.trim()) return;
-								onAddMock({
-									id: makeId("mock"),
-									title: mockTitle.trim(),
-									date: todayISO(),
-									score: Number(score) || 0,
-									maxScore: Number(maxScore) || 100,
-									accuracyPct: Number(accuracy) || 0,
-									durationMin: 180,
-									weakTopics: weakTopics.trim(),
-									createdAt: (/* @__PURE__ */ new Date()).toISOString()
-								}, linkedTaskId);
-								setMockTitle("");
-								setWeakTopics("");
-							},
-							className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
-							children: "Log Mock"
-						})]
+						className: "grid grid-cols-1 sm:grid-cols-4 gap-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "number",
+								min: "5",
+								value: durationMin,
+								onChange: (e) => setDurationMin(e.target.value),
+								placeholder: "Duration (min)",
+								"aria-label": "Duration minutes",
+								className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: weakTopics,
+								onChange: (e) => setWeakTopics(e.target.value),
+								placeholder: "Weak topics noticed in this test...",
+								className: "sm:col-span-2 min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									if (!mockTitle.trim()) return;
+									onAddMock({
+										id: makeId("mock"),
+										taskId: linkedTask?.id,
+										title: mockTitle.trim(),
+										date: todayISO(),
+										score: Number(score) || 0,
+										maxScore: Math.max(1, Number(maxScore) || 100),
+										accuracyPct: Math.min(100, Math.max(0, Number(accuracy) || 0)),
+										durationMin: Math.max(5, Number(durationMin) || 180),
+										weakTopics: weakTopics.trim(),
+										createdAt: (/* @__PURE__ */ new Date()).toISOString()
+									}, linkedTask?.id);
+									setMockTitle("");
+									setWeakTopics("");
+								},
+								className: "min-h-[42px] px-4 rounded-xl bg-purple-500 text-white text-xs font-semibold cursor-pointer",
+								children: "Log Mock"
+							})
+						]
 					}),
 					mocks.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "divide-y divide-[var(--border)] pt-2",
 						children: [...mocks].reverse().map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "py-2.5 flex items-center justify-between text-xs",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "font-medium text-[var(--fg)]",
-								children: m.title
+							className: "py-3 flex items-center justify-between gap-3 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-medium text-sm text-[var(--fg)] truncate",
+									children: m.title
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-[var(--muted)]",
+									children: [
+										m.date,
+										" · ",
+										m.durationMin,
+										"m ",
+										m.weakTopics ? `· Weak: ${m.weakTopics}` : ""
+									]
+								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[var(--muted)]",
+								className: "flex items-center gap-2 shrink-0",
 								children: [
-									m.date,
-									" ",
-									m.weakTopics ? `· Weak: ${m.weakTopics}` : ""
-								]
-							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "font-mono-num text-[var(--gold)]",
-								children: [
-									m.score,
-									"/",
-									m.maxScore,
-									" · ",
-									m.accuracyPct,
-									"%"
+									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono-num text-[var(--gold)] font-semibold",
+										children: [
+											m.score,
+											"/",
+											m.maxScore,
+											" · ",
+											m.accuracyPct,
+											"%"
+										]
+									}),
+									onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onOpenCardStudio({
+											title: m.title,
+											subtitle: `GATE Mock Test · ${m.durationMin}m`,
+											scoreLabel: `${m.score}/${m.maxScore}`,
+											accLabel: `${m.accuracyPct}%`
+										}),
+										className: "min-h-[34px] px-2.5 rounded-lg text-purple-400 hover:bg-purple-500/10 cursor-pointer",
+										children: "Card"
+									}),
+									onDeleteMock && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onDeleteMock(m.id),
+										"aria-label": "Delete mock",
+										className: "min-w-[32px] min-h-[34px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+									})
 								]
 							})]
 						}, m.id))
@@ -71337,168 +79707,618 @@ var GateWorkspace = ({ topics, mocks, linkedTaskId, onSaveTopic, onAddMock, onBa
 		]
 	});
 };
-var ReadingWorkspace = ({ books, linkedTaskId, onSaveBook, onOpenCardStudio, onBack }) => {
+var ReadingWorkspace = ({ books, linkedTask, onSaveBook, onDeleteBook, onStartLinkedTask, onCompleteLinkedTask, onAbandonLinkedTask, onOpenCardStudio, returnRouteLabel = "Tasks", onBack }) => {
+	const initialDraft = import_react.useMemo(() => loadWorkspaceDraft("reading"), []);
 	const [title, setTitle] = import_react.useState("");
 	const [author, setAuthor] = import_react.useState("");
 	const [totalPages, setTotalPages] = import_react.useState("300");
+	const [totalChapters, setTotalChapters] = import_react.useState("12");
+	const [dailyGoalMin, setDailyGoalMin] = import_react.useState("25");
+	const [activeBookId, setActiveBookId] = import_react.useState(() => initialDraft?.bookId || books[0]?.id || "");
+	const [elapsedSec, setElapsedSec] = import_react.useState(() => {
+		if (!initialDraft) return 0;
+		if (initialDraft.running && initialDraft.lastTickAt) {
+			const delta = Math.max(0, Math.floor((Date.now() - initialDraft.lastTickAt) / 1e3));
+			return initialDraft.elapsedSec + Math.min(delta, 7200);
+		}
+		return initialDraft.elapsedSec;
+	});
+	const [timerRunning, setTimerRunning] = import_react.useState(() => Boolean(initialDraft?.running));
+	const [sessionPagesInput, setSessionPagesInput] = import_react.useState("15");
+	const [sessionChaptersInput, setSessionChaptersInput] = import_react.useState("1");
 	const [noteInput, setNoteInput] = import_react.useState({});
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
+	const [editingBookId, setEditingBookId] = import_react.useState(null);
+	const [editBookTotalPages, setEditBookTotalPages] = import_react.useState("");
+	const [editBookTotalChapters, setEditBookTotalChapters] = import_react.useState("");
+	const [editBookGoalMin, setEditBookGoalMin] = import_react.useState("");
+	const [completedReadingSummary, setCompletedReadingSummary] = import_react.useState(null);
+	const [tipDismissed, setTipDismissed] = import_react.useState(false);
+	import_react.useEffect(() => {
+		if (!activeBookId && books.length > 0) setActiveBookId(books[0].id);
+	}, [books, activeBookId]);
+	import_react.useEffect(() => {
+		if (!timerRunning) return;
+		const id = window.setInterval(() => setElapsedSec((s) => s + 1), 1e3);
+		return () => window.clearInterval(id);
+	}, [timerRunning]);
+	import_react.useEffect(() => {
+		if (!timerRunning && elapsedSec === 0) return;
+		const targetBook = books.find((b) => b.id === activeBookId);
+		saveWorkspaceDraft("reading", {
+			bookId: activeBookId,
+			elapsedSec,
+			running: timerRunning,
+			lastTickAt: Date.now(),
+			startPage: targetBook?.currentPage || 0,
+			linkedTaskId: linkedTask?.id,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		});
+	}, [
+		timerRunning,
+		elapsedSec,
+		activeBookId,
+		books,
+		linkedTask?.id
+	]);
+	const today = todayISO();
+	const { todayReadingMin, activeReadingDays } = import_react.useMemo(() => {
+		let todayMin = 0;
+		const daysSet = /* @__PURE__ */ new Set();
+		for (const b of books) for (const rs of b.readingSessions || []) {
+			daysSet.add(rs.date);
+			if (rs.date === today) todayMin += rs.minutes || 0;
+		}
+		return {
+			todayReadingMin: todayMin,
+			activeReadingDays: daysSet.size
+		};
+	}, [books, today]);
+	const activeBook = books.find((b) => b.id === activeBookId);
+	const activeDailyGoal = activeBook?.dailyGoalMinutes || 25;
+	const readingTip = import_react.useMemo(() => getOfflineReadingRecommendation(books), [books]);
+	const appendReadingSession = (book, addedPages, addedMin, addedChapters = 0, completeTask = false) => {
+		const newPage = Math.min(book.totalPages, book.currentPage + Math.max(0, addedPages));
+		const newChap = Math.min(book.totalChapters, book.chaptersCompleted + Math.max(0, addedChapters));
+		const isFinished = newPage >= book.totalPages;
+		const sessionEntry = {
+			id: makeId("rs"),
+			date: today,
+			minutes: Math.max(1, addedMin),
+			pages: Math.max(0, addedPages),
+			chapters: addedChapters > 0 ? addedChapters : void 0,
+			createdAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		const updatedBook = {
+			...book,
+			currentPage: newPage,
+			chaptersCompleted: newChap,
+			totalMinutes: (book.totalMinutes || 0) + Math.max(1, addedMin),
+			readingSessions: [...book.readingSessions || [], sessionEntry],
+			finished: isFinished ? true : book.finished,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		};
+		onSaveBook(updatedBook, completeTask || isFinished ? linkedTask?.id : void 0);
+		return updatedBook;
+	};
+	const resetReadingTimer = () => {
+		clearWorkspaceDraft("reading");
+		setTimerRunning(false);
+		setElapsedSec(0);
+	};
+	const handleReadingBack = () => {
+		if (completedReadingSummary) {
+			setCompletedReadingSummary(null);
+			return true;
+		}
+		if (editingBookId) {
+			setEditingBookId(null);
+			return true;
+		}
+		return false;
+	};
+	useBackInterceptor(Boolean(completedReadingSummary || editingBookId), 25, handleReadingBack);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "reading",
+		appTitle: "Personal Reading",
+		appSubtitle: "Library · Reading Timer · Book Notes",
+		accentColor: "#22d3ee",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-5 h-5" }),
+		linkedTask,
+		hasActiveSession: timerRunning || elapsedSec >= 10,
+		activeSessionSummary: `Active reading timer (${formatTimer(elapsedSec)}) is saved as a draft.`,
+		canGoBackInternally: Boolean(completedReadingSummary || editingBookId),
+		backLabel: completedReadingSummary || editingBookId ? "Reading Tracker" : returnRouteLabel,
+		onCompleteLinkedTask,
+		onAbandonLinkedTask,
+		onDiscardActiveSession: resetReadingTimer,
+		onBack: () => {
+			if (!handleReadingBack()) onBack();
+		},
+		headerRight: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "text-xs font-mono-num text-cyan-400 px-2.5 py-1.5 rounded-xl bg-cyan-500/15",
+			children: [todayReadingMin, "m today"]
+		}),
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
-			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+				className: "grid grid-cols-2 sm:grid-cols-3 gap-3",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-xl font-semibold",
-							children: "Personal Reading"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "text-xs text-[var(--muted)]",
-							children: "Books, chapters, pages & key ideas — kept separate from academic studying."
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-5 h-5 text-[var(--accent-2)]" })]
+							children: "Today vs Daily Goal"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-cyan-400",
+							children: [
+								todayReadingMin,
+								" / ",
+								activeDailyGoal,
+								"m"
+							]
+						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-4 gap-2.5",
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Books Completed"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-[var(--fg)]",
+							children: [
+								books.filter((b) => b.finished).length,
+								"/",
+								books.length
+							]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "col-span-2 sm:col-span-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Reading Days Logged"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "font-mono-num text-2xl font-semibold mt-0.5 text-[var(--fg)] flex items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-4 h-4 text-cyan-400" }), activeReadingDays]
+						})]
+					})
+				]
+			}),
+			books.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "font-display text-base font-semibold",
+							children: "Live Reading Session"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: "Time a reading block, then log pages & chapters completed."
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-full sm:w-56",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								value: activeBookId,
+								title: "Select Book",
+								onChange: setActiveBookId,
+								options: books.map((b) => ({
+									value: b.id,
+									label: `${b.title} (${b.currentPage}/${b.totalPages})`
+								})),
+								triggerClassName: "min-h-[38px] text-xs"
+							})
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl bg-[var(--surface-2)]/70 p-4 flex flex-wrap items-center justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "font-mono-num text-3xl font-semibold text-[var(--fg)]",
+							children: formatTimer(elapsedSec)
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										if (!timerRunning && linkedTask && linkedTask.status === "pending") onStartLinkedTask?.(linkedTask.id);
+										setTimerRunning((r) => !r);
+									},
+									className: "min-h-[42px] px-4 rounded-xl bg-cyan-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+									children: [timerRunning ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }), timerRunning ? "Pause" : "Start Reading"]
+								}),
+								elapsedSec >= 30 && activeBook && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										const mins = Math.max(1, Math.round(elapsedSec / 60));
+										const pgs = Math.max(0, parseInt(sessionPagesInput, 10) || 0);
+										const chs = Math.max(0, parseInt(sessionChaptersInput, 10) || 0);
+										const updated = appendReadingSession(activeBook, pgs, mins, chs, false);
+										resetReadingTimer();
+										setCompletedReadingSummary({
+											book: updated,
+											minutes: mins,
+											pages: pgs,
+											chapters: chs
+										});
+									},
+									className: "min-h-[42px] px-3.5 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold cursor-pointer",
+									children: "Log Session"
+								}), linkedTask && linkedTask.status !== "completed" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										const mins = Math.max(1, Math.round(elapsedSec / 60));
+										const pgs = Math.max(0, parseInt(sessionPagesInput, 10) || 0);
+										const chs = Math.max(0, parseInt(sessionChaptersInput, 10) || 0);
+										const updated = appendReadingSession(activeBook, pgs, mins, chs, true);
+										resetReadingTimer();
+										setCompletedReadingSummary({
+											book: updated,
+											minutes: mins,
+											pages: pgs,
+											chapters: chs
+										});
+									},
+									className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--emerald)]/40 text-xs font-medium text-[var(--emerald)] cursor-pointer",
+									children: "Log & Complete Task"
+								})] }),
+								elapsedSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: resetReadingTimer,
+									"aria-label": "Reset reading timer",
+									className: "min-w-[42px] min-h-[42px] rounded-xl border border-[var(--border)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" })
+								})
+							]
+						})]
+					}),
+					elapsedSec >= 30 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 gap-2.5 text-xs",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "space-y-1 text-[var(--muted)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Pages read this session" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "number",
+								min: "0",
+								value: sessionPagesInput,
+								onChange: (e) => setSessionPagesInput(e.target.value),
+								className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "space-y-1 text-[var(--muted)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Chapters completed" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "number",
+								min: "0",
+								value: sessionChaptersInput,
+								onChange: (e) => setSessionChaptersInput(e.target.value),
+								className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+							})]
+						})]
+					})
+				]
+			}),
+			completedReadingSummary && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-5 space-y-4",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-1",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-xs font-semibold text-[var(--emerald)] flex items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Award, { className: "w-4 h-4" }), "Reading Session Logged"]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "font-display text-lg font-semibold text-[var(--fg)]",
+							children: completedReadingSummary.book.title
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-[var(--muted)] font-mono-num",
+							children: [
+								"+",
+								completedReadingSummary.minutes,
+								" min · +",
+								completedReadingSummary.pages,
+								" pages",
+								completedReadingSummary.chapters > 0 ? ` · +${completedReadingSummary.chapters} ch` : "",
+								" ",
+								"· Total ",
+								completedReadingSummary.book.currentPage,
+								"/",
+								completedReadingSummary.book.totalPages,
+								" pages"
+							]
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onOpenCardStudio(completedReadingSummary.book),
+						className: "min-h-[40px] px-4 rounded-xl bg-cyan-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), "Share Reading Card"]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => setCompletedReadingSummary(null),
+						className: "min-h-[40px] px-4 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-xs font-semibold text-cyan-300 flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-3.5 h-3.5" }), "Back to Reading Tracker"]
+					})]
+				})]
+			}),
+			readingTip && !tipDismissed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 flex items-start justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-4 h-4 text-cyan-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "text-xs font-semibold text-[var(--fg)]",
+						children: readingTip.headline
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--muted)] mt-0.5",
+						children: readingTip.detail
+					})] })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setTipDismissed(true),
+					"aria-label": "Dismiss tip",
+					className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "font-display text-base font-semibold",
+						children: "Add Book to Library"
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: title,
+							onChange: (e) => setTitle(e.target.value),
+							placeholder: "Book title (e.g., Atomic Habits)",
+							className: "sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: author,
+							onChange: (e) => setAuthor(e.target.value),
+							placeholder: "Author",
+							className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-3 sm:grid-cols-4 gap-2.5 text-xs",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								value: title,
-								onChange: (e) => setTitle(e.target.value),
-								placeholder: "Book title (e.g., Atomic Habits)",
-								className: "sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "space-y-1 text-[var(--muted)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Pages" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "number",
+									min: "1",
+									value: totalPages,
+									onChange: (e) => setTotalPages(e.target.value),
+									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+								})]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								value: author,
-								onChange: (e) => setAuthor(e.target.value),
-								placeholder: "Author",
-								className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "space-y-1 text-[var(--muted)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Chapters" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "number",
+									min: "1",
+									value: totalChapters,
+									onChange: (e) => setTotalChapters(e.target.value),
+									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+								})]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => {
-									if (!title.trim()) return;
-									onSaveBook({
-										id: makeId("bk"),
-										title: title.trim(),
-										author: author.trim() || "Unknown",
-										totalPages: Math.max(1, parseInt(totalPages, 10) || 250),
-										currentPage: 0,
-										totalChapters: 10,
-										chaptersCompleted: 0,
-										totalMinutes: 0,
-										notes: [],
-										finished: false,
-										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-									});
-									setTitle("");
-									setAuthor("");
-								},
-								className: "min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer",
-								children: "Add Book"
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "space-y-1 text-[var(--muted)]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Goal min/day" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "number",
+									min: "5",
+									value: dailyGoalMin,
+									onChange: (e) => setDailyGoalMin(e.target.value),
+									className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "col-span-3 sm:col-span-1 flex items-end",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										if (!title.trim()) return;
+										const newBook = {
+											id: makeId("bk"),
+											taskId: linkedTask?.id,
+											title: title.trim(),
+											author: author.trim() || "Unknown",
+											totalPages: Math.max(1, parseInt(totalPages, 10) || 250),
+											currentPage: 0,
+											totalChapters: Math.max(1, parseInt(totalChapters, 10) || 10),
+											chaptersCompleted: 0,
+											totalMinutes: 0,
+											dailyGoalMinutes: Math.max(5, parseInt(dailyGoalMin, 10) || 25),
+											readingSessions: [],
+											notes: [],
+											finished: false,
+											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+										};
+										onSaveBook(newBook);
+										setActiveBookId(newBook.id);
+										setTitle("");
+										setAuthor("");
+									},
+									className: "w-full min-h-[40px] px-4 rounded-xl bg-cyan-500 text-slate-950 text-xs font-semibold cursor-pointer",
+									children: "Add Book"
+								})
 							})
 						]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-						type: "number",
-						min: "1",
-						value: totalPages,
-						onChange: (e) => setTotalPages(e.target.value),
-						placeholder: "Total pages",
-						className: "w-36 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
 					})
 				]
 			}),
 			books.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm text-[var(--muted)]",
-				children: "Add a book above to track pages, reading time, and lasting ideas."
+				children: "Add a book above to track pages, timed reading sessions, and lasting ideas."
 			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "space-y-4",
 				children: books.map((b) => {
 					const pct = Math.min(100, Math.round(b.currentPage / Math.max(1, b.totalPages) * 100));
+					const isEditing = editingBookId === b.id;
 					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap items-start justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-									className: "font-display text-base font-semibold text-[var(--fg)]",
-									children: b.title
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs text-[var(--muted)]",
-									children: [
-										b.author,
-										" · ",
-										b.currentPage,
-										"/",
-										b.totalPages,
-										" pages (",
-										pct,
-										"%) · ",
-										b.totalMinutes,
-										" min"
-									]
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onClick: () => onOpenCardStudio(b),
-										className: "min-h-[36px] px-3 rounded-lg text-xs text-[var(--accent-2)] hover:bg-[var(--surface-2)] cursor-pointer",
-										children: "Card"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => onSaveBook({
-											...b,
-											finished: !b.finished,
-											currentPage: !b.finished ? b.totalPages : b.currentPage,
-											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-										}, !b.finished ? linkedTaskId : void 0),
-										className: `min-h-[36px] px-3 rounded-lg text-xs flex items-center gap-1 cursor-pointer ${b.finished ? "bg-[var(--emerald)] text-white" : "bg-[var(--surface-2)] text-[var(--fg)]"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: "font-display text-base font-semibold text-[var(--fg)] truncate",
+										children: b.title
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-[var(--muted)]",
 										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }),
-											" ",
-											b.finished ? "Finished" : "Mark Done"
+											b.author,
+											" · ",
+											b.currentPage,
+											"/",
+											b.totalPages,
+											" pages (",
+											pct,
+											"%) · ",
+											b.chaptersCompleted,
+											"/",
+											b.totalChapters,
+											" ch · ",
+											b.totalMinutes,
+											" min"
 										]
 									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-1.5 shrink-0",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onOpenCardStudio(b),
+											className: "min-h-[36px] px-3 rounded-lg text-xs text-cyan-400 hover:bg-cyan-500/10 cursor-pointer",
+											children: "Card"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												if (isEditing) setEditingBookId(null);
+												else {
+													setEditingBookId(b.id);
+													setEditBookTotalPages(String(b.totalPages));
+													setEditBookTotalChapters(String(b.totalChapters));
+													setEditBookGoalMin(String(b.dailyGoalMinutes || 25));
+												}
+											},
+											"aria-label": "Edit book limits",
+											className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+										}),
+										onDeleteBook && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onDeleteBook(b.id),
+											"aria-label": "Delete book",
+											className: "min-w-[34px] min-h-[36px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onSaveBook({
+												...b,
+												finished: !b.finished,
+												currentPage: !b.finished ? b.totalPages : b.currentPage,
+												updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+											}, !b.finished ? linkedTask?.id : void 0),
+											className: `min-h-[36px] px-3 rounded-lg text-xs flex items-center gap-1 cursor-pointer ${b.finished ? "bg-[var(--emerald)] text-white" : "bg-[var(--surface-2)] text-[var(--fg)]"}`,
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }),
+												" ",
+												b.finished ? "Finished" : "Mark Finished"
+											]
+										})
+									]
 								})]
+							}),
+							isEditing && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3 grid grid-cols-3 sm:grid-cols-4 gap-2 text-xs",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "space-y-1 text-[var(--muted)]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Total Pages" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "number",
+											min: "1",
+											value: editBookTotalPages,
+											onChange: (e) => setEditBookTotalPages(e.target.value),
+											className: "w-full min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "space-y-1 text-[var(--muted)]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Total Ch." }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "number",
+											min: "1",
+											value: editBookTotalChapters,
+											onChange: (e) => setEditBookTotalChapters(e.target.value),
+											className: "w-full min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+										className: "space-y-1 text-[var(--muted)]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Daily Goal (m)" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "number",
+											min: "5",
+											value: editBookGoalMin,
+											onChange: (e) => setEditBookGoalMin(e.target.value),
+											className: "w-full min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "col-span-3 sm:col-span-1 flex items-end",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												const tp = Math.max(1, parseInt(editBookTotalPages, 10) || b.totalPages);
+												const tc = Math.max(1, parseInt(editBookTotalChapters, 10) || b.totalChapters);
+												const gm = Math.max(5, parseInt(editBookGoalMin, 10) || 25);
+												onSaveBook({
+													...b,
+													totalPages: tp,
+													currentPage: Math.min(tp, b.currentPage),
+													totalChapters: tc,
+													chaptersCompleted: Math.min(tc, b.chaptersCompleted),
+													dailyGoalMinutes: gm,
+													updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+												});
+												setEditingBookId(null);
+											},
+											className: "w-full min-h-[36px] px-3 rounded-lg bg-cyan-500 text-slate-950 font-semibold cursor-pointer",
+											children: "Save"
+										})
+									})
+								]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "h-full bg-[var(--accent-2)] transition-all",
+									className: "h-full bg-cyan-400 transition-all",
 									style: { width: `${pct}%` }
 								})
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							!b.finished && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap gap-2 items-center text-xs",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
-									onClick: () => onSaveBook({
-										...b,
-										currentPage: Math.min(b.totalPages, b.currentPage + 10),
-										totalMinutes: b.totalMinutes + 20,
-										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-									}, linkedTaskId),
-									className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-[var(--fg)] cursor-pointer",
+									disabled: b.currentPage >= b.totalPages,
+									onClick: () => appendReadingSession(b, 10, 20, 0, false),
+									className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-[var(--fg)] cursor-pointer disabled:opacity-45",
 									children: "+10 pages / +20m"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
-									onClick: () => onSaveBook({
-										...b,
-										chaptersCompleted: b.chaptersCompleted + 1,
-										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-									}, linkedTaskId),
-									className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-[var(--fg)] cursor-pointer",
+									disabled: b.chaptersCompleted >= b.totalChapters,
+									onClick: () => appendReadingSession(b, 0, 15, 1, false),
+									className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-[var(--fg)] cursor-pointer disabled:opacity-45",
 									children: [
 										"+1 chapter (",
 										b.chaptersCompleted,
+										"/",
+										b.totalChapters,
 										")"
 									]
 								})]
@@ -71512,7 +80332,7 @@ var ReadingWorkspace = ({ books, linkedTaskId, onSaveBook, onOpenCardStudio, onB
 										...n,
 										[b.id]: e.target.value
 									})),
-									placeholder: "Capture an important idea from this book...",
+									placeholder: "Capture an important idea or quote from this book...",
 									className: "flex-1 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
@@ -71533,13 +80353,26 @@ var ReadingWorkspace = ({ books, linkedTaskId, onSaveBook, onOpenCardStudio, onB
 											[b.id]: ""
 										}));
 									},
-									className: "min-h-[38px] px-3.5 rounded-xl bg-[var(--accent-soft)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+									className: "min-h-[38px] px-3.5 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-xs font-medium text-[var(--fg)] cursor-pointer",
 									children: "Save Idea"
 								})]
 							}),
 							b.notes.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("ul", {
-								className: "space-y-1 pt-1 text-xs text-[var(--muted)]",
-								children: b.notes.slice(0, 4).map((n) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: ["• ", n.text] }, n.id))
+								className: "space-y-1.5 pt-1 text-xs text-[var(--muted)]",
+								children: b.notes.slice(0, 5).map((n) => /* @__PURE__ */ import_jsx_runtime.jsxs("li", {
+									className: "flex items-start justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["• ", n.text] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onSaveBook({
+											...b,
+											notes: b.notes.filter((x) => x.id !== n.id),
+											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+										}),
+										"aria-label": "Delete book idea",
+										className: "text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer shrink-0",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-3.5 h-3.5" })
+									})]
+								}, n.id))
 							})
 						]
 					}, b.id);
@@ -71549,16 +80382,63 @@ var ReadingWorkspace = ({ books, linkedTaskId, onSaveBook, onOpenCardStudio, onB
 	});
 };
 // src/components/workspaces/WellbeingSocialWorkspaces.tsx
-var MeditationWorkspace = ({ sessions, linkedTaskId, onSave, onBack }) => {
-	const [mode, setMode] = import_react.useState("box");
-	const [running, setRunning] = import_react.useState(false);
-	const [elapsed, setElapsed] = import_react.useState(0);
-	const [reflection, setReflection] = import_react.useState("");
+var MeditationWorkspace = ({ sessions, linkedTask, onSave, onDelete, onStartLinkedTask, onCompleteLinkedTask, onAbandonLinkedTask, onOpenCardStudio, returnRouteLabel = "Tasks", onBack }) => {
+	const initialDraft = import_react.useMemo(() => loadWorkspaceDraft("meditation"), []);
+	const [mode, setMode] = import_react.useState(() => initialDraft?.mode || "box");
+	const [presetMin, setPresetMin] = import_react.useState(() => initialDraft?.presetMin ?? 5);
+	const [running, setRunning] = import_react.useState(() => Boolean(initialDraft?.running));
+	const [elapsed, setElapsed] = import_react.useState(() => {
+		if (!initialDraft) return 0;
+		if (initialDraft.running && initialDraft.lastTickAt) {
+			const delta = Math.max(0, Math.floor((Date.now() - initialDraft.lastTickAt) / 1e3));
+			return initialDraft.elapsed + Math.min(delta, 3600);
+		}
+		return initialDraft.elapsed;
+	});
+	const [reflection, setReflection] = import_react.useState(() => initialDraft?.reflection || "");
+	const [chimeEnabled, setChimeEnabled] = import_react.useState(true);
 	import_react.useEffect(() => {
 		if (!running) return;
-		const id = window.setInterval(() => setElapsed((e) => e + 1), 1e3);
+		const id = window.setInterval(() => {
+			setElapsed((e) => {
+				const next = e + 1;
+				if (presetMin > 0 && next === presetMin * 60 && chimeEnabled) {
+					playRestCompleteBeep();
+					vibratePattern([
+						180,
+						100,
+						180
+					]);
+				}
+				return next;
+			});
+		}, 1e3);
 		return () => window.clearInterval(id);
-	}, [running]);
+	}, [
+		running,
+		presetMin,
+		chimeEnabled
+	]);
+	import_react.useEffect(() => {
+		if (!running && elapsed === 0) return;
+		saveWorkspaceDraft("meditation", {
+			mode,
+			presetMin,
+			elapsed,
+			running,
+			lastTickAt: Date.now(),
+			reflection,
+			linkedTaskId: linkedTask?.id,
+			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+		});
+	}, [
+		running,
+		mode,
+		presetMin,
+		elapsed,
+		reflection,
+		linkedTask?.id
+	]);
 	const phaseLabel = (() => {
 		if (!running) return "Ready when you are";
 		if (mode === "box") {
@@ -71569,125 +80449,223 @@ var MeditationWorkspace = ({ sessions, linkedTaskId, onSave, onBack }) => {
 			const p = elapsed % 19;
 			return p < 4 ? "Inhale (4s)" : p < 11 ? "Hold (7s)" : "Slow Exhale (8s)";
 		}
-		return "Steady open breath";
+		return "Steady open awareness";
 	})();
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5 text-center",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex justify-center gap-2",
+	const resetMeditation = () => {
+		clearWorkspaceDraft("meditation");
+		setRunning(false);
+		setElapsed(0);
+	};
+	const targetSec = presetMin > 0 ? presetMin * 60 : 0;
+	const pct = targetSec > 0 ? Math.min(100, Math.round(elapsed / targetSec * 100)) : 0;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "meditation",
+		appTitle: "Meditation & Calm",
+		appSubtitle: "Guided Breathing · Open Stillness · Reflection",
+		accentColor: "#38bdf8",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(Wind, { className: "w-5 h-5" }),
+		linkedTask,
+		hasActiveSession: running || elapsed >= 10,
+		activeSessionSummary: `Meditation session (${Math.floor(elapsed / 60)}m ${elapsed % 60}s) is saved as a draft.`,
+		backLabel: returnRouteLabel,
+		onCompleteLinkedTask,
+		onAbandonLinkedTask,
+		onDiscardActiveSession: resetMeditation,
+		onBack,
+		headerRight: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+			type: "button",
+			onClick: () => setChimeEnabled((c) => !c),
+			"aria-label": "Toggle chime cues",
+			className: "min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+			children: [chimeEnabled ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4 text-sky-400" }) : /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4 text-[var(--muted)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "hidden sm:inline",
+				children: chimeEnabled ? "Chime On" : "Muted"
+			})]
+		}),
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5 text-center",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex flex-wrap justify-center gap-2",
+					children: [
+						{
+							id: "box",
+							label: "Box 4-4-4-4"
+						},
+						{
+							id: "4-7-8",
+							label: "Calm 4-7-8"
+						},
+						{
+							id: "timer",
+							label: "Open Timer"
+						}
+					].map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setMode(m.id),
+						className: `min-h-[38px] px-3.5 rounded-xl text-xs font-medium cursor-pointer ${mode === m.id ? "bg-sky-500 text-slate-950 font-semibold" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+						children: m.label
+					}, m.id))
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex flex-wrap justify-center gap-1.5 text-xs",
+					children: [
+						0,
+						5,
+						10,
+						15,
+						20
+					].map((min) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setPresetMin(min),
+						className: `min-h-[34px] px-3 rounded-lg font-mono-num cursor-pointer ${presetMin === min ? "bg-sky-500/20 border border-sky-500/45 text-sky-300 font-semibold" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+						children: min === 0 ? "Open" : `${min}m`
+					}, min))
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col items-center justify-center py-5 space-y-4",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "w-40 h-40 rounded-full border-2 border-sky-400/50 bg-[var(--surface-2)]/70 flex flex-col items-center justify-center transition-transform duration-700",
+						style: {
+							transform: running && (phaseLabel.startsWith("Inhale") || phaseLabel.startsWith("Hold")) ? "scale(1.12)" : "scale(0.95)",
+							boxShadow: running ? "0 0 32px rgba(56, 189, 248, 0.18)" : "none"
+						},
 						children: [
-							{
-								id: "box",
-								label: "Box 4-4-4-4"
-							},
-							{
-								id: "4-7-8",
-								label: "Calm 4-7-8"
-							},
-							{
-								id: "timer",
-								label: "Open Timer"
-							}
-						].map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => setMode(m.id),
-							className: `min-h-[38px] px-3.5 rounded-xl text-xs font-medium cursor-pointer ${mode === m.id ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
-							children: m.label
-						}, m.id))
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col items-center justify-center py-6 space-y-4",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "w-36 h-36 rounded-full border border-[var(--accent-2)]/40 bg-[var(--surface-2)]/70 flex flex-col items-center justify-center transition-transform duration-700",
-							style: { transform: running && (phaseLabel.startsWith("Inhale") || phaseLabel.startsWith("Hold")) ? "scale(1.12)" : "scale(0.95)" },
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wind, { className: "w-6 h-6 text-[var(--accent-2)] mb-1" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							/* @__PURE__ */ import_jsx_runtime.jsx(Wind, { className: "w-6 h-6 text-sky-400 mb-1" }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "font-mono-num text-2xl font-semibold",
 								children: [
 									String(Math.floor(elapsed / 60)).padStart(2, "0"),
 									":",
 									String(elapsed % 60).padStart(2, "0")
 								]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm font-medium text-[var(--fg)]",
-							children: phaseLabel
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex justify-center gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							}),
+							targetSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-[11px] font-mono-num text-[var(--muted)]",
+								children: [
+									"of ",
+									presetMin,
+									"m (",
+									pct,
+									"%)"
+								]
+							})
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-sm font-medium text-[var(--fg)]",
+						children: phaseLabel
+					})]
+				}),
+				targetSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "max-w-sm mx-auto w-full h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "h-full bg-sky-400 transition-all duration-300",
+						style: { width: `${pct}%` }
+					})
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap justify-center gap-2.5",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: () => setRunning((r) => !r),
-							className: "min-h-[44px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center gap-2 cursor-pointer",
+							onClick: () => {
+								if (!running && linkedTask && linkedTask.status === "pending") onStartLinkedTask?.(linkedTask.id);
+								setRunning((r) => !r);
+							},
+							className: "min-h-[44px] px-5 rounded-xl bg-sky-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer",
 							children: [running ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4" }), running ? "Pause" : "Begin"]
-						}), elapsed >= 10 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						}),
+						elapsed >= 10 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => {
 								onSave({
 									id: makeId("med"),
+									taskId: linkedTask?.id,
 									mode,
 									durationSec: elapsed,
-									reflection: reflection.trim(),
+									reflection: reflection.trim() || void 0,
 									createdAt: (/* @__PURE__ */ new Date()).toISOString()
-								}, linkedTaskId);
-								setRunning(false);
-								setElapsed(0);
+								}, linkedTask?.id);
+								resetMeditation();
 								setReflection("");
 							},
-							className: "min-h-[44px] px-5 rounded-xl bg-[var(--emerald)] text-white text-sm font-medium cursor-pointer",
+							className: "min-h-[44px] px-5 rounded-xl bg-[var(--emerald)] text-white text-sm font-semibold cursor-pointer",
 							children: "Finish & Save"
+						}),
+						elapsed > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: resetMeditation,
+							"aria-label": "Reset meditation timer",
+							className: "min-w-[44px] min-h-[44px] rounded-xl border border-[var(--border)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" })
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+					type: "text",
+					value: reflection,
+					onChange: (e) => setReflection(e.target.value),
+					placeholder: "Optional post-session reflection...",
+					className: "w-full max-w-md mx-auto min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-[11px] text-[var(--muted)]",
+					children: "Non-clinical stress-management tool. Does not diagnose mental health conditions."
+				})
+			]
+		}), sessions.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+				className: "text-sm font-semibold",
+				children: "Recent Sessions"
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "divide-y divide-[var(--border)]",
+				children: [...sessions].reverse().slice(0, 12).map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "py-2.5 flex items-center justify-between gap-2 text-xs",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-medium text-[var(--fg)]",
+								children: s.mode.toUpperCase()
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-[var(--muted)] font-mono-num",
+								children: [
+									" ",
+									"· ",
+									new Date(s.createdAt).toLocaleDateString(),
+									" · ",
+									Math.max(1, Math.round(s.durationSec / 60)),
+									"m"
+								]
+							}),
+							s.reflection && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-[var(--muted)] truncate",
+								children: s.reflection
+							})
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-1 shrink-0",
+						children: [onOpenCardStudio && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => onOpenCardStudio(s),
+							className: "min-h-[34px] px-2.5 rounded-lg text-sky-400 hover:bg-sky-500/10 flex items-center gap-1 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-3.5 h-3.5" }), " Card"]
+						}), onDelete && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => onDelete(s.id),
+							"aria-label": "Delete meditation session",
+							className: "min-w-[32px] min-h-[34px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
 						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-						type: "text",
-						value: reflection,
-						onChange: (e) => setReflection(e.target.value),
-						placeholder: "Optional post-session reflection...",
-						className: "w-full max-w-md mx-auto min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-[11px] text-[var(--muted)]",
-						children: "Non-clinical stress-management tool. Does not diagnose mental health conditions."
-					})
-				]
-			}),
-			sessions.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "text-sm font-semibold",
-					children: "Recent Sessions"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "divide-y divide-[var(--border)]",
-					children: [...sessions].reverse().slice(0, 8).map((s) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "py-2 flex items-center justify-between text-xs",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-[var(--fg)]",
-							children: [
-								s.mode.toUpperCase(),
-								" ",
-								s.reflection ? `· ${s.reflection}` : ""
-							]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "font-mono-num text-[var(--muted)]",
-							children: [Math.round(s.durationSec / 60), "m"]
-						})]
-					}, s.id))
-				})]
-			})
-		]
+					})]
+				}, s.id))
+			})]
+		})]
 	});
 };
-var HealthWorkspace = ({ habits, onUpdateHabit, onBack }) => {
+var HealthWorkspace = ({ habits, linkedTask, onUpdateHabit, onCompleteLinkedTask, returnRouteLabel = "Tasks", onBack }) => {
 	const today = todayISO();
 	const current = habits[today] || {
 		date: today,
@@ -71709,15 +80687,28 @@ var HealthWorkspace = ({ habits, onUpdateHabit, onBack }) => {
 			hygieneDone: exists ? current.hygieneDone.filter((i) => i !== item) : [...current.hygieneDone, item]
 		});
 	};
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
+	const recentLogs = import_react.useMemo(() => Object.values(habits).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7), [habits]);
+	const waterPct = Math.min(100, Math.round(current.waterGlasses / Math.max(1, current.waterTarget) * 100));
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "health",
+		appTitle: "Sleep & Health",
+		appSubtitle: "Hydration · Sleep Timing · Recovery Day · Daily Habits",
+		accentColor: "#34d399",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(Droplets, { className: "w-5 h-5" }),
+		linkedTask,
+		backLabel: returnRouteLabel,
+		onCompleteLinkedTask,
+		onBack,
+		headerRight: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "text-xs font-mono-num text-emerald-400 px-2.5 py-1.5 rounded-xl bg-emerald-500/15",
+			children: [
+				current.waterGlasses,
+				"/",
+				current.waterTarget,
+				" water"
+			]
+		}),
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
-			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "grid grid-cols-1 md:grid-cols-2 gap-4",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -71728,7 +80719,7 @@ var HealthWorkspace = ({ habits, onUpdateHabit, onBack }) => {
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 								className: "font-display text-lg font-semibold",
 								children: "Hydration"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx(Droplets, { className: "w-5 h-5 text-[var(--accent-2)]" })]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx(Droplets, { className: "w-5 h-5 text-cyan-400" })]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "font-mono-num text-3xl font-semibold",
@@ -71740,77 +80731,160 @@ var HealthWorkspace = ({ habits, onUpdateHabit, onBack }) => {
 									children: [
 										"/ ",
 										current.waterTarget,
-										" glasses"
+										" glasses (",
+										waterPct,
+										"%)"
 									]
 								})
 							]
 						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-cyan-400 transition-all",
+								style: { width: `${waterPct}%` }
+							})
+						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => onUpdateHabit({
-									...current,
-									waterGlasses: current.waterGlasses + 1
-								}),
-								className: "min-h-[42px] px-5 rounded-xl bg-[var(--accent-2)] text-slate-950 text-sm font-medium cursor-pointer",
-								children: "+1 Glass"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								onClick: () => onUpdateHabit({
-									...current,
-									waterGlasses: Math.max(0, current.waterGlasses - 1)
-								}),
-								className: "min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-sm text-[var(--fg)] cursor-pointer",
-								children: "-1"
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onUpdateHabit({
+										...current,
+										waterGlasses: current.waterGlasses + 1
+									}),
+									className: "min-h-[42px] px-5 rounded-xl bg-cyan-400 text-slate-950 text-sm font-semibold cursor-pointer",
+									children: "+1 Glass"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onUpdateHabit({
+										...current,
+										waterGlasses: Math.max(0, current.waterGlasses - 1)
+									}),
+									className: "min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-sm text-[var(--fg)] cursor-pointer",
+									children: "-1"
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-1.5 text-xs text-[var(--muted)]",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Target:" }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onUpdateHabit({
+											...current,
+											waterTarget: Math.max(1, current.waterTarget - 1)
+										}),
+										"aria-label": "Decrease water target",
+										className: "min-w-[32px] min-h-[32px] rounded-lg bg-[var(--surface-2)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Minus, { className: "w-3.5 h-3.5" })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-mono-num text-[var(--fg)] w-5 text-center",
+										children: current.waterTarget
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onUpdateHabit({
+											...current,
+											waterTarget: Math.min(20, current.waterTarget + 1)
+										}),
+										"aria-label": "Increase water target",
+										className: "min-w-[32px] min-h-[32px] rounded-lg bg-[var(--surface-2)] flex items-center justify-center cursor-pointer",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-3.5 h-3.5" })
+									})
+								]
 							})]
 						})
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-lg font-semibold",
-							children: "Sleep Log"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx(Moon, { className: "w-5 h-5 text-[var(--accent)]" })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-2 gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "text-xs text-[var(--muted)] space-y-1",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Sleep time" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "time",
-								value: current.sleepTime || "",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "font-display text-lg font-semibold",
+								children: "Sleep Log"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx(Moon, { className: "w-5 h-5 text-[var(--accent)]" })]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-3 gap-2.5",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "text-xs text-[var(--muted)] space-y-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Bedtime" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "time",
+										value: current.sleepTime || "",
+										onChange: (e) => onUpdateHabit({
+											...current,
+											sleepTime: e.target.value
+										}),
+										className: "w-full min-h-[40px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "text-xs text-[var(--muted)] space-y-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Wake time" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "time",
+										value: current.wakeTime || "",
+										onChange: (e) => onUpdateHabit({
+											...current,
+											wakeTime: e.target.value
+										}),
+										className: "w-full min-h-[40px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "text-xs text-[var(--muted)] space-y-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Hours slept" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "number",
+										min: "0",
+										max: "16",
+										step: "0.5",
+										value: current.sleepHours ?? "",
+										onChange: (e) => onUpdateHabit({
+											...current,
+											sleepHours: parseFloat(e.target.value) || void 0
+										}),
+										placeholder: "7.5",
+										className: "w-full min-h-[40px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1 pt-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "text-xs text-[var(--muted)] block",
+								children: "Recovery / Active Rest Note (counts toward daily recovery streak when saved)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: current.recoveryNote || "",
 								onChange: (e) => onUpdateHabit({
 									...current,
-									sleepTime: e.target.value
+									recoveryNote: e.target.value
 								}),
-								className: "w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+								placeholder: "e.g., Light walk, stretching, rest & hydration...",
+								className: "w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-							className: "text-xs text-[var(--muted)] space-y-1",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Hours slept" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "number",
-								min: "0",
-								max: "16",
-								step: "0.5",
-								value: current.sleepHours ?? "",
-								onChange: (e) => onUpdateHabit({
-									...current,
-									sleepHours: parseFloat(e.target.value) || void 0
-								}),
-								placeholder: "e.g., 7.5",
-								className: "w-full min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
-							})]
-						})]
-					})]
+						})
+					]
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "font-display text-base font-semibold",
-					children: "Daily Health & Hygiene Habits"
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "font-display text-base font-semibold",
+						children: "Daily Health & Hygiene Habits"
+					}), linkedTask && linkedTask.status !== "completed" && onCompleteLinkedTask && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onCompleteLinkedTask(linkedTask.id),
+						className: "min-h-[38px] px-3.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5" }), "Complete Check-In"]
+					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "divide-y divide-[var(--border)]",
 					children: HYGIENE_ITEMS.map((item) => {
@@ -71829,15 +80903,53 @@ var HealthWorkspace = ({ habits, onUpdateHabit, onBack }) => {
 						}, item);
 					})
 				})]
+			}),
+			recentLogs.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+					className: "text-sm font-semibold",
+					children: "Recent Days Snapshot"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-[var(--border)]",
+					children: recentLogs.map((h) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "py-2 flex items-center justify-between text-xs font-mono-num",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[var(--fg)]",
+							children: h.date
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "text-[var(--muted)]",
+							children: [
+								h.waterGlasses,
+								"/",
+								h.waterTarget,
+								" water · ",
+								h.sleepHours ? `${h.sleepHours}h sleep` : "No sleep log",
+								" ·",
+								" ",
+								h.hygieneDone.length,
+								" habits"
+							]
+						})]
+					}, h.date))
+				})]
 			})
 		]
 	});
 };
-var SocialWorkspace = ({ logs, linkedTaskId, onAddLog, onBack }) => {
+var SocialWorkspace = ({ logs, linkedTask, onAddLog, onUpdateLog, onDeleteLog, onCompleteLinkedTask, returnRouteLabel = "Tasks", onBack }) => {
 	const [category, setCategory] = import_react.useState("family");
 	const [subtype, setSubtype] = import_react.useState("Called family");
 	const [title, setTitle] = import_react.useState("");
+	const [durationMinStr, setDurationMinStr] = import_react.useState("20");
 	const [notes, setNotes] = import_react.useState("");
+	const [filterCat, setFilterCat] = import_react.useState("all");
+	const [editingId, setEditingId] = import_react.useState(null);
+	const [editTitle, setEditTitle] = import_react.useState("");
+	const [editNotes, setEditNotes] = import_react.useState("");
+	useBackInterceptor(Boolean(editingId), 25, () => {
+		setEditingId(null);
+		return true;
+	});
 	const SUBTYPES = {
 		family: [
 			"Called family",
@@ -71855,231 +80967,455 @@ var SocialWorkspace = ({ logs, linkedTaskId, onAddLog, onBack }) => {
 			"Checked in on a friend"
 		]
 	};
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-xl font-semibold",
-							children: "People & Meaningful Time"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--muted)]",
-							children: "Family, romantic quality time, and friendships tracked separately and never auto-shared."
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx(Heart, { className: "w-5 h-5 text-pink-400" })]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "flex flex-wrap gap-2",
-						children: [
-							{
-								id: "family",
-								label: "Family"
-							},
-							{
-								id: "relationship",
-								label: "Partner / Relationship"
-							},
-							{
-								id: "social",
-								label: "Friends & Social"
-							}
-						].map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => {
-								setCategory(c.id);
-								setSubtype(SUBTYPES[c.id][0]);
-							},
-							className: `min-h-[40px] px-4 rounded-xl text-xs font-medium cursor-pointer ${category === c.id ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
-							children: c.label
-						}, c.id))
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+	const filteredLogs = import_react.useMemo(() => [...logs].filter((l) => filterCat === "all" || l.category === filterCat).reverse(), [logs, filterCat]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "social",
+		appTitle: "People & Moments",
+		appSubtitle: "Family · Partner · Friends — Private & Never Auto-Shared",
+		accentColor: "#f472b6",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(Heart, { className: "w-5 h-5" }),
+		linkedTask,
+		canGoBackInternally: Boolean(editingId),
+		backLabel: editingId ? "People & Moments" : returnRouteLabel,
+		onCompleteLinkedTask,
+		onBack: () => {
+			if (editingId) {
+				setEditingId(null);
+				return;
+			}
+			onBack();
+		},
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex flex-wrap gap-2",
+					children: [
+						{
+							id: "family",
+							label: "Family"
+						},
+						{
+							id: "relationship",
+							label: "Partner / Relationship"
+						},
+						{
+							id: "social",
+							label: "Friends & Social"
+						}
+					].map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => {
+							setCategory(c.id);
+							setSubtype(SUBTYPES[c.id][0]);
+						},
+						className: `min-h-[40px] px-4 rounded-xl text-xs font-medium cursor-pointer ${category === c.id ? "bg-pink-500 text-white" : "bg-[var(--surface-2)] text-[var(--muted)]"}`,
+						children: c.label
+					}, c.id))
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
 							value: subtype,
-							onChange: (e) => setSubtype(e.target.value),
-							className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]",
-							children: SUBTYPES[category].map((s) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							title: "Moment Type",
+							onChange: setSubtype,
+							options: SUBTYPES[category].map((s) => ({
 								value: s,
-								children: s
-							}, s))
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								label: s
+							})),
+							triggerClassName: "min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-sm"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							type: "text",
 							value: title,
 							onChange: (e) => setTitle(e.target.value),
-							placeholder: "Brief note (e.g., Called mother)",
+							placeholder: "Brief title (e.g., Called mother)",
 							className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-						rows: 2,
-						value: notes,
-						onChange: (e) => setNotes(e.target.value),
-						placeholder: "Private reflection or memory (optional)...",
-						className: "w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => {
-							onAddLog({
-								id: makeId("rel"),
-								category,
-								subtype,
-								title: title.trim() || subtype,
-								notes: notes.trim(),
-								date: todayISO(),
-								createdAt: (/* @__PURE__ */ new Date()).toISOString()
-							}, linkedTaskId);
-							setTitle("");
-							setNotes("");
-						},
-						className: "min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer",
-						children: "Save Private Memory"
-					})
-				]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "number",
+							min: "1",
+							value: durationMinStr,
+							onChange: (e) => setDurationMinStr(e.target.value),
+							placeholder: "Duration (min)",
+							className: "min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+					rows: 2,
+					value: notes,
+					onChange: (e) => setNotes(e.target.value),
+					placeholder: "Private reflection or memory (optional)...",
+					className: "w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => {
+						const dur = parseInt(durationMinStr, 10);
+						onAddLog({
+							id: makeId("rel"),
+							taskId: linkedTask?.id,
+							category,
+							subtype,
+							title: title.trim() || subtype,
+							durationMin: Number.isFinite(dur) && dur > 0 ? dur : void 0,
+							notes: notes.trim() || void 0,
+							date: todayISO(),
+							createdAt: (/* @__PURE__ */ new Date()).toISOString()
+						}, linkedTask?.id);
+						setTitle("");
+						setNotes("");
+					},
+					className: "min-h-[42px] px-5 rounded-xl bg-pink-500 text-white text-sm font-semibold cursor-pointer",
+					children: "Save Private Memory"
+				})
+			]
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
 					className: "text-sm font-semibold",
-					children: "Saved Moments"
-				}), logs.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-sm text-[var(--muted)]",
-					children: "No connection records saved yet."
-				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-					className: "divide-y divide-[var(--border)]",
-					children: [...logs].reverse().map((l) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "py-2.5 text-xs flex justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "font-medium text-[var(--fg)]",
-							children: l.title
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-[var(--muted)]",
-							children: [
-								" · ",
-								l.category === "relationship" ? "Partner" : l.category,
-								" · ",
-								l.subtype
-							]
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-[var(--muted)] font-mono-num shrink-0",
-							children: l.date
-						})]
-					}, l.id))
+					children: [
+						"Saved Moments (",
+						filteredLogs.length,
+						")"
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex gap-1 text-xs",
+					children: [
+						"all",
+						"family",
+						"relationship",
+						"social"
+					].map((f) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setFilterCat(f),
+						className: `px-2.5 py-1 rounded-lg capitalize cursor-pointer ${filterCat === f ? "bg-pink-500/20 text-pink-300 font-medium" : "text-[var(--muted)] hover:text-[var(--fg)]"}`,
+						children: f === "relationship" ? "Partner" : f
+					}, f))
 				})]
-			})
-		]
+			}), filteredLogs.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-sm text-[var(--muted)]",
+				children: "No connection records saved yet."
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "divide-y divide-[var(--border)]",
+				children: filteredLogs.map((l) => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "py-3 space-y-2 text-xs",
+					children: editingId === l.id ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: editTitle,
+								onChange: (e) => setEditTitle(e.target.value),
+								className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: editNotes,
+								onChange: (e) => setEditNotes(e.target.value),
+								placeholder: "Memory note...",
+								className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										onUpdateLog?.({
+											...l,
+											title: editTitle.trim() || l.title,
+											notes: editNotes.trim() || void 0
+										});
+										setEditingId(null);
+									},
+									className: "min-h-[32px] px-3 rounded-lg bg-pink-500 text-white font-medium cursor-pointer",
+									children: "Save"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setEditingId(null),
+									className: "min-h-[32px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted)] cursor-pointer",
+									children: "Cancel"
+								})]
+							})
+						]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-medium text-sm text-[var(--fg)]",
+									children: l.title
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-[var(--muted)]",
+									children: [
+										l.category === "relationship" ? "Partner" : l.category,
+										" · ",
+										l.subtype,
+										l.durationMin ? ` · ${l.durationMin}m` : "",
+										" · ",
+										l.date
+									]
+								}),
+								l.notes && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[var(--muted)] mt-1",
+									children: l.notes
+								})
+							]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-1 shrink-0",
+							children: [onUpdateLog && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setEditingId(l.id);
+									setEditTitle(l.title);
+									setEditNotes(l.notes || "");
+								},
+								"aria-label": "Edit moment",
+								className: "min-w-[32px] min-h-[34px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+							}), onDeleteLog && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onDeleteLog(l.id),
+								"aria-label": "Delete moment",
+								className: "min-w-[32px] min-h-[34px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+							})]
+						})]
+					})
+				}, l.id))
+			})]
+		})]
 	});
 };
-var JournalWorkspace = ({ entries, linkedTaskId, onAddEntry, onBack }) => {
+var JournalWorkspace = ({ entries, linkedTask, onAddEntry, onUpdateEntry, onDeleteEntry, onCompleteLinkedTask, returnRouteLabel = "Tasks", onBack }) => {
 	const [title, setTitle] = import_react.useState("");
 	const [content, setContent] = import_react.useState("");
 	const [tag, setTag] = import_react.useState("reflection");
-	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5 animate-lu-rise",
-		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-				type: "button",
-				onClick: onBack,
-				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), " Back to Tasks"]
-			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-						className: "font-display text-xl font-semibold",
-						children: "Hobbies, Skills & Journal"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "text",
-							value: title,
-							onChange: (e) => setTitle(e.target.value),
-							placeholder: "Entry title",
-							className: "sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-							value: tag,
-							onChange: (e) => setTag(e.target.value),
-							className: "min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "reflection",
-									children: "Reflection"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "hobby",
-									children: "Hobby"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "skill",
-									children: "Skill Growth"
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-									value: "responsibility",
-									children: "Responsibility"
-								})
-							]
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
-						rows: 4,
-						value: content,
-						onChange: (e) => setContent(e.target.value),
-						placeholder: "Write freely without pressure...",
-						className: "w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => {
-							if (!content.trim()) return;
-							onAddEntry({
-								id: makeId("jr"),
-								date: todayISO(),
-								title: title.trim() || "Daily reflection",
-								content: content.trim(),
-								tag,
-								createdAt: (/* @__PURE__ */ new Date()).toISOString()
-							}, linkedTaskId);
-							setTitle("");
-							setContent("");
+	const [searchQ, setSearchQ] = import_react.useState("");
+	const [filterTag, setFilterTag] = import_react.useState("all");
+	const [editingId, setEditingId] = import_react.useState(null);
+	const [editTitle, setEditTitle] = import_react.useState("");
+	const [editContent, setEditContent] = import_react.useState("");
+	useBackInterceptor(Boolean(editingId), 25, () => {
+		setEditingId(null);
+		return true;
+	});
+	const filteredEntries = import_react.useMemo(() => {
+		const q = searchQ.trim().toLowerCase();
+		return [...entries].filter((e) => {
+			if (filterTag !== "all" && e.tag !== filterTag) return false;
+			if (q && !e.title.toLowerCase().includes(q) && !e.content.toLowerCase().includes(q)) return false;
+			return true;
+		}).reverse();
+	}, [
+		entries,
+		searchQ,
+		filterTag
+	]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(WorkspaceShell, {
+		workspaceType: "general",
+		appTitle: "Hobbies & Journal",
+		appSubtitle: "Reflection · Skills · Creative Notes",
+		accentColor: "#94a3b8",
+		icon: /* @__PURE__ */ import_jsx_runtime.jsx(NotebookPen, { className: "w-5 h-5" }),
+		linkedTask,
+		canGoBackInternally: Boolean(editingId),
+		backLabel: editingId ? "Journal" : returnRouteLabel,
+		onCompleteLinkedTask,
+		onBack: () => {
+			if (editingId) {
+				setEditingId(null);
+				return;
+			}
+			onBack();
+		},
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						value: title,
+						onChange: (e) => setTitle(e.target.value),
+						placeholder: "Entry title",
+						className: "sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+						value: tag,
+						title: "Journal Category",
+						onChange: setTag,
+						options: [
+							{
+								value: "reflection",
+								label: "Reflection"
+							},
+							{
+								value: "hobby",
+								label: "Hobby"
+							},
+							{
+								value: "skill",
+								label: "Skill Growth"
+							},
+							{
+								value: "responsibility",
+								label: "Responsibility"
+							}
+						],
+						triggerClassName: "min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-sm"
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+					rows: 4,
+					value: content,
+					onChange: (e) => setContent(e.target.value),
+					placeholder: "Write freely without pressure...",
+					className: "w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => {
+						if (!content.trim()) return;
+						onAddEntry({
+							id: makeId("jr"),
+							taskId: linkedTask?.id,
+							date: todayISO(),
+							title: title.trim() || "Daily reflection",
+							content: content.trim(),
+							tag,
+							createdAt: (/* @__PURE__ */ new Date()).toISOString()
+						}, linkedTask?.id);
+						setTitle("");
+						setContent("");
+					},
+					className: "min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-semibold cursor-pointer",
+					children: "Save Entry"
+				})
+			]
+		}), entries.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "space-y-3",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "sm:col-span-2 relative",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						value: searchQ,
+						onChange: (e) => setSearchQ(e.target.value),
+						placeholder: "Search journal entries...",
+						className: "w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+					value: filterTag,
+					title: "Filter Tag",
+					onChange: setFilterTag,
+					options: [
+						{
+							value: "all",
+							label: "All Tags"
 						},
-						className: "min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer",
-						children: "Save Entry"
-					})
-				]
-			}),
-			entries.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "space-y-3",
-				children: [...entries].reverse().map((e) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1.5",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex justify-between text-xs text-[var(--muted)]",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "font-medium text-[var(--fg)]",
-							children: e.title
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+						{
+							value: "reflection",
+							label: "Reflection"
+						},
+						{
+							value: "hobby",
+							label: "Hobby"
+						},
+						{
+							value: "skill",
+							label: "Skill Growth"
+						},
+						{
+							value: "responsibility",
+							label: "Responsibility"
+						}
+					],
+					triggerClassName: "min-h-[40px] text-xs"
+				})]
+			}), filteredEntries.map((e) => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2",
+				children: editingId === e.id ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: editTitle,
+							onChange: (ev) => setEditTitle(ev.target.value),
+							className: "w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							rows: 3,
+							value: editContent,
+							onChange: (ev) => setEditContent(ev.target.value),
+							className: "w-full p-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									onUpdateEntry?.({
+										...e,
+										title: editTitle.trim() || e.title,
+										content: editContent.trim() || e.content
+									});
+									setEditingId(null);
+								},
+								className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+								children: "Save"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setEditingId(null),
+								className: "min-h-[34px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer",
+								children: "Cancel"
+							})]
+						})
+					]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start justify-between gap-2 text-xs text-[var(--muted)]",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "font-semibold text-sm text-[var(--fg)]",
+						children: e.title
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "ml-2",
+						children: [
 							e.date,
 							" · ",
 							e.tag
-						] })]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "text-sm text-[var(--muted)] whitespace-pre-wrap",
-						children: e.content
+						]
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-1 shrink-0",
+						children: [onUpdateEntry && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								setEditingId(e.id);
+								setEditTitle(e.title);
+								setEditContent(e.content);
+							},
+							"aria-label": "Edit entry",
+							className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+						}), onDeleteEntry && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => onDeleteEntry(e.id),
+							"aria-label": "Delete entry",
+							className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+						})]
 					})]
-				}, e.id))
-			})
-		]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm text-[var(--muted)] whitespace-pre-wrap",
+					children: e.content
+				})] })
+			}, e.id))]
+		})]
 	});
 };
 // src/lib/cardRenderer.ts
@@ -73034,13 +82370,27 @@ var ProgressLogModal = ({ state, isOnline, onSaveEntry, onDeleteEntry, onOpenCar
 	const usedCategories = import_react.useMemo(() => {
 		return Array.from(new Set(progressLogs.map((p) => p.category).filter((c) => Boolean(c && c.trim()))));
 	}, [progressLogs]);
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+	import_react.useEffect(() => {
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [onClose]);
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4",
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Free-Form Progress Logger",
+		onClick: onClose,
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden animate-lu-rise",
+			className: "w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden",
+			onClick: (e) => e.stopPropagation(),
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
@@ -73543,7 +82893,7 @@ var ProgressLogModal = ({ state, isOnline, onSaveEntry, onDeleteEntry, onOpenCar
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/components/ActivityCardStudio.tsx
 var TEMPLATES = [
@@ -73677,10 +83027,14 @@ function createSmallThumbnail(canvas) {
 	ctx.drawImage(canvas, 0, 0, targetW, targetH);
 	return thumb.toDataURL("image/jpeg", .65);
 }
-var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => {
+var ActivityCardStudio = ({ state, seed, backLabel = "Back", onSaveCard, onDeleteCard, onBack }) => {
 	const canvasRef = import_react.useRef(null);
 	const bgImgRef = import_react.useRef(null);
 	const [studioTab, setStudioTab] = import_react.useState("design");
+	useBackInterceptor(studioTab === "history", 30, () => {
+		setStudioTab("design");
+		return true;
+	});
 	const [loadedSeed, setLoadedSeed] = import_react.useState(seed || null);
 	const [editingCardId, setEditingCardId] = import_react.useState(null);
 	const [template, setTemplate] = import_react.useState(seed?.template || "running");
@@ -74053,8 +83407,118 @@ var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => 
 			}
 		}, "image/png");
 	};
+	const serializeCardStateSignature = (params) => JSON.stringify({
+		...params,
+		metricToggles: Object.keys(params.metricToggles).sort().reduce((acc, k) => {
+			acc[k] = params.metricToggles[k];
+			return acc;
+		}, {})
+	});
+	const currentCardSignature = import_react.useMemo(() => serializeCardStateSignature({
+		title: activeData.title,
+		subtitle: activeData.subtitle,
+		dateLabel: effectiveDateLabel,
+		sourceKind: activeData.sourceKind || "custom",
+		sourceId: activeData.sourceId,
+		template,
+		theme,
+		accent,
+		layout,
+		format,
+		fontStyle,
+		textScale,
+		glowIntensity,
+		borderStyle,
+		alignment,
+		spacing,
+		bgPreset,
+		tagline,
+		achievementTitle,
+		signature,
+		showBranding,
+		useArtworkBg,
+		hideGpsEndpoints: hideGps,
+		showRoute,
+		routeStyle,
+		routeColor,
+		routeScale,
+		routeOffsetX,
+		routeOffsetY,
+		metricToggles
+	}), [
+		activeData.title,
+		activeData.subtitle,
+		effectiveDateLabel,
+		activeData.sourceKind,
+		activeData.sourceId,
+		template,
+		theme,
+		accent,
+		layout,
+		format,
+		fontStyle,
+		textScale,
+		glowIntensity,
+		borderStyle,
+		alignment,
+		spacing,
+		bgPreset,
+		tagline,
+		achievementTitle,
+		signature,
+		showBranding,
+		useArtworkBg,
+		hideGps,
+		showRoute,
+		routeStyle,
+		routeColor,
+		routeScale,
+		routeOffsetX,
+		routeOffsetY,
+		metricToggles
+	]);
+	const isCardAlreadySaved = import_react.useMemo(() => {
+		if (customPhotoUrl) return false;
+		return savedCards.some((c) => serializeCardStateSignature({
+			title: c.title,
+			subtitle: c.subtitle,
+			dateLabel: c.dateLabel,
+			sourceKind: c.sourceKind || "custom",
+			sourceId: c.sourceId,
+			template: c.design.template,
+			theme: c.design.theme,
+			accent: c.design.accent || "#8b5cf6",
+			layout: c.design.layout,
+			format: c.design.format,
+			fontStyle: c.design.fontStyle || "modern",
+			textScale: c.design.textScale || "standard",
+			glowIntensity: c.design.glowIntensity || "medium",
+			borderStyle: c.design.borderStyle || "clean",
+			alignment: c.design.alignment || "left",
+			spacing: c.design.spacing || "balanced",
+			bgPreset: c.design.bgPreset || "theme",
+			tagline: c.design.tagline || "",
+			achievementTitle: c.design.achievementTitle || "",
+			signature: c.design.signature || state.settings.personalSignature,
+			showBranding: c.design.showBranding,
+			useArtworkBg: c.design.useArtworkBg,
+			hideGpsEndpoints: c.design.hideGpsEndpoints,
+			showRoute: c.design.showRoute !== false,
+			routeStyle: c.design.routeStyle || "glow",
+			routeColor: c.design.routeColor || c.design.accent || "#22d3ee",
+			routeScale: c.design.routeScale ?? 1,
+			routeOffsetX: c.design.routeOffsetX ?? 0,
+			routeOffsetY: c.design.routeOffsetY ?? 0,
+			metricToggles: c.design.metricToggles || {}
+		}) === currentCardSignature);
+	}, [
+		savedCards,
+		currentCardSignature,
+		customPhotoUrl,
+		state.settings.personalSignature
+	]);
 	const handleSaveDesign = () => {
-		if (!onSaveCard || !canvasRef.current) return;
+		if (!onSaveCard || !canvasRef.current || isCardAlreadySaved) return;
 		const nowIso = (/* @__PURE__ */ new Date()).toISOString();
 		const card = {
 			id: editingCardId || makeId("crd"),
@@ -74159,9 +83623,12 @@ var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => 
 			className: "flex flex-wrap items-center justify-between gap-3",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 				type: "button",
-				onClick: onBack,
+				onClick: () => {
+					if (studioTab === "history") setStudioTab("design");
+					else onBack();
+				},
 				className: "min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Back" })]
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: studioTab === "history" ? "Studio" : backLabel })]
 			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-center gap-2",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -74276,12 +83743,12 @@ var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => 
 								className: "min-h-[42px] rounded-xl bg-[var(--surface-2)] text-[11px] font-medium text-[var(--fg)] flex items-center justify-center gap-1 cursor-pointer",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), " PNG"]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: handleSaveDesign,
-								disabled: !onSaveCard,
+								disabled: !onSaveCard || isCardAlreadySaved,
 								className: "min-h-[42px] rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[11px] font-medium text-[var(--fg)] flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bookmark, { className: "w-3.5 h-3.5" }), " Save"]
+								children: isCardAlreadySaved ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5 text-[var(--emerald)]" }), " Saved"] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bookmark, { className: "w-3.5 h-3.5" }), " Save"] })
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
@@ -74312,6 +83779,7 @@ var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => 
 									type: "button",
 									onClick: () => {
 										setLoadedSeed(null);
+										setEditingCardId(null);
 										setTemplate(tpl.id);
 									},
 									className: `min-h-[34px] px-3 rounded-lg text-xs cursor-pointer ${template === tpl.id ? "bg-[var(--accent)] text-white" : "bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]"}`,
@@ -74320,7 +83788,10 @@ var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => 
 							}),
 							(template === "running" || template === "sprinting") && state.runs.length > 0 && !loadedSeed && /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
 								value: selectedRunId,
-								onChange: (e) => setSelectedRunId(e.target.value),
+								onChange: (e) => {
+									setEditingCardId(null);
+									setSelectedRunId(e.target.value);
+								},
 								className: "w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
 									value: "",
@@ -74339,7 +83810,10 @@ var ActivityCardStudio = ({ state, seed, onSaveCard, onDeleteCard, onBack }) => 
 							}),
 							template === "progress" && progressLogs.length > 0 && !loadedSeed && /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 								value: selectedProgressId,
-								onChange: (e) => setSelectedProgressId(e.target.value),
+								onChange: (e) => {
+									setEditingCardId(null);
+									setSelectedProgressId(e.target.value);
+								},
 								className: "w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]",
 								children: progressLogs.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 									value: p.id,
@@ -75016,13 +84490,27 @@ var AccountCentreModal = ({ user, state, snapshots, syncStatus, syncError, stora
 		URL.revokeObjectURL(url);
 	};
 	const accountMismatch = Boolean(user && state.ownerUid && state.ownerUid !== user.uid);
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+	import_react.useEffect(() => {
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [onClose]);
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": "Google Account Centre",
 		className: "fixed inset-0 z-[60] flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/65 backdrop-blur-sm",
+		onClick: onClose,
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5",
+			onClick: (e) => e.stopPropagation(),
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between gap-2",
@@ -75033,7 +84521,7 @@ var AccountCentreModal = ({ user, state, snapshots, syncStatus, syncError, stora
 							children: "Google Account Centre"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs text-[var(--muted)]",
-							children: ["Cloud backup & sync · On-device storage v", state.schemaVersion || 2]
+							children: ["Cloud backup & sync · On-device storage v", state.schemaVersion || 4]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
@@ -75268,15 +84756,15 @@ var AccountCentreModal = ({ user, state, snapshots, syncStatus, syncError, stora
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/components/AlarmOverlay.tsx
 var AlarmOverlay = ({ alarm, onSnooze, onDismiss }) => {
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		role: "alertdialog",
 		"aria-modal": "true",
 		"aria-label": `Alarm: ${alarm.label}`,
-		className: "fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80 backdrop-blur-md",
+		className: "fixed inset-0 z-[70] flex items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] bg-black/80 backdrop-blur-md",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "w-full max-w-sm rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] p-7 text-center space-y-5 shadow-2xl",
 			children: [
@@ -75322,7 +84810,7 @@ var AlarmOverlay = ({ alarm, onSnooze, onDismiss }) => {
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/components/SecretChamber.tsx
 var MALE_EMPTY = {
@@ -75379,6 +84867,10 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 	const [bioSupported, setBioSupported] = import_react.useState(null);
 	const [bioReason, setBioReason] = import_react.useState("");
 	const [bioBusy, setBioBusy] = import_react.useState(false);
+	const [enableBioOnUnlock, setEnableBioOnUnlock] = import_react.useState(true);
+	const [enableBioOnSetup, setEnableBioOnSetup] = import_react.useState(true);
+	const [showPinFallback, setShowPinFallback] = import_react.useState(false);
+	const [autoBioTriggered, setAutoBioTriggered] = import_react.useState(false);
 	const [mDate, setMDate] = import_react.useState(todayISO());
 	const [mMast, setMMast] = import_react.useState(0);
 	const [mSex, setMSex] = import_react.useState(0);
@@ -75453,6 +84945,21 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			document.removeEventListener("visibilitychange", onVisibility);
 		};
 	}, [unlockedPin, autoLockMs]);
+	import_react.useEffect(() => {
+		if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
+			setAutoBioTriggered(true);
+			const timer = window.setTimeout(() => {
+				handleBiometricUnlock();
+			}, 250);
+			return () => window.clearTimeout(timer);
+		}
+	}, [
+		unlockedPin,
+		pinConfigured,
+		bioEnabled,
+		autoBioTriggered,
+		lockoutSec
+	]);
 	const loadActiveProfile = async (targetProfile, pin) => {
 		if (targetProfile === "male") {
 			setFemaleData(null);
@@ -75483,6 +84990,17 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			await setupVaultPin(pinInput);
 			setPinConfigured(true);
 			setUnlockedPin(pinInput);
+			if (enableBioOnSetup && bioSupported !== false) {
+				setBioBusy(true);
+				try {
+					if ((await enableBiometricUnlock(pinInput)).ok) {
+						setBioEnabled(true);
+						setStatusMsg("Vault PIN created & Fingerprint unlock activated!");
+					}
+				} catch {} finally {
+					setBioBusy(false);
+				}
+			}
 			await loadActiveProfile(profile, pinInput);
 			return;
 		}
@@ -75495,6 +85013,17 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			} else setAuthError(result.attemptsRemaining !== void 0 ? `Incorrect PIN (${result.attemptsRemaining} attempts left before cooldown).` : "Incorrect PIN.");
 			return;
 		}
+		if (enableBioOnUnlock && !bioEnabled && bioSupported !== false) {
+			setBioBusy(true);
+			try {
+				if ((await enableBiometricUnlock(pinInput)).ok) {
+					setBioEnabled(true);
+					setStatusMsg("Fingerprint unlock linked successfully!");
+				}
+			} catch {} finally {
+				setBioBusy(false);
+			}
+		}
 		setUnlockedPin(pinInput);
 		await loadActiveProfile(profile, pinInput);
 	};
@@ -75505,11 +85034,13 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 		try {
 			const res = await unlockWithBiometric();
 			if (!res.ok || !res.pin) {
-				setAuthError(res.error || "Fingerprint unlock failed. Enter your PIN instead.");
+				setAuthError(res.error || "Fingerprint unlock failed. Enter your PIN below.");
+				setShowPinFallback(true);
 				return;
 			}
 			if (!(await verifyVaultPin(res.pin)).ok) {
 				setAuthError("Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-enable fingerprint.");
+				setShowPinFallback(true);
 				return;
 			}
 			setUnlockedPin(res.pin);
@@ -75575,96 +85106,258 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			setAiLoading(false);
 		}
 	};
-	if (!unlockedPin) return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		role: "dialog",
-		"aria-modal": "true",
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050710]/95 backdrop-blur-md",
-		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full max-w-sm rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5",
-			children: [
-				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex items-center justify-between",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4 text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-							className: "font-display text-lg font-semibold",
-							children: "Private Access"
+	if (!unlockedPin) {
+		const inIframe = isEmbeddedFrame();
+		return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			role: "dialog",
+			"aria-modal": "true",
+			className: "fixed inset-0 z-[70] flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] bg-[#050710]/95 backdrop-blur-md",
+			children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "w-full max-w-sm rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5 shadow-2xl",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "p-2 rounded-xl bg-violet-500/15 text-violet-400",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "font-display text-lg font-semibold text-[var(--fg)]",
+								children: "Secret Chamber"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[10px] text-[var(--muted)] font-mono-num uppercase tracking-wider",
+								children: "Isolated Encrypted Vault"
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onClose,
+							className: "min-w-[36px] min-h-[36px] flex items-center justify-center text-[var(--muted)] hover:text-[var(--fg)] rounded-lg cursor-pointer transition-colors",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-5 h-5" })
 						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: onClose,
-						className: "min-w-[36px] min-h-[36px] flex items-center justify-center text-[var(--muted)] cursor-pointer",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-5 h-5" })
-					})]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-xs text-[var(--muted)] leading-relaxed",
-					children: pinConfigured ? bioEnabled ? "Use your fingerprint or enter your separate PIN to decrypt this private vault. Auto-locks on backgrounding or inactivity." : "Enter your separate PIN to decrypt this private vault. Auto-locks on backgrounding or inactivity." : "Create a dedicated PIN (separate from your phone lock). Your PIN derives AES-GCM encryption in memory."
-				}),
-				pinConfigured && bioEnabled && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "space-y-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: handleBiometricUnlock,
-						disabled: lockoutSec > 0 || bioBusy,
-						className: "w-full min-h-[50px] px-4 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50",
-						children: [bioBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-5 h-5" }), bioBusy ? "Waiting for Fingerprint..." : "Unlock with Fingerprint"]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-3 text-[11px] text-[var(--muted)]",
+					}),
+					pinConfigured && bioEnabled && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4 pt-1",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-px flex-1 bg-[var(--border)]" }),
-							/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "or enter PIN" }),
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", { className: "h-px flex-1 bg-[var(--border)]" })
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-center space-y-3 py-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleBiometricUnlock,
+									disabled: lockoutSec > 0 || bioBusy,
+									className: "relative group mx-auto flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-b from-violet-500/20 to-violet-600/10 border-2 border-violet-500/50 hover:border-violet-400 cursor-pointer transition-all hover:scale-105 active:scale-95 disabled:opacity-50",
+									"aria-label": "Unlock with Fingerprint",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: `w-12 h-12 text-violet-400 transition-transform ${bioBusy ? "scale-110 animate-pulse text-violet-300" : "group-hover:text-violet-300"}` }),
+										bioBusy && /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute inset-0 rounded-3xl border-2 border-violet-400 animate-ping opacity-50 pointer-events-none" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "absolute -bottom-2 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-violet-600 text-white shadow-md",
+											children: bioBusy ? "Scanning..." : "Touch Sensor"
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs font-medium text-[var(--fg)]",
+										children: bioBusy ? "Waiting for device fingerprint verification…" : "Tap or use your device fingerprint sensor"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[var(--muted)]",
+										children: "One-tap biometric access to your encrypted vault"
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleBiometricUnlock,
+								disabled: lockoutSec > 0 || bioBusy,
+								className: "w-full min-h-[46px] px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50",
+								children: [bioBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: bioBusy ? "Verifying Fingerprint..." : "Unlock with Fingerprint" })]
+							}),
+							authError && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs space-y-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-rose-400",
+									children: authError
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: handleBiometricUnlock,
+									disabled: bioBusy || lockoutSec > 0,
+									className: "w-full min-h-[36px] px-3 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 font-medium text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Tap to Retry Fingerprint Scan" })]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pt-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setShowPinFallback((prev) => !prev),
+									className: "w-full py-1 text-center text-xs text-violet-400 hover:text-violet-300 font-medium cursor-pointer",
+									children: showPinFallback ? "Hide PIN Keypad" : "Or unlock with Private PIN →"
+								}), showPinFallback && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+									onSubmit: handlePinSubmit,
+									className: "mt-3 space-y-3 pt-3 border-t border-[var(--border)]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "password",
+										inputMode: "numeric",
+										value: pinInput,
+										onChange: (e) => setPinInput(e.target.value),
+										placeholder: "Enter 4+ digit PIN",
+										className: "w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "submit",
+										disabled: lockoutSec > 0,
+										className: "w-full min-h-[44px] rounded-xl bg-[var(--surface-2)] hover:bg-[var(--border)] border border-[var(--border)] text-sm font-medium text-[var(--fg)] cursor-pointer",
+										children: "Unlock with PIN"
+									})]
+								})]
+							})
 						]
-					})]
-				}),
-				/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-					onSubmit: handlePinSubmit,
-					className: "space-y-3",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "password",
-							inputMode: "numeric",
-							value: pinInput,
-							onChange: (e) => setPinInput(e.target.value),
-							placeholder: pinConfigured ? "Enter PIN" : "Create PIN (4+ digits)",
-							className: "w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 font-mono-num text-center tracking-widest text-base text-[var(--fg)]"
-						}),
-						!pinConfigured && /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							type: "password",
-							inputMode: "numeric",
-							value: pinConfirm,
-							onChange: (e) => setPinConfirm(e.target.value),
-							placeholder: "Confirm PIN",
-							className: "w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 font-mono-num text-center tracking-widest text-base text-[var(--fg)]"
-						}),
-						authError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-xs text-[var(--danger)]",
-							children: authError
-						}),
-						lockoutSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-xs text-amber-400",
+					}),
+					pinConfigured && !bioEnabled && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "p-3.5 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-start gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "p-2 rounded-xl bg-violet-500/20 text-violet-400 shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-0.5 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-semibold text-violet-300",
+									children: "Fingerprint Unlock Available"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Enter your PIN once to unlock and link your phone's fingerprint sensor for instant 1-tap entry."
+								})]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							onSubmit: handlePinSubmit,
+							className: "space-y-3",
 							children: [
-								"Cooldown active: try again in ",
-								lockoutSec,
-								"s."
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "text-[11px] font-medium text-[var(--muted)] block mb-1.5",
+									children: "Private Vault PIN"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "password",
+									inputMode: "numeric",
+									value: pinInput,
+									onChange: (e) => setPinInput(e.target.value),
+									placeholder: "Enter PIN",
+									className: "w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+								})] }),
+								bioSupported !== false && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "flex items-center gap-2.5 text-xs text-[var(--muted)] cursor-pointer select-none py-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "checkbox",
+										checked: enableBioOnUnlock,
+										onChange: (e) => setEnableBioOnUnlock(e.target.checked),
+										className: "w-4 h-4 rounded border-[var(--border)] text-violet-600 focus:ring-violet-500 cursor-pointer"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "flex items-center gap-1.5 text-[var(--fg)] font-medium",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-3.5 h-3.5 text-violet-400" }), "Link Fingerprint unlock on this device"]
+									})]
+								}),
+								authError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-rose-400",
+									children: authError
+								}),
+								lockoutSec > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-amber-400",
+									children: [
+										"Cooldown active: try again in ",
+										lockoutSec,
+										"s."
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "submit",
+									disabled: lockoutSec > 0 || bioBusy,
+									className: "w-full min-h-[46px] rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50",
+									children: [bioBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(LockOpen, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: enableBioOnUnlock ? "Unlock & Link Fingerprint" : "Unlock Vault" })]
+								})
 							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "submit",
-							disabled: lockoutSec > 0,
-							className: "w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer disabled:opacity-50",
-							children: pinConfigured ? "Unlock Vault" : "Set PIN & Open"
-						})
-					]
-				})
-			]
-		})
-	});
+						})]
+					}),
+					!pinConfigured && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-4",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "p-3.5 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-start gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "p-2 rounded-xl bg-violet-500/20 text-violet-400 shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-0.5 text-xs",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-semibold text-violet-300",
+									children: "Create Secret Chamber Access"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Set a private PIN to derive client-side AES-GCM encryption, with optional 1-tap fingerprint unlocking."
+								})]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+							onSubmit: handlePinSubmit,
+							className: "space-y-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "text-[11px] font-medium text-[var(--muted)] block mb-1",
+									children: "Create PIN (4+ digits)"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "password",
+									inputMode: "numeric",
+									value: pinInput,
+									onChange: (e) => setPinInput(e.target.value),
+									placeholder: "Create PIN",
+									className: "w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+								})] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "text-[11px] font-medium text-[var(--muted)] block mb-1",
+									children: "Confirm PIN"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "password",
+									inputMode: "numeric",
+									value: pinConfirm,
+									onChange: (e) => setPinConfirm(e.target.value),
+									placeholder: "Confirm PIN",
+									className: "w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+								})] }),
+								bioSupported !== false && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+									className: "flex items-center gap-2.5 text-xs text-[var(--muted)] cursor-pointer select-none py-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "checkbox",
+										checked: enableBioOnSetup,
+										onChange: (e) => setEnableBioOnSetup(e.target.checked),
+										className: "w-4 h-4 rounded border-[var(--border)] text-violet-600 focus:ring-violet-500 cursor-pointer"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "flex items-center gap-1.5 text-[var(--fg)] font-medium",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-3.5 h-3.5 text-violet-400" }), "Enable Fingerprint unlock on this device"]
+									})]
+								}),
+								authError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-rose-400",
+									children: authError
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "submit",
+									disabled: lockoutSec > 0 || bioBusy,
+									className: "w-full min-h-[46px] rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50",
+									children: [bioBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(LockOpen, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: enableBioOnSetup ? "Set PIN & Enable Fingerprint" : "Set PIN & Open" })]
+								})
+							]
+						})]
+					}),
+					inIframe && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[10px] text-[var(--muted)] text-center leading-relaxed",
+						children: "Note: Device fingerprint sensors activate natively when LEVEL UP is opened in Chrome on your phone or installed as an app."
+					})
+				]
+			})
+		}), document.body);
+	}
 	const est = profile === "female" ? estimateNextCycle() : null;
 	const currentLabs = profile === "male" ? maleData?.labs || [] : femaleData?.labs || [];
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "fixed inset-0 z-50 bg-[#050710] text-slate-100 overflow-y-auto select-none",
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[70] bg-[#050710] text-slate-100 overflow-y-auto overscroll-contain select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "max-w-4xl mx-auto p-4 sm:p-6 space-y-5",
 			children: [
@@ -76367,21 +86060,39 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 										className: "text-[11px] text-slate-400 max-w-md leading-relaxed",
 										children: bioEnabled ? "Enabled on this device. Uses real WebAuthn verification and a non-extractable AES-GCM device key — your PIN is never stored in plaintext and stays your fallback/recovery key." : bioSupported === false ? bioReason || "Platform biometric authentication is unavailable in this browser context." : "Unlock Secret Chamber with your device fingerprint instead of typing your PIN every time. Your PIN stays as your fallback and cloud-recovery key."
 									})]
-								}), bioEnabled ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									disabled: bioBusy,
-									onClick: async () => {
-										setBioBusy(true);
-										try {
-											await disableBiometricUnlock();
-											setBioEnabled(false);
-											setStatusMsg("Fingerprint unlock disabled on this device.");
-										} finally {
-											setBioBusy(false);
-										}
-									},
-									className: "min-h-[38px] px-4 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 font-medium cursor-pointer disabled:opacity-50",
-									children: "Disable Fingerprint"
+								}), bioEnabled ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										disabled: bioBusy,
+										onClick: async () => {
+											setBioBusy(true);
+											try {
+												const test = await unlockWithBiometric();
+												if (test.ok) setStatusMsg("Fingerprint sensor test passed successfully!");
+												else setStatusMsg(test.error || "Fingerprint test failed.");
+											} finally {
+												setBioBusy(false);
+											}
+										},
+										className: "min-h-[38px] px-3.5 rounded-lg border border-violet-500/40 bg-violet-500/15 text-violet-300 font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+										children: [bioBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4" }), "Test Sensor"]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										disabled: bioBusy,
+										onClick: async () => {
+											setBioBusy(true);
+											try {
+												await disableBiometricUnlock();
+												setBioEnabled(false);
+												setStatusMsg("Fingerprint unlock disabled on this device.");
+											} finally {
+												setBioBusy(false);
+											}
+										},
+										className: "min-h-[38px] px-3.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 font-medium cursor-pointer disabled:opacity-50",
+										children: "Disable"
+									})]
 								}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									disabled: bioBusy || bioSupported === false,
@@ -76516,12 +86227,13 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/components/NotificationCentreModal.tsx
-var NotificationCentreModal = ({ records, dismissStats, onClose, onMarkRead, onMarkAllRead, onDismiss, onAction, onClearHistory, onMuteCategory, onKeepCategory }) => {
+var NotificationCentreModal = ({ records, tasks = [], dismissStats, onClose, onMarkRead, onMarkAllRead, onDismiss, onAction, onClearHistory, onMuteCategory, onKeepCategory }) => {
 	const [filter, setFilter] = import_react.useState("all");
 	const [confirmClear, setConfirmClear] = import_react.useState(false);
+	const taskById = import_react.useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
 	const unreadCount = import_react.useMemo(() => records.filter((r) => !r.read && !r.dismissed).length, [records]);
 	const muteSuggestions = import_react.useMemo(() => Object.values(dismissStats).filter((s) => s.mutedSuggested), [dismissStats]);
 	const filtered = import_react.useMemo(() => {
@@ -76536,10 +86248,24 @@ var NotificationCentreModal = ({ records, dismissStats, onClose, onMarkRead, onM
 			return true;
 		});
 	}, [records, filter]);
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+	import_react.useEffect(() => {
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [onClose]);
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		className: "fixed inset-0 z-[60] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4",
+		onClick: onClose,
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-			className: "w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl animate-lu-rise",
+			className: "w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl",
+			onClick: (e) => e.stopPropagation(),
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
@@ -76670,16 +86396,29 @@ var NotificationCentreModal = ({ records, dismissStats, onClose, onMarkRead, onM
 								className: "text-xs text-[var(--muted)] leading-relaxed whitespace-pre-wrap",
 								children: n.body
 							}),
-							n.actions.length > 0 && !n.dismissed && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "flex flex-wrap items-center gap-1.5 pt-1",
-								onClick: (e) => e.stopPropagation(),
-								children: n.actions.map((act) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => act.type === "dismiss" ? onDismiss(n) : onAction(n, act),
-									className: `min-h-[30px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ${act.type === "dismiss" ? "bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]" : "bg-[var(--accent)]/15 text-[var(--accent-2)] hover:bg-[var(--accent)]/25"}`,
-									children: act.label
-								}, act.id))
-							})
+							(() => {
+								if (n.dismissed) return null;
+								const visibleActions = n.actions.filter((act) => {
+									if (act.type === "complete_task") {
+										if (!act.targetId) return false;
+										const t = taskById.get(act.targetId);
+										return Boolean(t && t.status !== "completed");
+									}
+									if (act.type === "open_task" && act.targetId) return taskById.has(act.targetId);
+									return true;
+								});
+								if (visibleActions.length === 0) return null;
+								return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex flex-wrap items-center gap-1.5 pt-1",
+									onClick: (e) => e.stopPropagation(),
+									children: visibleActions.map((act) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => act.type === "dismiss" ? onDismiss(n) : onAction(n, act),
+										className: `min-h-[30px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer ${act.type === "dismiss" ? "bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]" : "bg-[var(--accent)]/15 text-[var(--accent-2)] hover:bg-[var(--accent)]/25"}`,
+										children: act.label
+									}, act.id))
+								});
+							})()
 						]
 					}, n.id))
 				}),
@@ -76720,7 +86459,7 @@ var NotificationCentreModal = ({ records, dismissStats, onClose, onMarkRead, onM
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/components/AppUpdateBanner.tsx
 var VISIBLE_STATUSES = /* @__PURE__ */ new Set([
@@ -76919,13 +86658,28 @@ var ReleaseNotesModal = ({ open, mode, notes, history, update, onClose, onApply,
 		if (notes.versionCode && item.versionCode) return item.versionCode !== notes.versionCode;
 		return item.version !== notes.version;
 	});
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+	import_react.useEffect(() => {
+		if (!open) return;
+		const prevOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.body.style.overflow = prevOverflow;
+			window.removeEventListener("keydown", onKeyDown);
+		};
+	}, [open, onClose]);
+	return import_react_dom.createPortal(/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-labelledby": "lu-whats-new-title",
 		className: "fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-sm px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-0 sm:pb-4",
+		onClick: onClose,
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "w-full sm:max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden pb-safe",
+			onClick: (e) => e.stopPropagation(),
 			children: [
 				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "px-5 pt-5 pb-4 border-b border-[var(--border)] flex items-start justify-between gap-3 shrink-0",
@@ -77122,15 +86876,17 @@ var ReleaseNotesModal = ({ open, mode, notes, history, update, onClose, onApply,
 				})
 			]
 		})
-	});
+	}), document.body);
 };
 // src/App.tsx
 function App() {
 	const [state, setState] = import_react.useState(() => loadState());
 	const [snapshots, setSnapshots] = import_react.useState(() => loadSnapshots());
 	const [route, setRoute] = import_react.useState("home");
+	const [routeHistory, setRouteHistory] = import_react.useState(["home"]);
 	const [workspace, setWorkspace] = import_react.useState(null);
 	const [cardStudioOpen, setCardStudioOpen] = import_react.useState(false);
+	const [cardStudioReturnTarget, setCardStudioReturnTarget] = import_react.useState(null);
 	const [cardSeed, setCardSeed] = import_react.useState(null);
 	const [progressLogOpen, setProgressLogOpen] = import_react.useState(false);
 	const [accountOpen, setAccountOpen] = import_react.useState(false);
@@ -77156,51 +86912,92 @@ function App() {
 	const dirtySinceSyncRef = import_react.useRef(false);
 	const stateRef = import_react.useRef(state);
 	const runNotificationEvalRef = import_react.useRef(null);
+	const [navSignal, setNavSignal] = import_react.useState(0);
 	import_react.useEffect(() => {
 		stateRef.current = state;
 	}, [state]);
-	const navStateRef = import_react.useRef({
-		secretGateOpen,
-		notificationCentreOpen,
-		progressLogOpen,
-		cardStudioOpen,
-		accountOpen,
-		workspace,
-		route
-	});
+	const performBackActionRef = import_react.useRef(() => false);
+	performBackActionRef.current = () => {
+		if (dispatchBackInterceptor(55)) return true;
+		if (secretGateOpen) {
+			setSecretGateOpen(false);
+			return true;
+		}
+		if (releaseNotesOpen) {
+			setReleaseNotesOpen(false);
+			return true;
+		}
+		if (notificationCentreOpen) {
+			setNotificationCentreOpen(false);
+			return true;
+		}
+		if (progressLogOpen) {
+			setProgressLogOpen(false);
+			return true;
+		}
+		if (accountOpen) {
+			setAccountOpen(false);
+			return true;
+		}
+		if (cardStudioOpen) {
+			if (dispatchBackInterceptor(30)) return true;
+			setCardStudioOpen(false);
+			setCardSeed(null);
+			if (cardStudioReturnTarget === "progress_log") {
+				setCardStudioReturnTarget(null);
+				setProgressLogOpen(true);
+			}
+			return true;
+		}
+		if (workspace) {
+			if (dispatchBackInterceptor(15)) return true;
+			setWorkspace(null);
+			return true;
+		}
+		if (dispatchBackInterceptor(1)) return true;
+		if (routeHistory.length > 1) {
+			const nextHist = routeHistory.slice(0, -1);
+			setRouteHistory(nextHist);
+			setRoute(nextHist[nextHist.length - 1]);
+			return true;
+		}
+		if (route !== "home") {
+			setRouteHistory(["home"]);
+			setRoute("home");
+			return true;
+		}
+		return false;
+	};
+	const hasInAppBackDepth = Boolean(secretGateOpen || releaseNotesOpen || notificationCentreOpen || progressLogOpen || accountOpen || cardStudioOpen || workspace || route !== "home" || routeHistory.length > 1 || hasActiveBackInterceptor(1));
+	const hasInAppBackDepthRef = import_react.useRef(hasInAppBackDepth);
+	hasInAppBackDepthRef.current = hasInAppBackDepth;
 	import_react.useEffect(() => {
-		navStateRef.current = {
-			secretGateOpen,
-			notificationCentreOpen,
-			progressLogOpen,
-			cardStudioOpen,
-			accountOpen,
-			workspace,
-			route
+		return subscribeBackNavigation(() => setNavSignal((n) => n + 1));
+	}, []);
+	import_react.useEffect(() => {
+		if (isNativeApp()) return;
+		if (hasInAppBackDepth && !window.history.state?.levelupNav) try {
+			window.history.pushState({ levelupNav: true }, "", window.location.href);
+		} catch {}
+	}, [hasInAppBackDepth, navSignal]);
+	import_react.useEffect(() => {
+		if (isNativeApp()) return;
+		const onPopState = () => {
+			if (performBackActionRef.current()) window.setTimeout(() => {
+				if (hasInAppBackDepthRef.current && !window.history.state?.levelupNav) try {
+					window.history.pushState({ levelupNav: true }, "", window.location.href);
+				} catch {}
+			}, 0);
 		};
-	}, [
-		secretGateOpen,
-		notificationCentreOpen,
-		progressLogOpen,
-		cardStudioOpen,
-		accountOpen,
-		workspace,
-		route
-	]);
+		window.addEventListener("popstate", onPopState);
+		return () => window.removeEventListener("popstate", onPopState);
+	}, []);
 	import_react.useEffect(() => {
 		if (!isNativeApp()) return;
 		let disposed = false;
 		let handle = null;
 		App$1.addListener("backButton", () => {
-			const cur = navStateRef.current;
-			if (cur.secretGateOpen) setSecretGateOpen(false);
-			else if (cur.notificationCentreOpen) setNotificationCentreOpen(false);
-			else if (cur.progressLogOpen) setProgressLogOpen(false);
-			else if (cur.cardStudioOpen) setCardStudioOpen(false);
-			else if (cur.accountOpen) setAccountOpen(false);
-			else if (cur.workspace) setWorkspace(null);
-			else if (cur.route !== "home") setRoute("home");
-			else App$1.minimizeApp();
+			if (!performBackActionRef.current()) App$1.minimizeApp();
 		}).then((h) => {
 			if (disposed) h.remove();
 			else handle = h;
@@ -77214,7 +87011,11 @@ function App() {
 		let active = true;
 		bootLoadDatabase().then((res) => {
 			if (!active) return;
-			setState(res.state);
+			const initialState = res.state.weeklyWorkoutPlan?.syncToTasks ? {
+				...res.state,
+				tasks: syncWeeklyPlanToTasks(res.state, res.state.weeklyWorkoutPlan)
+			} : res.state;
+			setState(initialState);
 			setSnapshots(res.snapshots);
 			setStorageEngine(res.storageEngine);
 			setDbHydrated(true);
@@ -77233,6 +87034,25 @@ function App() {
 			active = false;
 		};
 	}, []);
+	const activeDayKey = todayISO();
+	import_react.useEffect(() => {
+		if (!dbHydrated || !state.weeklyWorkoutPlan?.syncToTasks) return;
+		const syncedTasks = syncWeeklyPlanToTasks(state, state.weeklyWorkoutPlan);
+		const prevPlanTasks = state.tasks.filter((t) => t.id.startsWith("tsk_gplan_"));
+		const nextPlanTasks = syncedTasks.filter((t) => t.id.startsWith("tsk_gplan_"));
+		if (prevPlanTasks.length !== nextPlanTasks.length || nextPlanTasks.some((nt) => {
+			const old = prevPlanTasks.find((pt) => pt.id === nt.id);
+			return !old || old.status !== nt.status || old.title !== nt.title;
+		})) setState((prev) => ({
+			...prev,
+			tasks: syncWeeklyPlanToTasks(prev, prev.weeklyWorkoutPlan)
+		}));
+	}, [
+		dbHydrated,
+		activeDayKey,
+		state.weeklyWorkoutPlan?.id,
+		state.weeklyWorkoutPlan?.updatedAt
+	]);
 	import_react.useEffect(() => {
 		testConnection().catch(() => {});
 		return onAuthStateChanged(auth, (u) => {
@@ -77560,7 +87380,7 @@ function App() {
 			deliverOsNotification(top, current.settings);
 		} else if (opts?.manual) setToast({
 			title: "Notification Intelligence",
-			body: "Checked all 12 categories — nothing new or urgent needs your attention right now."
+			body: `Checked all ${NOTIFICATION_CATEGORY_ORDER.length} categories — nothing new or urgent needs your attention right now.`
 		});
 	};
 	runNotificationEvalRef.current = runNotificationEvaluation;
@@ -77589,8 +87409,10 @@ function App() {
 		switch (action.type) {
 			case "open_task":
 				setNotificationCentreOpen(false);
-				setRoute("tasks");
+				setCardStudioOpen(false);
 				setWorkspace(null);
+				setRouteHistory((prev) => pushRouteHistory(prev, "tasks"));
+				setRoute("tasks");
 				break;
 			case "complete_task":
 				if (action.targetId) {
@@ -77602,49 +87424,67 @@ function App() {
 			case "open_planning":
 			case "review_report":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
 				setWorkspace(null);
+				setRouteHistory((prev) => pushRouteHistory(prev, "planning"));
 				setRoute("planning");
 				break;
 			case "open_stats":
 			case "view_achievement":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
 				setWorkspace(null);
+				setRouteHistory((prev) => pushRouteHistory(prev, "stats"));
 				setRoute("stats");
 				break;
 			case "open_running":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
+				setRouteHistory((prev) => pushRouteHistory(prev, "tasks"));
 				setRoute("tasks");
 				setWorkspace({ type: "running" });
 				break;
 			case "open_gym":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
+				setRouteHistory((prev) => pushRouteHistory(prev, "tasks"));
 				setRoute("tasks");
 				setWorkspace({ type: "gym" });
 				break;
 			case "open_study":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
+				setRouteHistory((prev) => pushRouteHistory(prev, "tasks"));
 				setRoute("tasks");
 				setWorkspace({ type: "study" });
 				break;
 			case "open_reading":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
+				setRouteHistory((prev) => pushRouteHistory(prev, "tasks"));
 				setRoute("tasks");
 				setWorkspace({ type: "reading" });
 				break;
 			case "open_wellbeing":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
+				setRouteHistory((prev) => pushRouteHistory(prev, "tasks"));
 				setRoute("tasks");
 				setWorkspace({ type: "meditation" });
 				break;
 			case "open_ai":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
 				setAiReplyReady(false);
 				setWorkspace(null);
+				setRouteHistory((prev) => pushRouteHistory(prev, "ai"));
 				setRoute("ai");
 				break;
 			case "open_discipline":
 				setNotificationCentreOpen(false);
+				setCardStudioOpen(false);
 				setWorkspace(null);
+				setRouteHistory((prev) => pushRouteHistory(prev, "discipline"));
 				setRoute("discipline");
 				break;
 			case "snooze": {
@@ -77785,6 +87625,28 @@ function App() {
 			completedAt: (/* @__PURE__ */ new Date()).toISOString(),
 			updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 		} : t);
+	};
+	const handleMarkTaskInProgress = (taskId) => {
+		mutate((prev) => ({
+			...prev,
+			tasks: prev.tasks.map((t) => t.id === taskId && t.status === "pending" ? {
+				...t,
+				status: "in_progress",
+				startedAt: t.startedAt || (/* @__PURE__ */ new Date()).toISOString(),
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			} : t)
+		}));
+	};
+	const handleAbandonLinkedTask = (taskId) => {
+		mutate((prev) => ({
+			...prev,
+			tasks: prev.tasks.map((t) => t.id === taskId && t.status !== "completed" ? {
+				...t,
+				status: "pending",
+				abandonedAt: (/* @__PURE__ */ new Date()).toISOString(),
+				updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+			} : t)
+		}));
 	};
 	const openRunCard = (run) => {
 		const unitMeters = state.settings.distanceUnit === "mi" ? 1609.344 : 1e3;
@@ -77948,7 +87810,9 @@ function App() {
 	const handleNavigate = (nextRoute) => {
 		setWorkspace(null);
 		setCardStudioOpen(false);
+		setCardStudioReturnTarget(null);
 		if (nextRoute === "ai") setAiReplyReady(false);
+		setRouteHistory((prev) => pushRouteHistory(prev, nextRoute));
 		setRoute(nextRoute);
 		window.scrollTo({
 			top: 0,
@@ -77956,264 +87820,512 @@ function App() {
 		});
 	};
 	const renderMainContent = () => {
-		if (cardStudioOpen) return /* @__PURE__ */ import_jsx_runtime.jsx(ActivityCardStudio, {
-			state,
-			seed: cardSeed,
-			onSaveCard: (card) => {
-				mutate((prev) => {
-					const existing = prev.savedCards || [];
-					const exists = existing.some((c) => c.id === card.id);
-					return {
+		const returnRouteLabel = ROUTE_LABELS[route] || "Tasks";
+		if (cardStudioOpen) {
+			const studioBackLabel = workspace ? WORKSPACE_LABELS[workspace.type] : cardStudioReturnTarget === "progress_log" ? "Log Progress" : returnRouteLabel;
+			return /* @__PURE__ */ import_jsx_runtime.jsx(ActivityCardStudio, {
+				state,
+				seed: cardSeed,
+				backLabel: studioBackLabel,
+				onSaveCard: (card) => {
+					mutate((prev) => {
+						const existing = prev.savedCards || [];
+						const exists = existing.some((c) => c.id === card.id);
+						return {
+							...prev,
+							savedCards: exists ? existing.map((c) => c.id === card.id ? card : c) : [card, ...existing]
+						};
+					});
+				},
+				onDeleteCard: (cardId) => {
+					mutate((prev) => ({
 						...prev,
-						savedCards: exists ? existing.map((c) => c.id === card.id ? card : c) : [card, ...existing]
-					};
-				});
-			},
-			onDeleteCard: (cardId) => {
-				mutate((prev) => ({
-					...prev,
-					savedCards: (prev.savedCards || []).filter((c) => c.id !== cardId)
-				}));
-			},
-			onBack: () => {
-				setCardStudioOpen(false);
-				setCardSeed(null);
-			}
-		});
-		if (workspace) {
-			if (workspace.type === "running") return /* @__PURE__ */ import_jsx_runtime.jsx(RunningWorkspace, {
-				runs: state.runs,
-				distanceUnit: state.settings.distanceUnit,
-				defaultRunType: workspace.runType,
-				linkedTaskId: workspace.taskId,
-				onSaveRun: (run, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
-						...prev,
-						runs: [...prev.runs, run],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onOpenCardStudio: openRunCard,
-				onBack: () => setWorkspace(null)
+						savedCards: (prev.savedCards || []).filter((c) => c.id !== cardId)
+					}));
+				},
+				onBack: () => {
+					setCardStudioOpen(false);
+					setCardSeed(null);
+					if (cardStudioReturnTarget === "progress_log") {
+						setCardStudioReturnTarget(null);
+						setProgressLogOpen(true);
+					}
+				}
 			});
-			if (workspace.type === "gym") return /* @__PURE__ */ import_jsx_runtime.jsx(GymWorkspace, {
-				routines: state.gymRoutines,
-				sessions: state.gymSessions,
-				calisthenicsLogs: state.calisthenicsLogs,
-				weightUnit: state.settings.weightUnit,
-				linkedTaskId: workspace.taskId,
-				onSaveRoutine: (rt) => mutate((prev) => ({
-					...prev,
-					gymRoutines: [rt, ...prev.gymRoutines]
-				})),
-				onDeleteRoutine: (id) => mutate((prev) => ({
-					...prev,
-					gymRoutines: prev.gymRoutines.filter((r) => r.id !== id)
-				})),
-				onSaveSession: (sess, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
+		}
+		if (workspace) {
+			if (workspace.type === "running") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(RunningWorkspace, {
+					runs: state.runs,
+					distanceUnit: state.settings.distanceUnit,
+					defaultRunType: workspace.runType,
+					linkedTask,
+					returnRouteLabel,
+					onSaveRun: (run, taskId) => mutate((prev) => {
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							runs: [...prev.runs, run],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onUpdateRun: (run) => mutate((prev) => ({
 						...prev,
-						gymSessions: [...prev.gymSessions, sess],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onSaveCalisthenics: (log, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
+						runs: prev.runs.map((r) => r.id === run.id ? run : r)
+					})),
+					onDeleteRun: (id) => mutate((prev) => ({
 						...prev,
-						calisthenicsLogs: [...prev.calisthenicsLogs, log],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onOpenCardStudio: (kind, payload) => {
-					if (kind === "gym") {
-						const s = payload;
+						runs: prev.runs.filter((r) => r.id !== id)
+					})),
+					onStartLinkedTask: handleMarkTaskInProgress,
+					onCompleteLinkedTask: handleToggleComplete,
+					onAbandonLinkedTask: handleAbandonLinkedTask,
+					onOpenCardStudio: openRunCard,
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "gym") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(GymWorkspace, {
+					routines: state.gymRoutines,
+					sessions: state.gymSessions,
+					weeklyPlan: state.weeklyWorkoutPlan,
+					tasks: state.tasks,
+					calisthenicsLogs: state.calisthenicsLogs,
+					customExercises: state.customExercises || [],
+					weightUnit: state.settings.weightUnit,
+					weekStart: state.settings.weekStart,
+					linkedTask,
+					returnRouteLabel,
+					onSaveWeeklyPlan: (plan) => mutate((prev) => ({
+						...prev,
+						weeklyWorkoutPlan: plan,
+						tasks: syncWeeklyPlanToTasks({
+							...prev,
+							weeklyWorkoutPlan: plan
+						}, plan)
+					})),
+					onSaveRoutine: (rt) => mutate((prev) => ({
+						...prev,
+						gymRoutines: prev.gymRoutines.some((r) => r.id === rt.id) ? prev.gymRoutines.map((r) => r.id === rt.id ? rt : r) : [rt, ...prev.gymRoutines]
+					})),
+					onDeleteRoutine: (id) => mutate((prev) => ({
+						...prev,
+						gymRoutines: prev.gymRoutines.filter((r) => r.id !== id)
+					})),
+					onSaveSession: (sess, explicitTaskId) => mutate((prev) => {
+						const sessDate = sess.scheduledDate || toLocalDateKey(sess.createdAt) || todayISO();
+						const targetTaskId = explicitTaskId || prev.tasks.find((t) => t.id === planTaskIdForDate(sessDate) && t.status !== "completed")?.id || prev.tasks.find((t) => t.category === "gym" && t.scheduledDate === sessDate && t.status !== "completed")?.id;
+						const sessToSave = targetTaskId && !sess.taskId ? {
+							...sess,
+							taskId: targetTaskId
+						} : sess;
+						const cleaned = removeTaskAutoStubs(prev, targetTaskId);
+						const updatedTasks = markLinkedTaskDone(prev, targetTaskId);
+						const unitMult = prev.settings.weightUnit === "lb" ? 2.20462 : 1;
+						const volConverted = Math.round(sessToSave.totalVolumeKg * unitMult);
+						const completedSetsCount = sessToSave.exercises.reduce((sum, e) => sum + e.sets.filter((s) => s.completed).length, 0);
+						const gymDurationMin = sessToSave.durationSec > 0 ? Math.max(1, Math.round(sessToSave.durationSec / 60)) : void 0;
+						const gymProgressEntry = {
+							id: `prg_gym_${sessToSave.id}`,
+							rawText: `${sessToSave.routineName} — ${sessToSave.exercises.length} exercises, ${completedSetsCount} sets${volConverted > 0 ? `, ${volConverted} ${prev.settings.weightUnit}` : ""}`,
+							activityName: sessToSave.routineName,
+							category: "Gym & Strength",
+							quantity: volConverted > 0 ? volConverted : completedSetsCount,
+							unit: volConverted > 0 ? prev.settings.weightUnit : "sets",
+							durationMin: gymDurationMin,
+							date: sessDate,
+							notes: sessToSave.notes,
+							linkedTaskId: targetTaskId,
+							aiParsed: false,
+							createdAt: sessToSave.createdAt,
+							updatedAt: sessToSave.createdAt
+						};
+						const sessWeekKey = getISOWeekKey(/* @__PURE__ */ new Date(`${sessDate}T12:00:00`));
+						const sessMonthKey = getMonthKey(/* @__PURE__ */ new Date(`${sessDate}T12:00:00`));
+						const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+						const updatedGoals = prev.goals.map((g) => {
+							const matchesPeriod = g.scope === "weekly" && g.periodKey === sessWeekKey || g.scope === "monthly" && g.periodKey === sessMonthKey;
+							if (g.category !== "gym" || !matchesPeriod) return g;
+							const delta = /min/i.test(g.unit) ? gymDurationMin || Math.max(15, completedSetsCount * 3) : /set/i.test(g.unit) ? completedSetsCount : 1;
+							const nextVal = Math.round((g.currentValue + delta) * 10) / 10;
+							return {
+								...g,
+								currentValue: nextVal,
+								completed: nextVal >= g.targetValue,
+								updatedAt: nowIso
+							};
+						});
+						const nextSessions = [...prev.gymSessions, sessToSave];
+						const syncedTasks = prev.weeklyWorkoutPlan?.syncToTasks ? syncWeeklyPlanToTasks({
+							...prev,
+							tasks: updatedTasks,
+							gymSessions: nextSessions
+						}, prev.weeklyWorkoutPlan) : updatedTasks;
+						return {
+							...prev,
+							gymSessions: nextSessions,
+							tasks: syncedTasks,
+							goals: updatedGoals,
+							progressLogs: [gymProgressEntry, ...(cleaned.progressLogs || []).filter((p) => p.id !== gymProgressEntry.id)],
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onUpdateSession: (sess) => mutate((prev) => ({
+						...prev,
+						gymSessions: prev.gymSessions.map((s) => s.id === sess.id ? sess : s)
+					})),
+					onDeleteSession: (id) => mutate((prev) => {
+						const deleted = prev.gymSessions.find((s) => s.id === id);
+						const nextProgress = (prev.progressLogs || []).filter((p) => p.id !== `prg_gym_${id}`);
+						let nextGoals = prev.goals;
+						if (deleted) {
+							const delDate = deleted.scheduledDate || toLocalDateKey(deleted.createdAt) || todayISO();
+							const delWeekKey = getISOWeekKey(/* @__PURE__ */ new Date(`${delDate}T12:00:00`));
+							const delMonthKey = getMonthKey(/* @__PURE__ */ new Date(`${delDate}T12:00:00`));
+							const completedSetsCount = deleted.exercises.reduce((sum, e) => sum + e.sets.filter((s) => s.completed).length, 0);
+							const gymDurationMin = deleted.durationSec > 0 ? Math.max(1, Math.round(deleted.durationSec / 60)) : void 0;
+							const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+							nextGoals = prev.goals.map((g) => {
+								const matchesPeriod = g.scope === "weekly" && g.periodKey === delWeekKey || g.scope === "monthly" && g.periodKey === delMonthKey;
+								if (g.category !== "gym" || !matchesPeriod) return g;
+								const delta = /min/i.test(g.unit) ? gymDurationMin || Math.max(15, completedSetsCount * 3) : /set/i.test(g.unit) ? completedSetsCount : 1;
+								const nextVal = Math.max(0, Math.round((g.currentValue - delta) * 10) / 10);
+								return {
+									...g,
+									currentValue: nextVal,
+									completed: nextVal >= g.targetValue,
+									updatedAt: nowIso
+								};
+							});
+						}
+						return {
+							...prev,
+							gymSessions: prev.gymSessions.filter((s) => s.id !== id),
+							progressLogs: nextProgress,
+							goals: nextGoals
+						};
+					}),
+					onSaveCalisthenics: (log, taskId) => mutate((prev) => {
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							calisthenicsLogs: [...prev.calisthenicsLogs, log],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onDeleteCalisthenics: (id) => mutate((prev) => ({
+						...prev,
+						calisthenicsLogs: prev.calisthenicsLogs.filter((c) => c.id !== id)
+					})),
+					onSaveCustomExercise: (ex) => mutate((prev) => ({
+						...prev,
+						customExercises: [ex, ...prev.customExercises || []]
+					})),
+					onDeleteCustomExercise: (id) => mutate((prev) => ({
+						...prev,
+						customExercises: (prev.customExercises || []).filter((e) => e.id !== id)
+					})),
+					onStartLinkedTask: handleMarkTaskInProgress,
+					onCompleteLinkedTask: handleToggleComplete,
+					onAbandonLinkedTask: handleAbandonLinkedTask,
+					onOpenCardStudio: (kind, payload) => {
+						if (kind === "gym") {
+							const s = payload;
+							const unitMult = state.settings.weightUnit === "lb" ? 2.20462 : 1;
+							setCardSeed({
+								template: "gym",
+								title: s.routineName,
+								subtitle: `${s.exercises.length} exercises completed`,
+								metrics: [{
+									key: "vol",
+									label: `Volume (${state.settings.weightUnit})`,
+									value: String(Math.round(s.totalVolumeKg * unitMult)),
+									enabled: true
+								}, {
+									key: "dur",
+									label: "Duration",
+									value: `${Math.round(s.durationSec / 60)}m`,
+									enabled: true
+								}]
+							});
+						} else {
+							const p = payload;
+							setCardSeed({
+								template: kind,
+								title: kind === "pushups" ? "Push-Ups Today" : "Pull-Ups Today",
+								subtitle: "Verified calisthenics log",
+								metrics: [{
+									key: "tot",
+									label: "Total Reps",
+									value: String(p.total),
+									enabled: true
+								}, {
+									key: "best",
+									label: "Best Set",
+									value: `${p.bestSet} reps`,
+									enabled: true
+								}]
+							});
+						}
+						setCardStudioOpen(true);
+					},
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "study") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(StudyWorkspace, {
+					records: state.studyRecords,
+					linkedTask,
+					returnRouteLabel,
+					onAddRecord: (rec, taskId) => mutate((prev) => {
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							studyRecords: [...cleaned.studyRecords, rec],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs
+						};
+					}),
+					onUpdateRecord: (rec) => mutate((prev) => ({
+						...prev,
+						studyRecords: prev.studyRecords.map((r) => r.id === rec.id ? rec : r)
+					})),
+					onDeleteRecord: (id) => mutate((prev) => ({
+						...prev,
+						studyRecords: prev.studyRecords.filter((r) => r.id !== id)
+					})),
+					onStartLinkedTask: handleMarkTaskInProgress,
+					onCompleteLinkedTask: handleToggleComplete,
+					onAbandonLinkedTask: handleAbandonLinkedTask,
+					onOpenCardStudio: (rec) => {
 						setCardSeed({
-							template: "gym",
-							title: s.routineName,
-							subtitle: `${s.exercises.length} exercises completed`,
+							template: "study",
+							title: rec.subject,
+							subtitle: rec.topic,
 							metrics: [{
-								key: "vol",
-								label: `Volume (${state.settings.weightUnit})`,
-								value: String(s.totalVolumeKg),
+								key: "dur",
+								label: "Focus Time",
+								value: `${rec.durationMin}m`,
 								enabled: true
 							}, {
+								key: "kind",
+								label: "Mode",
+								value: rec.kind,
+								enabled: true
+							}]
+						});
+						setCardStudioOpen(true);
+					},
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "gate") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(GateWorkspace, {
+					topics: state.gateTopics,
+					mocks: state.gateMocks,
+					linkedTask,
+					returnRouteLabel,
+					onSaveTopic: (t, taskId) => mutate((prev) => {
+						const exists = prev.gateTopics.some((x) => x.id === t.id);
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							gateTopics: exists ? prev.gateTopics.map((x) => x.id === t.id ? t : x) : [...prev.gateTopics, t],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onDeleteTopic: (id) => mutate((prev) => ({
+						...prev,
+						gateTopics: prev.gateTopics.filter((t) => t.id !== id)
+					})),
+					onAddMock: (m, taskId) => mutate((prev) => {
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							gateMocks: [...prev.gateMocks, m],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onDeleteMock: (id) => mutate((prev) => ({
+						...prev,
+						gateMocks: prev.gateMocks.filter((m) => m.id !== id)
+					})),
+					onCompleteLinkedTask: handleToggleComplete,
+					onOpenCardStudio: (seed) => {
+						setCardSeed({
+							template: "study",
+							title: seed.title,
+							subtitle: seed.subtitle,
+							metrics: [{
+								key: "score",
+								label: "Score",
+								value: seed.scoreLabel,
+								enabled: true
+							}, {
+								key: "acc",
+								label: "Accuracy",
+								value: seed.accLabel,
+								enabled: true
+							}]
+						});
+						setCardStudioOpen(true);
+					},
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "reading") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(ReadingWorkspace, {
+					books: state.books,
+					linkedTask,
+					returnRouteLabel,
+					onSaveBook: (b, taskId) => mutate((prev) => {
+						const exists = prev.books.some((x) => x.id === b.id);
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							books: exists ? prev.books.map((x) => x.id === b.id ? b : x) : [...prev.books, b],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onDeleteBook: (id) => mutate((prev) => ({
+						...prev,
+						books: prev.books.filter((b) => b.id !== id)
+					})),
+					onStartLinkedTask: handleMarkTaskInProgress,
+					onCompleteLinkedTask: handleToggleComplete,
+					onAbandonLinkedTask: handleAbandonLinkedTask,
+					onOpenCardStudio: (b) => {
+						setCardSeed({
+							template: "reading",
+							title: b.title,
+							subtitle: `by ${b.author}`,
+							metrics: [{
+								key: "pg",
+								label: "Pages Read",
+								value: `${b.currentPage}/${b.totalPages}`,
+								enabled: true
+							}, {
+								key: "time",
+								label: "Reading Time",
+								value: `${b.totalMinutes}m`,
+								enabled: true
+							}]
+						});
+						setCardStudioOpen(true);
+					},
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "meditation") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(MeditationWorkspace, {
+					sessions: state.meditations,
+					linkedTask,
+					returnRouteLabel,
+					onSave: (s, taskId) => mutate((prev) => {
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							meditations: [...prev.meditations, s],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onDelete: (id) => mutate((prev) => ({
+						...prev,
+						meditations: prev.meditations.filter((m) => m.id !== id)
+					})),
+					onStartLinkedTask: handleMarkTaskInProgress,
+					onCompleteLinkedTask: handleToggleComplete,
+					onAbandonLinkedTask: handleAbandonLinkedTask,
+					onOpenCardStudio: (s) => {
+						setCardSeed({
+							template: "progress",
+							title: "Meditation & Calm",
+							subtitle: `${s.mode.toUpperCase()} Breathing · ${new Date(s.createdAt).toLocaleDateString()}`,
+							metrics: [{
 								key: "dur",
 								label: "Duration",
-								value: `${Math.round(s.durationSec / 60)}m`,
-								enabled: true
-							}]
-						});
-					} else {
-						const p = payload;
-						setCardSeed({
-							template: kind,
-							title: kind === "pushups" ? "Push-Ups Today" : "Pull-Ups Today",
-							subtitle: "Verified calisthenics log",
-							metrics: [{
-								key: "tot",
-								label: "Total Reps",
-								value: String(p.total),
+								value: `${Math.max(1, Math.round(s.durationSec / 60))}m`,
 								enabled: true
 							}, {
-								key: "best",
-								label: "Best Set",
-								value: `${p.bestSet} reps`,
+								key: "mode",
+								label: "Pattern",
+								value: s.mode.toUpperCase(),
 								enabled: true
 							}]
 						});
-					}
-					setCardStudioOpen(true);
-				},
-				onBack: () => setWorkspace(null)
-			});
-			if (workspace.type === "study") return /* @__PURE__ */ import_jsx_runtime.jsx(StudyWorkspace, {
-				records: state.studyRecords,
-				linkedTaskId: workspace.taskId,
-				onAddRecord: (rec, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
+						setCardStudioOpen(true);
+					},
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "health") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(HealthWorkspace, {
+					habits: state.habits,
+					linkedTask,
+					returnRouteLabel,
+					onUpdateHabit: (log) => mutate((prev) => ({
 						...prev,
-						studyRecords: [...cleaned.studyRecords, rec],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs
-					};
-				}),
-				onOpenCardStudio: (rec) => {
-					setCardSeed({
-						template: "study",
-						title: rec.subject,
-						subtitle: rec.topic,
-						metrics: [{
-							key: "dur",
-							label: "Focus Time",
-							value: `${rec.durationMin}m`,
-							enabled: true
-						}, {
-							key: "kind",
-							label: "Mode",
-							value: rec.kind,
-							enabled: true
-						}]
-					});
-					setCardStudioOpen(true);
-				},
-				onBack: () => setWorkspace(null)
-			});
-			if (workspace.type === "gate") return /* @__PURE__ */ import_jsx_runtime.jsx(GateWorkspace, {
-				topics: state.gateTopics,
-				mocks: state.gateMocks,
-				linkedTaskId: workspace.taskId,
-				onSaveTopic: (t, taskId) => mutate((prev) => {
-					const exists = prev.gateTopics.some((x) => x.id === t.id);
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
+						habits: {
+							...prev.habits,
+							[log.date]: log
+						}
+					})),
+					onCompleteLinkedTask: handleToggleComplete,
+					onBack: () => setWorkspace(null)
+				});
+			}
+			if (workspace.type === "social") {
+				const linkedTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
+				return /* @__PURE__ */ import_jsx_runtime.jsx(SocialWorkspace, {
+					logs: state.relationships,
+					linkedTask,
+					returnRouteLabel,
+					onAddLog: (log, taskId) => mutate((prev) => {
+						const cleaned = removeTaskAutoStubs(prev, taskId);
+						return {
+							...prev,
+							relationships: [...prev.relationships, log],
+							tasks: markLinkedTaskDone(prev, taskId),
+							progressLogs: cleaned.progressLogs,
+							studyRecords: cleaned.studyRecords
+						};
+					}),
+					onUpdateLog: (log) => mutate((prev) => ({
 						...prev,
-						gateTopics: exists ? prev.gateTopics.map((x) => x.id === t.id ? t : x) : [...prev.gateTopics, t],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onAddMock: (m, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
+						relationships: prev.relationships.map((r) => r.id === log.id ? log : r)
+					})),
+					onDeleteLog: (id) => mutate((prev) => ({
 						...prev,
-						gateMocks: [...prev.gateMocks, m],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onBack: () => setWorkspace(null)
-			});
-			if (workspace.type === "reading") return /* @__PURE__ */ import_jsx_runtime.jsx(ReadingWorkspace, {
-				books: state.books,
-				linkedTaskId: workspace.taskId,
-				onSaveBook: (b, taskId) => mutate((prev) => {
-					const exists = prev.books.some((x) => x.id === b.id);
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
-						...prev,
-						books: exists ? prev.books.map((x) => x.id === b.id ? b : x) : [...prev.books, b],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onOpenCardStudio: (b) => {
-					setCardSeed({
-						template: "reading",
-						title: b.title,
-						subtitle: `by ${b.author}`,
-						metrics: [{
-							key: "pg",
-							label: "Pages Read",
-							value: `${b.currentPage}/${b.totalPages}`,
-							enabled: true
-						}, {
-							key: "time",
-							label: "Reading Time",
-							value: `${b.totalMinutes}m`,
-							enabled: true
-						}]
-					});
-					setCardStudioOpen(true);
-				},
-				onBack: () => setWorkspace(null)
-			});
-			if (workspace.type === "meditation") return /* @__PURE__ */ import_jsx_runtime.jsx(MeditationWorkspace, {
-				sessions: state.meditations,
-				linkedTaskId: workspace.taskId,
-				onSave: (s, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
-						...prev,
-						meditations: [...prev.meditations, s],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onBack: () => setWorkspace(null)
-			});
-			if (workspace.type === "health") return /* @__PURE__ */ import_jsx_runtime.jsx(HealthWorkspace, {
-				habits: state.habits,
-				onUpdateHabit: (log) => mutate((prev) => ({
-					...prev,
-					habits: {
-						...prev.habits,
-						[log.date]: log
-					}
-				})),
-				onBack: () => setWorkspace(null)
-			});
-			if (workspace.type === "social") return /* @__PURE__ */ import_jsx_runtime.jsx(SocialWorkspace, {
-				logs: state.relationships,
-				linkedTaskId: workspace.taskId,
-				onAddLog: (log, taskId) => mutate((prev) => {
-					const cleaned = removeTaskAutoStubs(prev, taskId);
-					return {
-						...prev,
-						relationships: [...prev.relationships, log],
-						tasks: markLinkedTaskDone(prev, taskId),
-						progressLogs: cleaned.progressLogs,
-						studyRecords: cleaned.studyRecords
-					};
-				}),
-				onBack: () => setWorkspace(null)
-			});
+						relationships: prev.relationships.filter((r) => r.id !== id)
+					})),
+					onCompleteLinkedTask: handleToggleComplete,
+					onBack: () => setWorkspace(null)
+				});
+			}
+			const linkedJournalTask = workspace.taskId ? state.tasks.find((t) => t.id === workspace.taskId) : void 0;
 			return /* @__PURE__ */ import_jsx_runtime.jsx(JournalWorkspace, {
 				entries: state.journals,
-				linkedTaskId: workspace.taskId,
+				linkedTask: linkedJournalTask,
+				returnRouteLabel,
 				onAddEntry: (entry, taskId) => mutate((prev) => {
 					const cleaned = removeTaskAutoStubs(prev, taskId);
 					return {
@@ -78224,6 +88336,15 @@ function App() {
 						studyRecords: cleaned.studyRecords
 					};
 				}),
+				onUpdateEntry: (entry) => mutate((prev) => ({
+					...prev,
+					journals: prev.journals.map((j) => j.id === entry.id ? entry : j)
+				})),
+				onDeleteEntry: (id) => mutate((prev) => ({
+					...prev,
+					journals: prev.journals.filter((j) => j.id !== id)
+				})),
+				onCompleteLinkedTask: handleToggleComplete,
 				onBack: () => setWorkspace(null)
 			});
 		}
@@ -78310,7 +88431,13 @@ function App() {
 					chatHistory: msgs
 				}))
 			});
-			case "stats": return /* @__PURE__ */ import_jsx_runtime.jsx(StatisticsView, { state });
+			case "stats": return /* @__PURE__ */ import_jsx_runtime.jsx(StatisticsView, {
+				state,
+				onOpenCardStudio: (seed) => {
+					setCardSeed(seed);
+					setCardStudioOpen(true);
+				}
+			});
 			case "settings": return /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
 				user,
 				state,
@@ -78440,12 +88567,12 @@ function App() {
 				} : void 0
 			}),
 			!isOnline && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "fixed bottom-20 lg:bottom-5 left-4 z-40 rounded-xl bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-medium flex items-center gap-2 shadow-lg",
+				className: "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-5 left-4 z-40 rounded-xl bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-medium flex items-center gap-2 shadow-lg",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(WifiOff, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Offline Mode — Local data active" })]
 			}),
 			toast && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				role: "status",
-				className: "fixed bottom-20 lg:bottom-6 right-4 z-40 max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl flex items-start gap-3 animate-lu-rise",
+				className: "fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-40 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl flex items-start gap-3 animate-lu-rise",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Award, { className: "w-5 h-5 text-[var(--gold)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
@@ -78504,6 +88631,7 @@ function App() {
 			}),
 			notificationCentreOpen && /* @__PURE__ */ import_jsx_runtime.jsx(NotificationCentreModal, {
 				records: state.notificationHistory || [],
+				tasks: state.tasks,
 				dismissStats: state.notificationDismissStats || {},
 				onClose: () => setNotificationCentreOpen(false),
 				onMarkRead: (id) => setState((prev) => ({
@@ -78596,6 +88724,7 @@ function App() {
 				onOpenCardStudio: (seedFromProgress) => {
 					setProgressLogOpen(false);
 					setCardSeed(seedFromProgress);
+					setCardStudioReturnTarget("progress_log");
 					setCardStudioOpen(true);
 				},
 				onClose: () => setProgressLogOpen(false)

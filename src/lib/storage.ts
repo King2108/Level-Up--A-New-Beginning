@@ -1,7 +1,7 @@
-import type { AppSettings, LevelUpState, RecoverySnapshot } from '../types/levelup';
+import type { AppSettings, LevelUpState, RecoverySnapshot, WeekdayKey, WeeklyWorkoutDay, WeeklyWorkoutPlan } from '../types/levelup';
 import { addDaysToKey, computeStreakAnalytics, toLocalDateKey } from './streak';
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 4;
 export const STORAGE_KEY = 'levelup_state_v1';
 export const SNAPSHOTS_KEY = 'levelup_snapshots_v1';
 export const DEVICE_ID_KEY = 'levelup_device_id_v1';
@@ -85,6 +85,7 @@ export function createInitialState(): LevelUpState {
     gymRoutines: [],
     gymSessions: [],
     calisthenicsLogs: [],
+    customExercises: [],
     studyRecords: [],
     gateTopics: [],
     gateMocks: [],
@@ -133,7 +134,9 @@ export function normalizeState(raw: Partial<LevelUpState> | null | undefined): L
     runs: dedupeById(Array.isArray(raw.runs) ? raw.runs : []),
     gymRoutines: dedupeById(Array.isArray(raw.gymRoutines) ? raw.gymRoutines : []),
     gymSessions: dedupeById(Array.isArray(raw.gymSessions) ? raw.gymSessions : []),
+    weeklyWorkoutPlan: normalizeWeeklyWorkoutPlan(raw.weeklyWorkoutPlan),
     calisthenicsLogs: dedupeById(Array.isArray(raw.calisthenicsLogs) ? raw.calisthenicsLogs : []),
+    customExercises: dedupeById(Array.isArray(raw.customExercises) ? raw.customExercises : []),
     studyRecords: dedupeById(Array.isArray(raw.studyRecords) ? raw.studyRecords : []),
     gateTopics: dedupeById(Array.isArray(raw.gateTopics) ? raw.gateTopics : []),
     gateMocks: dedupeById(Array.isArray(raw.gateMocks) ? raw.gateMocks : []),
@@ -229,7 +232,63 @@ export function migrateAndNormalizeState(raw: Partial<LevelUpState>): LevelUpSta
     schema = 2;
   }
 
+  // Migration v2 -> v3: additive customExercises array & session fields (strictly preserves all data)
+  if (schema < 3) {
+    working = {
+      ...working,
+      schemaVersion: 3,
+      customExercises: Array.isArray(working.customExercises) ? working.customExercises : [],
+    };
+    schema = 3;
+  }
+
+  // Migration v3 -> v4: additive weeklyWorkoutPlan support (never resets existing user data)
+  if (schema < 4) {
+    working = {
+      ...working,
+      schemaVersion: 4,
+    };
+    schema = 4;
+  }
+
   return normalizeState({ ...(working as Partial<LevelUpState>), schemaVersion: Math.max(schema, CURRENT_SCHEMA_VERSION) });
+}
+
+function normalizeWeeklyWorkoutPlan(raw: unknown): WeeklyWorkoutPlan | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Partial<WeeklyWorkoutPlan>;
+  const dayKeys: WeekdayKey[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+  const dayLabels: Record<WeekdayKey, string> = {
+    mon: 'Monday',
+    tue: 'Tuesday',
+    wed: 'Wednesday',
+    thu: 'Thursday',
+    fri: 'Friday',
+    sat: 'Saturday',
+    sun: 'Sunday',
+  };
+  const rawDays = (r.days && typeof r.days === 'object' ? r.days : {}) as Record<string, Partial<WeeklyWorkoutDay>>;
+  const normalizedDays = {} as Record<WeekdayKey, WeeklyWorkoutDay>;
+  for (const k of dayKeys) {
+    const d = rawDays[k];
+    const isRest = Boolean(d?.isRestDay);
+    normalizedDays[k] = {
+      day: k,
+      label: typeof d?.label === 'string' && d.label.trim() ? d.label : isRest ? 'Rest & Recovery' : `${dayLabels[k]} Workout`,
+      isRestDay: isRest,
+      routineId: typeof d?.routineId === 'string' ? d.routineId : undefined,
+      exercises: Array.isArray(d?.exercises) ? d.exercises : [],
+      notes: typeof d?.notes === 'string' ? d.notes : undefined,
+      scheduledTime: typeof d?.scheduledTime === 'string' ? d.scheduledTime : undefined,
+    };
+  }
+  return {
+    id: typeof r.id === 'string' && r.id ? r.id : makeId('wplan'),
+    name: typeof r.name === 'string' && r.name.trim() ? r.name : 'My Weekly Workout Plan',
+    syncToTasks: r.syncToTasks !== false,
+    days: normalizedDays,
+    updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString(),
+  };
 }
 
 export function loadState(): LevelUpState {
@@ -309,7 +368,7 @@ export function computeProgressMetrics(state: LevelUpState, referenceDate = new 
     const dayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === key);
     const dayDone = dayTasks.filter((t) => t.status === 'completed').length;
     const active = qualifiedSet.has(key);
-    const pct = dayTasks.length > 0 ? Math.round((dayDone / dayTasks.length) * 100) : active ? 100 : 0;
+    const pct = dayTasks.length > 0 ? Math.round((dayDone / dayTasks.length) * 100) : 0;
     weekDays.push({
       label: localMidday.toLocaleDateString('en-US', { weekday: 'narrow' }),
       date: key,
