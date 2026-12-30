@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-CAtBLR0g.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-4aBbHrgr.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-DVSjFCvZ.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-Bjb3FGAz.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -63281,6 +63281,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 	const [activeLocalReqId, setActiveLocalReqId] = import_react.useState("");
 	const localReqMetaRef = import_react.useRef(/* @__PURE__ */ new Map());
 	const localAiStateRef = import_react.useRef(localAiState);
+	const messagesScrollRef = import_react.useRef(null);
 	const scrollEndRef = import_react.useRef(null);
 	const syncedUidRef = import_react.useRef(null);
 	const retryTimerRef = import_react.useRef(null);
@@ -64123,7 +64124,12 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		});
 	}, [activeConversation, activeStream]);
 	import_react.useEffect(() => {
-		scrollEndRef.current?.scrollIntoView({ behavior: activeStream ? "auto" : "smooth" });
+		const el = messagesScrollRef.current;
+		if (!el) return;
+		el.scrollTo({
+			top: el.scrollHeight,
+			behavior: activeStream ? "auto" : "smooth"
+		});
 	}, [
 		activeMessages.length,
 		activeStream?.content.length,
@@ -64294,16 +64300,21 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 			return;
 		}
 		if (route === "offline_kb_uninstalled") {
+			const dl = localAiStateRef.current.download;
+			const dlName = localAiStateRef.current.catalog.find((m) => m.id === dl.modelId)?.shortName || "local AI model";
 			const missingNativeModel = isNativeApp() && localAiState.supported && !localModelReady;
 			const missingNativeBackend = isOnline && isNativeApp() && !hasConfiguredApiBase();
-			const formatMatched = () => matched.map((m) => {
-				const points = m.domainKey === "levelup_system" && isAppHelp ? m.takeaways : m.takeaways.slice(0, 1);
-				return `• **${m.title}**: ${m.summary}\n${points.map((p) => `  - ${p}`).join("\n")}`;
-			}).join("\n\n");
+			let honestText;
+			if (dl.status === "downloading" || dl.status === "verifying" || dl.status === "queued") honestText = dl.status === "verifying" ? `Your **${dlName}** model is verifying right now (**${dl.progressPct}%**), so I can't read or answer questions yet. As soon as verification finishes, send your message again and I'll reply locally.` : `Your **${dlName}** model is still downloading (**${dl.progressPct}%**), so no AI engine is running yet to understand this question. Tap the **CPU icon** above to check progress — once it finishes, I'll answer directly on your device.`;
+			else if (dl.status === "paused") honestText = `Your **${dlName}** download is currently paused at **${dl.progressPct}%**, so no AI model is active yet to understand this question. Tap the **CPU icon** above and tap **Resume** (your downloaded progress is saved).`;
+			else if (dl.status === "failed") honestText = `The **${dlName}** download stopped before finishing${dl.error ? ` (${dl.error})` : ""}, so no AI model is active yet. Tap the **CPU icon** above to retry downloading — your message is saved safely.`;
+			else if (missingNativeModel) honestText = `No AI model is installed yet, so I can't understand or answer this message right now. Tap the **CPU icon** above to install **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat — your message is saved safely.\n\nYou can also browse app guides anytime using the **Knowledge** button above.`;
+			else if (missingNativeBackend) honestText = `Online AI isn't connected in this APK yet, and no local model is installed to read your question. Tap the **CPU icon** above to install a local model for real offline chat — your message is saved safely.`;
+			else honestText = `You're currently offline and no on-device model is available in this browser, so I can't answer this right now. Your message is saved safely and you can browse the **Knowledge** drawer above anytime.`;
 			const offlineMsg = {
 				id: assistantMessageId,
 				role: "assistant",
-				content: missingNativeModel ? `Your local AI model isn't installed yet. Tap the **CPU icon** in the top bar of LEVEL UP AI to download **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat with zero internet required.\n\nYour message is saved safely on this device. Here is relevant reference from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}` : missingNativeBackend ? `Online AI is not connected in this APK yet (\`VITE_API_BASE_URL\` not configured). Install the local AI model from the **CPU icon** above to chat offline anytime.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}` : `You are currently offline, and no on-device model is available in this browser. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`,
+				content: honestText,
 				createdAt: (/* @__PURE__ */ new Date()).toISOString(),
 				offline: true,
 				source: "offline_kb"
@@ -64338,7 +64349,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 	}, [conversations, searchQuery]);
 	const showRetryBanner = activeJobForConv && (activeJobForConv.status === "failed" || activeJobForConv.status === "cancelled" || activeStage === "interrupted") && !activeIsBusy;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "relative flex flex-col h-[calc(100vh-10rem)] lg:h-[calc(100vh-7rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise",
+		className: "relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "px-4 sm:px-5 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0",
@@ -64364,7 +64375,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 							onClick: () => setShowLocalAiSettings(true),
 							className: "text-[11px] text-[var(--muted)] truncate text-left hover:text-[var(--fg)] cursor-pointer block max-w-full",
 							title: "Open Local AI & Offline Models",
-							children: activeStage !== "idle" ? STAGE_LABEL[activeStage] : localAiState.download.status === "downloading" || localAiState.download.status === "verifying" ? `Model downloading · ${localAiState.download.progressPct}%` : localModelReady && canUseOnlineBackend ? `Local AI (${activeLocalSpec?.shortName || "Ready"}) · Online enhanced` : localModelReady ? `Local AI — Offline capable (${activeLocalSpec?.shortName || "Ready"})` : localAiState.supported ? "Local model unavailable · Tap to install" : canUseOnlineBackend ? "Online enhanced · Permanent chat history" : "Offline mode · Local model unavailable"
+							children: activeStage !== "idle" ? STAGE_LABEL[activeStage] : localAiState.download.status === "downloading" ? `Model downloading · ${localAiState.download.progressPct}%` : localAiState.download.status === "verifying" ? `Verifying model · ${localAiState.download.progressPct}%` : localAiState.download.status === "queued" ? `Download queued · ${localAiState.download.progressPct}%` : localAiState.download.status === "paused" ? `Download paused · ${localAiState.download.progressPct}% · Tap to resume` : localAiState.download.status === "failed" ? "Download failed · Tap to retry" : localModelReady && canUseOnlineBackend ? `Local AI (${activeLocalSpec?.shortName || "Ready"}) · Online enhanced` : localModelReady ? `Local AI — Offline capable (${activeLocalSpec?.shortName || "Ready"})` : localAiState.supported ? "Local model unavailable · Tap to install" : canUseOnlineBackend ? "Online enhanced · Permanent chat history" : "Offline mode · Local model unavailable"
 						})]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -64636,6 +64647,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				ref: messagesScrollRef,
 				className: "flex-1 overflow-y-auto p-4 sm:p-5 space-y-4",
 				children: [
 					!hydrated ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -67421,8 +67433,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9ww7op",
-			"builtAt": "2026-12-30T09:07:35.785Z",
+			"buildId": "1.0.1-my9xg6to",
+			"builtAt": "2026-12-30T09:23:07.788Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}

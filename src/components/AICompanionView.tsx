@@ -204,6 +204,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     >
   >(new Map());
   const localAiStateRef = useRef<LocalAiState>(localAiState);
+  const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const syncedUidRef = useRef<string | null>(null);
   const retryTimerRef = useRef<number | null>(null);
@@ -1215,7 +1216,12 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   }, [activeConversation, activeStream]);
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: activeStream ? 'auto' : 'smooth' });
+    const el = messagesScrollRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: activeStream ? 'auto' : 'smooth',
+    });
   }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy]);
 
   const buildAuthorizedContext = (compact = false): string =>
@@ -1437,23 +1443,34 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     }
 
     if (route === 'offline_kb_uninstalled') {
+      const dl = localAiStateRef.current.download;
+      const dlSpec = localAiStateRef.current.catalog.find((m) => m.id === dl.modelId);
+      const dlName = dlSpec?.shortName || 'local AI model';
       const missingNativeModel = isNativeApp() && localAiState.supported && !localModelReady;
       const missingNativeBackend = isOnline && isNativeApp() && !hasConfiguredApiBase();
-      const formatMatched = () =>
-        matched
-          .map((m) => {
-            const points = m.domainKey === 'levelup_system' && isAppHelp ? m.takeaways : m.takeaways.slice(0, 1);
-            return `• **${m.title}**: ${m.summary}\n${points.map((p) => `  - ${p}`).join('\n')}`;
-          })
-          .join('\n\n');
+
+      let honestText: string;
+      if (dl.status === 'downloading' || dl.status === 'verifying' || dl.status === 'queued') {
+        honestText =
+          dl.status === 'verifying'
+            ? `Your **${dlName}** model is verifying right now (**${dl.progressPct}%**), so I can't read or answer questions yet. As soon as verification finishes, send your message again and I'll reply locally.`
+            : `Your **${dlName}** model is still downloading (**${dl.progressPct}%**), so no AI engine is running yet to understand this question. Tap the **CPU icon** above to check progress — once it finishes, I'll answer directly on your device.`;
+      } else if (dl.status === 'paused') {
+        honestText = `Your **${dlName}** download is currently paused at **${dl.progressPct}%**, so no AI model is active yet to understand this question. Tap the **CPU icon** above and tap **Resume** (your downloaded progress is saved).`;
+      } else if (dl.status === 'failed') {
+        honestText = `The **${dlName}** download stopped before finishing${dl.error ? ` (${dl.error})` : ''}, so no AI model is active yet. Tap the **CPU icon** above to retry downloading — your message is saved safely.`;
+      } else if (missingNativeModel) {
+        honestText = `No AI model is installed yet, so I can't understand or answer this message right now. Tap the **CPU icon** above to install **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat — your message is saved safely.\n\nYou can also browse app guides anytime using the **Knowledge** button above.`;
+      } else if (missingNativeBackend) {
+        honestText = `Online AI isn't connected in this APK yet, and no local model is installed to read your question. Tap the **CPU icon** above to install a local model for real offline chat — your message is saved safely.`;
+      } else {
+        honestText = `You're currently offline and no on-device model is available in this browser, so I can't answer this right now. Your message is saved safely and you can browse the **Knowledge** drawer above anytime.`;
+      }
+
       const offlineMsg: ChatMessage = {
         id: assistantMessageId,
         role: 'assistant',
-        content: missingNativeModel
-          ? `Your local AI model isn't installed yet. Tap the **CPU icon** in the top bar of LEVEL UP AI to download **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat with zero internet required.\n\nYour message is saved safely on this device. Here is relevant reference from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`
-          : missingNativeBackend
-          ? `Online AI is not connected in this APK yet (\`VITE_API_BASE_URL\` not configured). Install the local AI model from the **CPU icon** above to chat offline anytime.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`
-          : `You are currently offline, and no on-device model is available in this browser. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`,
+        content: honestText,
         createdAt: new Date().toISOString(),
         offline: true,
         source: 'offline_kb',
@@ -1501,7 +1518,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     !activeIsBusy;
 
   return (
-    <div className="relative flex flex-col h-[calc(100vh-10rem)] lg:h-[calc(100vh-7rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise">
+    <div className="relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise">
       {/* LEVEL UP AI Chat Header */}
       <div className="px-4 sm:px-5 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
@@ -1529,9 +1546,16 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             >
               {activeStage !== 'idle'
                 ? STAGE_LABEL[activeStage]
-                : localAiState.download.status === 'downloading' ||
-                  localAiState.download.status === 'verifying'
+                : localAiState.download.status === 'downloading'
                 ? `Model downloading · ${localAiState.download.progressPct}%`
+                : localAiState.download.status === 'verifying'
+                ? `Verifying model · ${localAiState.download.progressPct}%`
+                : localAiState.download.status === 'queued'
+                ? `Download queued · ${localAiState.download.progressPct}%`
+                : localAiState.download.status === 'paused'
+                ? `Download paused · ${localAiState.download.progressPct}% · Tap to resume`
+                : localAiState.download.status === 'failed'
+                ? 'Download failed · Tap to retry'
                 : localModelReady && canUseOnlineBackend
                 ? `Local AI (${activeLocalSpec?.shortName || 'Ready'}) · Online enhanced`
                 : localModelReady
@@ -1839,7 +1863,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       )}
 
       {/* Message Stream */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <div ref={messagesScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
         {!hydrated ? (
           <div className="h-full flex items-center justify-center text-xs text-[var(--muted)] gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-[var(--accent)]" />

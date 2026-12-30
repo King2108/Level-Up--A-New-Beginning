@@ -857,12 +857,12 @@
     height: 32px;
   }
 
-  .h-\[calc\(100vh-3\.5rem\)\] {
-    height: calc(100vh - 3.5rem);
+  .h-\[calc\(100dvh-3\.5rem-env\(safe-area-inset-top\,0px\)-5\.5rem-env\(safe-area-inset-bottom\,0px\)-1\.5rem\)\] {
+    height: calc(100dvh - 3.5rem - env(safe-area-inset-top, 0px) - 5.5rem - env(safe-area-inset-bottom, 0px) - 1.5rem);
   }
 
-  .h-\[calc\(100vh-10rem\)\] {
-    height: calc(100vh - 10rem);
+  .h-\[calc\(100vh-3\.5rem\)\] {
+    height: calc(100vh - 3.5rem);
   }
 
   .h-auto {
@@ -955,6 +955,10 @@
 
   .min-h-\[56px\] {
     min-height: 56px;
+  }
+
+  .min-h-\[420px\] {
+    min-height: 420px;
   }
 
   .min-h-screen {
@@ -3428,8 +3432,8 @@
       display: none;
     }
 
-    .lg\:h-\[calc\(100vh-7rem\)\] {
-      height: calc(100vh - 7rem);
+    .lg\:h-\[calc\(100dvh-7rem\)\] {
+      height: calc(100dvh - 7rem);
     }
 
     .lg\:grid-cols-2 {
