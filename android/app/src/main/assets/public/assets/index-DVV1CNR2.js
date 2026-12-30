@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-Cw_MfZ0u.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-BNsGBMla.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BECnqmD6.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-D8pLS1Xr.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -22328,6 +22328,30 @@ var Award = createLucideIcon("award", [["path", {
 	r: "6",
 	key: "1vp47v"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var BatteryCharging = createLucideIcon("battery-charging", [
+	["path", {
+		d: "m11 7-3 5h4l-3 5",
+		key: "b4a64w"
+	}],
+	["path", {
+		d: "M14.856 6H16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.935",
+		key: "lre1cr"
+	}],
+	["path", {
+		d: "M22 14v-4",
+		key: "14q9d5"
+	}],
+	["path", {
+		d: "M5.14 18H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2.936",
+		key: "13q5k0"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -59551,7 +59575,7 @@ var DoomscrollingPanel = ({ discipline, onUpdate, onSwitchWorkspace }) => {
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[11px] text-[var(--muted)] leading-relaxed",
-							children: "In Web/PWA mode, screen time cannot be read silently from other apps. Log real usage here to power adaptive suggestions and intentional pause prompts. Native Android monitoring (`UsageStatsManager`) can feed this automatically once wired."
+							children: "Log your screen-time check-ins here to unlock adaptive suggestions and intentional pause prompts. LEVEL UP does not read other apps' usage automatically in this version."
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 							className: "text-[11px] text-[var(--muted)] block mb-1",
@@ -61203,280 +61227,255 @@ var DisciplineView = ({ state, onUpdateDiscipline, onOpenWorkspace }) => {
 			}),
 			tab === "overview" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-5",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-[11px] uppercase tracking-wider text-[var(--muted)] font-medium",
-										children: "Active Intervention Mode"
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "font-display text-lg font-semibold text-[var(--fg)] mt-0.5",
-										children: paused ? "Paused (User Override)" : `${discipline.interventionMode === "adaptive" ? "Adaptive · " : ""}Level ${discipline.activeLevel} — ${LEVEL_META[discipline.activeLevel].name}`
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[11px] uppercase tracking-wider text-[var(--muted)] font-medium",
+									children: "Active Intervention Mode"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-display text-lg font-semibold text-[var(--fg)] mt-0.5",
+									children: paused ? "Paused (User Override)" : `${discipline.interventionMode === "adaptive" ? "Adaptive · " : ""}Level ${discipline.activeLevel} — ${LEVEL_META[discipline.activeLevel].name}`
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[var(--muted)] mt-0.5",
+									children: LEVEL_META[discipline.activeLevel].tagline
+								})
+							] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex gap-1.5",
+								children: [
+									1,
+									2,
+									3
+								].map((lvl) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setMode(discipline.interventionMode === "adaptive" ? "adaptive" : lvl === 1 ? "gentle" : lvl === 2 ? "moderate" : "strong", lvl),
+									className: `min-h-[36px] px-3 rounded-xl text-xs font-medium border cursor-pointer ${discipline.activeLevel === lvl ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]" : "border-[var(--border)] text-[var(--muted)]"}`,
+									children: ["L", lvl]
+								}, lvl))
+							})]
+						}),
+						rec.shouldPromptChange && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-4 flex flex-wrap items-center justify-between gap-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs font-semibold text-[var(--fg)]",
+										children: [
+											"Adaptive Suggestion: Level ",
+											rec.recommendedLevel,
+											" (",
+											LEVEL_META[rec.recommendedLevel].name,
+											")"
+										]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-xs text-[var(--muted)] mt-0.5",
-										children: LEVEL_META[discipline.activeLevel].tagline
+										className: "text-[11px] text-[var(--muted)] mt-0.5",
+										children: rec.reason
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[10px] text-[var(--muted)] mt-1",
+										children: "LEVEL UP never changes your strictness silently—your approval is always required."
 									})
-								] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex gap-1.5",
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "flex gap-2 shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setMode("adaptive", rec.recommendedLevel),
+									className: "min-h-[36px] px-3 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+									children: ["Apply L", rec.recommendedLevel]
+								})
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[10px] text-[var(--muted)]",
+										children: "Planned Routine"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-lg font-bold text-[var(--fg)] mt-0.5",
+										children: [
+											guidance.completedRoutineCount,
+											"/",
+											guidance.plannedRoutineCount
+										]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[10px] text-[var(--muted)]",
+										children: "Meaningful Done"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "font-mono-num text-lg font-bold text-emerald-400 mt-0.5",
+										children: guidance.meaningfulCompletedCount
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[10px] text-[var(--muted)]",
+										children: "Scrolling Today"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-lg font-bold text-[var(--fg)] mt-0.5",
+										children: [guidance.harmfulMinutesToday, "m"]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[10px] text-[var(--muted)]",
+										children: "Manhwa (Safe)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "font-mono-num text-lg font-bold text-cyan-400 mt-0.5",
+										children: [guidance.safeEntertainmentToday, "m"]
+									})]
+								})
+							]
+						})
+					]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-wrap items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-semibold text-[var(--fg)]",
+								children: guidance.headline
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[var(--muted)] mt-0.5",
+								children: guidance.suggestion
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									onUpdateDiscipline({
+										...discipline,
+										morningRoutine: {
+											...discipline.morningRoutine,
+											activeVariant: guidance.suggestedVariant
+										},
+										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+									});
+									setTab("routine");
+								},
+								className: "min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+								children: [
+									"Use ",
+									guidance.suggestedVariant,
+									" routine"
+								]
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--border)]",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									value: discipline.dayContext.dayType,
+									onChange: (e) => onUpdateDiscipline({
+										...discipline,
+										dayContext: {
+											...discipline.dayContext,
+											dayType: e.target.value
+										},
+										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+									}),
+									className: "min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]",
 									children: [
-										1,
-										2,
-										3
-									].map((lvl) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => setMode(discipline.interventionMode === "adaptive" ? "adaptive" : lvl === 1 ? "gentle" : lvl === 2 ? "moderate" : "strong", lvl),
-										className: `min-h-[36px] px-3 rounded-xl text-xs font-medium border cursor-pointer ${discipline.activeLevel === lvl ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]" : "border-[var(--border)] text-[var(--muted)]"}`,
-										children: ["L", lvl]
-									}, lvl))
-								})]
-							}),
-							rec.shouldPromptChange && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-4 flex flex-wrap items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0 flex-1",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "text-xs font-semibold text-[var(--fg)]",
-											children: [
-												"Adaptive Suggestion: Level ",
-												rec.recommendedLevel,
-												" (",
-												LEVEL_META[rec.recommendedLevel].name,
-												")"
-											]
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "college",
+											children: "College Schedule"
 										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-[11px] text-[var(--muted)] mt-0.5",
-											children: rec.reason
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "weekend",
+											children: "Weekend"
 										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-											className: "text-[10px] text-[var(--muted)] mt-1",
-											children: "LEVEL UP never changes your strictness silently—your approval is always required."
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "holiday",
+											children: "Holiday"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "exam",
+											children: "Exam Day"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "busy",
+											children: "Busy / Unexpected"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "recovery",
+											children: "Rest & Recovery"
 										})
 									]
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "flex gap-2 shrink-0",
-									children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => setMode("adaptive", rec.recommendedLevel),
-										className: "min-h-[36px] px-3 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
-										children: ["Apply L", rec.recommendedLevel]
-									})
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[10px] text-[var(--muted)]",
-											children: "Planned Routine"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "font-mono-num text-lg font-bold text-[var(--fg)] mt-0.5",
-											children: [
-												guidance.completedRoutineCount,
-												"/",
-												guidance.plannedRoutineCount
-											]
-										})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									value: discipline.dayContext.energyLevel,
+									onChange: (e) => onUpdateDiscipline({
+										...discipline,
+										dayContext: {
+											...discipline.dayContext,
+											energyLevel: e.target.value
+										},
+										updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[10px] text-[var(--muted)]",
-											children: "Meaningful Done"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "font-mono-num text-lg font-bold text-emerald-400 mt-0.5",
-											children: guidance.meaningfulCompletedCount
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[10px] text-[var(--muted)]",
-											children: "Scrolling Today"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "font-mono-num text-lg font-bold text-[var(--fg)] mt-0.5",
-											children: [guidance.harmfulMinutesToday, "m"]
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "rounded-2xl bg-[var(--surface-2)]/70 p-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[10px] text-[var(--muted)]",
-											children: "Manhwa (Safe)"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "font-mono-num text-lg font-bold text-cyan-400 mt-0.5",
-											children: [guidance.safeEntertainmentToday, "m"]
-										})]
-									})
-								]
-							})
-						]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-wrap items-center justify-between gap-2",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-									className: "text-sm font-semibold text-[var(--fg)]",
-									children: guidance.headline
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[var(--muted)] mt-0.5",
-									children: guidance.suggestion
-								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-									type: "button",
-									onClick: () => {
-										onUpdateDiscipline({
-											...discipline,
-											morningRoutine: {
-												...discipline.morningRoutine,
-												activeVariant: guidance.suggestedVariant
-											},
-											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-										});
-										setTab("routine");
-									},
-									className: "min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+									className: "min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]",
 									children: [
-										"Use ",
-										guidance.suggestedVariant,
-										" routine"
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "high",
+											children: "High Energy"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "medium",
+											children: "Medium Energy"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+											value: "low",
+											children: "Low Energy"
+										})
 									]
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--border)]",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-										value: discipline.dayContext.dayType,
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 min-h-[38px]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] text-[var(--muted)] shrink-0",
+										children: "Morning min:"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+										type: "number",
+										min: 10,
+										max: 240,
+										value: discipline.dayContext.availableMorningMin,
 										onChange: (e) => onUpdateDiscipline({
 											...discipline,
 											dayContext: {
 												...discipline.dayContext,
-												dayType: e.target.value
+												availableMorningMin: Math.max(10, Number(e.target.value))
 											},
 											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 										}),
-										className: "min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "college",
-												children: "College Schedule"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "weekend",
-												children: "Weekend"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "holiday",
-												children: "Holiday"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "exam",
-												children: "Exam Day"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "busy",
-												children: "Busy / Unexpected"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "recovery",
-												children: "Rest & Recovery"
-											})
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-										value: discipline.dayContext.energyLevel,
-										onChange: (e) => onUpdateDiscipline({
-											...discipline,
-											dayContext: {
-												...discipline.dayContext,
-												energyLevel: e.target.value
-											},
-											updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-										}),
-										className: "min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]",
-										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "high",
-												children: "High Energy"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "medium",
-												children: "Medium Energy"
-											}),
-											/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "low",
-												children: "Low Energy"
-											})
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 min-h-[38px]",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-[11px] text-[var(--muted)] shrink-0",
-											children: "Morning min:"
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-											type: "number",
-											min: 10,
-											max: 240,
-											value: discipline.dayContext.availableMorningMin,
-											onChange: (e) => onUpdateDiscipline({
-												...discipline,
-												dayContext: {
-													...discipline.dayContext,
-													availableMorningMin: Math.max(10, Number(e.target.value))
-												},
-												updatedAt: (/* @__PURE__ */ new Date()).toISOString()
-											}),
-											className: "w-full bg-transparent text-xs text-[var(--fg)] focus:outline-none"
-										})]
-									})
-								]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[11px] text-[var(--muted)] flex flex-wrap gap-x-4 gap-y-1",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Unplanned progress today: ", guidance.unplannedActivityCount] }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Rest/calm logged: ", guidance.restLogged ? "Yes" : "Not yet"] }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["7d focus sessions: ", rec.completedFocus7d] }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["7d routine days: ", rec.routineConsistencyDays7d] })
-								]
-							})
-						]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex items-start gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "text-xs text-[var(--muted)] leading-relaxed",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--fg)] font-semibold",
-									children: "Native Android note:"
-								}),
-								" Inside the current web / Capacitor WebView build, LEVEL UP cannot silently read other apps' screen time or forcibly block them. Full cross-app monitoring and blocking on your POCO F7 (HyperOS) require native Android modules (`UsageStatsManager`, Overlay, and optional Accessibility Service) plus unrestricted battery settings. See the",
-								" ",
-								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setTab("settings"),
-									className: "text-[var(--accent)] hover:underline cursor-pointer",
-									children: "Controls & Android"
-								}),
-								" ",
-								"tab for the exact breakdown."
+										className: "w-full bg-transparent text-xs text-[var(--fg)] focus:outline-none"
+									})]
+								})
 							]
-						})]
-					})
-				]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "text-[11px] text-[var(--muted)] flex flex-wrap gap-x-4 gap-y-1",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Unplanned progress today: ", guidance.unplannedActivityCount] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Rest/calm logged: ", guidance.restLogged ? "Yes" : "Not yet"] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["7d focus sessions: ", rec.completedFocus7d] }),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["7d routine days: ", rec.routineConsistencyDays7d] })
+							]
+						})
+					]
+				})]
 			}),
 			tab === "focus" && /* @__PURE__ */ import_jsx_runtime.jsx(DoomscrollingPanel, {
 				discipline,
@@ -61622,37 +61621,42 @@ var DisciplineView = ({ state, onUpdateDiscipline, onOpenWorkspace }) => {
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2 text-xs text-[var(--muted)] leading-relaxed",
+						className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5 text-xs text-[var(--muted)] leading-relaxed",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 								className: "text-sm font-semibold text-[var(--fg)]",
-								children: "Android Permissions & HyperOS Reality"
+								children: "How Discipline Controls Work"
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "To preserve privacy, LEVEL UP never reads keystrokes, messages, or unrelated personal content." }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "All routine tools, focus timers, check-ins, and urge-control features work directly inside LEVEL UP. To protect your privacy, LEVEL UP never reads keystrokes, messages, or other apps' content." }),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("ul", {
 								className: "list-disc pl-5 space-y-1",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+									className: "text-[var(--fg)]",
+									children: "App Usage & Blocking:"
+								}), " Automatic screen-time tracking and pause overlays over other apps are not active in this version, so Usage Access, Overlay, and Accessibility permissions are not requested."] }), /* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "text-[var(--fg)]",
-										children: "Usage Access (`PACKAGE_USAGE_STATS`)"
-									}), " — Required in a native Android plugin to read real per-app foreground time and reopen counts via `UsageStatsManager`."] }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										children: "Battery & Reminders:"
+									}),
+									" For the most reliable notifications on Android, allow Notifications and unrestricted battery usage under ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 										className: "text-[var(--fg)]",
-										children: "Display Over Other Apps (`SYSTEM_ALERT_WINDOW`)"
-									}), " — Required for showing an intentional pause overlay above other apps."] }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-										className: "text-[var(--fg)]",
-										children: "Accessibility Service (Optional)"
-									}), " — Required only if enforcing strict blocking; must be explicitly enabled by the user in Android Settings."] }),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("li", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-										className: "text-[var(--fg)]",
-										children: "POCO F7 / HyperOS Battery"
-									}), " — Background monitoring may be killed unless Auto-start is enabled and Battery Saver is set to “No restrictions”."] })
-								]
+										children: "Settings → Permissions & Privacy"
+									}),
+									"."
+								] })]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "text-[11px] pt-1",
-								children: "Current status: All controls above work genuinely inside the app today, while OS-level cross-app monitoring and forced app blocking are not active in the WebView build and require native Kotlin plugin integration."
+								children: [
+									"View live permission status and optional technical details anytime in",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "text-[var(--fg)]",
+										children: "Settings → Permissions & Privacy"
+									}),
+									"."
+								]
 							})
 						]
 					})
@@ -66665,6 +66669,329 @@ function trimNotificationHistory(list) {
 function trimSentKeys(keys) {
 	return Array.from(new Set(keys)).slice(-600);
 }
+// src/lib/permissions.ts
+var LevelUpPermissionsNative = registerPlugin("LevelUpPermissions");
+function isNativePermissionsAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("LevelUpPermissions");
+	} catch {
+		return false;
+	}
+}
+function normalizeSnapshot(raw) {
+	return {
+		platform: raw?.platform === "android" ? "android" : "web",
+		sdkInt: typeof raw?.sdkInt === "number" ? raw.sdkInt : 0,
+		manufacturer: raw?.manufacturer || "",
+		model: raw?.model || "",
+		location: raw?.location || "not_granted",
+		locationServicesEnabled: raw?.locationServicesEnabled !== false,
+		notifications: raw?.notifications || "not_granted",
+		batteryOptimization: raw?.batteryOptimization || "not_required",
+		installPackages: raw?.installPackages || "not_required",
+		usageAccess: raw?.usageAccess || "not_required",
+		usageAccessSupportedByBuild: Boolean(raw?.usageAccessSupportedByBuild),
+		overlay: raw?.overlay || "not_required",
+		overlaySupportedByBuild: Boolean(raw?.overlaySupportedByBuild),
+		accessibility: raw?.accessibility || "not_required",
+		accessibilitySupportedByBuild: Boolean(raw?.accessibilitySupportedByBuild),
+		biometrics: raw?.biometrics || "not_required",
+		backgroundLocationSupportedByBuild: Boolean(raw?.backgroundLocationSupportedByBuild)
+	};
+}
+async function getPermissionsSnapshot() {
+	if (isNativePermissionsAvailable()) try {
+		return normalizeSnapshot({
+			...await LevelUpPermissionsNative.getStatus(),
+			platform: "android"
+		});
+	} catch {}
+	let location = "not_granted";
+	if (typeof navigator === "undefined" || !("geolocation" in navigator)) location = "unsupported";
+	else if ("permissions" in navigator && typeof navigator.permissions.query === "function") try {
+		const res = await navigator.permissions.query({ name: "geolocation" });
+		if (res.state === "granted") location = "granted";
+		else if (res.state === "denied") location = "permanently_denied";
+		else location = "not_granted";
+	} catch {
+		location = "not_granted";
+	}
+	let notifications = "unsupported";
+	if (typeof Notification !== "undefined") {
+		if (Notification.permission === "granted") notifications = "granted";
+		else if (Notification.permission === "denied") notifications = "permanently_denied";
+		else notifications = "not_granted";
+	}
+	const biometrics = typeof window !== "undefined" && "PublicKeyCredential" in window ? "available" : "not_required";
+	return normalizeSnapshot({
+		platform: "web",
+		location,
+		locationServicesEnabled: true,
+		notifications,
+		batteryOptimization: "not_required",
+		installPackages: "not_required",
+		usageAccess: "not_required",
+		overlay: "not_required",
+		accessibility: "not_required",
+		biometrics
+	});
+}
+async function requestLocationPermission() {
+	if (isNativePermissionsAvailable()) try {
+		return normalizeSnapshot({
+			...await LevelUpPermissionsNative.requestLocation(),
+			platform: "android"
+		});
+	} catch {
+		return getPermissionsSnapshot();
+	}
+	return getPermissionsSnapshot();
+}
+async function requestNotificationPermission() {
+	if (isNativePermissionsAvailable()) try {
+		return normalizeSnapshot({
+			...await LevelUpPermissionsNative.requestNotifications(),
+			platform: "android"
+		});
+	} catch {
+		return getPermissionsSnapshot();
+	}
+	if (typeof Notification !== "undefined" && Notification.permission === "default") try {
+		await Notification.requestPermission();
+	} catch {}
+	return getPermissionsSnapshot();
+}
+async function openSystemPermissionSettings(target) {
+	if (isNativePermissionsAvailable()) try {
+		const res = await LevelUpPermissionsNative.openSettings({ target });
+		return Boolean(res?.opened);
+	} catch {
+		return false;
+	}
+	return false;
+}
+function getPermissionDisplay(status) {
+	switch (status) {
+		case "granted": return {
+			label: "Granted",
+			tone: "emerald"
+		};
+		case "available": return {
+			label: "Available",
+			tone: "emerald"
+		};
+		case "approximate": return {
+			label: "Needs attention",
+			tone: "amber"
+		};
+		case "permanently_denied": return {
+			label: "Denied in Settings",
+			tone: "amber"
+		};
+		case "denied": return {
+			label: "Not granted",
+			tone: "amber"
+		};
+		case "restricted": return {
+			label: "Restricted by Android",
+			tone: "amber"
+		};
+		case "not_granted": return {
+			label: "Not granted",
+			tone: "muted"
+		};
+		case "not_required": return {
+			label: "Not required",
+			tone: "muted"
+		};
+		default: return {
+			label: "Not supported",
+			tone: "muted"
+		};
+	}
+}
+var NOTIF_PROMPT_KEY = "lu_notif_prompt_dismissed_v1";
+function hasDismissedNotificationPrompt() {
+	try {
+		return localStorage.getItem(NOTIF_PROMPT_KEY) === "1";
+	} catch {
+		return false;
+	}
+}
+function markNotificationPromptDismissed() {
+	try {
+		localStorage.setItem(NOTIF_PROMPT_KEY, "1");
+	} catch {}
+}
+// src/components/OptionSelect.tsx
+/**
+* Custom accessible selector modal that renders consistently across Android WebView
+* (including HyperOS) and desktop browsers without native select popup glitches.
+*/
+function OptionSelect({ label, value, options, onChange, title, className = "", triggerClassName = "" }) {
+	const [open, setOpen] = import_react.useState(false);
+	const selected = options.find((opt) => opt.value === value) || options[0];
+	import_react.useEffect(() => {
+		if (!open) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") setOpen(false);
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [open]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: `space-y-1 ${className}`,
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: "text-[var(--muted)] block",
+				children: label
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				onClick: () => setOpen(true),
+				"aria-haspopup": "listbox",
+				"aria-expanded": open,
+				className: `w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] flex items-center justify-between gap-2 text-left cursor-pointer hover:border-[var(--accent)]/50 transition-colors ${triggerClassName}`,
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "truncate",
+					children: selected?.label ?? value
+				}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-3.5 h-3.5 text-[var(--muted)] shrink-0" })]
+			}),
+			open && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm",
+				role: "dialog",
+				"aria-modal": "true",
+				"aria-label": title || label,
+				onClick: () => setOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-sm max-h-[80dvh] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl flex flex-col overflow-hidden",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h4", {
+							className: "font-display text-sm font-semibold text-[var(--fg)] truncate",
+							children: title || label
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setOpen(false),
+							"aria-label": "Close",
+							className: "min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						role: "listbox",
+						className: "overflow-y-auto p-2 space-y-1",
+						children: options.map((opt) => {
+							const active = opt.value === value;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								role: "option",
+								"aria-selected": active,
+								onClick: () => {
+									onChange(opt.value);
+									setOpen(false);
+								},
+								className: `w-full min-h-[44px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${active ? "bg-[var(--accent-soft)] border border-[var(--accent)]/50 text-[var(--fg)]" : "border border-transparent hover:bg-[var(--surface-2)] text-[var(--fg)]"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium leading-snug text-[var(--fg)]",
+										children: opt.label
+									}), opt.description && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[11px] text-[var(--muted)] leading-snug mt-0.5",
+										children: opt.description
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${active ? "bg-[var(--accent)] border-[var(--accent)] text-white" : "border-[var(--border)] bg-transparent"}`,
+									children: active && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3" })
+								})]
+							}, opt.value);
+						})
+					})]
+				})
+			})
+		]
+	});
+}
+// src/components/PermissionDialog.tsx
+var PermissionDialog = ({ open, title, description, accessLevel, deniedNote, primaryLabel = "Continue", secondaryLabel = "Not now", settingsLabel = "Open Android Settings", isSettingsFallback = false, onConfirm, onCancel, onOpenSettings }) => {
+	import_react.useEffect(() => {
+		if (!open) return;
+		const onKeyDown = (e) => {
+			if (e.key === "Escape") onCancel();
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, [open, onCancel]);
+	if (!open) return null;
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-lu-rise",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "lu-permission-dialog-title",
+		onClick: onCancel,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl space-y-4",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-3 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-5 h-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							id: "lu-permission-dialog-title",
+							className: "font-display text-base font-semibold text-[var(--fg)] leading-snug",
+							children: title
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						"aria-label": "Close",
+						className: "min-w-[32px] min-h-[32px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center shrink-0 cursor-pointer",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-sm text-[var(--muted)] leading-relaxed",
+					children: description
+				}),
+				accessLevel && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 px-3.5 py-2.5 text-xs text-[var(--fg)] leading-relaxed",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[var(--muted)] block text-[11px] mb-0.5",
+						children: "Requested access"
+					}), accessLevel]
+				}),
+				deniedNote && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "text-xs text-[var(--muted)] leading-relaxed",
+					children: deniedNote
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-end gap-2 pt-1",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						className: "min-h-[40px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer",
+						children: secondaryLabel
+					}), isSettingsFallback && onOpenSettings ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onOpenSettings,
+						className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: settingsLabel })]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onConfirm,
+						className: "min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+						children: primaryLabel
+					})]
+				})
+			]
+		})
+	});
+};
 // src/components/NotificationIntelligenceSettings.tsx
 var WEEKDAYS = [
 	"Sunday",
@@ -66675,9 +67002,114 @@ var WEEKDAYS = [
 	"Friday",
 	"Saturday"
 ];
+var INTELLIGENCE_OPTIONS = [
+	{
+		value: "none",
+		label: "None",
+		description: "Only explicit reminders and scheduled times."
+	},
+	{
+		value: "low",
+		label: "Low",
+		description: "Simple alerts with minimal pattern checks."
+	},
+	{
+		value: "medium",
+		label: "Medium",
+		description: "Balanced milestone and consistency recognition."
+	},
+	{
+		value: "high",
+		label: "High",
+		description: "Full context-aware insights and smart nudges."
+	}
+];
+var FREQUENCY_OPTIONS = [
+	{
+		value: "realtime",
+		label: "Realtime",
+		description: "As soon as relevant events happen."
+	},
+	{
+		value: "hourly",
+		label: "Hourly",
+		description: "Checked at most once per hour."
+	},
+	{
+		value: "daily",
+		label: "Daily",
+		description: "Delivered once per day near preferred time."
+	},
+	{
+		value: "weekly",
+		label: "Weekly",
+		description: "Once a week summary or nudge."
+	},
+	{
+		value: "monthly",
+		label: "Monthly",
+		description: "Monthly rollup and reflection."
+	}
+];
+var PRIORITY_OPTIONS = [
+	{
+		value: "low",
+		label: "Low",
+		description: "Quiet, easy to group into summaries."
+	},
+	{
+		value: "normal",
+		label: "Normal",
+		description: "Standard reminder priority."
+	},
+	{
+		value: "high",
+		label: "High",
+		description: "Important milestones and deadlines."
+	},
+	{
+		value: "critical",
+		label: "Critical",
+		description: "Allowed even in Do Not Disturb mode."
+	}
+];
+var PRIVACY_OPTIONS = [
+	{
+		value: "full",
+		label: "Full preview",
+		description: "Show title and message details."
+	},
+	{
+		value: "title_only",
+		label: "Title only",
+		description: "Hide body text on the lock screen."
+	},
+	{
+		value: "private",
+		label: "Private",
+		description: "Show only a generic update notice."
+	}
+];
+var DELIVERY_OPTIONS = [{
+	value: "immediate",
+	label: "Immediate",
+	description: "Send right when triggered."
+}, {
+	value: "scheduled",
+	label: "Grouped / Scheduled",
+	description: "Batch ordinary alerts cleanly."
+}];
+var WEEKDAY_OPTIONS = WEEKDAYS.map((d, idx) => ({
+	value: String(idx),
+	label: d
+}));
 var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSettings, onOpenCentre, onRunEvaluationNow }) => {
 	const [expandedCat, setExpandedCat] = import_react.useState(null);
+	const [permPromptOpen, setPermPromptOpen] = import_react.useState(false);
+	const [permSnap, setPermSnap] = import_react.useState(null);
 	const cfg = getEffectiveNotificationSettings(settings);
+	const totalCategories = NOTIFICATION_CATEGORY_ORDER.length;
+	const activeCategoriesCount = NOTIFICATION_CATEGORY_ORDER.filter((id) => cfg.categories[id]?.enabled).length;
 	const commit = (next) => {
 		onUpdateSettings({
 			notificationSystem: next,
@@ -66720,6 +67152,10 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 				}
 			}
 		});
+		if (patch.enabled === true && !hasDismissedNotificationPrompt()) getPermissionsSnapshot().then((snap) => {
+			setPermSnap(snap);
+			if (snap.notifications === "not_granted") setPermPromptOpen(true);
+		});
 	};
 	const native = isNativeApp();
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
@@ -66735,9 +67171,13 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 							className: "font-display text-base font-semibold",
 							children: "Notification Intelligence"
 						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "text-xs text-[var(--muted)]",
-						children: "Control how intelligently LEVEL UP observes real progress, prevents spam, and communicates across all 12 categories."
+						children: [
+							"Control how intelligently LEVEL UP observes real progress, prevents spam, and communicates across all ",
+							totalCategories,
+							" categories."
+						]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex flex-wrap items-center gap-2",
@@ -66846,77 +67286,40 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 									className: "w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
 								})]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Lock-screen privacy"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: cfg.previewPrivacy,
-									onChange: (e) => commit({
-										...cfg,
-										previewPrivacy: e.target.value
-									}),
-									className: "w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "full",
-											children: "Full preview"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "title_only",
-											children: "Title only"
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-											value: "private",
-											children: "Private (hide details)"
-										})
-									]
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Lock-screen privacy",
+								title: "Lock-Screen Privacy",
+								value: cfg.previewPrivacy,
+								options: PRIVACY_OPTIONS,
+								onChange: (val) => commit({
+									...cfg,
+									previewPrivacy: val
+								})
 							})
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Delivery style"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-									value: cfg.deliveryMode,
-									onChange: (e) => commit({
-										...cfg,
-										deliveryMode: e.target.value
-									}),
-									className: "w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "immediate",
-										children: "Immediate"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: "scheduled",
-										children: "Grouped / Scheduled"
-									})]
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Delivery style",
+								title: "Delivery Style",
+								value: cfg.deliveryMode,
+								options: DELIVERY_OPTIONS,
+								onChange: (val) => commit({
+									...cfg,
+									deliveryMode: val
+								})
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[var(--muted)]",
-									children: "Weekly report day"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									value: cfg.weeklyReportDay,
-									onChange: (e) => commit({
-										...cfg,
-										weeklyReportDay: Number(e.target.value)
-									}),
-									className: "w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]",
-									children: WEEKDAYS.map((d, idx) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: idx,
-										children: d
-									}, d))
-								})]
+							/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+								label: "Weekly report day",
+								title: "Weekly Report Day",
+								value: String(cfg.weeklyReportDay),
+								options: WEEKDAY_OPTIONS,
+								onChange: (val) => commit({
+									...cfg,
+									weeklyReportDay: Number(val)
+								})
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								className: "space-y-1",
@@ -67001,8 +67404,10 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 					className: "text-xs font-semibold text-[var(--fg)]",
 					children: [
 						"Categories (",
-						NOTIFICATION_CATEGORY_ORDER.filter((id) => cfg.categories[id].enabled).length,
-						"/12 active)"
+						activeCategoriesCount,
+						"/",
+						totalCategories,
+						" active)"
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] overflow-hidden",
@@ -67043,67 +67448,21 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 							}), isOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "px-4 pb-3.5 pt-1 border-t border-[var(--border)]/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-[var(--surface)]/50",
 								children: [
-									meta.supportsIntelligence && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-[var(--muted)]",
-											children: "Intelligence"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-											value: cat.intelligence,
-											onChange: (e) => updateCategory(id, { intelligence: e.target.value }),
-											className: "w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "none",
-													children: "None"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "low",
-													children: "Low"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "medium",
-													children: "Medium"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "high",
-													children: "High"
-												})
-											]
-										})]
+									meta.supportsIntelligence && /* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										label: "Intelligence",
+										title: `${meta.label} — Intelligence`,
+										value: cat.intelligence,
+										options: INTELLIGENCE_OPTIONS,
+										onChange: (val) => updateCategory(id, { intelligence: val }),
+										triggerClassName: "min-h-[34px] bg-[var(--surface-2)]/60"
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-[var(--muted)]",
-											children: "Frequency"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-											value: cat.frequency,
-											onChange: (e) => updateCategory(id, { frequency: e.target.value }),
-											className: "w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "realtime",
-													children: "Realtime"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "hourly",
-													children: "Hourly"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "daily",
-													children: "Daily"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "weekly",
-													children: "Weekly"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "monthly",
-													children: "Monthly"
-												})
-											]
-										})]
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										label: "Frequency",
+										title: `${meta.label} — Frequency`,
+										value: cat.frequency,
+										options: FREQUENCY_OPTIONS,
+										onChange: (val) => updateCategory(id, { frequency: val }),
+										triggerClassName: "min-h-[34px] bg-[var(--surface-2)]/60"
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: "space-y-1",
@@ -67117,34 +67476,13 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 											className: "w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
 										})]
 									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
-										className: "space-y-1",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: "text-[var(--muted)]",
-											children: "Priority"
-										}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-											value: cat.priority,
-											onChange: (e) => updateCategory(id, { priority: e.target.value }),
-											className: "w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]",
-											children: [
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "low",
-													children: "Low"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "normal",
-													children: "Normal"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "high",
-													children: "High"
-												}),
-												/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-													value: "critical",
-													children: "Critical"
-												})
-											]
-										})]
+									/* @__PURE__ */ import_jsx_runtime.jsx(OptionSelect, {
+										label: "Priority",
+										title: `${meta.label} — Priority`,
+										value: cat.priority,
+										options: PRIORITY_OPTIONS,
+										onChange: (val) => updateCategory(id, { priority: val }),
+										triggerClassName: "min-h-[34px] bg-[var(--surface-2)]/60"
 									}),
 									meta.thresholdLabel && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 										className: "space-y-1",
@@ -67195,20 +67533,385 @@ var NotificationIntelligenceSettings = ({ settings, unreadCount, onUpdateSetting
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 						className: "text-[var(--fg)]",
 						children: "Privacy & Isolation:"
-					}), " Secret Chamber and sensitive health logs are strictly blocked from ordinary notifications, lock-screen previews, and AI alerts."] }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("strong", {
+					}), " Secret Chamber and sensitive health logs are always excluded from ordinary notifications, lock-screen previews, and AI alerts."] }), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 							className: "text-[var(--fg)]",
-							children: [
-								"Delivery (",
-								native ? "Android wrapper" : "Web / PWA",
-								"):"
-							]
+							children: "Delivery:"
 						}),
-						" Foreground alerts, persistent Notification Centre history, and on-device evaluations work offline. Guaranteed closed-app/post-reboot delivery on POCO F7 / HyperOS requires native Android scheduling (e.g. ",
-						/* @__PURE__ */ import_jsx_runtime.jsx("code", { children: "@capacitor/local-notifications" }),
-						" or FCM push) plus granting notification permission and unrestricted battery usage."
+						" Alerts appear while LEVEL UP is open and stay saved inside your Notification Centre offline.",
+						native ? " Manage notification and battery permissions in Settings → Permissions & Privacy for more reliable background alerts." : " Allow browser notifications to receive alerts while your browser is active."
 					] })]
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionDialog, {
+				open: permPromptOpen,
+				title: "Enable Notifications",
+				description: "Allow notifications so LEVEL UP can deliver your reminders, streak milestones, achievements, and scheduled reports.",
+				accessLevel: "Standard notification permission. Quiet hours, Do Not Disturb, and category switches are always respected.",
+				deniedNote: "If you choose Not now, alerts will still be saved inside your in-app Notification Centre.",
+				isSettingsFallback: permSnap?.notifications === "permanently_denied",
+				onConfirm: () => {
+					setPermPromptOpen(false);
+					markNotificationPromptDismissed();
+					requestNotificationPermission();
+				},
+				onCancel: () => {
+					setPermPromptOpen(false);
+					markNotificationPromptDismissed();
+				},
+				onOpenSettings: () => {
+					setPermPromptOpen(false);
+					openSystemPermissionSettings("notifications");
+				}
+			})
+		]
+	});
+};
+// src/components/PermissionsSettingsSection.tsx
+function statusClass(tone) {
+	if (tone === "emerald") return "text-emerald-400";
+	if (tone === "amber") return "text-amber-400";
+	return "text-[var(--muted)]";
+}
+var PermissionsSettingsSection = ({ onStatusChange }) => {
+	const [snap, setSnap] = import_react.useState(null);
+	const [refreshing, setRefreshing] = import_react.useState(false);
+	const [showTechnicalDetails, setShowTechnicalDetails] = import_react.useState(false);
+	const [prompt, setPrompt] = import_react.useState(null);
+	const native = isNativeApp();
+	const hasNativePlugin = isNativePermissionsAvailable();
+	const refresh = import_react.useCallback(async () => {
+		setRefreshing(true);
+		try {
+			const next = await getPermissionsSnapshot();
+			setSnap(next);
+			onStatusChange?.(next);
+		} finally {
+			setRefreshing(false);
+		}
+	}, [onStatusChange]);
+	import_react.useEffect(() => {
+		refresh();
+		const onVisible = () => {
+			if (document.visibilityState === "visible") refresh();
+		};
+		document.addEventListener("visibilitychange", onVisible);
+		let capHandle = null;
+		if (native) App$1.addListener("appStateChange", ({ isActive }) => {
+			if (isActive) refresh();
+		}).then((h) => {
+			capHandle = h;
+		}).catch(() => {});
+		return () => {
+			document.removeEventListener("visibilitychange", onVisible);
+			if (capHandle) capHandle.remove();
+		};
+	}, [native, refresh]);
+	const handleConfirmPrompt = async () => {
+		if (!prompt) return;
+		const key = prompt.key;
+		setPrompt(null);
+		const next = key === "location" ? await requestLocationPermission() : await requestNotificationPermission();
+		setSnap(next);
+		onStatusChange?.(next);
+	};
+	const handleOpenSettings = async (target) => {
+		setPrompt(null);
+		await openSystemPermissionSettings(target);
+	};
+	const openLocationPrompt = () => {
+		const cur = snap?.location;
+		setPrompt({
+			key: "location",
+			title: "Enable Running GPS",
+			description: "LEVEL UP uses your device location to record outdoor running routes, calculate distance, and track live pace.",
+			accessLevel: "While using the app only (foreground location). LEVEL UP does not request background location.",
+			deniedNote: cur === "permanently_denied" ? "Location access is currently turned off in system settings. You can enable it manually anytime—all other LEVEL UP features keep working normally." : "If you decline, you can still use Gym, Study, Planning, and manual progress logging.",
+			isSettingsFallback: cur === "permanently_denied",
+			settingsTarget: "app"
+		});
+	};
+	const openNotificationsPrompt = () => {
+		const cur = snap?.notifications;
+		setPrompt({
+			key: "notifications",
+			title: "Enable Notifications",
+			description: "Allow notifications to receive scheduled reminders, streak check-ins, achievements, and update alerts.",
+			accessLevel: "Standard Android notification permission. Quiet hours, Do Not Disturb, and category switches are always respected.",
+			deniedNote: cur === "permanently_denied" ? "Notifications are currently blocked in system settings. Turn them on there to receive alerts outside the app." : "If you decline, reminders still appear inside the in-app Notification Centre.",
+			isSettingsFallback: cur === "permanently_denied",
+			settingsTarget: "notifications"
+		});
+	};
+	const renderBadge = (status) => {
+		const info = getPermissionDisplay(status);
+		return /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+			className: `text-[11px] font-semibold ${statusClass(info.tone)}`,
+			children: info.label
+		});
+	};
+	const locationStatus = snap?.location ?? "not_granted";
+	const notifStatus = snap?.notifications ?? "not_granted";
+	const batteryStatus = snap?.batteryOptimization ?? "not_required";
+	const installStatus = snap?.installPackages ?? "not_required";
+	const bioStatus = snap?.biometrics ?? "not_required";
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+		id: "settings-permissions-privacy",
+		className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-start justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "space-y-0.5 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4 text-[var(--accent)] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "font-display text-base font-semibold text-[var(--fg)]",
+							children: "Permissions & Privacy"
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[var(--muted)] leading-relaxed",
+						children: "LEVEL UP asks for access only when you use a feature that needs it. Every optional permission can be denied without blocking the rest of the app."
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => void refresh(),
+					disabled: refreshing,
+					className: "min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: `w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}` }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Refresh" })]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] overflow-hidden",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3 min-w-0 flex-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, { className: "w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 space-y-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-xs font-semibold text-[var(--fg)]",
+											children: "Location (Running GPS)"
+										}), renderBadge(locationStatus)]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[var(--muted)] leading-relaxed",
+										children: "Optional · Required only to record outdoor running routes, distance, and live pace while the screen is active. Without it, GPS run recording is unavailable."
+									}),
+									snap && !snap.locationServicesEnabled && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-amber-400",
+										children: "Device Location / GPS toggle is currently turned off."
+									})
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [locationStatus !== "granted" && locationStatus !== "unsupported" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: openLocationPrompt,
+								className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+								children: locationStatus === "permanently_denied" ? "Open Settings" : "Allow"
+							}), native && hasNativePlugin && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void handleOpenSettings("location"),
+								"aria-label": "Open device location settings",
+								className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Manage" })]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3 min-w-0 flex-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--fg)]",
+										children: "Notifications"
+									}), renderBadge(notifStatus)]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Optional · Delivers task reminders, streak milestones, achievements, insights, and update alerts. Without it, updates stay visible inside the Notification Centre."
+								})]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 shrink-0",
+							children: [notifStatus !== "granted" && notifStatus !== "unsupported" && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: openNotificationsPrompt,
+								className: "min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+								children: notifStatus === "permanently_denied" ? "Open Settings" : "Allow"
+							}), native && hasNativePlugin && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void handleOpenSettings("notifications"),
+								className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Manage" })]
+							})]
+						})]
+					}),
+					native && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3 min-w-0 flex-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(BatteryCharging, { className: "w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--fg)]",
+										children: "Background Activity & Battery"
+									}), renderBadge(batteryStatus)]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Optional · Setting battery usage to “No restrictions” helps prevent Android from pausing large AI model downloads, app updates, or reminders."
+								})]
+							})]
+						}), hasNativePlugin && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => void handleOpenSettings("battery"),
+							className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 shrink-0 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Settings" })]
+						})]
+					}),
+					native && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3 min-w-0 flex-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--fg)]",
+										children: "Install App Updates"
+									}), renderBadge(installStatus)]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Optional · Needed only when installing a verified in-app LEVEL UP update directly on Android. Android always asks for your tap before installing."
+								})]
+							})]
+						}), hasNativePlugin && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => void handleOpenSettings("install_packages"),
+							className: "min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 shrink-0 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Manage" })]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3 min-w-0 flex-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--fg)]",
+										children: "Biometric Unlock (Secret Chamber)"
+									}), renderBadge(bioStatus)]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Optional · Lets you unlock your encrypted Secret Chamber with your device fingerprint or face lock. Your separate PIN always remains the recovery key."
+								})]
+							})]
+						})
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3",
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-3 min-w-0 flex-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-4 h-4 text-[var(--muted)] shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[var(--fg)]",
+										children: "Usage Access, Overlay & Accessibility"
+									}), renderBadge("not_required")]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[var(--muted)] leading-relaxed",
+									children: "Not requested by this version. LEVEL UP does not read other apps' screen time, monitor keystrokes, or block other apps silently. Discipline check-ins work inside the app using your own logs."
+								})]
+							})]
+						})
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+				className: "text-[11px] text-[var(--muted)] leading-relaxed",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+					className: "text-[var(--fg)]",
+					children: "Files & Activity Cards:"
+				}), " Exporting JSON backups and saving Activity Cards uses your device's standard download or share sheet—no broad photo or storage access permission is requested."]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/25 overflow-hidden",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => setShowTechnicalDetails((v) => !v),
+					className: "w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-[var(--fg)] cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Platform Capabilities & Technical Notes" }), showTechnicalDetails ? /* @__PURE__ */ import_jsx_runtime.jsx(ChevronUp, { className: "w-4 h-4 text-[var(--muted)]" }) : /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-4 h-4 text-[var(--muted)]" })]
+				}), showTechnicalDetails && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-3.5 pb-3.5 pt-1 border-t border-[var(--border)]/60 text-[11px] text-[var(--muted)] space-y-2 leading-relaxed",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+							className: "text-[var(--fg)]",
+							children: "Running & Location:"
+						}), " GPS tracks live while the app stays active with Screen Wake Lock. Locked-screen background route recording requires an Android foreground location service not yet included in this build."] }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+							className: "text-[var(--fg)]",
+							children: "Reminders & Delivery:"
+						}), " Foreground alerts, Notification Centre history, and smart evaluations run offline. Guaranteed closed-app and post-reboot exact alarms on Android (including HyperOS devices) benefit from unrestricted battery access and future native alarm scheduling."] }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								className: "text-[var(--fg)]",
+								children: "Discipline Controls:"
+							}),
+							" Automatic cross-app monitoring (",
+							/* @__PURE__ */ import_jsx_runtime.jsx("code", { children: "UsageStatsManager" }),
+							"), pause overlays (",
+							/* @__PURE__ */ import_jsx_runtime.jsx("code", { children: "SYSTEM_ALERT_WINDOW" }),
+							"), and optional Accessibility-based app blocking require dedicated native Android modules and explicit user consent."
+						] }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								className: "text-[var(--fg)]",
+								children: "Secret Chamber Security:"
+							}),
+							" Encrypted locally with AES-GCM under your separate PIN (plus optional device biometric unlock). Hardware Android Keystore wrapping and OS-level screenshot/recent-app blocking (",
+							/* @__PURE__ */ import_jsx_runtime.jsx("code", { children: "FLAG_SECURE" }),
+							") are not enabled in this WebView wrapper."
+						] }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+							className: "text-[var(--fg)]",
+							children: "Privacy Guarantee:"
+						}), " Secret Chamber and Urge Control records are never included in ordinary notifications, lock-screen previews, or AI prompts."] }),
+						native && hasNativePlugin && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => void handleOpenSettings("app"),
+							className: "mt-1 min-h-[32px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Android App Info" })]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionDialog, {
+				open: Boolean(prompt),
+				title: prompt?.title || "",
+				description: prompt?.description || "",
+				accessLevel: prompt?.accessLevel,
+				deniedNote: prompt?.deniedNote,
+				isSettingsFallback: prompt?.isSettingsFallback,
+				onConfirm: () => void handleConfirmPrompt(),
+				onCancel: () => setPrompt(null),
+				onOpenSettings: prompt ? () => void handleOpenSettings(prompt.settingsTarget) : void 0
 			})
 		]
 	});
@@ -67477,8 +68180,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9xtihb",
-			"builtAt": "2026-12-30T09:33:29.423Z",
+			"buildId": "1.0.1-my9yz270",
+			"builtAt": "2026-12-30T10:05:47.868Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}
@@ -68017,12 +68720,20 @@ async function dismissAppUpdateBanner() {
 var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAccountCentre, onOpenNotificationCentre, onRunNotificationCheck, appUpdate, onCheckAppUpdate, onApplyAppUpdate, onScheduleMidnightUpdate, onCancelAppUpdateDownload, onOpenInstallPermissionSettings, onOpenReleaseNotes, onUpdateAppPreferences, onExportAll, onImportAll, onLoadSampleWeek }) => {
 	const s = state.settings;
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
-	const [notifStatus, setNotifStatus] = import_react.useState(typeof Notification !== "undefined" ? Notification.permission : "unsupported");
+	const [permSnap, setPermSnap] = import_react.useState(null);
+	const [notifDialogOpen, setNotifDialogOpen] = import_react.useState(false);
 	const [importMsg, setImportMsg] = import_react.useState("");
-	const requestNotifPermission = async () => {
-		if (typeof Notification === "undefined") return;
-		const perm = await Notification.requestPermission();
-		setNotifStatus(perm);
+	const notifLabel = permSnap ? getPermissionDisplay(permSnap.notifications).label : typeof Notification !== "undefined" ? Notification.permission === "granted" ? "Granted" : Notification.permission === "denied" ? "Denied in Settings" : "Not granted" : "Not supported";
+	const handleOpenNotifPrompt = async () => {
+		const snap = await getPermissionsSnapshot();
+		setPermSnap(snap);
+		if (snap.notifications === "granted") return;
+		setNotifDialogOpen(true);
+	};
+	const handleConfirmNotif = async () => {
+		setNotifDialogOpen(false);
+		const next = await requestNotificationPermission();
+		setPermSnap(next);
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-5 animate-lu-rise",
@@ -68316,12 +69027,12 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 							children: "Alarms & Notifications"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: requestNotifPermission,
+							onClick: () => void handleOpenNotifPrompt(),
 							className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-3.5 h-3.5" }),
-								" Permission: ",
-								notifStatus
+								" Notifications: ",
+								notifLabel
 							]
 						})]
 					}),
@@ -68595,25 +69306,7 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 					})
 				]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
-				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2 text-xs text-[var(--muted)] leading-relaxed",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "font-display text-sm font-semibold text-[var(--fg)]",
-					children: "POCO F7 (HyperOS) & Native Android Capabilities"
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
-					"This installable PWA runs offline-first with real browser GPS, Wake Lock, Web Audio alarms, Canvas 2D exports, Web Crypto AES-GCM encryption, and Firebase Google Sign-In/Firestore sync. For OS-level killed-app ",
-					/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-						className: "text-[var(--fg)]",
-						children: "AlarmManager"
-					}),
-					" exact alarms, reboot restoration, locked-screen foreground GPS recording, and ",
-					/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-						className: "text-[var(--fg)]",
-						children: "FLAG_SECURE"
-					}),
-					" screenshot blocking on HyperOS, wrap or port these modules into Kotlin/Jetpack Compose with Room + Autostart enabled and Battery Saver set to “No restrictions”."
-				] })]
-			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionsSettingsSection, { onStatusChange: setPermSnap }),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5",
 				children: [
@@ -68768,7 +69461,7 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-[11px] text-[var(--muted)] leading-relaxed",
-						children: "On Android, LEVEL UP downloads APKs directly in the background using WorkManager, verifies the package ID, version, checksum, and signing certificate, then opens Android’s official installer (your confirmation tap is required by Android). Web/PWA updates restart in place with zero data loss."
+						children: "On Android, LEVEL UP downloads updates directly in the background, verifies the package ID, version, checksum, and signing certificate, then opens Android’s official installer (your confirmation tap is required). Web/PWA updates restart in place with zero data loss."
 					})
 				]
 			}),
@@ -68792,6 +69485,20 @@ var SettingsView = ({ user, state, onUpdateSettings, onOpenCardStudio, onOpenAcc
 					className: "text-xs text-[var(--accent)] shrink-0",
 					children: "Manage →"
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionDialog, {
+				open: notifDialogOpen,
+				title: "Enable Notifications",
+				description: "Allow notifications so LEVEL UP can deliver reminders, streak milestones, achievements, and update alerts.",
+				accessLevel: "Standard notification permission. Quiet hours, Do Not Disturb, and category switches are always respected.",
+				deniedNote: permSnap?.notifications === "permanently_denied" ? "Notifications are currently disabled in system settings. Open settings to turn them on." : "If you decline, reminders remain available inside the in-app Notification Centre.",
+				isSettingsFallback: permSnap?.notifications === "permanently_denied",
+				onConfirm: () => void handleConfirmNotif(),
+				onCancel: () => setNotifDialogOpen(false),
+				onOpenSettings: () => {
+					setNotifDialogOpen(false);
+					openSystemPermissionSettings("notifications");
+				}
 			})
 		]
 	});
@@ -68862,6 +69569,8 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 	const [splits, setSplits] = import_react.useState([]);
 	const [gpsError, setGpsError] = import_react.useState("");
 	const [selectedRun, setSelectedRun] = import_react.useState(null);
+	const [locDialogOpen, setLocDialogOpen] = import_react.useState(false);
+	const [locSnap, setLocSnap] = import_react.useState(null);
 	const watchIdRef = import_react.useRef(null);
 	const wakeLockRef = import_react.useRef(null);
 	const lastSplitDistRef = import_react.useRef(0);
@@ -68894,10 +69603,10 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 		}, 1e3);
 		return () => window.clearInterval(id);
 	}, [trackingState, autoPause]);
-	const startTracking = async () => {
+	const startGpsWatchNow = async () => {
 		setGpsError("");
 		if (!("geolocation" in navigator)) {
-			setGpsError("GPS geolocation is not available on this browser or device.");
+			setGpsError("GPS geolocation is not available on this device.");
 			return;
 		}
 		try {
@@ -68960,6 +69669,40 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 			maximumAge: 1e3,
 			timeout: 15e3
 		});
+	};
+	const startTracking = async () => {
+		setGpsError("");
+		if (!("geolocation" in navigator)) {
+			setGpsError("GPS geolocation is not available on this device.");
+			return;
+		}
+		const snap = await getPermissionsSnapshot();
+		setLocSnap(snap);
+		if (snap.location === "granted" || snap.location === "approximate") {
+			if (!snap.locationServicesEnabled) {
+				setGpsError("Please turn on your device Location / GPS switch before starting a run.");
+				return;
+			}
+			await startGpsWatchNow();
+			return;
+		}
+		setLocDialogOpen(true);
+	};
+	const handleConfirmLocation = async () => {
+		setLocDialogOpen(false);
+		if (isNativePermissionsAvailable()) {
+			const next = await requestLocationPermission();
+			setLocSnap(next);
+			if (next.location === "granted" || next.location === "approximate") {
+				if (!next.locationServicesEnabled) {
+					setGpsError("Location is allowed, but device GPS is switched off. Turn on Location to start.");
+					return;
+				}
+				await startGpsWatchNow();
+			} else setGpsError("Location permission was not granted. You can enable it anytime in Settings → Permissions & Privacy.");
+			return;
+		}
+		await startGpsWatchNow();
 	};
 	const pauseTracking = () => {
 		stopGpsWatch();
@@ -69234,9 +69977,23 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "text-[11px] text-[var(--muted)]",
-						children: "Browser GPS tracks live while this app stays active (Screen Wake Lock enabled). Full locked-screen background tracking on POCO F7 / HyperOS requires the native Android foreground location service documented in Settings."
+						children: "Keep LEVEL UP open during your run for continuous GPS route recording. Screen sleep is paused automatically while tracking."
 					})
 				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(PermissionDialog, {
+				open: locDialogOpen,
+				title: "Enable Running GPS",
+				description: "LEVEL UP needs location access to record your running route, calculate distance, and measure live pace.",
+				accessLevel: "While using the app only (foreground location). LEVEL UP does not request background location.",
+				deniedNote: locSnap?.location === "permanently_denied" ? "Location is currently turned off in system settings. Enable it there to record outdoor GPS routes." : "If you decline, all other features—Gym, Study, Planning, and manual logs—remain available.",
+				isSettingsFallback: locSnap?.location === "permanently_denied",
+				onConfirm: () => void handleConfirmLocation(),
+				onCancel: () => setLocDialogOpen(false),
+				onOpenSettings: () => {
+					setLocDialogOpen(false);
+					openSystemPermissionSettings("app");
+				}
 			}),
 			selectedRun && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3",
@@ -75728,7 +76485,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-[11px] text-slate-400 flex gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldAlert, { className: "w-4 h-4 text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "In this web/PWA build, vault encryption uses Web Crypto AES-GCM with your separate PIN, plus optional WebAuthn fingerprint/biometric unlock (wrapped by a non-extractable device key in IndexedDB) when opened over HTTPS in supported browsers/installed PWAs such as Chrome on your POCO F7 (HyperOS 3). Hardware Android Keystore wrapping and FLAG_SECURE screenshot/recent-app blocking still require native Capacitor packaging." })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldAlert, { className: "w-4 h-4 text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Your vault is encrypted on this device with your separate PIN and optional fingerprint or biometric unlock. OS-level screenshot blocking is not active in this version—see Settings → Permissions & Privacy for full security details." })]
 						})
 					]
 				})

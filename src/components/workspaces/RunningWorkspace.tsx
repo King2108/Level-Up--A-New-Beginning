@@ -13,6 +13,14 @@ import {
 import type { GpsPoint, RunRecord, RunSplit, RunType } from '../../types/levelup';
 import { makeId } from '../../lib/storage';
 import { speakCue } from '../../lib/sound';
+import {
+  getPermissionsSnapshot,
+  isNativePermissionsAvailable,
+  openSystemPermissionSettings,
+  requestLocationPermission,
+  type PermissionSnapshot,
+} from '../../lib/permissions';
+import { PermissionDialog } from '../PermissionDialog';
 
 interface RunningWorkspaceProps {
   runs: RunRecord[];
@@ -85,6 +93,8 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
   const [splits, setSplits] = useState<RunSplit[]>([]);
   const [gpsError, setGpsError] = useState('');
   const [selectedRun, setSelectedRun] = useState<RunRecord | null>(null);
+  const [locDialogOpen, setLocDialogOpen] = useState(false);
+  const [locSnap, setLocSnap] = useState<PermissionSnapshot | null>(null);
 
   const watchIdRef = useRef<number | null>(null);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
@@ -126,10 +136,10 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     return () => window.clearInterval(id);
   }, [trackingState, autoPause]);
 
-  const startTracking = async () => {
+  const startGpsWatchNow = async () => {
     setGpsError('');
     if (!('geolocation' in navigator)) {
-      setGpsError('GPS geolocation is not available on this browser or device.');
+      setGpsError('GPS geolocation is not available on this device.');
       return;
     }
 
@@ -219,6 +229,45 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
       },
       { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
     );
+  };
+
+  const startTracking = async () => {
+    setGpsError('');
+    if (!('geolocation' in navigator)) {
+      setGpsError('GPS geolocation is not available on this device.');
+      return;
+    }
+    const snap = await getPermissionsSnapshot();
+    setLocSnap(snap);
+    if (snap.location === 'granted' || snap.location === 'approximate') {
+      if (!snap.locationServicesEnabled) {
+        setGpsError('Please turn on your device Location / GPS switch before starting a run.');
+        return;
+      }
+      await startGpsWatchNow();
+      return;
+    }
+    // Explain purpose before invoking OS permission dialog
+    setLocDialogOpen(true);
+  };
+
+  const handleConfirmLocation = async () => {
+    setLocDialogOpen(false);
+    if (isNativePermissionsAvailable()) {
+      const next = await requestLocationPermission();
+      setLocSnap(next);
+      if (next.location === 'granted' || next.location === 'approximate') {
+        if (!next.locationServicesEnabled) {
+          setGpsError('Location is allowed, but device GPS is switched off. Turn on Location to start.');
+          return;
+        }
+        await startGpsWatchNow();
+      } else {
+        setGpsError('Location permission was not granted. You can enable it anytime in Settings → Permissions & Privacy.');
+      }
+      return;
+    }
+    await startGpsWatchNow();
   };
 
   const pauseTracking = () => {
@@ -498,9 +547,29 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
         </div>
 
         <p className="text-[11px] text-[var(--muted)]">
-          Browser GPS tracks live while this app stays active (Screen Wake Lock enabled). Full locked-screen background tracking on POCO F7 / HyperOS requires the native Android foreground location service documented in Settings.
+          Keep LEVEL UP open during your run for continuous GPS route recording. Screen sleep is
+          paused automatically while tracking.
         </p>
       </div>
+
+      <PermissionDialog
+        open={locDialogOpen}
+        title="Enable Running GPS"
+        description="LEVEL UP needs location access to record your running route, calculate distance, and measure live pace."
+        accessLevel="While using the app only (foreground location). LEVEL UP does not request background location."
+        deniedNote={
+          locSnap?.location === 'permanently_denied'
+            ? 'Location is currently turned off in system settings. Enable it there to record outdoor GPS routes.'
+            : 'If you decline, all other features—Gym, Study, Planning, and manual logs—remain available.'
+        }
+        isSettingsFallback={locSnap?.location === 'permanently_denied'}
+        onConfirm={() => void handleConfirmLocation()}
+        onCancel={() => setLocDialogOpen(false)}
+        onOpenSettings={() => {
+          setLocDialogOpen(false);
+          void openSystemPermissionSettings('app');
+        }}
+      />
 
       {/* Selected Run Summary */}
       {selectedRun && (

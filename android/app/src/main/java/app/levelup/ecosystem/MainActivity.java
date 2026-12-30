@@ -8,6 +8,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import app.levelup.ecosystem.localai.LevelUpLocalAiPlugin;
 import app.levelup.ecosystem.localai.LocalAiEngine;
+import app.levelup.ecosystem.permissions.LevelUpPermissionsPlugin;
 import app.levelup.ecosystem.updater.LevelUpUpdaterPlugin;
 import com.getcapacitor.BridgeActivity;
 
@@ -17,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         // Must be registered before super.onCreate so Capacitor exposes plugins to the WebView immediately
         registerPlugin(LevelUpUpdaterPlugin.class);
         registerPlugin(LevelUpLocalAiPlugin.class);
+        registerPlugin(LevelUpPermissionsPlugin.class);
         super.onCreate(savedInstanceState);
 
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(getIntent());

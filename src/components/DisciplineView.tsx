@@ -6,7 +6,6 @@ import {
   PlayCircle,
   Settings2,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   Sun,
 } from 'lucide-react';
@@ -298,26 +297,6 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
               <span>7d routine days: {rec.routineConsistencyDays7d}</span>
             </div>
           </div>
-
-          {/* Native Android Transparency Card */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex items-start gap-3">
-            <Smartphone className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
-            <div className="text-xs text-[var(--muted)] leading-relaxed">
-              <span className="text-[var(--fg)] font-semibold">Native Android note:</span> Inside the
-              current web / Capacitor WebView build, LEVEL UP cannot silently read other apps&apos; screen
-              time or forcibly block them. Full cross-app monitoring and blocking on your POCO F7
-              (HyperOS) require native Android modules (`UsageStatsManager`, Overlay, and optional
-              Accessibility Service) plus unrestricted battery settings. See the{' '}
-              <button
-                type="button"
-                onClick={() => setTab('settings')}
-                className="text-[var(--accent)] hover:underline cursor-pointer"
-              >
-                Controls &amp; Android
-              </button>{' '}
-              tab for the exact breakdown.
-            </div>
-          </div>
         </div>
       )}
 
@@ -492,20 +471,29 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
             ))}
           </div>
 
-          {/* Honest Android Permissions & HyperOS Limitations */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
-            <h3 className="text-sm font-semibold text-[var(--fg)]">Android Permissions &amp; HyperOS Reality</h3>
+          {/* Clear Device Controls & Privacy Summary */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5 text-xs text-[var(--muted)] leading-relaxed">
+            <h3 className="text-sm font-semibold text-[var(--fg)]">How Discipline Controls Work</h3>
             <p>
-              To preserve privacy, LEVEL UP never reads keystrokes, messages, or unrelated personal content.
+              All routine tools, focus timers, check-ins, and urge-control features work directly
+              inside LEVEL UP. To protect your privacy, LEVEL UP never reads keystrokes, messages,
+              or other apps&apos; content.
             </p>
             <ul className="list-disc pl-5 space-y-1">
-              <li><strong className="text-[var(--fg)]">Usage Access (`PACKAGE_USAGE_STATS`)</strong> — Required in a native Android plugin to read real per-app foreground time and reopen counts via `UsageStatsManager`.</li>
-              <li><strong className="text-[var(--fg)]">Display Over Other Apps (`SYSTEM_ALERT_WINDOW`)</strong> — Required for showing an intentional pause overlay above other apps.</li>
-              <li><strong className="text-[var(--fg)]">Accessibility Service (Optional)</strong> — Required only if enforcing strict blocking; must be explicitly enabled by the user in Android Settings.</li>
-              <li><strong className="text-[var(--fg)]">POCO F7 / HyperOS Battery</strong> — Background monitoring may be killed unless Auto-start is enabled and Battery Saver is set to &ldquo;No restrictions&rdquo;.</li>
+              <li>
+                <strong className="text-[var(--fg)]">App Usage &amp; Blocking:</strong> Automatic
+                screen-time tracking and pause overlays over other apps are not active in this
+                version, so Usage Access, Overlay, and Accessibility permissions are not requested.
+              </li>
+              <li>
+                <strong className="text-[var(--fg)]">Battery &amp; Reminders:</strong> For the most
+                reliable notifications on Android, allow Notifications and unrestricted battery
+                usage under <strong className="text-[var(--fg)]">Settings → Permissions &amp; Privacy</strong>.
+              </li>
             </ul>
             <p className="text-[11px] pt-1">
-              Current status: All controls above work genuinely inside the app today, while OS-level cross-app monitoring and forced app blocking are not active in the WebView build and require native Kotlin plugin integration.
+              View live permission status and optional technical details anytime in{' '}
+              <strong className="text-[var(--fg)]">Settings → Permissions &amp; Privacy</strong>.
             </p>
           </div>
         </div>

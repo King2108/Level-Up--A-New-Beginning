@@ -26,6 +26,16 @@ import {
   getEffectiveNotificationSettings,
 } from '../lib/notifications';
 import { isNativeApp } from '../lib/api';
+import {
+  getPermissionsSnapshot,
+  hasDismissedNotificationPrompt,
+  markNotificationPromptDismissed,
+  openSystemPermissionSettings,
+  requestNotificationPermission,
+  type PermissionSnapshot,
+} from '../lib/permissions';
+import { OptionSelect, type OptionSelectItem } from './OptionSelect';
+import { PermissionDialog } from './PermissionDialog';
 
 interface NotificationIntelligenceSettingsProps {
   settings: AppSettings;
@@ -37,6 +47,44 @@ interface NotificationIntelligenceSettingsProps {
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+const INTELLIGENCE_OPTIONS: OptionSelectItem<NotificationIntelligenceLevel>[] = [
+  { value: 'none', label: 'None', description: 'Only explicit reminders and scheduled times.' },
+  { value: 'low', label: 'Low', description: 'Simple alerts with minimal pattern checks.' },
+  { value: 'medium', label: 'Medium', description: 'Balanced milestone and consistency recognition.' },
+  { value: 'high', label: 'High', description: 'Full context-aware insights and smart nudges.' },
+];
+
+const FREQUENCY_OPTIONS: OptionSelectItem<NotificationFrequency>[] = [
+  { value: 'realtime', label: 'Realtime', description: 'As soon as relevant events happen.' },
+  { value: 'hourly', label: 'Hourly', description: 'Checked at most once per hour.' },
+  { value: 'daily', label: 'Daily', description: 'Delivered once per day near preferred time.' },
+  { value: 'weekly', label: 'Weekly', description: 'Once a week summary or nudge.' },
+  { value: 'monthly', label: 'Monthly', description: 'Monthly rollup and reflection.' },
+];
+
+const PRIORITY_OPTIONS: OptionSelectItem<NotificationPriority>[] = [
+  { value: 'low', label: 'Low', description: 'Quiet, easy to group into summaries.' },
+  { value: 'normal', label: 'Normal', description: 'Standard reminder priority.' },
+  { value: 'high', label: 'High', description: 'Important milestones and deadlines.' },
+  { value: 'critical', label: 'Critical', description: 'Allowed even in Do Not Disturb mode.' },
+];
+
+const PRIVACY_OPTIONS: OptionSelectItem<NotificationPreviewPrivacy>[] = [
+  { value: 'full', label: 'Full preview', description: 'Show title and message details.' },
+  { value: 'title_only', label: 'Title only', description: 'Hide body text on the lock screen.' },
+  { value: 'private', label: 'Private', description: 'Show only a generic update notice.' },
+];
+
+const DELIVERY_OPTIONS: OptionSelectItem<'immediate' | 'scheduled'>[] = [
+  { value: 'immediate', label: 'Immediate', description: 'Send right when triggered.' },
+  { value: 'scheduled', label: 'Grouped / Scheduled', description: 'Batch ordinary alerts cleanly.' },
+];
+
+const WEEKDAY_OPTIONS: OptionSelectItem<string>[] = WEEKDAYS.map((d, idx) => ({
+  value: String(idx),
+  label: d,
+}));
+
 export const NotificationIntelligenceSettings: React.FC<NotificationIntelligenceSettingsProps> = ({
   settings,
   unreadCount,
@@ -45,7 +93,13 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
   onRunEvaluationNow,
 }) => {
   const [expandedCat, setExpandedCat] = useState<NotificationCategoryId | null>(null);
+  const [permPromptOpen, setPermPromptOpen] = useState(false);
+  const [permSnap, setPermSnap] = useState<PermissionSnapshot | null>(null);
   const cfg = getEffectiveNotificationSettings(settings);
+  const totalCategories = NOTIFICATION_CATEGORY_ORDER.length;
+  const activeCategoriesCount = NOTIFICATION_CATEGORY_ORDER.filter(
+    (id) => cfg.categories[id]?.enabled
+  ).length;
 
   const commit = (next: NotificationSystemSettings) => {
     // Keep existing legacy toggles synchronized so nothing prior regresses
@@ -92,6 +146,14 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
         },
       },
     });
+    if (patch.enabled === true && !hasDismissedNotificationPrompt()) {
+      void getPermissionsSnapshot().then((snap) => {
+        setPermSnap(snap);
+        if (snap.notifications === 'not_granted') {
+          setPermPromptOpen(true);
+        }
+      });
+    }
   };
 
   const native = isNativeApp();
@@ -105,7 +167,7 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
             <h3 className="font-display text-base font-semibold">Notification Intelligence</h3>
           </div>
           <p className="text-xs text-[var(--muted)]">
-            Control how intelligently LEVEL UP observes real progress, prevents spam, and communicates across all 12 categories.
+            Control how intelligently LEVEL UP observes real progress, prevents spam, and communicates across all {totalCategories} categories.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -193,46 +255,30 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
               className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
             />
           </label>
-          <label className="space-y-1">
-            <span className="text-[var(--muted)]">Lock-screen privacy</span>
-            <select
-              value={cfg.previewPrivacy}
-              onChange={(e) => commit({ ...cfg, previewPrivacy: e.target.value as NotificationPreviewPrivacy })}
-              className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]"
-            >
-              <option value="full">Full preview</option>
-              <option value="title_only">Title only</option>
-              <option value="private">Private (hide details)</option>
-            </select>
-          </label>
+          <OptionSelect
+            label="Lock-screen privacy"
+            title="Lock-Screen Privacy"
+            value={cfg.previewPrivacy}
+            options={PRIVACY_OPTIONS}
+            onChange={(val) => commit({ ...cfg, previewPrivacy: val })}
+          />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <label className="space-y-1">
-            <span className="text-[var(--muted)]">Delivery style</span>
-            <select
-              value={cfg.deliveryMode}
-              onChange={(e) => commit({ ...cfg, deliveryMode: e.target.value as 'immediate' | 'scheduled' })}
-              className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]"
-            >
-              <option value="immediate">Immediate</option>
-              <option value="scheduled">Grouped / Scheduled</option>
-            </select>
-          </label>
-          <label className="space-y-1">
-            <span className="text-[var(--muted)]">Weekly report day</span>
-            <select
-              value={cfg.weeklyReportDay}
-              onChange={(e) => commit({ ...cfg, weeklyReportDay: Number(e.target.value) })}
-              className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]"
-            >
-              {WEEKDAYS.map((d, idx) => (
-                <option key={d} value={idx}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </label>
+          <OptionSelect
+            label="Delivery style"
+            title="Delivery Style"
+            value={cfg.deliveryMode}
+            options={DELIVERY_OPTIONS}
+            onChange={(val) => commit({ ...cfg, deliveryMode: val })}
+          />
+          <OptionSelect
+            label="Weekly report day"
+            title="Weekly Report Day"
+            value={String(cfg.weeklyReportDay)}
+            options={WEEKDAY_OPTIONS}
+            onChange={(val) => commit({ ...cfg, weeklyReportDay: Number(val) })}
+          />
           <label className="space-y-1">
             <span className="text-[var(--muted)]">Weekly report time</span>
             <input
@@ -286,10 +332,10 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
         </div>
       </div>
 
-      {/* All 12 Category Controls */}
+      {/* Category Controls */}
       <div className="space-y-2">
         <div className="text-xs font-semibold text-[var(--fg)]">
-          Categories ({NOTIFICATION_CATEGORY_ORDER.filter((id) => cfg.categories[id].enabled).length}/12 active)
+          Categories ({activeCategoriesCount}/{totalCategories} active)
         </div>
         <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] overflow-hidden">
           {NOTIFICATION_CATEGORY_ORDER.map((id) => {
@@ -330,41 +376,24 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                 {isOpen && (
                   <div className="px-4 pb-3.5 pt-1 border-t border-[var(--border)]/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-[var(--surface)]/50">
                     {meta.supportsIntelligence && (
-                      <label className="space-y-1">
-                        <span className="text-[var(--muted)]">Intelligence</span>
-                        <select
-                          value={cat.intelligence}
-                          onChange={(e) =>
-                            updateCategory(id, {
-                              intelligence: e.target.value as NotificationIntelligenceLevel,
-                            })
-                          }
-                          className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-                        >
-                          <option value="none">None</option>
-                          <option value="low">Low</option>
-                          <option value="medium">Medium</option>
-                          <option value="high">High</option>
-                        </select>
-                      </label>
+                      <OptionSelect
+                        label="Intelligence"
+                        title={`${meta.label} — Intelligence`}
+                        value={cat.intelligence}
+                        options={INTELLIGENCE_OPTIONS}
+                        onChange={(val) => updateCategory(id, { intelligence: val })}
+                        triggerClassName="min-h-[34px] bg-[var(--surface-2)]/60"
+                      />
                     )}
 
-                    <label className="space-y-1">
-                      <span className="text-[var(--muted)]">Frequency</span>
-                      <select
-                        value={cat.frequency}
-                        onChange={(e) =>
-                          updateCategory(id, { frequency: e.target.value as NotificationFrequency })
-                        }
-                        className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-                      >
-                        <option value="realtime">Realtime</option>
-                        <option value="hourly">Hourly</option>
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
-                      </select>
-                    </label>
+                    <OptionSelect
+                      label="Frequency"
+                      title={`${meta.label} — Frequency`}
+                      value={cat.frequency}
+                      options={FREQUENCY_OPTIONS}
+                      onChange={(val) => updateCategory(id, { frequency: val })}
+                      triggerClassName="min-h-[34px] bg-[var(--surface-2)]/60"
+                    />
 
                     <label className="space-y-1">
                       <span className="text-[var(--muted)]">Preferred time</span>
@@ -376,21 +405,14 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                       />
                     </label>
 
-                    <label className="space-y-1">
-                      <span className="text-[var(--muted)]">Priority</span>
-                      <select
-                        value={cat.priority}
-                        onChange={(e) =>
-                          updateCategory(id, { priority: e.target.value as NotificationPriority })
-                        }
-                        className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
-                      >
-                        <option value="low">Low</option>
-                        <option value="normal">Normal</option>
-                        <option value="high">High</option>
-                        <option value="critical">Critical</option>
-                      </select>
-                    </label>
+                    <OptionSelect
+                      label="Priority"
+                      title={`${meta.label} — Priority`}
+                      value={cat.priority}
+                      options={PRIORITY_OPTIONS}
+                      onChange={(val) => updateCategory(id, { priority: val })}
+                      triggerClassName="min-h-[34px] bg-[var(--surface-2)]/60"
+                    />
 
                     {meta.thresholdLabel && (
                       <label className="space-y-1">
@@ -436,18 +458,43 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
         </div>
       </div>
 
-      {/* Privacy & Platform Delivery Honesty Note */}
+      {/* Privacy & Delivery Summary */}
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-3.5 flex items-start gap-2.5 text-[11px] text-[var(--muted)] leading-relaxed">
         <ShieldCheck className="w-4 h-4 text-[var(--emerald)] shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p>
-            <strong className="text-[var(--fg)]">Privacy & Isolation:</strong> Secret Chamber and sensitive health logs are strictly blocked from ordinary notifications, lock-screen previews, and AI alerts.
+            <strong className="text-[var(--fg)]">Privacy &amp; Isolation:</strong> Secret Chamber and sensitive health logs are always excluded from ordinary notifications, lock-screen previews, and AI alerts.
           </p>
           <p>
-            <strong className="text-[var(--fg)]">Delivery ({native ? 'Android wrapper' : 'Web / PWA'}):</strong> Foreground alerts, persistent Notification Centre history, and on-device evaluations work offline. Guaranteed closed-app/post-reboot delivery on POCO F7 / HyperOS requires native Android scheduling (e.g. <code>@capacitor/local-notifications</code> or FCM push) plus granting notification permission and unrestricted battery usage.
+            <strong className="text-[var(--fg)]">Delivery:</strong> Alerts appear while LEVEL UP is open and stay saved inside your Notification Centre offline.
+            {native
+              ? ' Manage notification and battery permissions in Settings → Permissions & Privacy for more reliable background alerts.'
+              : ' Allow browser notifications to receive alerts while your browser is active.'}
           </p>
         </div>
       </div>
+
+      <PermissionDialog
+        open={permPromptOpen}
+        title="Enable Notifications"
+        description="Allow notifications so LEVEL UP can deliver your reminders, streak milestones, achievements, and scheduled reports."
+        accessLevel="Standard notification permission. Quiet hours, Do Not Disturb, and category switches are always respected."
+        deniedNote="If you choose Not now, alerts will still be saved inside your in-app Notification Centre."
+        isSettingsFallback={permSnap?.notifications === 'permanently_denied'}
+        onConfirm={() => {
+          setPermPromptOpen(false);
+          markNotificationPromptDismissed();
+          void requestNotificationPermission();
+        }}
+        onCancel={() => {
+          setPermPromptOpen(false);
+          markNotificationPromptDismissed();
+        }}
+        onOpenSettings={() => {
+          setPermPromptOpen(false);
+          void openSystemPermissionSettings('notifications');
+        }}
+      />
     </section>
   );
 };

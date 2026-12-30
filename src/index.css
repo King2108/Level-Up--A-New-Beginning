@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --bg: #f5f6fa;
   --surface: #ffffff;
   --surface-2: #eceff6;
@@ -20,6 +21,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #070914;
   --surface: #0f1426;
   --surface-2: #161c33;
@@ -82,6 +84,12 @@ html[data-scale="large"] {
   .font-mono-num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  select option,
+  select optgroup {
+    background-color: var(--surface);
+    color: var(--fg);
   }
 }
 

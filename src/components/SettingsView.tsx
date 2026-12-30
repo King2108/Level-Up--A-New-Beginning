@@ -27,6 +27,15 @@ import { SPARK_STYLE_META } from '../lib/sparkContext';
 import { playAlarmTone } from '../lib/sound';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { NotificationIntelligenceSettings } from './NotificationIntelligenceSettings';
+import { PermissionsSettingsSection } from './PermissionsSettingsSection';
+import { PermissionDialog } from './PermissionDialog';
+import {
+  getPermissionDisplay,
+  getPermissionsSnapshot,
+  openSystemPermissionSettings,
+  requestNotificationPermission,
+  type PermissionSnapshot,
+} from '../lib/permissions';
 import { getCurrentBuild, type AppUpdateState } from '../lib/appUpdater';
 import { isNativeApp } from '../lib/api';
 
@@ -77,15 +86,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 }) => {
   const s = state.settings;
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
-  const [notifStatus, setNotifStatus] = useState(
-    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
-  );
+  const [permSnap, setPermSnap] = useState<PermissionSnapshot | null>(null);
+  const [notifDialogOpen, setNotifDialogOpen] = useState(false);
   const [importMsg, setImportMsg] = useState('');
 
-  const requestNotifPermission = async () => {
-    if (typeof Notification === 'undefined') return;
-    const perm = await Notification.requestPermission();
-    setNotifStatus(perm);
+  const notifLabel = permSnap
+    ? getPermissionDisplay(permSnap.notifications).label
+    : typeof Notification !== 'undefined'
+      ? Notification.permission === 'granted'
+        ? 'Granted'
+        : Notification.permission === 'denied'
+          ? 'Denied in Settings'
+          : 'Not granted'
+      : 'Not supported';
+
+  const handleOpenNotifPrompt = async () => {
+    const snap = await getPermissionsSnapshot();
+    setPermSnap(snap);
+    if (snap.notifications === 'granted') return;
+    setNotifDialogOpen(true);
+  };
+
+  const handleConfirmNotif = async () => {
+    setNotifDialogOpen(false);
+    const next = await requestNotificationPermission();
+    setPermSnap(next);
   };
 
   return (
@@ -294,10 +319,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <h3 className="font-display text-base font-semibold">Alarms & Notifications</h3>
           <button
             type="button"
-            onClick={requestNotifPermission}
+            onClick={() => void handleOpenNotifPrompt()}
             className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
           >
-            <Bell className="w-3.5 h-3.5" /> Permission: {notifStatus}
+            <Bell className="w-3.5 h-3.5" /> Notifications: {notifLabel}
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -463,14 +488,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {importMsg && <p className="text-xs text-[var(--emerald)]">{importMsg}</p>}
       </section>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
-        <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
-          POCO F7 (HyperOS) & Native Android Capabilities
-        </h3>
-        <p>
-          This installable PWA runs offline-first with real browser GPS, Wake Lock, Web Audio alarms, Canvas 2D exports, Web Crypto AES-GCM encryption, and Firebase Google Sign-In/Firestore sync. For OS-level killed-app <strong className="text-[var(--fg)]">AlarmManager</strong> exact alarms, reboot restoration, locked-screen foreground GPS recording, and <strong className="text-[var(--fg)]">FLAG_SECURE</strong> screenshot blocking on HyperOS, wrap or port these modules into Kotlin/Jetpack Compose with Room + Autostart enabled and Battery Saver set to “No restrictions”.
-        </p>
-      </section>
+      <PermissionsSettingsSection onStatusChange={setPermSnap} />
 
       {/* App Version & Native In-App Update System */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5">
@@ -693,7 +711,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
 
         <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-          On Android, LEVEL UP downloads APKs directly in the background using WorkManager, verifies the package ID, version, checksum, and signing certificate, then opens Android’s official installer (your confirmation tap is required by Android). Web/PWA updates restart in place with zero data loss.
+          On Android, LEVEL UP downloads updates directly in the background, verifies the package ID, version, checksum, and signing certificate, then opens Android’s official installer (your confirmation tap is required). Web/PWA updates restart in place with zero data loss.
         </p>
       </section>
 
@@ -716,6 +734,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
         <span className="text-xs text-[var(--accent)] shrink-0">Manage →</span>
       </button>
+
+      <PermissionDialog
+        open={notifDialogOpen}
+        title="Enable Notifications"
+        description="Allow notifications so LEVEL UP can deliver reminders, streak milestones, achievements, and update alerts."
+        accessLevel="Standard notification permission. Quiet hours, Do Not Disturb, and category switches are always respected."
+        deniedNote={
+          permSnap?.notifications === 'permanently_denied'
+            ? 'Notifications are currently disabled in system settings. Open settings to turn them on.'
+            : 'If you decline, reminders remain available inside the in-app Notification Centre.'
+        }
+        isSettingsFallback={permSnap?.notifications === 'permanently_denied'}
+        onConfirm={() => void handleConfirmNotif()}
+        onCancel={() => setNotifDialogOpen(false)}
+        onOpenSettings={() => {
+          setNotifDialogOpen(false);
+          void openSystemPermissionSettings('notifications');
+        }}
+      />
     </div>
   );
 };

@@ -483,9 +483,9 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
         >
           <h3 className="text-sm font-semibold text-[var(--fg)]">Log Usage Check-In</h3>
           <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-            In Web/PWA mode, screen time cannot be read silently from other apps. Log real usage
-            here to power adaptive suggestions and intentional pause prompts. Native Android
-            monitoring (`UsageStatsManager`) can feed this automatically once wired.
+            Log your screen-time check-ins here to unlock adaptive suggestions and intentional
+            pause prompts. LEVEL UP does not read other apps&apos; usage automatically in this
+            version.
           </p>
           <div>
             <label className="text-[11px] text-[var(--muted)] block mb-1">App / Category</label>

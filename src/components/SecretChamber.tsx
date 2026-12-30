@@ -977,7 +977,9 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
             <div className="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-[11px] text-slate-400 flex gap-2">
               <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>
-                In this web/PWA build, vault encryption uses Web Crypto AES-GCM with your separate PIN, plus optional WebAuthn fingerprint/biometric unlock (wrapped by a non-extractable device key in IndexedDB) when opened over HTTPS in supported browsers/installed PWAs such as Chrome on your POCO F7 (HyperOS 3). Hardware Android Keystore wrapping and FLAG_SECURE screenshot/recent-app blocking still require native Capacitor packaging.
+                Your vault is encrypted on this device with your separate PIN and optional
+                fingerprint or biometric unlock. OS-level screenshot blocking is not active in this
+                version—see Settings → Permissions &amp; Privacy for full security details.
               </span>
             </div>
           </div>
