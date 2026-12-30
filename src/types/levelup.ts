@@ -351,6 +351,16 @@ export interface ChatMessage {
   jobId?: string;
   status?: 'sending' | 'streaming' | 'completed' | 'failed' | 'interrupted' | 'cancelled';
   error?: string;
+  source?: 'local_llm' | 'online_server' | 'offline_kb';
+  modelName?: string;
+  backendUsed?: string;
+  metrics?: {
+    loadTimeMs?: number;
+    firstTokenMs?: number;
+    totalMs?: number;
+    tokensPerSec?: number;
+  };
+  needsLiveInfoNote?: boolean;
 }
 
 export type AIConversationSyncStatus = 'local' | 'syncing' | 'synced' | 'error';

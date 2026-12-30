@@ -7,6 +7,7 @@ import {
   Check,
   Cloud,
   CloudOff,
+  Cpu,
   Edit3,
   History,
   Loader2,
@@ -26,6 +27,18 @@ import {
 } from '../data/knowledgeBase';
 import { hasConfiguredApiBase, isNativeApp } from '../lib/api';
 import { AIMarkdown } from '../lib/aiMarkdown';
+import {
+  buildLocalLlmPrompt,
+  createUnsupportedLocalAiState,
+  decideQueryRoute,
+  getPerformanceProfileSettings,
+  localAiBridge,
+  queryAsksAboutLevelUpDocs,
+  type LocalAiState,
+} from '../lib/localAi';
+import { LocalAiSettingsModal } from './LocalAiSettingsModal';
+import { retrieveRelevantKnowledge } from '../lib/localRag';
+import { buildPersonalDevelopmentContext } from '../lib/personalContext';
 import {
   applyJobToConversationObject,
   cancelAIJobOnServer,
@@ -159,6 +172,10 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   const [error, setError] = useState('');
   const [showKB, setShowKB] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [showLocalAiSettings, setShowLocalAiSettings] = useState(false);
+  const [localAiState, setLocalAiState] = useState<LocalAiState>(() =>
+    createUnsupportedLocalAiState()
+  );
 
   const [searchQuery, setSearchQuery] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -170,7 +187,23 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   const [jobRecords, setJobRecords] = useState<Record<string, LocalAIJobRecord>>({});
   const [stageByConv, setStageByConv] = useState<Record<string, GenerationUIStage>>({});
   const [streamingByConv, setStreamingByConv] = useState<Record<string, { messageId: string; content: string; jobId: string }>>({});
+  const [activeLocalReqId, setActiveLocalReqId] = useState<string>('');
 
+  const localReqMetaRef = useRef<
+    Map<
+      string,
+      {
+        conversationId: string;
+        assistantMessageId: string;
+        modelName: string;
+        liveCaveat: boolean;
+        buffer: string;
+        createdAt: string;
+        backendUsed: string;
+      }
+    >
+  >(new Map());
+  const localAiStateRef = useRef<LocalAiState>(localAiState);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const syncedUidRef = useRef<string | null>(null);
   const retryTimerRef = useRef<number | null>(null);
@@ -199,8 +232,20 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   useEffect(() => {
     notifyEnabledRef.current = state.settings.aiCompletionNotifications !== false;
   }, [state.settings.aiCompletionNotifications]);
+  useEffect(() => {
+    localAiStateRef.current = localAiState;
+  }, [localAiState]);
 
   const ownerUid = user?.uid;
+
+  const localModelReady = Boolean(
+    localAiState.supported && localAiState.installedModelId && localAiState.verified !== false
+  );
+  const activeLocalSpec = useMemo(
+    () => localAiState.catalog.find((m) => m.id === localAiState.installedModelId) || null,
+    [localAiState.catalog, localAiState.installedModelId]
+  );
+  const canUseOnlineBackend = isOnline && hasConfiguredApiBase();
 
   const setConvStage = useCallback((convId: string, stage: GenerationUIStage) => {
     setStageByConv((prev) => {
@@ -594,9 +639,57 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           await finalizeJobIntoConversation(job, savedRec, true);
         }
       } catch (err) {
+        // Seamless local-first fallback: if online server failed and local model is installed, answer locally!
+        const locState = localAiStateRef.current;
+        const canFallbackLocal =
+          locState.supported && Boolean(locState.installedModelId) && locState.verified !== false;
+        if (canFallbackLocal && !activeLocalReqId) {
+          const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
+          const reqId = makeId('lreq');
+          const createdAt = new Date().toISOString();
+          const lastUserText =
+            params.messagesForPrompt.find((m) => m.id === userMessageId)?.content || '';
+          const prompt = buildLocalLlmPrompt({
+            messages: params.messagesForPrompt,
+            contextSummary: params.contextSummary,
+            knowledgeExcerpts: params.knowledgeExcerpts,
+            includeAppDocs: queryAsksAboutLevelUpDocs(lastUserText),
+            maxContextTokens: spec?.maxContextTokens || 1280,
+            maxResponseTokens: locState.preferences.maxResponseTokens || 512,
+          });
+          localReqMetaRef.current.set(reqId, {
+            conversationId: convId,
+            assistantMessageId,
+            modelName: spec?.shortName || 'Local AI',
+            liveCaveat: true,
+            buffer: '',
+            createdAt,
+            backendUsed: locState.loadedBackend || '',
+          });
+          setActiveLocalReqId(reqId);
+          setConvStage(convId, 'thinking');
+          setError('');
+          await removeLocalJobRecord(pendingPlaceholder.jobId);
+          const perf = getPerformanceProfileSettings(locState.preferences.performanceProfile);
+          try {
+            await localAiBridge.generate({
+              requestId: reqId,
+              prompt,
+              modelId: locState.installedModelId,
+              maxTokens: locState.preferences.maxResponseTokens || perf.maxResponseTokens,
+              temperature: locState.preferences.temperature ?? perf.temperature,
+              topK: perf.topK,
+            });
+            return;
+          } catch {
+            localReqMetaRef.current.delete(reqId);
+            setActiveLocalReqId('');
+          }
+        }
+
         const msg =
           isNativeApp() && !hasConfiguredApiBase()
-            ? 'This Android APK is not connected to an online AI backend yet (VITE_API_BASE_URL is not configured). Your message is saved safely.'
+            ? 'Install the local AI model (CPU icon above) to chat completely offline inside this APK. Your message is saved safely.'
             : err instanceof Error
             ? err.message
             : 'Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.';
@@ -615,7 +708,209 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         void syncConversationToCloud(conversation);
       }
     },
-    [attachToJobStream, finalizeJobIntoConversation, ownerUid, removeLocalJobRecord, setConvStage, syncConversationToCloud, upsertLocalJobRecord, user]
+    [activeLocalReqId, attachToJobStream, finalizeJobIntoConversation, ownerUid, removeLocalJobRecord, setConvStage, syncConversationToCloud, upsertLocalJobRecord, user]
+  );
+
+  // Subscribe to native on-device LLM state, download progress, and streaming tokens
+  useEffect(() => {
+    let disposed = false;
+    void localAiBridge.getState().then((st) => {
+      if (!disposed) setLocalAiState(st);
+    });
+
+    const handles: Array<{ remove: () => Promise<void> }> = [];
+    const register = (p: Promise<{ remove: () => Promise<void> }> | null) => {
+      if (!p) return;
+      void p.then((h) => {
+        if (disposed) void h.remove();
+        else handles.push(h);
+      });
+    };
+
+    register(
+      localAiBridge.addStateChangedListener((snap) => {
+        if (!disposed) setLocalAiState(snap);
+      })
+    );
+
+    register(
+      localAiBridge.addDownloadProgressListener((dl) => {
+        if (!disposed) {
+          setLocalAiState((prev) => ({ ...prev, download: dl }));
+        }
+      })
+    );
+
+    register(
+      localAiBridge.addTokenListener((evt) => {
+        const meta = localReqMetaRef.current.get(evt.requestId);
+        if (!meta) return;
+        meta.buffer += evt.delta;
+        if (evt.backendUsed) meta.backendUsed = evt.backendUsed;
+        setConvStage(meta.conversationId, 'receiving');
+        setStreamingByConv((prev) => ({
+          ...prev,
+          [meta.conversationId]: {
+            messageId: meta.assistantMessageId,
+            content: meta.buffer,
+            jobId: evt.requestId,
+          },
+        }));
+      })
+    );
+
+    register(
+      localAiBridge.addDoneListener((evt) => {
+        const meta = localReqMetaRef.current.get(evt.requestId);
+        if (!meta) return;
+        localReqMetaRef.current.delete(evt.requestId);
+        setActiveLocalReqId((curr) => (curr === evt.requestId ? '' : curr));
+        setStreamingByConv((prev) => {
+          if (!prev[meta.conversationId] || prev[meta.conversationId].jobId !== evt.requestId) {
+            return prev;
+          }
+          const copy = { ...prev };
+          delete copy[meta.conversationId];
+          return copy;
+        });
+
+        const conv = conversationsRef.current.find((c) => c.id === meta.conversationId);
+        if (evt.error) {
+          setConvStage(meta.conversationId, 'idle');
+          if (meta.conversationId === activeIdRef.current) {
+            setError(evt.error);
+          }
+          if (conv && meta.buffer.trim()) {
+            const partialMsg: ChatMessage = {
+              id: meta.assistantMessageId,
+              role: 'assistant',
+              content: meta.buffer.trim(),
+              createdAt: meta.createdAt,
+              status: 'failed',
+              error: evt.error,
+              source: 'local_llm',
+              modelName: meta.modelName,
+              backendUsed: meta.backendUsed || undefined,
+            };
+            const nextMsgs = upsertAssistantMessage(conv.messages, partialMsg);
+            void persistConversationLocally({
+              ...conv,
+              messages: nextMsgs,
+              messageCount: nextMsgs.length,
+              preview: buildConversationPreview(nextMsgs),
+              updatedAt: new Date().toISOString(),
+              syncStatus: 'local',
+            });
+          }
+          return;
+        }
+
+        const rawFinal = (evt.text || meta.buffer || '').trim();
+        const finalText = meta.liveCaveat && rawFinal
+          ? `${rawFinal}\n\n*Note: Live web access is unavailable right now, so this answer came from your on-device ${meta.modelName} model.*`
+          : rawFinal || 'I could not generate a response locally. Please try rephrasing.';
+
+        if (conv) {
+          const completedMsg: ChatMessage = {
+            id: meta.assistantMessageId,
+            role: 'assistant',
+            content: finalText,
+            createdAt: new Date().toISOString(),
+            status: evt.cancelled ? 'cancelled' : 'completed',
+            source: 'local_llm',
+            modelName: meta.modelName,
+            backendUsed: evt.backendUsed || meta.backendUsed || undefined,
+            metrics: {
+              loadTimeMs: evt.loadTimeMs,
+              firstTokenMs: evt.firstTokenMs,
+              totalMs: evt.totalMs,
+              tokensPerSec: evt.tokensPerSec,
+            },
+            needsLiveInfoNote: meta.liveCaveat || undefined,
+          };
+          const idx = conv.messages.findIndex((m) => m.id === completedMsg.id);
+          const nextMsgs = idx >= 0
+            ? conv.messages.map((m, i) => (i === idx ? completedMsg : m))
+            : [...conv.messages, completedMsg];
+          const updatedConv: AIConversation = {
+            ...conv,
+            messages: nextMsgs,
+            messageCount: nextMsgs.length,
+            preview: buildConversationPreview(nextMsgs),
+            updatedAt: completedMsg.createdAt,
+            syncStatus: 'local',
+          };
+          void persistConversationLocally(updatedConv).then(() => {
+            onUpdateHistory(updatedConv.messages);
+            if (isOnlineRef.current && ownerUid) {
+              void syncConversationToCloud(updatedConv);
+            }
+          });
+        }
+        setConvStage(meta.conversationId, evt.cancelled ? 'idle' : 'completed');
+      })
+    );
+
+    return () => {
+      disposed = true;
+      for (const h of handles) {
+        void h.remove();
+      }
+    };
+  }, [onUpdateHistory, ownerUid, persistConversationLocally, setConvStage, syncConversationToCloud]);
+
+  const runLocalInference = useCallback(
+    async (params: {
+      conversation: AIConversation;
+      userText: string;
+      assistantMessageId: string;
+      contextSummary: string;
+      knowledgeExcerpts: string;
+      liveCaveat: boolean;
+    }) => {
+      const locState = localAiStateRef.current;
+      const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
+      const reqId = makeId('lreq');
+      const perf = getPerformanceProfileSettings(locState.preferences.performanceProfile);
+      const prompt = buildLocalLlmPrompt({
+        messages: params.conversation.messages,
+        contextSummary: params.contextSummary,
+        knowledgeExcerpts: params.knowledgeExcerpts,
+        includeAppDocs: queryAsksAboutLevelUpDocs(params.userText),
+        maxContextTokens: spec?.maxContextTokens || 1280,
+        maxResponseTokens: locState.preferences.maxResponseTokens || perf.maxResponseTokens,
+      });
+
+      localReqMetaRef.current.set(reqId, {
+        conversationId: params.conversation.id,
+        assistantMessageId: params.assistantMessageId,
+        modelName: spec?.shortName || 'Local AI',
+        liveCaveat: params.liveCaveat,
+        buffer: '',
+        createdAt: new Date().toISOString(),
+        backendUsed: locState.loadedBackend || '',
+      });
+      setError('');
+      setActiveLocalReqId(reqId);
+      setConvStage(params.conversation.id, 'thinking');
+
+      try {
+        await localAiBridge.generate({
+          requestId: reqId,
+          prompt,
+          modelId: locState.installedModelId,
+          maxTokens: locState.preferences.maxResponseTokens || perf.maxResponseTokens,
+          temperature: locState.preferences.temperature ?? perf.temperature,
+          topK: perf.topK,
+        });
+      } catch (err) {
+        localReqMetaRef.current.delete(reqId);
+        setActiveLocalReqId('');
+        setConvStage(params.conversation.id, 'idle');
+        setError(err instanceof Error ? err.message : 'Could not start local AI generation.');
+      }
+    },
+    [setConvStage]
   );
 
   // Recover unfinished jobs on mount, resume, visibilitychange, and reconnect
@@ -923,31 +1218,8 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     scrollEndRef.current?.scrollIntoView({ behavior: activeStream ? 'auto' : 'smooth' });
   }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy]);
 
-  const buildAuthorizedContext = (): string => {
-    const parts: string[] = [];
-    if (state.settings.aiShareSchedule) {
-      const todayTasks = state.tasks.filter(
-        (t) => t.scheduledDate === new Date().toISOString().slice(0, 10)
-      );
-      const done = todayTasks.filter((t) => t.status === 'completed').length;
-      parts.push(
-        `Schedule: ${done}/${todayTasks.length} daily tasks completed today; ${state.goals.filter((g) => g.scope === 'weekly').length} weekly flexible goals; ${state.goals.filter((g) => g.scope === 'monthly').length} monthly goals.`
-      );
-    }
-    if (state.settings.aiShareFitness) {
-      const totalKm = (state.runs.reduce((s, r) => s + r.distanceM, 0) / 1000).toFixed(1);
-      parts.push(
-        `Fitness: ${state.runs.length} runs logged (${totalKm} km total), ${state.gymSessions.length} gym sessions logged.`
-      );
-    }
-    if (state.settings.aiShareStudy) {
-      const studyH = (state.studyRecords.reduce((s, r) => s + r.durationMin, 0) / 60).toFixed(1);
-      parts.push(
-        `Learning: ${studyH} hrs BTech study, ${state.gateTopics.length} GATE syllabus topics, ${state.books.length} personal reading books.`
-      );
-    }
-    return parts.join('\n');
-  };
+  const buildAuthorizedContext = (compact = false): string =>
+    buildPersonalDevelopmentContext(state, { compact });
 
   const handleStartNewConversation = () => {
     const fresh = createNewConversation(ownerUid);
@@ -1019,6 +1291,10 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   };
 
   const handleStopGenerating = async () => {
+    if (activeLocalReqId) {
+      await localAiBridge.cancelGeneration(activeLocalReqId);
+      return;
+    }
     if (!activeJobForConv) return;
     const jobId = activeJobForConv.jobId;
     const ctrl = streamControllersRef.current.get(jobId);
@@ -1124,25 +1400,63 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     await persistConversationLocally(withUser);
     onUpdateHistory(nextMessages);
 
-    const matched = matchKnowledgeForQuery(text);
-    const kbText = matched
-      .map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(' | ')}`)
-      .join('\n');
+    const localSpec = localAiStateRef.current.catalog.find(
+      (m) => m.id === localAiStateRef.current.installedModelId
+    );
+    const isCompactCtx = (localSpec?.maxContextTokens || 4096) <= 1500;
+    const isAppHelp = queryAsksAboutLevelUpDocs(text);
+    const ragResult = retrieveRelevantKnowledge(text, {
+      maxResults: isCompactCtx ? 2 : 3,
+      maxChars: isAppHelp ? (isCompactCtx ? 650 : 1600) : isCompactCtx ? 520 : 1200,
+    });
+    const matched = ragResult.articles.length > 0 ? ragResult.articles : matchKnowledgeForQuery(text);
+    const kbText =
+      ragResult.formattedContext ||
+      matched
+        .map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(' | ')}`)
+        .join('\n');
 
-    if (!isOnline || (isNativeApp() && !hasConfiguredApiBase())) {
+    const ctxSummary = buildAuthorizedContext(isCompactCtx);
+    const route = decideQueryRoute({
+      text,
+      isOnline,
+      hasOnlineBackend: hasConfiguredApiBase(),
+      localModelReady,
+    });
+
+    if (route === 'local_llm' || route === 'local_llm_live_caveat') {
+      await runLocalInference({
+        conversation: withUser,
+        userText: text,
+        assistantMessageId,
+        contextSummary: ctxSummary,
+        knowledgeExcerpts: kbText,
+        liveCaveat: route === 'local_llm_live_caveat',
+      });
+      return;
+    }
+
+    if (route === 'offline_kb_uninstalled') {
+      const missingNativeModel = isNativeApp() && localAiState.supported && !localModelReady;
       const missingNativeBackend = isOnline && isNativeApp() && !hasConfiguredApiBase();
+      const formatMatched = () =>
+        matched
+          .map((m) => {
+            const points = m.domainKey === 'levelup_system' && isAppHelp ? m.takeaways : m.takeaways.slice(0, 1);
+            return `• **${m.title}**: ${m.summary}\n${points.map((p) => `  - ${p}`).join('\n')}`;
+          })
+          .join('\n\n');
       const offlineMsg: ChatMessage = {
         id: assistantMessageId,
         role: 'assistant',
-        content: missingNativeBackend
-          ? `Online AI is not connected in this Android APK yet because no backend server URL (\`VITE_API_BASE_URL\`) was set when the APK was built. Use the LEVEL UP web app for live AI chat, or deploy \`server.ts\` and add \`VITE_API_BASE_URL\` in GitHub Actions Variables before rebuilding.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched
-              .map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`)
-              .join('\n\n')}`
-          : `You are currently offline, so online reasoning for LEVEL UP AI is paused. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched
-              .map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`)
-              .join('\n\n')}`,
+        content: missingNativeModel
+          ? `Your local AI model isn't installed yet. Tap the **CPU icon** in the top bar of LEVEL UP AI to download **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat with zero internet required.\n\nYour message is saved safely on this device. Here is relevant reference from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`
+          : missingNativeBackend
+          ? `Online AI is not connected in this APK yet (\`VITE_API_BASE_URL\` not configured). Install the local AI model from the **CPU icon** above to chat offline anytime.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`
+          : `You are currently offline, and no on-device model is available in this browser. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`,
         createdAt: new Date().toISOString(),
         offline: true,
+        source: 'offline_kb',
       };
       const withOffline: AIConversation = {
         ...withUser,
@@ -1163,7 +1477,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       assistantMessageId,
       idempotencyKey,
       messagesForPrompt: nextMessages,
-      contextSummary: buildAuthorizedContext(),
+      contextSummary: ctxSummary,
       knowledgeExcerpts: kbText,
     });
   };
@@ -1207,19 +1521,45 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                 />
               )}
             </div>
-            <p className="text-[11px] text-[var(--muted)] truncate">
+            <button
+              type="button"
+              onClick={() => setShowLocalAiSettings(true)}
+              className="text-[11px] text-[var(--muted)] truncate text-left hover:text-[var(--fg)] cursor-pointer block max-w-full"
+              title="Open Local AI & Offline Models"
+            >
               {activeStage !== 'idle'
                 ? STAGE_LABEL[activeStage]
-                : activeConversation && activeConversation.messages.length > 0
-                ? activeConversation.title
-                : isOnline
-                ? 'Permanent chat history · streams & continues in background'
-                : 'Offline · saved locally on this device'}
-            </p>
+                : localAiState.download.status === 'downloading' ||
+                  localAiState.download.status === 'verifying'
+                ? `Model downloading · ${localAiState.download.progressPct}%`
+                : localModelReady && canUseOnlineBackend
+                ? `Local AI (${activeLocalSpec?.shortName || 'Ready'}) · Online enhanced`
+                : localModelReady
+                ? `Local AI — Offline capable (${activeLocalSpec?.shortName || 'Ready'})`
+                : localAiState.supported
+                ? 'Local model unavailable · Tap to install'
+                : canUseOnlineBackend
+                ? 'Online enhanced · Permanent chat history'
+                : 'Offline mode · Local model unavailable'}
+            </button>
           </div>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowLocalAiSettings(true)}
+            aria-label="Local AI Model Settings"
+            title="Local AI & Offline Models"
+            className={`min-h-[38px] px-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer ${
+              localModelReady
+                ? 'text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20'
+                : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]'
+            }`}
+          >
+            <Cpu className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">Local AI</span>
+          </button>
           <button
             type="button"
             onClick={handleStartNewConversation}
@@ -1553,7 +1893,17 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                         minute: '2-digit',
                       })}
                     </span>
-                    {m.offline && <span>· offline knowledge</span>}
+                    {m.source === 'local_llm' && (
+                      <span className="text-emerald-300/90">
+                        · Local AI{m.backendUsed ? ` (${m.backendUsed})` : ''}
+                      </span>
+                    )}
+                    {m.source === 'online_server' && (
+                      <span className="text-[var(--accent-2)]">· Online AI</span>
+                    )}
+                    {(m.offline || m.source === 'offline_kb') && m.source !== 'local_llm' && (
+                      <span>· offline knowledge</span>
+                    )}
                     {isStreamingMsg && (
                       <span className="text-[var(--accent-2)]">· Receiving response...</span>
                     )}
@@ -1577,7 +1927,13 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           <div className="flex justify-start">
             <div className="rounded-2xl rounded-bl-sm bg-[var(--surface-2)] border border-[var(--border)] px-4 py-3 flex items-center gap-2 text-xs text-[var(--muted)]">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent)]" />
-              <span>{STAGE_LABEL[activeStage]}</span>
+              <span>
+                {activeLocalReqId
+                  ? localAiState.modelLoaded
+                    ? `Thinking locally (${localAiState.loadedBackend || 'on-device'})...`
+                    : 'Loading local AI model into memory...'
+                  : STAGE_LABEL[activeStage]}
+              </span>
             </div>
           </div>
         )}
@@ -1596,6 +1952,16 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                 ? 'Connection interrupted. LEVEL UP AI keeps running on the server — tap Retry to check or resume.'
                 : error || activeJobForConv?.error || 'Could not reach LEVEL UP AI. Your message is safely saved — tap Retry.'}
             </span>
+            {localAiState.supported && !localModelReady && (
+              <button
+                type="button"
+                onClick={() => setShowLocalAiSettings(true)}
+                className="min-h-[32px] px-3 rounded-lg bg-emerald-600 text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Cpu className="w-3 h-3" />
+                Install Local AI
+              </button>
+            )}
             {activeJobForConv && (
               <button
                 type="button"
@@ -1620,10 +1986,14 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Message LEVEL UP AI..."
+          placeholder={
+            localModelReady && !canUseOnlineBackend
+              ? 'Message local LEVEL UP AI (offline)...'
+              : 'Message LEVEL UP AI...'
+          }
           className="flex-1 min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
         />
-        {activeIsBusy && activeJobForConv && !activeJobForConv.needsSubmit ? (
+        {activeIsBusy && (activeLocalReqId || (activeJobForConv && !activeJobForConv.needsSubmit)) ? (
           <button
             type="button"
             onClick={() => void handleStopGenerating()}
@@ -1644,6 +2014,15 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           </button>
         )}
       </form>
+
+      {showLocalAiSettings && (
+        <LocalAiSettingsModal
+          localState={localAiState}
+          onClose={() => setShowLocalAiSettings(false)}
+          onStateUpdate={setLocalAiState}
+          isOnline={isOnline}
+        />
+      )}
     </div>
   );
 };

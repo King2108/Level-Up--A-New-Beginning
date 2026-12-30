@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-C54Nxsj0.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-CAtBLR0g.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BpON43Xo.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-DVSjFCvZ.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -23043,6 +23043,39 @@ var GraduationCap = createLucideIcon("graduation-cap", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var HardDrive = createLucideIcon("hard-drive", [
+	["line", {
+		x1: "22",
+		x2: "2",
+		y1: "12",
+		y2: "12",
+		key: "1y58io"
+	}],
+	["path", {
+		d: "M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",
+		key: "oot6mr"
+	}],
+	["line", {
+		x1: "6",
+		x2: "6.01",
+		y1: "16",
+		y2: "16",
+		key: "sgf278"
+	}],
+	["line", {
+		x1: "10",
+		x2: "10.01",
+		y1: "16",
+		y2: "16",
+		key: "1l4acy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Heart = createLucideIcon("heart", [["path", {
 	d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
 	key: "mvr1a0"
@@ -23928,6 +23961,30 @@ var WifiOff = createLucideIcon("wifi-off", [
 	["path", {
 		d: "m2 2 20 20",
 		key: "1ooewy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Wifi = createLucideIcon("wifi", [
+	["path", {
+		d: "M12 20h.01",
+		key: "zekei9"
+	}],
+	["path", {
+		d: "M2 8.82a15 15 0 0 1 20 0",
+		key: "dnpr2z"
+	}],
+	["path", {
+		d: "M5 12.859a10 10 0 0 1 14 0",
+		key: "1x1e6c"
+	}],
+	["path", {
+		d: "M8.5 16.429a5 5 0 0 1 7 0",
+		key: "1bycff"
 	}]
 ]);
 /**
@@ -54690,216 +54747,861 @@ var MobileBottomNav = ({ route, onNavigate }) => {
 	});
 };
 // src/data/knowledgeBase.ts
-var KNOWLEDGE_BASE_VERSION = "1.0.0";
+var KNOWLEDGE_BASE_VERSION = "2.1.0";
+var KNOWLEDGE_DOMAIN_LABELS = {
+	physical: "A. Physical Development",
+	discipline: "B. Discipline & Behaviour",
+	academic: "C. Academic & Intellectual",
+	reading: "D. Reading & Knowledge",
+	productivity: "E. Productivity & Life",
+	psychology: "F. Psychology & Growth",
+	longterm: "G. Long-Term Development",
+	levelup_system: "H. LEVEL UP System Rules"
+};
 var KNOWLEDGE_BASE = [
 	{
-		id: "learning-recall",
-		domain: "Academic Learning",
-		title: "Active Recall & Spaced Revision",
-		summary: "Testing yourself without looking at notes strengthens long-term retention far better than passive rereading.",
+		id: "phys-progressive-overload",
+		domainKey: "physical",
+		domain: "Physical Development",
+		title: "Progressive Overload & Hypertrophy",
+		summary: "Muscle hypertrophy and strength require gradually increasing mechanical tension over time—not chasing random exhaustion every workout.",
 		takeaways: [
-			"Close the textbook after a section and write down every key formula or concept from memory.",
-			"Revisit weak topics after 1 day, 3 days, 7 days, and 21 days.",
-			"Interleave problem types instead of repeating the same solved pattern."
+			"Use double progression: keep load fixed until you hit the top of your target rep range (e.g. 3×12 with clean form), then add 2.5–5% load and build back up from the bottom (3×8).",
+			"Weekly effective volume for most natural lifters sits around 10–20 hard sets per muscle group (1–3 reps in reserve, RIR) split across 2+ sessions.",
+			"Track total session volume (sets × reps × load) against your own prior logged sessions; deload 30–40% volume every 5–8 weeks if joints ache or performance drops.",
+			"Form and full range of motion beat ego weight—controlled eccentrics (2–3 s lowering) produce more stimulus with lower injury risk."
 		],
 		keywords: [
-			"study",
-			"memory",
-			"recall",
-			"revision",
-			"exam",
-			"learning",
-			"engineering"
+			"progressive overload",
+			"hypertrophy",
+			"strength",
+			"muscle",
+			"sets",
+			"reps",
+			"gym",
+			"workout",
+			"lifting",
+			"weight",
+			"volume",
+			"rir",
+			"deload",
+			"programming",
+			"pushup",
+			"pullup",
+			"calisthenics"
 		],
-		sourceNote: "Cognitive learning science principles (retrieval practice & spacing effect)."
+		sourceNote: "Foundational exercise science & resistance training guidelines (Schoenfeld / NSCA principles).",
+		version: "2.0.0"
 	},
 	{
-		id: "gate-strategy",
-		domain: "BTech & GATE",
-		title: "High-Retention GATE Preparation Loop",
-		summary: "Balance syllabus coverage with timed previous-year questions (PYQs) and honest error-log reviews.",
+		id: "phys-running-cardio",
+		domainKey: "physical",
+		domain: "Physical Development",
+		title: "Cardiovascular Fitness, Running & Sprints",
+		summary: "Separating easy aerobic volume from hard threshold or sprint work builds endurance and speed while minimizing overtraining and shin/knee injuries.",
 		takeaways: [
-			"Keep academic BTech exams and GATE preparation logs separate so weak GATE topics stand out clearly.",
-			"Track accuracy alongside speed; review every wrong or guessed mock-test question before taking the next test.",
-			"Dedicate the final third of weekly study hours to revision rather than only new topics."
-		],
-		keywords: [
-			"gate",
-			"btech",
-			"mock",
-			"syllabus",
-			"accuracy",
-			"math",
-			"engineering"
-		],
-		sourceNote: "Structured competitive exam preparation framework."
-	},
-	{
-		id: "reading-comprehension",
-		domain: "Personal Reading",
-		title: "Reading for Depth, Not Speed",
-		summary: "Personal reading grows perspective when you pause to capture one idea in your own words.",
-		takeaways: [
-			"Log pages and one concise takeaway after each session rather than racing page counts.",
-			"Keep non-academic books distinct from university coursework so reading stays enjoyable.",
-			"Apply one small idea from a book before starting another."
-		],
-		keywords: [
-			"read",
-			"book",
-			"atomic",
-			"chapter",
-			"comprehension",
-			"notes"
-		],
-		sourceNote: "Reflective reading & personal knowledge synthesis practices."
-	},
-	{
-		id: "running-types",
-		domain: "Running & Sprints",
-		title: "Easy Jogging vs. Tempo vs. Sprint Work",
-		summary: "Not every run should feel hard. Separating easy aerobic runs from fast sprints prevents fatigue and builds speed safely.",
-		takeaways: [
-			"Easy jogging should allow relaxed conversational breathing; it builds aerobic endurance.",
-			"Intervals and sprint workouts require a dynamic warm-up (8–12 min) and a gentle cooldown walk.",
-			"Leave at least 48 hours of easier recovery between demanding sprint sessions."
+			"Follow an ~80/20 split: roughly 80% of running time at an easy conversational pace (Zone 2) and ~20% for tempo, intervals, or sprints.",
+			"Increase weekly running distance by no more than ~10% per week to let tendons and bones adapt safely.",
+			"Always precede sprint or interval sessions with 8–12 minutes of dynamic warm-up (leg swings, skips, build-up strides) and finish with a gentle cooldown walk.",
+			"Leave at least 48 hours between demanding sprint sessions or hard leg strength days."
 		],
 		keywords: [
 			"run",
+			"running",
 			"jog",
+			"jogging",
 			"sprint",
 			"interval",
 			"pace",
 			"tempo",
+			"cardio",
+			"endurance",
+			"vo2",
+			"zone 2",
 			"5km",
-			"endurance"
+			"10km",
+			"stamina",
+			"heart rate"
 		],
-		sourceNote: "Polarized endurance & sprint recovery guidelines."
+		sourceNote: "Polarized endurance training & running injury-prevention guidelines.",
+		version: "2.0.0"
 	},
 	{
-		id: "gym-overload",
-		domain: "Gym & Strength",
-		title: "Progressive Overload & Recovery Balance",
-		summary: "Meaningful strength progress comes from gradually adding reps, control, or load—paired with rest and protein.",
+		id: "phys-recovery-mobility",
+		domainKey: "physical",
+		domain: "Physical Development",
+		title: "Recovery, Sleep, Mobility & Injury Prevention",
+		summary: "Training only creates the stimulus; adaptation actually happens during sleep, hydration, protein intake, and low-stress recovery.",
 		takeaways: [
-			"Compare today’s working sets against your previous logged session rather than chasing random numbers.",
-			"Use warm-up sets to prepare joints; save drop sets and supersets for intentional overload blocks.",
-			"After an unusually high volume day (such as 200 push-ups), prioritize sleep, hydration, and light mobility."
+			"Aim for 7–9 hours of consistent sleep—keep wake time steady even after a late study night to protect circadian rhythm.",
+			"Use brief daily mobility (hips, thoracic spine, ankles, shoulders — 5–10 minutes) and reserve static stretching for post-workout cooldowns.",
+			"Distinguish normal muscle soreness (DOMS: dull, symmetric, fades with warm-up) from injury warning signs (sharp, one-sided, joint swelling, worsening under load).",
+			"After an unusually high-volume day, prioritize electrolytes, whole-food protein, walking, and light mobility instead of stacking another maximal session."
 		],
 		keywords: [
-			"gym",
-			"strength",
-			"volume",
-			"pushup",
-			"pullup",
-			"overload",
-			"sets",
-			"reps",
-			"rest"
-		],
-		sourceNote: "Evidence-based resistance training & recovery fundamentals."
-	},
-	{
-		id: "nutrition-sleep",
-		domain: "Nutrition & Recovery",
-		title: "Sleep Consistency & Hydration Basics",
-		summary: "Consistent sleep and adequate hydration multiply study focus, workout recovery, and mood regulation.",
-		takeaways: [
-			"Anchor wake time as consistently as bedtime whenever feasible.",
-			"Hydrate early after waking and around training sessions.",
-			"Aim for balanced whole meals containing protein, complex carbohydrates, fiber, and micronutrients."
-		],
-		keywords: [
-			"sleep",
-			"water",
-			"hydration",
-			"nutrition",
-			"protein",
 			"recovery",
+			"rest",
+			"sleep",
+			"mobility",
+			"flexibility",
+			"stretch",
+			"injury",
+			"soreness",
+			"doms",
+			"pain",
+			"joint",
+			"warm up",
+			"cooldown",
+			"overtraining",
 			"tired"
 		],
-		sourceNote: "General sleep hygiene & balanced sports nutrition guidance."
+		sourceNote: "Sports recovery, sleep hygiene, and musculoskeletal injury-prevention principles.",
+		version: "2.0.0"
 	},
 	{
-		id: "mental-wellbeing",
-		domain: "Mental Wellbeing",
-		title: "Down-Regulating Stress Quickly",
-		summary: "Slow, rhythmic breathing and short walks help reset focus without forcing constant productivity.",
+		id: "phys-nutrition-basics",
+		domainKey: "physical",
+		domain: "Physical Development",
+		title: "Nutrition Fundamentals & Hydration",
+		summary: "Sustainable energy for workouts and studying comes from protein adequacy, whole-food carbohydrates, micronutrients, and steady hydration—not crash diets.",
 		takeaways: [
-			"Try Box Breathing (4-4-4-4) before exams or 4-7-8 breathing before winding down.",
-			"A missed day or lower-energy day is normal recovery feedback, not failure.",
-			"Persistent distress deserves real support from trusted people or a licensed professional."
+			"For active strength/running training, target roughly 1.6–2.0 g protein per kg of bodyweight daily spread across 3–4 meals.",
+			"Pair complex carbohydrates (rice, oats, millets, potatoes, fruit) before/after intense training or long study blocks to sustain glycogen and focus.",
+			"Keep hydration steady: drink a glass of water shortly after waking and replace sweat losses around running or gym sessions (pale-yellow urine is a simple check).",
+			"Fat loss or muscle gain works best gradually (~0.25–0.5 kg/week shift) rather than extreme deficits that tank mood, immunity, and academics."
 		],
 		keywords: [
-			"stress",
-			"calm",
-			"meditation",
-			"breathing",
-			"anxiety",
-			"rest",
-			"burnout"
+			"nutrition",
+			"protein",
+			"diet",
+			"calories",
+			"carbs",
+			"fat",
+			"water",
+			"hydration",
+			"electrolytes",
+			"meal",
+			"breakfast",
+			"energy",
+			"cut",
+			"bulk",
+			"health"
 		],
-		sourceNote: "Mindfulness & autonomic breathing fundamentals (non-diagnostic)."
+		sourceNote: "Evidence-based general sports nutrition fundamentals (non-clinical).",
+		version: "2.0.0"
 	},
 	{
-		id: "relationships-balance",
-		domain: "Relationships",
-		title: "Protecting Meaningful Connections",
-		summary: "Calling family, investing in a partner, and seeing friends are core life pillars—not distractions from work.",
+		id: "disc-habit-formation",
+		domainKey: "discipline",
+		domain: "Discipline & Behaviour",
+		title: "Habit Formation & Sustainable Routines",
+		summary: "Habits stick when you make them obvious, tiny to start, and rewarding to repeat—never by relying on raw willpower all day.",
 		takeaways: [
-			"Keep phones away during dedicated quality time to make shorter moments feel genuinely present.",
-			"Treat family calls, romantic plans, and friendships as distinct commitments worth honoring.",
-			"Never share private relationship notes automatically."
-		],
-		keywords: [
-			"family",
-			"mother",
-			"father",
-			"girlfriend",
-			"partner",
-			"friend",
-			"relationship",
-			"social"
-		],
-		sourceNote: "Relational wellbeing & balanced life design."
-	},
-	{
-		id: "habits-discipline",
-		domain: "Personal Development",
-		title: "Gentle Consistency Over Fragile Streaks",
-		summary: "Resilient systems survive busy days and exams because they reward returning smoothly instead of guilt.",
-		takeaways: [
-			"Keep weekly flexible goals independent from fixed daily alarms so life stays adaptable.",
-			"Measure progress against your own history—not someone else’s highlight reel.",
-			"Make the first 2 minutes of a difficult task effortless to begin."
+			"Use the cue → craving → response → reward loop: attach a new habit to an existing anchor (\"After morning water, I review 3 flashcards\").",
+			"Apply the 2-minute rule on low-energy days: scale the entry barrier down (open the book, put on shoes) to preserve identity and momentum.",
+			"Design your environment first: keep study books visible and push distracting apps off the home screen or behind friction.",
+			"Focus on \"never miss twice\" instead of perfection—returning smoothly after a missed day keeps long-term routines intact."
 		],
 		keywords: [
 			"habit",
-			"streak",
-			"discipline",
-			"consistency",
+			"habits",
 			"routine",
-			"procrastination",
-			"plan"
+			"morning routine",
+			"consistency",
+			"willpower",
+			"cue",
+			"anchor",
+			"system",
+			"atomic",
+			"discipline",
+			"daily",
+			"identity"
 		],
-		sourceNote: "Behavioral habit formation principles."
+		sourceNote: "Behavioral psychology & habit loop research (implementation intentions & cue-routine design).",
+		version: "2.0.0"
 	},
 	{
-		id: "life-admin",
-		domain: "Life Administration",
-		title: "Low-Friction Personal Organization",
-		summary: "Capturing errands, appointments, and small financial check-ins frees working memory for deep work and rest.",
-		takeaways: ["Batch minor errands into one calm weekly window instead of scattering reminders all day.", "Review upcoming week priorities once at the start of the week and reflect at the end."],
-		keywords: [
-			"admin",
-			"errand",
-			"appointment",
-			"finance",
-			"organize",
-			"weekly",
-			"monthly"
+		id: "disc-procrastination",
+		domainKey: "discipline",
+		domain: "Discipline & Behaviour",
+		title: "Overcoming Procrastination & Emotional Resistance",
+		summary: "Procrastination is rarely laziness—it is usually emotion regulation: avoiding discomfort, ambiguity, boredom, or fear of doing something imperfectly.",
+		takeaways: [
+			"Name the friction before acting: is the task too vague, too huge, boring, or intimidating? Shrink it to one concrete first verb (\"solve PYQ #1\", not \"study signals\").",
+			"Commit to just 5–10 minutes with a timer; starting drops amygdala resistance and lets momentum carry you forward.",
+			"Use \"if–then\" implementation intentions (\"If I feel stuck on a proof at 7 PM, I will copy the definitions and try one simpler example\").",
+			"Replace harsh self-criticism after slipping with calm diagnosis—guilt increases stress and drives even more avoidance."
 		],
-		sourceNote: "Personal systems & cognitive load management."
+		keywords: [
+			"procrastination",
+			"procrastinate",
+			"lazy",
+			"delay",
+			"avoid",
+			"stuck",
+			"start",
+			"resistance",
+			"overwhelmed",
+			"motivation",
+			"distracted",
+			"excuse"
+		],
+		sourceNote: "Empirical procrastination psychology (emotion-regulation model & implementation intentions).",
+		version: "2.0.0"
+	},
+	{
+		id: "disc-attention-dopamine",
+		domainKey: "discipline",
+		domain: "Discipline & Behaviour",
+		title: "Attention Management, Dopamine & Digital Distraction",
+		summary: "High-frequency social scrolling conditions the brain for rapid novelty rewards, making deep study feel artificially slow until you recalibrate.",
+		takeaways: [
+			"Keep your phone physically out of reach (or in another room / grayscale) during deep focus blocks—even silent presence lowers working memory capacity.",
+			"Avoid starting the morning with endless feeds; protect the first 30–60 minutes for water, movement, sunlight, or one priority task.",
+			"Separate effort from cheap dopamine: save entertainment as a deliberate post-block reward rather than alternating every 2 minutes.",
+			"Batch checking messages into 2–3 scheduled windows instead of constant micro-interruptions (context-switching costs 10–20 minutes of refocused depth)."
+		],
+		keywords: [
+			"dopamine",
+			"scrolling",
+			"reels",
+			"instagram",
+			"youtube",
+			"shorts",
+			"phone",
+			"attention",
+			"focus",
+			"deep work",
+			"distraction",
+			"urge",
+			"impulse",
+			"self-control",
+			"digital",
+			"screen time",
+			"addiction",
+			"reward"
+		],
+		sourceNote: "Cognitive attention-residue & behavioral reward-prediction principles.",
+		version: "2.0.0"
+	},
+	{
+		id: "acad-active-recall-sr",
+		domainKey: "academic",
+		domain: "Academic & Intellectual",
+		title: "Active Recall & Spaced Repetition",
+		summary: "Retrieval practice (testing yourself) plus expanding review intervals creates far stronger long-term memory than highlighting or passive rereading.",
+		takeaways: [
+			"After reading a section, close the notes and write out every definition, derivation, or diagram from memory—then check gaps in red ink.",
+			"Use an expanding review schedule: Day 1 → Day 3 → Day 7 → Day 21 → Day 45, prioritizing items you hesitated on.",
+			"Interleave problem types (mix chapters during practice) so your brain learns *which* method applies, not just mechanical repetition.",
+			"Use the Feynman check: explain a concept in plain words as if teaching a classmate; any vague sentence exposes the exact gap to fix."
+		],
+		keywords: [
+			"active recall",
+			"spaced repetition",
+			"flashcards",
+			"anki",
+			"memory",
+			"retention",
+			"study",
+			"revision",
+			"exam",
+			"interleaving",
+			"feynman",
+			"learn",
+			"learning"
+		],
+		sourceNote: "Cognitive learning science (testing effect, spacing effect, and desirable difficulties).",
+		version: "2.0.0"
+	},
+	{
+		id: "acad-btech-engineering-math",
+		domainKey: "academic",
+		domain: "Academic & Intellectual",
+		title: "Mastering BTech Engineering, Math, Physics & CS",
+		summary: "Technical mastery combines visual intuition, clean first-principles derivations, and timed problem solving—not memorizing formulas in isolation.",
+		takeaways: [
+			"For engineering math (linear algebra, calculus, ODEs, Laplace/Fourier transforms, probability): ask \"what geometric or physical change does this operator measure?\" before memorizing identities.",
+			"For physics & core engineering (circuits, signals, thermodynamics, mechanics): always verify units/dimensions, limiting cases (x→0, x→∞), and sign conventions.",
+			"For programming & computer science (DSA, OS, DBMS, networks): trace small examples by hand first, state time/space complexity explicitly, and implement from scratch without copying.",
+			"Maintain a single \"Error & Trap Notebook\" recording *why* you missed a question (concept gap, algebra slip, misread condition, or time pressure)."
+		],
+		keywords: [
+			"btech",
+			"gate",
+			"engineering",
+			"math",
+			"mathematics",
+			"calculus",
+			"linear algebra",
+			"eigenvalue",
+			"laplace",
+			"fourier",
+			"probability",
+			"physics",
+			"chemistry",
+			"programming",
+			"coding",
+			"dsa",
+			"algorithm",
+			"computer science",
+			"os",
+			"dbms",
+			"circuits",
+			"signals",
+			"derivation",
+			"formula",
+			"pyq",
+			"mock",
+			"syllabus"
+		],
+		sourceNote: "STEM problem-solving pedagogy & GATE/BTech technical mastery framework.",
+		version: "2.0.0"
+	},
+	{
+		id: "acad-problem-solving",
+		domainKey: "academic",
+		domain: "Academic & Intellectual",
+		title: "Step-by-Step Problem Solving & Critical Thinking",
+		summary: "Difficult problems become tractable when you separate understanding, planning, execution, and sanity-checking.",
+		takeaways: [
+			"Step 1 (Understand): rewrite knowns, unknowns, constraints, and draw a diagram or table.",
+			"Step 2 (Plan): recall analogous solved problems and break large questions into 2–3 smaller sub-problems.",
+			"Step 3 (Execute): work cleanly step by step so sign or logic bugs stand out instantly.",
+			"Step 4 (Check & Generalize): test boundary values, verify reasonableness, and note the general pattern for next time."
+		],
+		keywords: [
+			"problem solving",
+			"critical thinking",
+			"logic",
+			"step by step",
+			"hard concept",
+			"understand",
+			"difficult",
+			"reasoning",
+			"proof",
+			"analysis",
+			"mental model"
+		],
+		sourceNote: "Polya heuristic problem-solving & critical reasoning framework.",
+		version: "2.0.0"
+	},
+	{
+		id: "read-deep-retention",
+		domainKey: "reading",
+		domain: "Reading & Knowledge",
+		title: "Deep Reading, Note-Taking & Applying Books",
+		summary: "Reading changes your thinking only when you engage actively—summarizing in your own words, questioning claims, and testing one idea in real life.",
+		takeaways: [
+			"Preview a book’s table of contents and central question first so chapters plug into an organized mental map.",
+			"Take brief atomic notes in your own words (3 bullets max per chapter: core idea, evidence/example, how I might test it).",
+			"Question the author: what assumptions are made, what counterexamples exist, and where does this connect to engineering or life?",
+			"Keep recreational/non-academic reading distinct from university coursework so intellectual curiosity stays self-driven."
+		],
+		keywords: [
+			"reading",
+			"read",
+			"book",
+			"books",
+			"chapter",
+			"notes",
+			"note taking",
+			"comprehension",
+			"retention",
+			"apply",
+			"curiosity",
+			"critical reading",
+			"independent thinking",
+			"synthesis",
+			"highlight"
+		],
+		sourceNote: "Analytical reading & personal knowledge management fundamentals.",
+		version: "2.0.0"
+	},
+	{
+		id: "prod-planning-prioritization",
+		domainKey: "productivity",
+		domain: "Productivity & Life",
+		title: "Goal Setting, Planning & Prioritization",
+		summary: "Clear plans separate urgent noise from high-leverage priorities, leaving realistic margin for recovery and unexpected events.",
+		takeaways: [
+			"Limit each day to 1–3 Must-Win priorities (plus smaller support tasks); long unprioritized wish-lists cause decision fatigue.",
+			"Align horizons: monthly outcomes → weekly flexible targets → daily scheduled actions.",
+			"Time-block demanding cognitive work (math, coding, design) during your highest-energy window and batch admin/errands into one low-energy block.",
+			"Run a 10-minute weekly review: what worked, what drained energy, what carries forward, and what should be dropped."
+		],
+		keywords: [
+			"goal",
+			"goals",
+			"plan",
+			"planning",
+			"schedule",
+			"time management",
+			"priority",
+			"prioritize",
+			"productivity",
+			"decision",
+			"project",
+			"balance",
+			"weekly review",
+			"organize",
+			"task",
+			"tasks",
+			"burnout",
+			"margin"
+		],
+		sourceNote: "Personal systems, prioritization, and sustainable time-blocking principles.",
+		version: "2.0.0"
+	},
+	{
+		id: "psych-emotional-resilience",
+		domainKey: "psychology",
+		domain: "Psychology & Growth",
+		title: "Emotional Regulation, Confidence & Resilience",
+		summary: "Steadiness under pressure comes from recognizing emotions early, slowing physiological arousal, and keeping self-worth anchored in effort and values.",
+		takeaways: [
+			"Slow exhales down-regulate stress quickly: Box Breathing (4-4-4-4) before exams or 4-7-8 breathing before sleep.",
+			"Separate events from identity: \"I bombed this mock\" is actionable feedback; \"I’m terrible at this\" is an unhelpful distortion.",
+			"Build real confidence through kept promises to yourself—small completed commitments prove capability faster than positive slogans.",
+			"For persistent anxiety, depression, or crisis distress, always reach out to trusted friends/family or a licensed mental health professional."
+		],
+		keywords: [
+			"emotion",
+			"emotional",
+			"regulation",
+			"stress",
+			"anxiety",
+			"confidence",
+			"resilience",
+			"setback",
+			"failure",
+			"self-awareness",
+			"meditation",
+			"calm",
+			"breathing",
+			"mindset",
+			"responsibility",
+			"mental health",
+			"overwhelmed"
+		],
+		sourceNote: "Evidence-informed emotional regulation & non-clinical resilience strategies.",
+		version: "2.0.0"
+	},
+	{
+		id: "psych-communication-relationships",
+		domainKey: "psychology",
+		domain: "Psychology & Growth",
+		title: "Communication, Social Skills & Healthy Relationships",
+		summary: "Strong relationships with family, partner, and friends are foundational pillars of a well-built life—not distractions from achievement.",
+		takeaways: [
+			"Listen to understand before replying: reflect back what the other person said and ask one thoughtful follow-up question.",
+			"State boundaries and needs clearly and calmly (\"I need 90 minutes to finish this lab, then I’m fully free to talk\").",
+			"Protect phone-free quality time—20 minutes of undivided presence outperforms hours of distracted company.",
+			"Repair disagreements early by owning your part without defensiveness."
+		],
+		keywords: [
+			"communication",
+			"social",
+			"relationship",
+			"relationships",
+			"family",
+			"parents",
+			"mother",
+			"father",
+			"friend",
+			"friends",
+			"partner",
+			"girlfriend",
+			"boundaries",
+			"listening",
+			"conversation",
+			"respect",
+			"conflict",
+			"trust"
+		],
+		sourceNote: "Interpersonal communication & healthy relationship fundamentals.",
+		version: "2.0.0"
+	},
+	{
+		id: "long-career-finance",
+		domainKey: "longterm",
+		domain: "Long-Term Development",
+		title: "Career Skills, Compounding & Financial Literacy",
+		summary: "Long-term independence grows from building rare, demonstrable skills alongside calm, disciplined financial habits early in adulthood.",
+		takeaways: [
+			"Build real portfolio proof: complete small, end-to-end engineering projects, write clear READMEs, and explain trade-offs you actually made.",
+			"Stack complementary skills (e.g. core engineering + clear writing + systems thinking + communication) rather than chasing shallow buzzwords.",
+			"Financial literacy basics: track income vs expenses, build a simple emergency buffer before risky bets, avoid high-interest debt, and understand compounding early.",
+			"Review long-term direction quarterly: assess physical health, learning velocity, relationships, and skills objectively—adjust direction calmly."
+		],
+		keywords: [
+			"career",
+			"job",
+			"internship",
+			"skills",
+			"portfolio",
+			"finance",
+			"financial",
+			"money",
+			"saving",
+			"budget",
+			"investing",
+			"compound",
+			"long term",
+			"future",
+			"assessment",
+			"growth",
+			"resume",
+			"interview"
+		],
+		sourceNote: "Career capital & foundational personal finance literacy (educational, not financial advice).",
+		version: "2.0.0"
+	},
+	{
+		id: "lu-philosophy-modules",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "LEVEL UP Philosophy & How Modules Connect",
+		summary: "LEVEL UP is a local-first personal development ecosystem uniting physical, academic, reading, discipline, social, and reflection tracking in one place.",
+		takeaways: [
+			"Main navigation modules: Home (clock, Daily Completion, Current/Best Streak, Daily Spark), Tasks (daily checklist & quick add), Plan (daily/weekly/monthly goals & dedicated workspaces), Discipline (Focus & Scrolling tracker, Morning Routine, overrides), Stats (progress analytics & Activity Card Studio), and Settings (cloud sync, notifications, APK updates, backups).",
+			"LEVEL UP AI lives in the top-right header alongside Notifications and Account Centre so every screen stays uncluttered.",
+			"Recording a workout updates Physical Development statistics, your progress log history, and qualifies the day for your streak—whereas simply creating a planned task does NOT.",
+			"Academic study (BTech/GATE records & mock tests) is tracked strictly separately from recreational Reading books so intellectual progress stays accurate."
+		],
+		keywords: [
+			"level up",
+			"levelup",
+			"module",
+			"modules",
+			"home",
+			"tasks",
+			"plan",
+			"planning",
+			"discipline",
+			"stats",
+			"statistics",
+			"activity card",
+			"philosophy",
+			"app",
+			"how does this app",
+			"how to use",
+			"features"
+		],
+		sourceNote: "Verified from actual LEVEL UP codebase architecture.",
+		version: "2.0.0"
+	},
+	{
+		id: "lu-streaks-progress-rules",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "Streak Eligibility, Planned vs Completed & Progress Rules",
+		summary: "LEVEL UP streaks are strictly earned from real completed activity on valid local calendar dates—never from opening the app or creating empty plans.",
+		takeaways: [
+			"What counts toward a streak (local YYYY-MM-DD timezone, DST-safe): completed tasks, logged runs, gym sessions, non-zero calisthenics logs, BTech study records, GATE study/mocks, reading progress, meditations, meaningful relationship entries, non-empty journals, progress entries, or recorded recovery.",
+			"What is strictly excluded: opening/logging into the app, pending/incomplete/missed tasks, empty progress entries, zero-rep logs, untouched books/topics, and weekly/monthly goal rollup flags (to prevent double-counting).",
+			"Milestones are recognized at 3, 7, 14, 21, 30, 50, 100, and 365 qualified days; Best Streak preserves your highest historical run across sync merges.",
+			"Daily Completion on Home reflects completed vs planned daily tasks for today and opens Tasks when tapped."
+		],
+		keywords: [
+			"streak",
+			"streaks",
+			"best streak",
+			"milestone",
+			"daily completion",
+			"qualify",
+			"eligible",
+			"count",
+			"progress",
+			"planned",
+			"completed",
+			"achievement",
+			"timezone",
+			"reset"
+		],
+		sourceNote: "Verified directly from src/lib/streak.ts and src/lib/storage.ts.",
+		version: "2.0.0"
+	},
+	{
+		id: "lu-privacy-sync-security",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "Privacy Boundaries, Secret Chamber, Sync & Offline AI",
+		summary: "All core data is stored locally first, cloud sync is optional and non-destructive, and private vaults remain strictly isolated from AI context.",
+		takeaways: [
+			"Secret Chamber and Urge Control use local encrypted storage (Web Crypto) and are completely isolated from ordinary AI context, prompts, and Firestore cloud sync.",
+			"Cloud sync merges local and remote records safely by ID across tasks, goals, workouts, study, books, journals, Discipline records, notification history/stats, and AI conversations without silently overwriting newer work.",
+			"Local Recovery Snapshots in Account Centre allow restoring previous states locally if needed.",
+			"On Android, LEVEL UP AI runs quantized open-weight Qwen2.5 models (Apache 2.0) directly on-device via MediaPipe Tasks GenAI (Apache 2.0), never silently retraining model weights on your private conversations.",
+			"Online AI enhancement is optional and only used when explicitly enabled/configured and internet is available."
+		],
+		keywords: [
+			"privacy",
+			"secret chamber",
+			"urge control",
+			"encrypted",
+			"sync",
+			"cloud",
+			"firebase",
+			"backup",
+			"snapshot",
+			"offline ai",
+			"local ai",
+			"model",
+			"notification",
+			"notifications",
+			"gps",
+			"running tracker",
+			"update"
+		],
+		sourceNote: "Verified from LEVEL UP codebase (crypto, syncEngine, localAi, and Android plugin).",
+		version: "2.0.0"
+	},
+	{
+		id: "lu-navigation-home-tasks",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "Navigation, Header Shortcuts, Home Screen & Tasks",
+		summary: "LEVEL UP uses a 6-tab bottom bar on phones (sidebar on desktop) plus 4 top header shortcuts so every feature is 1–2 taps away.",
+		takeaways: [
+			"Bottom navigation tabs: Home, Tasks, Plan (Planning), Discipline, Stats (Statistics), and Settings.",
+			"Top header shortcuts: double-tap the LEVEL UP logo/title to return Home anytime; tap the Bell icon for Notification Centre; tap the Sparkles icon to open LEVEL UP AI; single-tap the Account icon for Google Account Centre (double-tap opens the private Secret Chamber gate).",
+			"Home screen shows the live clock, Daily Completion progress bar (tap it to open Tasks), Current Streak & Best Streak cards, Daily Spark quote/animation, and Weekly Consistency (7-day strip). Home intentionally shows zero task lists.",
+			"Tasks tab has Activity Workspaces along the top, a Log Progress button, natural-language Add Activity input (type e.g. \"5 km sprint workout\" and tap Interpret to auto-classify), and Today / Pending / Completed / All filters."
+		],
+		keywords: [
+			"navigate",
+			"navigation",
+			"home",
+			"header",
+			"double tap",
+			"logo",
+			"bell",
+			"tasks",
+			"task",
+			"add activity",
+			"interpret",
+			"log progress",
+			"filter",
+			"bottom bar",
+			"tab",
+			"tabs",
+			"where is",
+			"how to open",
+			"daily spark",
+			"shortcut"
+		],
+		sourceNote: "Verified from Header.tsx, Navigation.tsx, HomeView.tsx, and TasksView.tsx.",
+		version: "2.1.0"
+	},
+	{
+		id: "lu-activity-workspaces",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "All 9 Activity Workspaces Inside Tasks",
+		summary: "Open any specialized tracker from the horizontal Activity Workspaces bar at the top of the Tasks tab.",
+		takeaways: [
+			"Running GPS: Easy Jog, Endurance, Tempo, Intervals, and Sprint modes with live GPS tracking, auto-pause, audio cues, splits, and Activity Card sharing.",
+			"Gym & Push-Ups: 4 sub-tabs (Workout, Calisthenics, Routines, History) with an exercise library, rest timer, and dedicated Push-Up / Pull-Up variation & load tracking.",
+			"BTech Study & GATE Prep: separate academic workspaces with a built-in focus timer, subject/topic/session logging, and mock test tracking — kept strictly separate from Personal Reading.",
+			"Personal Reading tracks books, pages, chapters, and reading minutes. Breathing offers Box 4-4-4-4, Calm 4-7-8, and Open Timer. Sleep & Water logs hydration and sleep. People tracks meaningful time with family/friends/partner. Journal logs hobbies, skills, and reflections."
+		],
+		keywords: [
+			"workspace",
+			"workspaces",
+			"running gps",
+			"easy jog",
+			"tempo",
+			"sprint",
+			"intervals",
+			"gym",
+			"pushups",
+			"push-ups",
+			"pullups",
+			"pull-ups",
+			"calisthenics",
+			"rest timer",
+			"btech study",
+			"gate prep",
+			"personal reading",
+			"breathing",
+			"box breathing",
+			"4-7-8",
+			"sleep",
+			"water",
+			"hydration",
+			"people",
+			"journal",
+			"log workout"
+		],
+		sourceNote: "Verified from TasksView.tsx and src/components/workspaces/*.tsx.",
+		version: "2.1.0"
+	},
+	{
+		id: "lu-planning-stats-cards",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "Planning Centre, Statistics & Activity Card Studio",
+		summary: "Plan separates daily schedules from weekly and monthly goals, Stats reads only real logged records, and Activity Card Studio creates shareable images.",
+		takeaways: [
+			"Plan (Planning Centre) has 3 independent tabs: Daily Schedule (pick date, time, duration, category, recurrence, and optional alarm — warns if two tasks overlap), Weekly Goals, and Monthly Goals. Weekly/monthly goals are never duplicated into daily tasks.",
+			"Stats (Statistics & Progress) switches between Daily, Weekly, and Monthly views showing real completion %, running distance, gym volume, push-ups/pull-ups, study hours, reading hours, goal progress, streak milestones, and category bars.",
+			"Activity Card Studio (open from Settings → Activity Card Studio or Share buttons inside workouts/study) turns real sessions into 9:16 Story or Square cards across 9 templates: Running, Sprinting, Gym, Push-Ups, Pull-Ups, Reading, Study, Free-Form, and Achievement.",
+			"Card Studio lets you customize themes (Dark Aura, Neon Perf., Minimal Pro, Athletic, Nature, etc.), layout, fonts, borders, route map style, and your personal signature."
+		],
+		keywords: [
+			"plan",
+			"planning",
+			"daily schedule",
+			"weekly goals",
+			"monthly goals",
+			"overlap",
+			"conflict",
+			"recurrence",
+			"stats",
+			"statistics",
+			"kpi",
+			"activity card",
+			"card studio",
+			"share card",
+			"story",
+			"9:16",
+			"export image",
+			"template",
+			"signature"
+		],
+		sourceNote: "Verified from PlanningView.tsx, StatisticsView.tsx, and ActivityCardStudio.tsx.",
+		version: "2.1.0"
+	},
+	{
+		id: "lu-discipline-module",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "Discipline Tab: Focus, Scrolling, Routines & Urge Control",
+		summary: "The Discipline tab organizes self-control into 5 focused sub-tabs with user-controlled strictness levels and zero silent changes.",
+		takeaways: [
+			"Overview: shows active Intervention Mode (Adaptive Level 1, 2, or 3), adaptive suggestions (only applied when you tap Apply), planned vs completed routine counts, and the top-right Pause Restrictions / Resume Guidance button.",
+			"Focus & Scrolling: add tracked distraction apps (Social Media, Short Video, Gaming, News, Manhwa safe entertainment, Other), set daily minute limits, log usage/opens, use the intentionality check-in prompt, and run the built-in Focus Session Timer.",
+			"Morning Routine: switch between Full, Short (busy/low-energy day), Weekend, and Custom sequences, add/reorder steps, and log reading steps with pages/chapters.",
+			"Urge Control: local PIN/biometric-protected encrypted vault with custom triggers, a delay challenge timer, and practical reset alternatives (never shared with AI or cloud sync). Controls & Android holds additional overrides and guidance settings."
+		],
+		keywords: [
+			"discipline",
+			"overview",
+			"intervention",
+			"level 1",
+			"level 2",
+			"level 3",
+			"pause restrictions",
+			"focus",
+			"scrolling",
+			"doomscrolling",
+			"tracked apps",
+			"app limit",
+			"manhwa",
+			"morning routine",
+			"full",
+			"short",
+			"weekend",
+			"urge control",
+			"delay challenge",
+			"controls",
+			"android"
+		],
+		sourceNote: "Verified from DisciplineView.tsx and src/components/discipline/*.tsx.",
+		version: "2.1.0"
+	},
+	{
+		id: "lu-settings-updates-backups",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "Settings, Alarms, Quiet Hours, Backups & APK Updates",
+		summary: "Settings Centre controls appearance, Daily Spark animations, alarms, notification intelligence, AI privacy, JSON backups, and native in-app APK updates.",
+		takeaways: [
+			"Appearance & Daily Spark: switch Midnight Dark / Clean Light, Accent Color (Purple, Cyan, Gold, Emerald), Typography Scale, plus Daily Spark Animation Style, Intensity, Speed, Background Style, Reduce Motion, and Disable Animations.",
+			"Alarms & Notifications: choose alarm sound (Resonant Bell, Sharp Pulse, Gentle Rise) and test it, set Quiet Hours Start/End and toggle Respect quiet hours, toggle Vibrate, Achievement alerts, LEVEL UP AI reply alerts, and manage smart rules in Notification Intelligence.",
+			"AI Context & Privacy + Units: individually toggle what LEVEL UP AI may read (daily schedule/goals, running & gym counts, study/GATE/reading progress), switch km/mi and kg/lb, and set your Activity Card Signature.",
+			"Data Backup & Account Centre: Export/Import JSON Backup directly in Settings; open Google Account Centre (bottom of Settings or top-right Account icon) to sign in, sync, review conflicts, or restore local Recovery Snapshots.",
+			"App Version & Updates: tap Check for Updates or What’s New & History. Toggle Automatic update checks and Wi-Fi-only download. On Android, APKs download & verify inside LEVEL UP via WorkManager with Update Now, Tonight at 12:00 AM, or Later; enable \"Install unknown apps\" if prompted."
+		],
+		keywords: [
+			"settings",
+			"theme",
+			"dark",
+			"light",
+			"accent",
+			"font",
+			"spark animation",
+			"reduce motion",
+			"alarm",
+			"sound",
+			"quiet hours",
+			"vibrate",
+			"permission",
+			"ai privacy",
+			"units",
+			"km",
+			"mi",
+			"kg",
+			"lb",
+			"backup",
+			"export json",
+			"import json",
+			"account centre",
+			"apk update",
+			"check for updates",
+			"tonight",
+			"midnight",
+			"wifi only",
+			"unknown apps",
+			"release notes",
+			"whats new",
+			"recovery snapshot"
+		],
+		sourceNote: "Verified from SettingsView.tsx, AccountCentreModal.tsx, and NotificationCentreModal.tsx.",
+		version: "2.1.0"
+	},
+	{
+		id: "lu-ai-history-local",
+		domainKey: "levelup_system",
+		domain: "LEVEL UP System Rules",
+		title: "How to Use LEVEL UP AI, Offline Models & Chat History",
+		summary: "LEVEL UP AI runs local-first on Android with quantized Qwen2.5 models, pairs with local RAG over this knowledge library, and keeps permanent chat history.",
+		takeaways: [
+			"Top bar inside LEVEL UP AI: tap the CPU icon (or status subtitle) to open Local AI & Offline Models, New to start a fresh chat, History to search/rename/delete/sync past chats, and Knowledge to browse bundled Domains A–H.",
+			"In Local AI & Offline Models (Android APK): download Qwen2.5 1.5B Instruct (~1.5 GB, recommended for POCO F7) or Qwen2.5 0.5B Instruct (~521 MB, compact), pause/resume, verify SHA-256 checksum, switch active model, choose Auto/GPU/CPU backend, pick Fast/Balanced/Quality profile, preload/unload memory, or manage Wi-Fi-only downloads.",
+			"Local Knowledge Library (RAG) inside that modal shows article counts per Domain A–H, Check Updates (HTTPS JSON packs with SHA-256 verification; auto-update OFF by default), and Reset Pack.",
+			"Routing priority: local AI handles general knowledge, BTech/math/coding, planning, and LEVEL UP app help offline; online enhancement is used when configured and connected (especially for live web/news/weather questions); every message is tagged with its real source (Local AI, Online AI, or offline knowledge)."
+		],
+		keywords: [
+			"level up ai",
+			"lu ai",
+			"cpu icon",
+			"local ai",
+			"install model",
+			"download model",
+			"qwen",
+			"mediapipe",
+			"gpu",
+			"cpu",
+			"preload",
+			"unload",
+			"profile",
+			"balanced",
+			"fast",
+			"quality",
+			"history",
+			"rename chat",
+			"delete chat",
+			"new chat",
+			"rag",
+			"knowledge library",
+			"offline chat",
+			"source tag",
+			"online ai"
+		],
+		sourceNote: "Verified from AICompanionView.tsx, LocalAiSettingsModal.tsx, localAi.ts, and localRag.ts.",
+		version: "2.1.0"
 	}
 ];
 var SPARK_QUOTES = [
@@ -54990,6 +55692,7 @@ function matchKnowledgeForQuery(query) {
 		let score = 0;
 		for (const kw of article.keywords) if (lower.includes(kw)) score += 2;
 		if (lower.includes(article.domain.toLowerCase())) score += 1;
+		if (lower.includes(article.title.toLowerCase())) score += 3;
 		return {
 			article,
 			score
@@ -61100,6 +61803,1430 @@ var AIMarkdown = import_react.memo(({ content }) => {
 	});
 });
 AIMarkdown.displayName = "AIMarkdown";
+// src/lib/localAi.ts
+var nativePlugin = registerPlugin("LevelUpLocalAi");
+var BUNDLED_MODEL_CATALOG_INFO = [{
+	id: "qwen2.5-1.5b-q8-4k",
+	name: "Qwen2.5 1.5B Instruct",
+	shortName: "Qwen2.5 1.5B",
+	fileName: "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.task",
+	url: "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.task",
+	sizeBytes: 0x5f480a30,
+	sha256: "82968d0a6c3872cf016fdbcfc591571605f4c7fd2b0f64d2533df502cc6596b3",
+	maxContextTokens: 4096,
+	defaultMaxOutputTokens: 512,
+	minRamBytes: 5368709120,
+	quantization: "Q8 (8-bit)",
+	tier: "recommended",
+	description: "Best balance for POCO F7. Strong offline reasoning for BTech math, CS, study help, planning, and general knowledge with a 4,096-token context window.",
+	version: "2.5-q8-ekv4096",
+	recommended: true,
+	installed: false,
+	installedBytes: 0,
+	partialBytes: 0
+}, {
+	id: "qwen2.5-0.5b-q8-1k",
+	name: "Qwen2.5 0.5B Instruct",
+	shortName: "Qwen2.5 0.5B",
+	fileName: "Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task",
+	url: "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task",
+	sizeBytes: 546660344,
+	sha256: "e608953f169aeb1bd7b9155fec2559825e08453fc209b84eda3a781ed0452fd2",
+	maxContextTokens: 1280,
+	defaultMaxOutputTokens: 384,
+	minRamBytes: 0xc0000000,
+	quantization: "Q8 (8-bit)",
+	tier: "compact",
+	description: "Compact & fast download (~521 MiB). Good for lower storage or quick offline Q&A, with lighter reasoning depth than the 1.5B model.",
+	version: "2.5-q8-ekv1280",
+	recommended: false,
+	installed: false,
+	installedBytes: 0,
+	partialBytes: 0
+}];
+var DEFAULT_LOCAL_AI_PREFERENCES = {
+	wifiOnly: true,
+	autoUpdateModels: false,
+	backendPreference: "auto",
+	maxResponseTokens: 512,
+	temperature: .6,
+	performanceProfile: "balanced"
+};
+function createUnsupportedLocalAiState() {
+	return {
+		supported: false,
+		device: null,
+		catalog: BUNDLED_MODEL_CATALOG_INFO,
+		installedModelId: "",
+		installedSizeBytes: 0,
+		totalStorageUsedBytes: 0,
+		verified: false,
+		modelLoaded: false,
+		loadedModelId: "",
+		loadedBackend: "",
+		generating: false,
+		download: {
+			status: "idle",
+			modelId: "",
+			downloadedBytes: 0,
+			totalBytes: 0,
+			progressPct: 0,
+			error: "",
+			errorCode: ""
+		},
+		preferences: { ...DEFAULT_LOCAL_AI_PREFERENCES },
+		metrics: {
+			lastLoadTimeMs: 0,
+			lastFirstTokenMs: 0,
+			lastTokensPerSec: 0,
+			lastTotalMs: 0,
+			lastBackendUsed: ""
+		}
+	};
+}
+function isLocalAiPluginAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("LevelUpLocalAi");
+	} catch {
+		return false;
+	}
+}
+var localAiBridge = {
+	async getState() {
+		if (!isLocalAiPluginAvailable()) return createUnsupportedLocalAiState();
+		try {
+			return await nativePlugin.getState();
+		} catch {
+			return createUnsupportedLocalAiState();
+		}
+	},
+	async updatePreferences(opts) {
+		if (!isLocalAiPluginAvailable()) return createUnsupportedLocalAiState();
+		return nativePlugin.updatePreferences(opts);
+	},
+	async startModelDownload(modelId, allowMetered = false) {
+		if (!isLocalAiPluginAvailable()) throw new Error("On-device model download is only available in the Android APK.");
+		return nativePlugin.startModelDownload({
+			modelId,
+			allowMetered
+		});
+	},
+	async pauseModelDownload() {
+		if (!isLocalAiPluginAvailable()) return createUnsupportedLocalAiState();
+		return nativePlugin.pauseModelDownload();
+	},
+	async deleteModel(modelId) {
+		if (!isLocalAiPluginAvailable()) return createUnsupportedLocalAiState();
+		return nativePlugin.deleteModel({ modelId });
+	},
+	async setActiveModel(modelId) {
+		if (!isLocalAiPluginAvailable()) return createUnsupportedLocalAiState();
+		return nativePlugin.setActiveModel({ modelId });
+	},
+	async verifyInstalledModel() {
+		if (!isLocalAiPluginAvailable()) throw new Error("On-device verification is only available in the Android APK.");
+		return nativePlugin.verifyInstalledModel();
+	},
+	async loadModel(modelId) {
+		if (!isLocalAiPluginAvailable()) return createUnsupportedLocalAiState();
+		return nativePlugin.loadModel(modelId ? { modelId } : {});
+	},
+	async unloadModel() {
+		if (!isLocalAiPluginAvailable()) return;
+		await nativePlugin.unloadModel();
+	},
+	async generate(opts) {
+		if (!isLocalAiPluginAvailable()) throw new Error("On-device inference is only available in the Android APK.");
+		return nativePlugin.generate(opts);
+	},
+	async cancelGeneration(requestId) {
+		if (!isLocalAiPluginAvailable()) return;
+		await nativePlugin.cancelGeneration(requestId ? { requestId } : {});
+	},
+	addDownloadProgressListener(cb) {
+		if (!isLocalAiPluginAvailable()) return null;
+		return nativePlugin.addListener("localAiDownloadProgress", cb);
+	},
+	addStateChangedListener(cb) {
+		if (!isLocalAiPluginAvailable()) return null;
+		return nativePlugin.addListener("localAiStateChanged", cb);
+	},
+	addTokenListener(cb) {
+		if (!isLocalAiPluginAvailable()) return null;
+		return nativePlugin.addListener("localAiToken", cb);
+	},
+	addDoneListener(cb) {
+		if (!isLocalAiPluginAvailable()) return null;
+		return nativePlugin.addListener("localAiDone", cb);
+	}
+};
+function formatBytes(bytes) {
+	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+	if (bytes < 1048576) return `${(bytes / 1024).toFixed(0)} KB`;
+	if (bytes < 0x40000000) return `${(bytes / 1048576).toFixed(0)} MB`;
+	return `${(bytes / 0x40000000).toFixed(2)} GB`;
+}
+var LIVE_INFO_PATTERNS = [
+	/\b(today'?s?|current|latest|breaking|live|right now|this week'?s?|yesterday'?s?)\s+(news|headlines|weather|forecast|temperature|score|scores|match|price|stock|stocks|crypto|bitcoin|exchange rate|rate|election|results|standings|release|update|version)\b/i,
+	/\b(weather|forecast)\s+(in|at|for|today|tomorrow|now)\b/i,
+	/\bwhat\s+is\s+the\s+(current|latest|live)\b/i,
+	/\b(who\s+won|latest\s+news|current\s+events|search\s+the\s+web|look\s+up\s+online|web\s+research|online\s+research|check\s+online|recent\s+news)\b/i,
+	/\b(stock\s+price|share\s+price|nifty|sensex|usd\s+to\s+inr|crypto\s+price|btc\s+price)\b/i,
+	/\b(2026|2027)\s+(news|winner|champion|price|release|launch)\b/i
+];
+var APP_DOC_PATTERN = /\b(level\s*up|lu\s*ai|this\s+app|the\s+app|in\s+the\s+app|my\s+app|daily\s+spark|streak|best\s+streak|secret\s+chamber|urge\s+control|discipline|morning\s+routine|doomscroll|tracked\s+app|focus\s+session|gate\s+prep|btech\s+study|activity\s+card|card\s+studio|workspace|running\s+gps|calisthenics|push-?ups?\s+tab|planning\s+centre|weekly\s+goals?|monthly\s+goals?|daily\s+completion|quiet\s+hours?|alarm\s+sound|notification\s+centre|account\s+centre|sync|backup|json\s+backup|recovery\s+snapshot|apk\s+update|check\s+for\s+updates|what'?s\s+new|release\s+notes|unknown\s+apps|local\s+ai|offline\s+mode|offline\s+model|qwen|cpu\s+icon|knowledge\s+library|where\s+(is|do\s+i|can\s+i)|how\s+(do\s+i|to|does)\s+(use|open|add|log|track|set|turn|enable|disable|change|export|import|backup|update|install|pause|rename|delete|share|find|navigate|reset)|difference\s+between\s+(tasks|plan))\b/i;
+function queryNeedsLiveOnlineInfo(text) {
+	const q = text.trim();
+	if (!q) return false;
+	return LIVE_INFO_PATTERNS.some((re) => re.test(q));
+}
+function queryAsksAboutLevelUpDocs(text) {
+	return APP_DOC_PATTERN.test(text);
+}
+function decideQueryRoute(params) {
+	const { text, isOnline, hasOnlineBackend, localModelReady, preferOnline } = params;
+	const needsLive = queryNeedsLiveOnlineInfo(text);
+	const canUseOnline = isOnline && hasOnlineBackend;
+	if ((preferOnline || needsLive) && canUseOnline) return "online_server";
+	if (localModelReady) return needsLive ? "local_llm_live_caveat" : "local_llm";
+	if (canUseOnline) return "online_server";
+	return "offline_kb_uninstalled";
+}
+var LEVEL_UP_APP_DOCS_COMPACT = [
+	"LEVEL UP navigation (bottom bar/sidebar): Home (clock, Daily Completion -> opens Tasks, Current/Best Streak, Daily Spark, Weekly Consistency), Tasks (Add Activity + Interpret, Log Progress, 9 Activity Workspaces: Running GPS, Gym & Push-Ups, BTech Study, GATE Prep, Personal Reading, Breathing, Sleep & Water, People, Journal), Plan (Daily Schedule, Weekly Goals, Monthly Goals), Discipline (Overview L1-L3 & Pause Restrictions, Focus & Scrolling, Morning Routine, Urge Control, Controls & Android), Stats (Daily/Weekly/Monthly analytics), Settings (Activity Card Studio, Appearance, Daily Spark animation, Alarms & Quiet Hours, Notification Intelligence, AI Context & Privacy, Units, Export/Import JSON Backup, App Version & Updates, Account Centre).",
+	"Top header: double-tap LEVEL UP logo -> Home; Bell -> Notification Centre; Sparkles -> LEVEL UP AI (top bar: CPU icon for Local AI models/RAG, New, History, Knowledge); Account icon -> single-tap Account Centre, double-tap Secret Chamber gate.",
+	"Rules: Streaks count only real completed activities on valid local dates (never opening the app or empty plans). BTech/GATE stays separate from Personal Reading. Secret Chamber & Urge Control stay encrypted locally and never enter AI or cloud sync."
+].join(" ");
+var LEVEL_UP_APP_DOCS = [
+	LEVEL_UP_APP_DOCS_COMPACT,
+	"Workspaces detail: Running GPS has Easy Jog/Endurance/Tempo/Intervals/Sprint, auto-pause, audio cues & splits. Gym & Push-Ups has Workout/Calisthenics/Routines/History tabs & rest timer. Breathing has Box 4-4-4-4, Calm 4-7-8 & Open Timer. Activity Card Studio (Settings or Share button) exports 9:16 Story/Square cards for 9 templates.",
+	"Updates & backups: Settings -> App Version & Updates has Check for Updates, What’s New & History, Auto-check, Wi-Fi-only download, Update Now / Tonight at 12:00 AM / Later (native WorkManager download + verification). Account Centre manages Google Sign-In, cloud merge sync & local Recovery Snapshots.",
+	"Local AI: Android APK downloads Qwen2.5 1.5B (recommended for POCO F7) or 0.5B (compact) via MediaPipe Tasks GenAI (Apache 2.0) from the CPU icon inside LEVEL UP AI; supports GPU/CPU backend, Fast/Balanced/Quality profile, Wi-Fi-only & Local Knowledge Library (RAG) Domains A–H."
+].join(" ");
+/**
+* Formats conversation history using Qwen2.5 ChatML template within the active model's token budget.
+*/
+function buildLocalLlmPrompt(params) {
+	const { messages, contextSummary, knowledgeExcerpts, includeAppDocs, maxContextTokens, maxResponseTokens } = params;
+	const isCompact = maxContextTokens <= 1500;
+	const maxPromptChars = isCompact ? Math.max(1200, (maxContextTokens - maxResponseTokens - 120) * 3) : Math.max(3e3, (maxContextTokens - maxResponseTokens - 200) * 3);
+	const systemParts = ["You are LEVEL UP AI, a sharp, supportive, practical personal coach, study tutor, and official in-app guide running locally on the user’s device.", "Give clear, direct, accurate answers. When answering questions about LEVEL UP itself, guide the user step by step using only the exact real tabs, icons, and buttons from the App guide and Reference notes — never invent fake menus. Use short paragraphs or bullet points for math, BTech engineering, coding, and planning. Never invent live news, weather, or web data you cannot access offline."];
+	if (includeAppDocs) systemParts.push(`App guide: ${isCompact ? LEVEL_UP_APP_DOCS_COMPACT : LEVEL_UP_APP_DOCS}`);
+	if (contextSummary.trim()) systemParts.push(`User context:\n${contextSummary.trim().slice(0, isCompact ? 350 : 900)}`);
+	if (knowledgeExcerpts.trim()) {
+		const kbCap = includeAppDocs ? isCompact ? 500 : 1200 : isCompact ? 300 : 700;
+		systemParts.push(`Reference notes:\n${knowledgeExcerpts.trim().slice(0, kbCap)}`);
+	}
+	const systemBlock = `<|im_start|>system\n${systemParts.join("\n\n")}<|im_end|>\n`;
+	const cleanTurns = messages.filter((m) => (m.role === "user" || m.role === "assistant") && !m.offline && m.source !== "offline_kb" && m.content.trim().length > 0);
+	const selected = [];
+	let usedChars = systemBlock.length + 40;
+	const maxTurns = isCompact ? 4 : 10;
+	for (let i = cleanTurns.length - 1; i >= 0 && selected.length < maxTurns; i--) {
+		const turn = cleanTurns[i];
+		const trimmedContent = turn.content.length > (isCompact ? 600 : 1400) ? turn.content.slice(0, isCompact ? 600 : 1400) + "..." : turn.content;
+		const blockLen = trimmedContent.length + 32;
+		if (selected.length > 0 && usedChars + blockLen > maxPromptChars) break;
+		selected.unshift({
+			role: turn.role,
+			content: trimmedContent
+		});
+		usedChars += blockLen;
+	}
+	let out = systemBlock;
+	for (const t of selected) out += `<|im_start|>${t.role}\n${t.content}<|im_end|>\n`;
+	out += "<|im_start|>assistant\n";
+	return out;
+}
+function getPerformanceProfileSettings(profile) {
+	if (profile === "fast") return {
+		maxResponseTokens: 320,
+		temperature: .45,
+		topK: 24
+	};
+	if (profile === "quality") return {
+		maxResponseTokens: 768,
+		temperature: .65,
+		topK: 48
+	};
+	return {
+		maxResponseTokens: 512,
+		temperature: .6,
+		topK: 40
+	};
+}
+// src/lib/localRag.ts
+var KB_STORE_KEY = "lu_knowledge_library_pack_v1";
+var KB_PREFS_KEY = "lu_knowledge_library_prefs_v1";
+var DEFAULT_KB_PREFS = {
+	autoUpdate: false,
+	wifiOnly: true,
+	updateManifestUrl: ""
+};
+var STOP_WORDS = /* @__PURE__ */ new Set([
+	"the",
+	"is",
+	"a",
+	"an",
+	"and",
+	"or",
+	"to",
+	"of",
+	"in",
+	"for",
+	"on",
+	"with",
+	"how",
+	"can",
+	"i",
+	"my",
+	"me",
+	"what",
+	"why",
+	"do",
+	"does",
+	"should",
+	"am",
+	"are",
+	"it",
+	"this",
+	"that",
+	"about",
+	"from",
+	"be",
+	"into",
+	"your",
+	"you",
+	"please",
+	"help",
+	"tell",
+	"explain",
+	"give",
+	"make",
+	"more",
+	"some",
+	"very"
+]);
+function normalizeToken(word) {
+	const clean = word.toLowerCase().replace(/[^a-z0-9]/g, "");
+	if (clean.length <= 2) return clean;
+	if (clean.endsWith("ing") && clean.length > 5) return clean.slice(0, -3);
+	if (clean.endsWith("ies") && clean.length > 5) return clean.slice(0, -3) + "y";
+	if (clean.endsWith("es") && clean.length > 4) return clean.slice(0, -2);
+	if (clean.endsWith("s") && clean.length > 3 && !clean.endsWith("ss")) return clean.slice(0, -1);
+	return clean;
+}
+function tokenize(text) {
+	return text.toLowerCase().split(/[^a-z0-9]+/).map(normalizeToken).filter((t) => t.length >= 2 && !STOP_WORDS.has(t));
+}
+function contentSignature(article) {
+	return `${article.title.trim().toLowerCase()}|${article.summary.trim().toLowerCase().slice(0, 120)}`;
+}
+function loadKnowledgePrefs() {
+	try {
+		const raw = localStorage.getItem(KB_PREFS_KEY);
+		if (!raw) return { ...DEFAULT_KB_PREFS };
+		const parsed = JSON.parse(raw);
+		return {
+			autoUpdate: Boolean(parsed.autoUpdate),
+			wifiOnly: parsed.wifiOnly !== false,
+			updateManifestUrl: typeof parsed.updateManifestUrl === "string" ? parsed.updateManifestUrl.trim() : ""
+		};
+	} catch {
+		return { ...DEFAULT_KB_PREFS };
+	}
+}
+function saveKnowledgePrefs(prefs) {
+	const next = {
+		...loadKnowledgePrefs(),
+		...prefs
+	};
+	try {
+		localStorage.setItem(KB_PREFS_KEY, JSON.stringify(next));
+	} catch {}
+	return next;
+}
+function loadStoredKnowledgePack() {
+	try {
+		const raw = localStorage.getItem(KB_STORE_KEY);
+		if (!raw) return null;
+		const parsed = JSON.parse(raw);
+		if (!parsed || typeof parsed.version !== "string" || !Array.isArray(parsed.articles)) return null;
+		const valid = parsed.articles.filter(isValidArticle);
+		if (valid.length === 0) return null;
+		return {
+			version: parsed.version,
+			updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : (/* @__PURE__ */ new Date()).toISOString(),
+			sha256: typeof parsed.sha256 === "string" ? parsed.sha256 : "",
+			articles: valid
+		};
+	} catch {
+		return null;
+	}
+}
+function isValidArticle(a) {
+	if (!a || typeof a !== "object") return false;
+	const obj = a;
+	return typeof obj.id === "string" && obj.id.trim().length > 0 && typeof obj.domain === "string" && typeof obj.title === "string" && obj.title.trim().length > 0 && typeof obj.summary === "string" && Array.isArray(obj.takeaways) && Array.isArray(obj.keywords);
+}
+/**
+* Returns deduplicated merged library (bundled core + any verified downloaded knowledge pack).
+*/
+function getMergedKnowledgeLibrary() {
+	const byId = /* @__PURE__ */ new Map();
+	const seenSig = /* @__PURE__ */ new Set();
+	for (const a of KNOWLEDGE_BASE) {
+		byId.set(a.id, a);
+		seenSig.add(contentSignature(a));
+	}
+	const pack = loadStoredKnowledgePack();
+	if (pack) for (const a of pack.articles) {
+		const sig = contentSignature(a);
+		if (byId.has(a.id) || seenSig.has(sig)) continue;
+		byId.set(a.id, a);
+		seenSig.add(sig);
+	}
+	return Array.from(byId.values());
+}
+function getKnowledgeLibraryStats() {
+	const pack = loadStoredKnowledgePack();
+	const merged = getMergedKnowledgeLibrary();
+	const encoder = new TextEncoder();
+	const bundledBytes = encoder.encode(JSON.stringify(KNOWLEDGE_BASE)).length;
+	const packBytes = pack ? encoder.encode(JSON.stringify(pack)).length : 0;
+	const counts = /* @__PURE__ */ new Map();
+	for (const a of merged) {
+		const key = a.domainKey || "longterm";
+		counts.set(key, (counts.get(key) || 0) + 1);
+	}
+	const byDomain = Object.keys(KNOWLEDGE_DOMAIN_LABELS).map((key) => ({
+		key,
+		label: KNOWLEDGE_DOMAIN_LABELS[key],
+		count: counts.get(key) || 0
+	}));
+	return {
+		version: pack ? `${KNOWLEDGE_BASE_VERSION} + pack ${pack.version}` : KNOWLEDGE_BASE_VERSION,
+		bundledCount: KNOWLEDGE_BASE.length,
+		downloadedCount: Math.max(0, merged.length - KNOWLEDGE_BASE.length),
+		totalCount: merged.length,
+		storageBytes: bundledBytes + packBytes,
+		lastUpdatedAt: pack?.updatedAt || null,
+		verifiedSha256: pack?.sha256 || null,
+		byDomain,
+		prefs: loadKnowledgePrefs()
+	};
+}
+function resetDownloadedKnowledgePack() {
+	try {
+		localStorage.removeItem(KB_STORE_KEY);
+	} catch {}
+}
+async function sha256Hex(text) {
+	if (typeof crypto === "undefined" || !crypto.subtle) return "";
+	const bytes = new TextEncoder().encode(text);
+	const buf = await crypto.subtle.digest("SHA-256", bytes);
+	return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+/**
+* Installs a versioned JSON knowledge pack after strict schema + optional SHA-256 verification.
+* Deduplicates articles against existing library and never modifies LLM weights.
+*/
+async function applyVerifiedKnowledgePack(rawJson, expectedSha256) {
+	const actualHash = await sha256Hex(rawJson);
+	if (expectedSha256 && actualHash && expectedSha256.toLowerCase() !== actualHash.toLowerCase()) throw new Error("Knowledge pack failed SHA-256 integrity verification.");
+	const parsed = JSON.parse(rawJson);
+	if (!parsed || typeof parsed.version !== "string" || !Array.isArray(parsed.articles)) throw new Error("Invalid knowledge pack format.");
+	const validArticles = parsed.articles.filter(isValidArticle);
+	if (validArticles.length === 0) throw new Error("Knowledge pack contained no valid articles.");
+	const baseIds = new Set(KNOWLEDGE_BASE.map((a) => a.id));
+	const baseSigs = new Set(KNOWLEDGE_BASE.map(contentSignature));
+	const deduped = [];
+	for (const a of validArticles) {
+		const sig = contentSignature(a);
+		if (baseIds.has(a.id) || baseSigs.has(sig)) continue;
+		baseIds.add(a.id);
+		baseSigs.add(sig);
+		deduped.push(a);
+	}
+	const pack = {
+		version: parsed.version.trim(),
+		updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+		sha256: actualHash,
+		articles: deduped
+	};
+	localStorage.setItem(KB_STORE_KEY, JSON.stringify(pack));
+	return {
+		installed: true,
+		addedCount: deduped.length,
+		version: pack.version,
+		sha256: actualHash
+	};
+}
+async function fetchAndVerifyKnowledgeUpdate(manifestUrl) {
+	const url = manifestUrl.trim();
+	if (!url) return {
+		status: "unconfigured",
+		message: `Bundled knowledge library v${KNOWLEDGE_BASE_VERSION} (${KNOWLEDGE_BASE.length} core articles across Domains A–H) is active offline. No remote knowledge feed URL is configured.`
+	};
+	if (!url.startsWith("https://")) throw new Error("Knowledge update URL must use HTTPS.");
+	const res = await fetch(url, { cache: "no-store" });
+	if (!res.ok) throw new Error(`Knowledge feed returned HTTP ${res.status}.`);
+	const text = await res.text();
+	const parsed = JSON.parse(text);
+	const currentPack = loadStoredKnowledgePack();
+	if (currentPack && parsed.version && currentPack.version === parsed.version) return {
+		status: "up_to_date",
+		message: `Knowledge library is already up to date (pack v${currentPack.version}).`
+	};
+	const result = await applyVerifiedKnowledgePack(text, parsed.sha256);
+	return {
+		status: "updated",
+		message: `Installed knowledge pack v${result.version} (+${result.addedCount} new articles, SHA-256 verified).`
+	};
+}
+/**
+* Local BM25-inspired RAG retriever — 100% offline, deterministic, <5ms on mobile.
+* Returns top relevant articles ranked by weighted keyword, title, domain, and body token overlap.
+*/
+function retrieveRelevantKnowledge(query, options = {}) {
+	const maxResults = options.maxResults ?? 3;
+	const maxChars = options.maxChars ?? 1200;
+	const library = getMergedKnowledgeLibrary();
+	const lowerQuery = query.toLowerCase();
+	const queryTokens = tokenize(query);
+	if (queryTokens.length === 0) return {
+		articles: [],
+		formattedContext: ""
+	};
+	const docCount = library.length;
+	const docFreq = /* @__PURE__ */ new Map();
+	const docData = library.map((article) => {
+		const titleTokens = new Set(tokenize(article.title));
+		const keywordTokens = new Set(tokenize(article.keywords.join(" ")));
+		const bodyTokens = tokenize(`${article.domain} ${article.summary} ${article.takeaways.join(" ")}`);
+		const bodyTf = /* @__PURE__ */ new Map();
+		for (const t of bodyTokens) bodyTf.set(t, (bodyTf.get(t) || 0) + 1);
+		const allUnique = /* @__PURE__ */ new Set([
+			...titleTokens,
+			...keywordTokens,
+			...bodyTf.keys()
+		]);
+		for (const t of allUnique) docFreq.set(t, (docFreq.get(t) || 0) + 1);
+		return {
+			article,
+			titleTokens,
+			keywordTokens,
+			bodyTf,
+			bodyLen: bodyTokens.length || 1
+		};
+	});
+	const avgLen = docData.reduce((s, d) => s + d.bodyLen, 0) / Math.max(1, docData.length);
+	const k1 = 1.2;
+	const b = .75;
+	const selected = docData.map((d) => {
+		let score = 0;
+		for (const kw of d.article.keywords) if (kw.includes(" ") && lowerQuery.includes(kw.toLowerCase())) score += 5.5;
+		for (const qt of queryTokens) {
+			const df = docFreq.get(qt) || 0;
+			if (df === 0) continue;
+			const idf = Math.log(1 + (docCount - df + .5) / (df + .5));
+			if (d.titleTokens.has(qt)) score += 2.6 * idf;
+			if (d.keywordTokens.has(qt)) score += 4 * idf;
+			const tf = d.bodyTf.get(qt) || 0;
+			if (tf > 0) {
+				const bm25 = tf * 2.2 / (tf + k1 * (.25 + b * (d.bodyLen / avgLen)));
+				score += bm25 * idf;
+			}
+		}
+		return {
+			article: d.article,
+			score
+		};
+	}).filter((item) => item.score >= 1.2).sort((a, b) => b.score - a.score).slice(0, maxResults).map((s) => s.article);
+	if (selected.length === 0) return {
+		articles: [],
+		formattedContext: ""
+	};
+	let formatted = "";
+	for (const art of selected) {
+		const snippet = `[${art.domain} — ${art.title}] ${art.summary} Key points: ${art.takeaways.slice(0, 3).join(" | ")}`;
+		if (formatted.length > 0 && formatted.length + snippet.length + 1 > maxChars) break;
+		formatted += (formatted ? "\n" : "") + snippet;
+	}
+	return {
+		articles: selected,
+		formattedContext: formatted
+	};
+}
+// src/components/LocalAiSettingsModal.tsx
+var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) => {
+	const [busyAction, setBusyAction] = import_react.useState("");
+	const [message, setMessage] = import_react.useState("");
+	const [error, setError] = import_react.useState("");
+	const [confirmCellular, setConfirmCellular] = import_react.useState(null);
+	const [confirmDeleteId, setConfirmDeleteId] = import_react.useState(null);
+	const [kbStats, setKbStats] = import_react.useState(() => getKnowledgeLibraryStats());
+	const [kbStatus, setKbStatus] = import_react.useState("");
+	const [kbError, setKbError] = import_react.useState("");
+	const [kbBusy, setKbBusy] = import_react.useState(false);
+	const handleCheckKnowledgeUpdate = async () => {
+		setKbError("");
+		setKbStatus("");
+		setKbBusy(true);
+		try {
+			const res = await fetchAndVerifyKnowledgeUpdate(kbStats.prefs.updateManifestUrl);
+			setKbStatus(res.message);
+			setKbStats(getKnowledgeLibraryStats());
+		} catch (err) {
+			setKbError(err instanceof Error ? err.message : "Could not check knowledge updates.");
+		} finally {
+			setKbBusy(false);
+		}
+	};
+	const handleResetKnowledgePack = () => {
+		resetDownloadedKnowledgePack();
+		setKbStats(getKnowledgeLibraryStats());
+		setKbStatus("Reset to bundled core knowledge library.");
+		setKbError("");
+	};
+	const dev = localState.device;
+	const dl = localState.download;
+	const prefs = localState.preferences;
+	const metrics = localState.metrics;
+	const isDownloading = dl.status === "queued" || dl.status === "downloading" || dl.status === "verifying";
+	const handleDownload = async (spec, allowMetered = false) => {
+		setError("");
+		setMessage("");
+		setBusyAction(`dl:${spec.id}`);
+		try {
+			const res = await localAiBridge.startModelDownload(spec.id, allowMetered);
+			if (res.needsMobileDataConfirm) setConfirmCellular({
+				modelId: spec.id,
+				sizeBytes: res.sizeBytes || spec.sizeBytes
+			});
+			else {
+				setConfirmCellular(null);
+				setMessage(`Downloading ${spec.shortName} in background…`);
+				onStateUpdate(await localAiBridge.getState());
+			}
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not start model download.");
+		} finally {
+			setBusyAction("");
+		}
+	};
+	const handlePause = async () => {
+		setError("");
+		setBusyAction("pause");
+		try {
+			onStateUpdate(await localAiBridge.pauseModelDownload());
+			setMessage("Download paused. Progress is saved so you can resume anytime.");
+		} catch {
+			setError("Could not pause download.");
+		} finally {
+			setBusyAction("");
+		}
+	};
+	const handleDelete = async (modelId) => {
+		setError("");
+		setMessage("");
+		setConfirmDeleteId(null);
+		setBusyAction(`del:${modelId}`);
+		try {
+			onStateUpdate(await localAiBridge.deleteModel(modelId));
+			setMessage("Model removed and storage freed.");
+		} catch {
+			setError("Could not remove model.");
+		} finally {
+			setBusyAction("");
+		}
+	};
+	const handleActivate = async (modelId) => {
+		setError("");
+		setMessage("");
+		setBusyAction(`act:${modelId}`);
+		try {
+			onStateUpdate(await localAiBridge.setActiveModel(modelId));
+			setMessage("Active offline model switched.");
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not switch active model.");
+		} finally {
+			setBusyAction("");
+		}
+	};
+	const handleVerify = async () => {
+		setError("");
+		setMessage("");
+		setBusyAction("verify");
+		try {
+			const res = await localAiBridge.verifyInstalledModel();
+			onStateUpdate(await localAiBridge.getState());
+			if (res.verified) setMessage("Integrity check passed (SHA-256 matches official model file).");
+			else setError("Integrity check failed. Please delete and re-download the model.");
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Verification failed.");
+		} finally {
+			setBusyAction("");
+		}
+	};
+	const handleToggleLoad = async () => {
+		setError("");
+		setMessage("");
+		setBusyAction("load");
+		try {
+			if (localState.modelLoaded) {
+				await localAiBridge.unloadModel();
+				onStateUpdate(await localAiBridge.getState());
+				setMessage("Model unloaded from RAM.");
+			} else {
+				const next = await localAiBridge.loadModel();
+				onStateUpdate(next);
+				setMessage(next.loadedBackend ? `Model loaded into memory (${next.loadedBackend} backend).` : "Model loaded into memory.");
+			}
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Could not load local model.");
+		} finally {
+			setBusyAction("");
+		}
+	};
+	const updatePref = async (patch) => {
+		setError("");
+		try {
+			onStateUpdate(await localAiBridge.updatePreferences(patch));
+		} catch {
+			setError("Could not save preference.");
+		}
+	};
+	const applyProfile = async (profile) => {
+		const cfg = getPerformanceProfileSettings(profile);
+		await updatePref({
+			performanceProfile: profile,
+			maxResponseTokens: cfg.maxResponseTokens,
+			temperature: cfg.temperature
+		});
+	};
+	const activeSpec = localState.catalog.find((m) => m.id === localState.installedModelId) || null;
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Local AI Model Manager",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full sm:max-w-xl max-h-[90vh] bg-[var(--surface)] border border-[var(--border)] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "px-4 py-3.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2.5 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "w-8 h-8 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Cpu, { className: "w-4 h-4 text-[var(--accent-2)]" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "text-sm font-semibold text-[var(--fg)] truncate",
+							children: "Local AI & Offline Models"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[11px] text-[var(--muted)] truncate",
+							children: localState.supported ? activeSpec ? `${activeSpec.shortName} · ${localState.verified ? "Verified" : "Installed"}` : "No local model installed yet" : "Available inside the LEVEL UP Android APK"
+						})]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onClose,
+					"aria-label": "Close local AI settings",
+					className: "w-8 h-8 rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X$1, { className: "w-4 h-4" })
+				})]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex-1 overflow-y-auto p-4 space-y-4",
+				children: [
+					!localState.supported && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3 text-xs text-[var(--fg)] leading-relaxed",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "Web / Browser mode:" }),
+							" On-device MediaPipe LLM inference runs inside the native ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "LEVEL UP Android APK" }),
+							". In this browser view, LEVEL UP AI uses your live online server when connected. Install the Android APK to download and run the local Qwen2.5 model completely offline."
+						]
+					}),
+					dev && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3 space-y-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Smartphone, { className: "w-3.5 h-3.5 text-[var(--accent-2)]" }),
+										dev.manufacturer,
+										" ",
+										dev.model
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[10px] font-mono-num text-[var(--muted)]",
+									children: [
+										"Android ",
+										dev.androidVersion,
+										" · ",
+										dev.abi
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-2 text-[11px]",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2.5 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--muted)]",
+											children: "Memory (RAM)"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-[var(--fg)] font-mono-num font-medium",
+											children: [
+												formatBytes(dev.availableRamBytes),
+												" free / ",
+												formatBytes(dev.totalRamBytes)
+											]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2.5 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--muted)]",
+											children: "Storage Free"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--fg)] font-mono-num font-medium",
+											children: formatBytes(dev.availableStorageBytes)
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2.5 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--muted)]",
+											children: "Chipset"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--fg)] truncate font-medium",
+											children: dev.socModel || dev.hardware || "Unknown"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2.5 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--muted)]",
+											children: "Network"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-[var(--fg)] flex items-center gap-1 font-medium capitalize",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wifi, { className: "w-3 h-3 text-[var(--muted)]" }), !isOnline || dev.networkType === "none" ? "Offline" : dev.networkType]
+										})]
+									})
+								]
+							}),
+							localState.totalStorageUsedBytes > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-[11px] text-[var(--muted)] flex items-center gap-1.5 pt-0.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx(HardDrive, { className: "w-3 h-3" }),
+									"Local AI storage used:",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[var(--fg)] font-mono-num",
+										children: formatBytes(localState.totalStorageUsedBytes)
+									})
+								]
+							})
+						]
+					}),
+					confirmCellular && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 space-y-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-start gap-2 text-xs text-[var(--fg)]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-4 h-4 text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "font-semibold",
+								children: "Download over mobile data?"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[11px] text-[var(--muted)] mt-0.5",
+								children: [
+									"You are currently on cellular data. This model is",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[var(--fg)] font-mono-num",
+										children: formatBytes(confirmCellular.sizeBytes)
+									}),
+									". Confirm to download now, or connect to Wi-Fi first."
+								]
+							})] })]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2 justify-end",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setConfirmCellular(null),
+								className: "min-h-[34px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--muted)] cursor-pointer",
+								children: "Wait for Wi-Fi"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									const spec = localState.catalog.find((m) => m.id === confirmCellular.modelId);
+									if (spec) handleDownload(spec, true);
+								},
+								className: "min-h-[34px] px-3 rounded-lg bg-amber-500 text-black text-xs font-semibold cursor-pointer",
+								children: "Download on Mobile Data"
+							})]
+						})]
+					}),
+					message && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300 flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: message })]
+					}),
+					error && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-lg border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-3 py-2 text-xs text-[var(--danger)] flex items-start gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: error })]
+					}),
+					dl.status === "failed" && dl.error && !error && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-lg border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-3 py-2 text-xs text-[var(--danger)] flex items-start gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: dl.error })]
+					}),
+					localState.supported && activeSpec && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4 text-emerald-400" }),
+										"Active: ",
+										activeSpec.name
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10px] font-mono-num px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--muted)]",
+									children: localState.modelLoaded ? `Loaded (${localState.loadedBackend || "CPU"})` : "Ready on disk"
+								})]
+							}),
+							(metrics.lastLoadTimeMs > 0 || metrics.lastFirstTokenMs > 0) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-3 gap-2 text-[11px] font-mono-num",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[10px] text-[var(--muted)]",
+											children: "Load time"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-[var(--fg)]",
+											children: [(metrics.lastLoadTimeMs / 1e3).toFixed(1), "s"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[10px] text-[var(--muted)]",
+											children: "First token"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-[var(--fg)]",
+											children: [(metrics.lastFirstTokenMs / 1e3).toFixed(1), "s"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "rounded-lg bg-[var(--surface)]/70 px-2 py-1.5 border border-[var(--border)]/60",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[10px] text-[var(--muted)]",
+											children: "Speed"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-[var(--fg)]",
+											children: metrics.lastTokensPerSec > 0 ? `${metrics.lastTokensPerSec.toFixed(1)} tok/s` : "—"
+										})]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									disabled: busyAction !== "",
+									onClick: () => void handleToggleLoad(),
+									className: "min-h-[34px] px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[11px] text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+									children: [busyAction === "load" ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Zap, { className: "w-3 h-3 text-[var(--accent-2)]" }), localState.modelLoaded ? "Unload RAM" : "Preload Model"]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									disabled: busyAction !== "",
+									onClick: () => void handleVerify(),
+									className: "min-h-[34px] px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[11px] text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+									children: [busyAction === "verify" ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3 h-3" }), "Verify Checksum"]
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-xs font-semibold text-[var(--muted)] uppercase tracking-wide",
+							children: "Quantized Offline Models (MediaPipe / LiteRT)"
+						}), localState.catalog.map((spec) => {
+							const isActive = spec.id === localState.installedModelId;
+							const isThisDownloading = isDownloading && dl.modelId === spec.id;
+							const isThisPaused = dl.status === "paused" && dl.modelId === spec.id;
+							const hasPartial = spec.partialBytes > 0 && !spec.installed;
+							const lowRam = dev && dev.totalRamBytes > 0 && dev.totalRamBytes < spec.minRamBytes;
+							const lowStorage = dev && dev.availableStorageBytes > 0 && !spec.installed && dev.availableStorageBytes < spec.sizeBytes - spec.partialBytes + 524288e3;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: `rounded-xl border p-3 space-y-2.5 ${isActive ? "border-[var(--accent)]/60 bg-[var(--accent)]/5" : "border-[var(--border)] bg-[var(--surface-2)]/40"}`,
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-start justify-between gap-2",
+										children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-1.5 flex-wrap",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-sm font-semibold text-[var(--fg)]",
+														children: spec.name
+													}),
+													spec.recommended && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent)]/20 text-[var(--accent-2)] font-medium",
+														children: "Recommended"
+													}),
+													spec.installed && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium",
+														children: "Installed"
+													})
+												]
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "text-[11px] font-mono-num text-[var(--muted)] mt-0.5",
+												children: [
+													formatBytes(spec.sizeBytes),
+													" · ",
+													spec.quantization,
+													" · ",
+													spec.maxContextTokens,
+													" ",
+													"ctx"
+												]
+											})]
+										})
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[var(--muted)] leading-relaxed",
+										children: spec.description
+									}),
+									lowRam && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] text-amber-300 flex items-center gap-1",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-3 h-3 shrink-0" }),
+											"Recommended RAM: ",
+											formatBytes(spec.minRamBytes),
+											"+"
+										]
+									}),
+									lowStorage && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] text-[var(--danger)] flex items-center gap-1",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-3 h-3 shrink-0" }),
+											"Low free storage — need ~",
+											formatBytes(spec.sizeBytes - spec.partialBytes + 524288e3),
+											" free."
+										]
+									}),
+									(isThisDownloading || isThisPaused || hasPartial) && !spec.installed && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-2 rounded-full bg-[var(--surface)] overflow-hidden",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "h-full bg-[var(--accent)] transition-all duration-300",
+												style: { width: `${isThisDownloading || isThisPaused ? dl.progressPct : Math.round(spec.partialBytes / Math.max(1, spec.sizeBytes) * 100)}%` }
+											})
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex justify-between text-[10px] font-mono-num text-[var(--muted)]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: dl.status === "verifying" && dl.modelId === spec.id ? "Verifying SHA-256 checksum…" : isThisPaused ? `Paused · ${dl.error || "saved for resume"}` : isThisDownloading ? dl.status === "queued" ? "Waiting for network…" : "Downloading…" : "Partial download saved" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+												formatBytes(isThisDownloading || isThisPaused ? dl.downloadedBytes : spec.partialBytes),
+												" ",
+												"/ ",
+												formatBytes(spec.sizeBytes)
+											] })]
+										})]
+									}),
+									localState.supported && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2 pt-0.5",
+										children: [
+											!spec.installed && !isThisDownloading && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: busyAction !== "" || Boolean(lowStorage),
+												onClick: () => void handleDownload(spec, false),
+												className: "min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+												children: [busyAction === `dl:${spec.id}` ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : hasPartial || isThisPaused ? /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Download, { className: "w-3.5 h-3.5" }), hasPartial || isThisPaused ? "Resume Download" : "Download & Install"]
+											}),
+											isThisDownloading && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: busyAction !== "",
+												onClick: () => void handlePause(),
+												className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-3.5 h-3.5" }), "Pause"]
+											}),
+											spec.installed && !isActive && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												disabled: busyAction !== "",
+												onClick: () => void handleActivate(spec.id),
+												className: "min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer",
+												children: "Use This Model"
+											}),
+											(spec.installed || hasPartial) && (confirmDeleteId === spec.id ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-1.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => void handleDelete(spec.id),
+													className: "min-h-[36px] px-3 rounded-lg bg-[var(--danger)] text-white text-xs font-medium cursor-pointer",
+													children: "Confirm Delete"
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => setConfirmDeleteId(null),
+													className: "min-h-[36px] px-2.5 rounded-lg bg-[var(--surface)] text-xs text-[var(--muted)] cursor-pointer",
+													children: "Cancel"
+												})]
+											}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												disabled: busyAction !== "",
+												onClick: () => setConfirmDeleteId(spec.id),
+												className: "min-h-[36px] px-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--danger)] flex items-center gap-1.5 cursor-pointer",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" }), "Remove"]
+											}))
+										]
+									})
+								]
+							}, spec.id);
+						})]
+					}),
+					localState.supported && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-xs font-semibold text-[var(--muted)] uppercase tracking-wide",
+								children: "Performance & Download Preferences"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "flex items-center justify-between gap-3 text-xs cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[var(--fg)] font-medium",
+									children: "Download on Wi-Fi only"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[11px] text-[var(--muted)]",
+									children: "Always confirm before using mobile data"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "checkbox",
+									checked: prefs.wifiOnly,
+									onChange: (e) => void updatePref({ wifiOnly: e.target.checked }),
+									className: "w-4 h-4 accent-[var(--accent)]"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "flex items-center justify-between gap-3 text-xs cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[var(--fg)] font-medium",
+									children: "Automatic model updates"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[11px] text-[var(--muted)]",
+									children: "Off by default to protect storage & battery"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "checkbox",
+									checked: prefs.autoUpdateModels,
+									onChange: (e) => void updatePref({ autoUpdateModels: e.target.checked }),
+									className: "w-4 h-4 accent-[var(--accent)]"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--fg)] font-medium",
+									children: "Performance Profile"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "grid grid-cols-3 gap-1.5",
+									children: [
+										"fast",
+										"balanced",
+										"quality"
+									].map((p) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => void applyProfile(p),
+										className: `min-h-[34px] rounded-lg text-xs capitalize border cursor-pointer ${prefs.performanceProfile === p ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]"}`,
+										children: p
+									}, p))
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs text-[var(--fg)] font-medium",
+									children: "Compute Backend"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "grid grid-cols-3 gap-1.5",
+									children: [
+										{
+											id: "auto",
+											label: "Auto (GPU→CPU)"
+										},
+										{
+											id: "gpu",
+											label: "GPU Only"
+										},
+										{
+											id: "cpu",
+											label: "CPU Only"
+										}
+									].map((b) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => void updatePref({ backendPreference: b.id }),
+										className: `min-h-[34px] px-1 rounded-lg text-[11px] border cursor-pointer ${prefs.backendPreference === b.id ? "bg-[var(--accent)] text-white border-[var(--accent)]" : "bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]"}`,
+										children: b.label
+									}, b.id))
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between text-xs",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[var(--fg)] font-medium",
+										children: "Max reply length"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono-num text-[var(--muted)]",
+										children: [prefs.maxResponseTokens, " tokens"]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "range",
+									min: 192,
+									max: 1024,
+									step: 64,
+									value: prefs.maxResponseTokens,
+									onChange: (e) => void updatePref({ maxResponseTokens: Number(e.target.value) }),
+									className: "w-full accent-[var(--accent)]"
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 space-y-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+									className: "text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-3.5 h-3.5 text-[var(--accent-2)]" }), "Local Knowledge Library (RAG)"]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[10px] font-mono-num text-[var(--muted)]",
+									children: [
+										"v",
+										kbStats.version,
+										" · ",
+										formatBytes(kbStats.storageBytes)
+									]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[11px] text-[var(--muted)] leading-relaxed",
+								children: [
+									kbStats.totalCount,
+									" structured offline articles (",
+									kbStats.bundledCount,
+									" core",
+									kbStats.downloadedCount > 0 ? ` + ${kbStats.downloadedCount} downloaded` : "",
+									") retrieved locally to ground answers without retraining model weights on your private chats."
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "grid grid-cols-2 gap-1.5 text-[10px]",
+								children: kbStats.byDomain.map((d) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-lg bg-[var(--surface)]/70 border border-[var(--border)]/50 px-2 py-1 flex items-center justify-between gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[var(--muted)] truncate",
+										children: d.label
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-mono-num text-[var(--fg)] shrink-0",
+										children: d.count
+									})]
+								}, d.key))
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+								className: "flex items-center justify-between gap-3 text-xs cursor-pointer pt-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[var(--fg)] font-medium",
+									children: "Automatic knowledge updates"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-[11px] text-[var(--muted)]",
+									children: "Off by default; SHA-256 verified before saving"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "checkbox",
+									checked: kbStats.prefs.autoUpdate,
+									onChange: (e) => {
+										saveKnowledgePrefs({ autoUpdate: e.target.checked });
+										setKbStats(getKnowledgeLibraryStats());
+									},
+									className: "w-4 h-4 accent-[var(--accent)]"
+								})]
+							}),
+							kbStatus && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-emerald-300",
+								children: kbStatus
+							}),
+							kbError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-[var(--danger)]",
+								children: kbError
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									disabled: kbBusy || !isOnline,
+									onClick: () => void handleCheckKnowledgeUpdate(),
+									className: "min-h-[34px] px-3 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[11px] text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-50",
+									children: [kbBusy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3 h-3" }), "Check Knowledge Updates"]
+								}), kbStats.downloadedCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: handleResetKnowledgePack,
+									className: "min-h-[34px] px-3 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[11px] text-[var(--muted)] cursor-pointer",
+									children: "Reset Downloaded Pack"
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-1 text-[11px] text-[var(--muted)] leading-relaxed",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-[var(--fg)] font-semibold",
+								children: "Zero-Cost & Open-License Disclosure"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
+								"• Inference engine: ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[var(--fg)]",
+									children: "MediaPipe Tasks GenAI"
+								}),
+								" ",
+								"(Apache License 2.0, free & open-source)."
+							] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [
+								"• Offline models: ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[var(--fg)]",
+									children: "Qwen2.5 1.5B & 0.5B Instruct"
+								}),
+								" ",
+								"(Apache License 2.0, ungated, hosted on Hugging Face",
+								" ",
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "font-mono-num",
+									children: "litert-community"
+								}),
+								"). Zero API key, subscription, or cloud billing required for offline chat."
+							] }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "• Storage: Models are downloaded only after your approval into private internal app storage and verified via SHA-256 checksum. Secret Chamber & Urge Control data remain isolated and are never sent to local or online AI." })
+						]
+					})
+				]
+			})]
+		})
+	});
+};
+// src/lib/personalContext.ts
+/**
+* Builds a concise, honest, strictly permission-gated personal-development context snapshot
+* from the user's actual recorded LevelUpState.
+*
+* SECURITY BOUNDARY:
+* - Respects aiShareSchedule, aiShareFitness, aiShareStudy settings strictly.
+* - NEVER reads or includes Secret Chamber or Urge Control data (stored outside LevelUpState).
+* - NEVER fabricates or extrapolates missing records.
+*/
+function buildPersonalDevelopmentContext(state, options = {}) {
+	const compact = Boolean(options.compact);
+	const today = todayISO();
+	const sevenDaysAgo = addDaysToKey(today, -6);
+	const fourteenDaysAgo = addDaysToKey(today, -13);
+	const prevSevenEnd = addDaysToKey(today, -7);
+	const sections = [];
+	try {
+		const streak = computeStreakAnalytics(state);
+		sections.push(`Consistency: current streak ${streak.currentStreak} day(s), best ${streak.bestStreak} day(s), active ${streak.weeklyActiveDays}/7 days this week, today ${streak.todayCompleted ? "qualified" : "not yet qualified"}.`);
+	} catch {}
+	if (state.settings.aiShareSchedule) {
+		const todayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === today);
+		const completed = todayTasks.filter((t) => t.status === "completed");
+		const pending = todayTasks.filter((t) => t.status !== "completed");
+		const weeklyGoals = state.goals.filter((g) => g.scope === "weekly" && !g.completed);
+		const monthlyGoals = state.goals.filter((g) => g.scope === "monthly" && !g.completed);
+		const lines = [`Today tasks: ${completed.length}/${todayTasks.length} completed.`];
+		if (!compact && completed.length > 0) lines.push(`Already done today (do not re-suggest): ${completed.slice(0, 5).map((t) => t.title).join(", ")}.`);
+		if (!compact && pending.length > 0) lines.push(`Pending today: ${pending.slice(0, 5).map((t) => t.title).join(", ")}.`);
+		if (weeklyGoals.length > 0 || monthlyGoals.length > 0) lines.push(`Active goals: ${weeklyGoals.length} weekly, ${monthlyGoals.length} monthly${!compact && weeklyGoals.length > 0 ? ` (e.g. ${weeklyGoals.slice(0, 3).map((g) => g.title).join(", ")})` : ""}.`);
+		const disc = state.discipline;
+		if (!compact && disc) {
+			const recentFocus = (disc.focusSessions || []).filter((f) => {
+				const d = toLocalDateKey(f.startedAt);
+				return d && d >= sevenDaysAgo && d <= today;
+			});
+			if (recentFocus.length > 0) {
+				const focusMin = recentFocus.reduce((s, f) => s + (f.actualMinutes || 0), 0);
+				lines.push(`Discipline (last 7d): ${recentFocus.length} focus session(s), ${focusMin} min total.`);
+			}
+			const recentRoutines = (disc.routineLogs || []).filter((r) => {
+				const d = toLocalDateKey(r.date);
+				return d && d >= sevenDaysAgo && d <= today;
+			});
+			if (recentRoutines.length > 0) lines.push(`Morning routines logged (last 7d): ${recentRoutines.length}.`);
+		}
+		sections.push(`Schedule & Goals: ${lines.join(" ")}`);
+	}
+	if (state.settings.aiShareFitness) {
+		const runs7 = state.runs.filter((r) => {
+			const d = toLocalDateKey(r.createdAt);
+			return d && d >= sevenDaysAgo && d <= today;
+		});
+		const runsPrev7 = state.runs.filter((r) => {
+			const d = toLocalDateKey(r.createdAt);
+			return d && d >= fourteenDaysAgo && d <= prevSevenEnd;
+		});
+		const gym7 = state.gymSessions.filter((g) => {
+			const d = toLocalDateKey(g.createdAt);
+			return d && d >= sevenDaysAgo && d <= today;
+		});
+		const cali7 = state.calisthenicsLogs.filter((c) => {
+			const d = toLocalDateKey(c.date || c.createdAt);
+			const totalReps = Array.isArray(c.sets) ? c.sets.reduce((s, v) => s + (v || 0), 0) : 0;
+			return d && d >= sevenDaysAgo && d <= today && totalReps > 0;
+		});
+		const km7 = runs7.reduce((s, r) => s + (r.distanceM || 0), 0) / 1e3;
+		const kmTotal = state.runs.reduce((s, r) => s + (r.distanceM || 0), 0) / 1e3;
+		const fitParts = [];
+		if (state.runs.length === 0 && state.gymSessions.length === 0 && state.calisthenicsLogs.length === 0) fitParts.push("No workouts recorded yet.");
+		else {
+			fitParts.push(`Runs: ${runs7.length} (${km7.toFixed(1)} km) in last 7d vs ${runsPrev7.length} prior 7d; ${state.runs.length} total (${kmTotal.toFixed(1)} km).`);
+			fitParts.push(`Gym: ${gym7.length} session(s) in last 7d (${state.gymSessions.length} total).`);
+			if (cali7.length > 0) fitParts.push(`Calisthenics: ${cali7.length} session(s) in last 7d.`);
+		}
+		sections.push(`Physical: ${fitParts.join(" ")}`);
+	}
+	if (state.settings.aiShareStudy) {
+		const study7 = state.studyRecords.filter((r) => {
+			const d = toLocalDateKey(r.date || r.createdAt);
+			return d && d >= sevenDaysAgo && d <= today;
+		});
+		const studyPrev7 = state.studyRecords.filter((r) => {
+			const d = toLocalDateKey(r.date || r.createdAt);
+			return d && d >= fourteenDaysAgo && d <= prevSevenEnd;
+		});
+		const hrs7 = study7.reduce((s, r) => s + (r.durationMin || 0), 0) / 60;
+		const hrsPrev7 = studyPrev7.reduce((s, r) => s + (r.durationMin || 0), 0) / 60;
+		const hrsTotal = state.studyRecords.reduce((s, r) => s + (r.durationMin || 0), 0) / 60;
+		const trendNote = hrs7 > 0 || hrsPrev7 > 0 ? hrs7 > hrsPrev7 + .5 ? "trending up" : hrs7 + .5 < hrsPrev7 ? "dipping vs prior week" : "steady" : "";
+		const gateCompleted = state.gateTopics.filter((t) => t.status === "mastered" || t.status === "revised").length;
+		const acadParts = [`BTech study: ${hrs7.toFixed(1)} h last 7d (${hrsTotal.toFixed(1)} h total)${trendNote ? `, ${trendNote}` : ""}.`];
+		if (state.gateTopics.length > 0 || state.gateMocks.length > 0) acadParts.push(`GATE prep: ${gateCompleted}/${state.gateTopics.length} topics revised/mastered, ${state.gateMocks.length} mock(s).`);
+		if (state.books.length > 0) {
+			const readingBooks = state.books.filter((b) => !b.finished && (b.currentPage > 0 || b.chaptersCompleted > 0)).length;
+			const finishedBooks = state.books.filter((b) => b.finished).length;
+			acadParts.push(`Recreational reading (separate from academics): ${readingBooks} reading, ${finishedBooks} finished (${state.books.length} total).`);
+		}
+		sections.push(`Academic & Reading: ${acadParts.join(" ")}`);
+	}
+	return sections.join("\n");
+}
 // src/components/AICompanionView.tsx
 var STAGE_LABEL = {
 	thinking: "Thinking...",
@@ -61141,6 +63268,8 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 	const [error, setError] = import_react.useState("");
 	const [showKB, setShowKB] = import_react.useState(false);
 	const [showHistory, setShowHistory] = import_react.useState(false);
+	const [showLocalAiSettings, setShowLocalAiSettings] = import_react.useState(false);
+	const [localAiState, setLocalAiState] = import_react.useState(() => createUnsupportedLocalAiState());
 	const [searchQuery, setSearchQuery] = import_react.useState("");
 	const [renamingId, setRenamingId] = import_react.useState(null);
 	const [renameDraft, setRenameDraft] = import_react.useState("");
@@ -61149,6 +63278,9 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 	const [jobRecords, setJobRecords] = import_react.useState({});
 	const [stageByConv, setStageByConv] = import_react.useState({});
 	const [streamingByConv, setStreamingByConv] = import_react.useState({});
+	const [activeLocalReqId, setActiveLocalReqId] = import_react.useState("");
+	const localReqMetaRef = import_react.useRef(/* @__PURE__ */ new Map());
+	const localAiStateRef = import_react.useRef(localAiState);
 	const scrollEndRef = import_react.useRef(null);
 	const syncedUidRef = import_react.useRef(null);
 	const retryTimerRef = import_react.useRef(null);
@@ -61176,7 +63308,13 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 	import_react.useEffect(() => {
 		notifyEnabledRef.current = state.settings.aiCompletionNotifications !== false;
 	}, [state.settings.aiCompletionNotifications]);
+	import_react.useEffect(() => {
+		localAiStateRef.current = localAiState;
+	}, [localAiState]);
 	const ownerUid = user?.uid;
+	const localModelReady = Boolean(localAiState.supported && localAiState.installedModelId && localAiState.verified !== false);
+	const activeLocalSpec = import_react.useMemo(() => localAiState.catalog.find((m) => m.id === localAiState.installedModelId) || null, [localAiState.catalog, localAiState.installedModelId]);
+	const canUseOnlineBackend = isOnline && hasConfiguredApiBase();
 	const setConvStage = import_react.useCallback((convId, stage) => {
 		setStageByConv((prev) => {
 			if (prev[convId] === stage) return prev;
@@ -61528,7 +63666,50 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 			if (isActiveJobStatus(job.status)) attachToJobStream(job, true);
 			else await finalizeJobIntoConversation(job, savedRec, true);
 		} catch (err) {
-			const msg = isNativeApp() && !hasConfiguredApiBase() ? "This Android APK is not connected to an online AI backend yet (VITE_API_BASE_URL is not configured). Your message is saved safely." : err instanceof Error ? err.message : "Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.";
+			const locState = localAiStateRef.current;
+			if (locState.supported && Boolean(locState.installedModelId) && locState.verified !== false && !activeLocalReqId) {
+				const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
+				const reqId = makeId("lreq");
+				const createdAt = (/* @__PURE__ */ new Date()).toISOString();
+				const lastUserText = params.messagesForPrompt.find((m) => m.id === userMessageId)?.content || "";
+				const prompt = buildLocalLlmPrompt({
+					messages: params.messagesForPrompt,
+					contextSummary: params.contextSummary,
+					knowledgeExcerpts: params.knowledgeExcerpts,
+					includeAppDocs: queryAsksAboutLevelUpDocs(lastUserText),
+					maxContextTokens: spec?.maxContextTokens || 1280,
+					maxResponseTokens: locState.preferences.maxResponseTokens || 512
+				});
+				localReqMetaRef.current.set(reqId, {
+					conversationId: convId,
+					assistantMessageId,
+					modelName: spec?.shortName || "Local AI",
+					liveCaveat: true,
+					buffer: "",
+					createdAt,
+					backendUsed: locState.loadedBackend || ""
+				});
+				setActiveLocalReqId(reqId);
+				setConvStage(convId, "thinking");
+				setError("");
+				await removeLocalJobRecord(pendingPlaceholder.jobId);
+				const perf = getPerformanceProfileSettings(locState.preferences.performanceProfile);
+				try {
+					await localAiBridge.generate({
+						requestId: reqId,
+						prompt,
+						modelId: locState.installedModelId,
+						maxTokens: locState.preferences.maxResponseTokens || perf.maxResponseTokens,
+						temperature: locState.preferences.temperature ?? perf.temperature,
+						topK: perf.topK
+					});
+					return;
+				} catch {
+					localReqMetaRef.current.delete(reqId);
+					setActiveLocalReqId("");
+				}
+			}
+			const msg = isNativeApp() && !hasConfiguredApiBase() ? "Install the local AI model (CPU icon above) to chat completely offline inside this APK. Your message is saved safely." : err instanceof Error ? err.message : "Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.";
 			await upsertLocalJobRecord({
 				...pendingPlaceholder,
 				status: "failed",
@@ -61542,6 +63723,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 			syncConversationToCloud(conversation);
 		}
 	}, [
+		activeLocalReqId,
 		attachToJobStream,
 		finalizeJobIntoConversation,
 		ownerUid,
@@ -61551,6 +63733,171 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		upsertLocalJobRecord,
 		user
 	]);
+	import_react.useEffect(() => {
+		let disposed = false;
+		localAiBridge.getState().then((st) => {
+			if (!disposed) setLocalAiState(st);
+		});
+		const handles = [];
+		const register = (p) => {
+			if (!p) return;
+			p.then((h) => {
+				if (disposed) h.remove();
+				else handles.push(h);
+			});
+		};
+		register(localAiBridge.addStateChangedListener((snap) => {
+			if (!disposed) setLocalAiState(snap);
+		}));
+		register(localAiBridge.addDownloadProgressListener((dl) => {
+			if (!disposed) setLocalAiState((prev) => ({
+				...prev,
+				download: dl
+			}));
+		}));
+		register(localAiBridge.addTokenListener((evt) => {
+			const meta = localReqMetaRef.current.get(evt.requestId);
+			if (!meta) return;
+			meta.buffer += evt.delta;
+			if (evt.backendUsed) meta.backendUsed = evt.backendUsed;
+			setConvStage(meta.conversationId, "receiving");
+			setStreamingByConv((prev) => ({
+				...prev,
+				[meta.conversationId]: {
+					messageId: meta.assistantMessageId,
+					content: meta.buffer,
+					jobId: evt.requestId
+				}
+			}));
+		}));
+		register(localAiBridge.addDoneListener((evt) => {
+			const meta = localReqMetaRef.current.get(evt.requestId);
+			if (!meta) return;
+			localReqMetaRef.current.delete(evt.requestId);
+			setActiveLocalReqId((curr) => curr === evt.requestId ? "" : curr);
+			setStreamingByConv((prev) => {
+				if (!prev[meta.conversationId] || prev[meta.conversationId].jobId !== evt.requestId) return prev;
+				const copy = { ...prev };
+				delete copy[meta.conversationId];
+				return copy;
+			});
+			const conv = conversationsRef.current.find((c) => c.id === meta.conversationId);
+			if (evt.error) {
+				setConvStage(meta.conversationId, "idle");
+				if (meta.conversationId === activeIdRef.current) setError(evt.error);
+				if (conv && meta.buffer.trim()) {
+					const partialMsg = {
+						id: meta.assistantMessageId,
+						role: "assistant",
+						content: meta.buffer.trim(),
+						createdAt: meta.createdAt,
+						status: "failed",
+						error: evt.error,
+						source: "local_llm",
+						modelName: meta.modelName,
+						backendUsed: meta.backendUsed || void 0
+					};
+					const nextMsgs = upsertAssistantMessage(conv.messages, partialMsg);
+					persistConversationLocally({
+						...conv,
+						messages: nextMsgs,
+						messageCount: nextMsgs.length,
+						preview: buildConversationPreview(nextMsgs),
+						updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+						syncStatus: "local"
+					});
+				}
+				return;
+			}
+			const rawFinal = (evt.text || meta.buffer || "").trim();
+			const finalText = meta.liveCaveat && rawFinal ? `${rawFinal}\n\n*Note: Live web access is unavailable right now, so this answer came from your on-device ${meta.modelName} model.*` : rawFinal || "I could not generate a response locally. Please try rephrasing.";
+			if (conv) {
+				const completedMsg = {
+					id: meta.assistantMessageId,
+					role: "assistant",
+					content: finalText,
+					createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+					status: evt.cancelled ? "cancelled" : "completed",
+					source: "local_llm",
+					modelName: meta.modelName,
+					backendUsed: evt.backendUsed || meta.backendUsed || void 0,
+					metrics: {
+						loadTimeMs: evt.loadTimeMs,
+						firstTokenMs: evt.firstTokenMs,
+						totalMs: evt.totalMs,
+						tokensPerSec: evt.tokensPerSec
+					},
+					needsLiveInfoNote: meta.liveCaveat || void 0
+				};
+				const idx = conv.messages.findIndex((m) => m.id === completedMsg.id);
+				const nextMsgs = idx >= 0 ? conv.messages.map((m, i) => i === idx ? completedMsg : m) : [...conv.messages, completedMsg];
+				const updatedConv = {
+					...conv,
+					messages: nextMsgs,
+					messageCount: nextMsgs.length,
+					preview: buildConversationPreview(nextMsgs),
+					updatedAt: completedMsg.createdAt,
+					syncStatus: "local"
+				};
+				persistConversationLocally(updatedConv).then(() => {
+					onUpdateHistory(updatedConv.messages);
+					if (isOnlineRef.current && ownerUid) syncConversationToCloud(updatedConv);
+				});
+			}
+			setConvStage(meta.conversationId, evt.cancelled ? "idle" : "completed");
+		}));
+		return () => {
+			disposed = true;
+			for (const h of handles) h.remove();
+		};
+	}, [
+		onUpdateHistory,
+		ownerUid,
+		persistConversationLocally,
+		setConvStage,
+		syncConversationToCloud
+	]);
+	const runLocalInference = import_react.useCallback(async (params) => {
+		const locState = localAiStateRef.current;
+		const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
+		const reqId = makeId("lreq");
+		const perf = getPerformanceProfileSettings(locState.preferences.performanceProfile);
+		const prompt = buildLocalLlmPrompt({
+			messages: params.conversation.messages,
+			contextSummary: params.contextSummary,
+			knowledgeExcerpts: params.knowledgeExcerpts,
+			includeAppDocs: queryAsksAboutLevelUpDocs(params.userText),
+			maxContextTokens: spec?.maxContextTokens || 1280,
+			maxResponseTokens: locState.preferences.maxResponseTokens || perf.maxResponseTokens
+		});
+		localReqMetaRef.current.set(reqId, {
+			conversationId: params.conversation.id,
+			assistantMessageId: params.assistantMessageId,
+			modelName: spec?.shortName || "Local AI",
+			liveCaveat: params.liveCaveat,
+			buffer: "",
+			createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+			backendUsed: locState.loadedBackend || ""
+		});
+		setError("");
+		setActiveLocalReqId(reqId);
+		setConvStage(params.conversation.id, "thinking");
+		try {
+			await localAiBridge.generate({
+				requestId: reqId,
+				prompt,
+				modelId: locState.installedModelId,
+				maxTokens: locState.preferences.maxResponseTokens || perf.maxResponseTokens,
+				temperature: locState.preferences.temperature ?? perf.temperature,
+				topK: perf.topK
+			});
+		} catch (err) {
+			localReqMetaRef.current.delete(reqId);
+			setActiveLocalReqId("");
+			setConvStage(params.conversation.id, "idle");
+			setError(err instanceof Error ? err.message : "Could not start local AI generation.");
+		}
+	}, [setConvStage]);
 	const recoverPendingJobs = import_react.useCallback(async () => {
 		if (!isOnlineRef.current) return;
 		const activeSubmitted = (await loadAllLocalAIJobs(ownerUid)).filter((j) => isActiveJobStatus(j.status) && !j.needsSubmit);
@@ -61783,23 +64130,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		activeId,
 		activeIsBusy
 	]);
-	const buildAuthorizedContext = () => {
-		const parts = [];
-		if (state.settings.aiShareSchedule) {
-			const todayTasks = state.tasks.filter((t) => t.scheduledDate === (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
-			const done = todayTasks.filter((t) => t.status === "completed").length;
-			parts.push(`Schedule: ${done}/${todayTasks.length} daily tasks completed today; ${state.goals.filter((g) => g.scope === "weekly").length} weekly flexible goals; ${state.goals.filter((g) => g.scope === "monthly").length} monthly goals.`);
-		}
-		if (state.settings.aiShareFitness) {
-			const totalKm = (state.runs.reduce((s, r) => s + r.distanceM, 0) / 1e3).toFixed(1);
-			parts.push(`Fitness: ${state.runs.length} runs logged (${totalKm} km total), ${state.gymSessions.length} gym sessions logged.`);
-		}
-		if (state.settings.aiShareStudy) {
-			const studyH = (state.studyRecords.reduce((s, r) => s + r.durationMin, 0) / 60).toFixed(1);
-			parts.push(`Learning: ${studyH} hrs BTech study, ${state.gateTopics.length} GATE syllabus topics, ${state.books.length} personal reading books.`);
-		}
-		return parts.join("\n");
-	};
+	const buildAuthorizedContext = (compact = false) => buildPersonalDevelopmentContext(state, { compact });
 	const handleStartNewConversation = () => {
 		const fresh = createNewConversation(ownerUid);
 		setConversations((prev) => [fresh, ...prev]);
@@ -61853,6 +64184,10 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		}
 	};
 	const handleStopGenerating = async () => {
+		if (activeLocalReqId) {
+			await localAiBridge.cancelGeneration(activeLocalReqId);
+			return;
+		}
 		if (!activeJobForConv) return;
 		const jobId = activeJobForConv.jobId;
 		const ctrl = streamControllersRef.current.get(jobId);
@@ -61932,15 +64267,46 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		};
 		await persistConversationLocally(withUser);
 		onUpdateHistory(nextMessages);
-		const matched = matchKnowledgeForQuery(text);
-		const kbText = matched.map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(" | ")}`).join("\n");
-		if (!isOnline || isNativeApp() && !hasConfiguredApiBase()) {
+		const isCompactCtx = (localAiStateRef.current.catalog.find((m) => m.id === localAiStateRef.current.installedModelId)?.maxContextTokens || 4096) <= 1500;
+		const isAppHelp = queryAsksAboutLevelUpDocs(text);
+		const ragResult = retrieveRelevantKnowledge(text, {
+			maxResults: isCompactCtx ? 2 : 3,
+			maxChars: isAppHelp ? isCompactCtx ? 650 : 1600 : isCompactCtx ? 520 : 1200
+		});
+		const matched = ragResult.articles.length > 0 ? ragResult.articles : matchKnowledgeForQuery(text);
+		const kbText = ragResult.formattedContext || matched.map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(" | ")}`).join("\n");
+		const ctxSummary = buildAuthorizedContext(isCompactCtx);
+		const route = decideQueryRoute({
+			text,
+			isOnline,
+			hasOnlineBackend: hasConfiguredApiBase(),
+			localModelReady
+		});
+		if (route === "local_llm" || route === "local_llm_live_caveat") {
+			await runLocalInference({
+				conversation: withUser,
+				userText: text,
+				assistantMessageId,
+				contextSummary: ctxSummary,
+				knowledgeExcerpts: kbText,
+				liveCaveat: route === "local_llm_live_caveat"
+			});
+			return;
+		}
+		if (route === "offline_kb_uninstalled") {
+			const missingNativeModel = isNativeApp() && localAiState.supported && !localModelReady;
+			const missingNativeBackend = isOnline && isNativeApp() && !hasConfiguredApiBase();
+			const formatMatched = () => matched.map((m) => {
+				const points = m.domainKey === "levelup_system" && isAppHelp ? m.takeaways : m.takeaways.slice(0, 1);
+				return `• **${m.title}**: ${m.summary}\n${points.map((p) => `  - ${p}`).join("\n")}`;
+			}).join("\n\n");
 			const offlineMsg = {
 				id: assistantMessageId,
 				role: "assistant",
-				content: isOnline && isNativeApp() && !hasConfiguredApiBase() ? `Online AI is not connected in this Android APK yet because no backend server URL (\`VITE_API_BASE_URL\`) was set when the APK was built. Use the LEVEL UP web app for live AI chat, or deploy \`server.ts\` and add \`VITE_API_BASE_URL\` in GitHub Actions Variables before rebuilding.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched.map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`).join("\n\n")}` : `You are currently offline, so online reasoning for LEVEL UP AI is paused. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched.map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`).join("\n\n")}`,
+				content: missingNativeModel ? `Your local AI model isn't installed yet. Tap the **CPU icon** in the top bar of LEVEL UP AI to download **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat with zero internet required.\n\nYour message is saved safely on this device. Here is relevant reference from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}` : missingNativeBackend ? `Online AI is not connected in this APK yet (\`VITE_API_BASE_URL\` not configured). Install the local AI model from the **CPU icon** above to chat offline anytime.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}` : `You are currently offline, and no on-device model is available in this browser. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${formatMatched()}`,
 				createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-				offline: true
+				offline: true,
+				source: "offline_kb"
 			};
 			const withOffline = {
 				...withUser,
@@ -61960,7 +64326,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 			assistantMessageId,
 			idempotencyKey,
 			messagesForPrompt: nextMessages,
-			contextSummary: buildAuthorizedContext(),
+			contextSummary: ctxSummary,
 			knowledgeExcerpts: kbText
 		});
 	};
@@ -61993,14 +64359,28 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 								hasUser: Boolean(ownerUid),
 								onRetry: () => void syncConversationToCloud(activeConversation)
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-[11px] text-[var(--muted)] truncate",
-							children: activeStage !== "idle" ? STAGE_LABEL[activeStage] : activeConversation && activeConversation.messages.length > 0 ? activeConversation.title : isOnline ? "Permanent chat history · streams & continues in background" : "Offline · saved locally on this device"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setShowLocalAiSettings(true),
+							className: "text-[11px] text-[var(--muted)] truncate text-left hover:text-[var(--fg)] cursor-pointer block max-w-full",
+							title: "Open Local AI & Offline Models",
+							children: activeStage !== "idle" ? STAGE_LABEL[activeStage] : localAiState.download.status === "downloading" || localAiState.download.status === "verifying" ? `Model downloading · ${localAiState.download.progressPct}%` : localModelReady && canUseOnlineBackend ? `Local AI (${activeLocalSpec?.shortName || "Ready"}) · Online enhanced` : localModelReady ? `Local AI — Offline capable (${activeLocalSpec?.shortName || "Ready"})` : localAiState.supported ? "Local model unavailable · Tap to install" : canUseOnlineBackend ? "Online enhanced · Permanent chat history" : "Offline mode · Local model unavailable"
 						})]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-1 shrink-0",
 					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setShowLocalAiSettings(true),
+							"aria-label": "Local AI Model Settings",
+							title: "Local AI & Offline Models",
+							className: `min-h-[38px] px-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer ${localModelReady ? "text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20" : "text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]"}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cpu, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "hidden md:inline",
+								children: "Local AI"
+							})]
+						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleStartNewConversation,
@@ -62055,7 +64435,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 						className: "text-xs font-semibold text-[var(--fg)]",
 						children: [
 							"LEVEL UP AI Knowledge Base (v",
-							"1.0.0",
+							"2.1.0",
 							")"
 						]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -62296,7 +64676,15 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 											hour: "2-digit",
 											minute: "2-digit"
 										}) }),
-										m.offline && /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "· offline knowledge" }),
+										m.source === "local_llm" && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-emerald-300/90",
+											children: ["· Local AI", m.backendUsed ? ` (${m.backendUsed})` : ""]
+										}),
+										m.source === "online_server" && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[var(--accent-2)]",
+											children: "· Online AI"
+										}),
+										(m.offline || m.source === "offline_kb") && m.source !== "local_llm" && /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "· offline knowledge" }),
 										isStreamingMsg && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 											className: "text-[var(--accent-2)]",
 											children: "· Receiving response..."
@@ -62319,7 +64707,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 						className: "flex justify-start",
 						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "rounded-2xl rounded-bl-sm bg-[var(--surface-2)] border border-[var(--border)] px-4 py-3 flex items-center gap-2 text-xs text-[var(--muted)]",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: STAGE_LABEL[activeStage] })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin text-[var(--accent)]" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: activeLocalReqId ? localAiState.modelLoaded ? `Thinking locally (${localAiState.loadedBackend || "on-device"})...` : "Loading local AI model into memory..." : STAGE_LABEL[activeStage] })]
 						})
 					}),
 					activeStage === "completed" && !activeIsBusy && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -62328,15 +64716,24 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 					}),
 					(error || showRetryBanner) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "rounded-xl border border-[var(--danger)]/40 bg-[var(--surface-2)] px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-[var(--danger)] flex-1 min-w-[180px]",
-							children: activeStage === "interrupted" && activeJobForConv && !activeJobForConv.needsSubmit ? "Connection interrupted. LEVEL UP AI keeps running on the server — tap Retry to check or resume." : error || activeJobForConv?.error || "Could not reach LEVEL UP AI. Your message is safely saved — tap Retry."
-						}), activeJobForConv && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => void handleRetryJob(activeJobForConv),
-							className: "min-h-[32px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3 h-3" }), "Retry"]
-						})]
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[var(--danger)] flex-1 min-w-[180px]",
+								children: activeStage === "interrupted" && activeJobForConv && !activeJobForConv.needsSubmit ? "Connection interrupted. LEVEL UP AI keeps running on the server — tap Retry to check or resume." : error || activeJobForConv?.error || "Could not reach LEVEL UP AI. Your message is safely saved — tap Retry."
+							}),
+							localAiState.supported && !localModelReady && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => setShowLocalAiSettings(true),
+								className: "min-h-[32px] px-3 rounded-lg bg-emerald-600 text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Cpu, { className: "w-3 h-3" }), "Install Local AI"]
+							}),
+							activeJobForConv && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void handleRetryJob(activeJobForConv),
+								className: "min-h-[32px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(RefreshCw, { className: "w-3 h-3" }), "Retry"]
+							})
+						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", { ref: scrollEndRef })
 				]
@@ -62348,9 +64745,9 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 					type: "text",
 					value: input,
 					onChange: (e) => setInput(e.target.value),
-					placeholder: "Message LEVEL UP AI...",
+					placeholder: localModelReady && !canUseOnlineBackend ? "Message local LEVEL UP AI (offline)..." : "Message LEVEL UP AI...",
 					className: "flex-1 min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-				}), activeIsBusy && activeJobForConv && !activeJobForConv.needsSubmit ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				}), activeIsBusy && (activeLocalReqId || activeJobForConv && !activeJobForConv.needsSubmit) ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: () => void handleStopGenerating(),
 					"aria-label": "Stop generating",
@@ -62364,6 +64761,12 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 					className: "min-w-[46px] min-h-[46px] px-4 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center disabled:opacity-50 cursor-pointer shrink-0",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx(Send, { className: "w-4 h-4" })
 				})]
+			}),
+			showLocalAiSettings && /* @__PURE__ */ import_jsx_runtime.jsx(LocalAiSettingsModal, {
+				localState: localAiState,
+				onClose: () => setShowLocalAiSettings(false),
+				onStateUpdate: setLocalAiState,
+				isOnline
 			})
 		]
 	});
@@ -64765,15 +67168,35 @@ function isNativeUpdaterAvailable() {
 }
 var release_notes_default = {
 	current: {
-		"title": "Header Alignment, Native Updater & What's New",
+		"title": "Offline-First AI Brain, Local RAG & Knowledge Foundation",
 		"date": "2026-12-30",
-		"summary": "Refines Android top header spacing, introduces structured in-app release notes, and upgrades APK updates to download and verify directly inside LEVEL UP.",
-		"newFeatures": ["Structured What's New screen before updating and on the first launch after upgrading, plus full Release History in Settings.", "Native Android in-app APK updater powered by WorkManager with live download progress, pause/resume, Tonight at 12:00 AM scheduling, and Remind Me Later."],
-		"improvements": ["Removed the oversized Home screen Go to Tasks button and replaced it with a subtle tappable Daily Completion shortcut so Daily Spark sits higher on mobile.", "Automatic SHA-256 checksum, package ID, version monotonicity, and signing certificate verification before launching Android's official package installer."],
-		"bugFixes": ["Fixed the top header divider line passing through the LEVEL UP logo and Bell/AI/Profile icons on Android devices with status-bar safe-area insets (including POCO F7).", "Removed the external Chrome browser redirect during native Android APK updates."],
-		"technicalChanges": ["GitHub Actions now enriches version.json with structured release notes, exact APK byte size, and SHA-256 checksum.", "Added optional persistent release signing configuration via GitHub Secrets for seamless in-place APK upgrades."]
+		"summary": "Upgrades LEVEL UP AI with a real zero-cost on-device LLM engine (Apache 2.0 MediaPipe Tasks GenAI + Qwen2.5 1.5B/0.5B), a complete Domains A–H personal-development and LEVEL UP knowledge foundation, local BM25/TF-IDF RAG retrieval, and privacy-gated personal development trend intelligence.",
+		"newFeatures": [
+			"Real on-device AI inference on Android via MediaPipe Tasks GenAI (Qwen2.5 1.5B Instruct Q8 4K and Qwen2.5 0.5B Instruct Q8 1.2K, both Apache 2.0) with automatic GPU-to-CPU fallback.",
+			"Local Knowledge Library v2.0.0 (18 structured articles, ~21 KB) covering Physical Development, Discipline & Behaviour, Academic & Intellectual, Reading & Knowledge, Productivity & Life, Psychology & Growth, Long-Term Development, and verified LEVEL UP System Rules.",
+			"Offline BM25/TF-IDF local RAG retriever and SHA-256-verified versioned knowledge pack updater (auto-update off by default, never retrains weights on personal chats).",
+			"Local AI & Offline Models manager inside LEVEL UP AI with device RAM/storage/chipset checks, Wi-Fi-only default, mobile-data confirmation, resumable background downloads, SHA-256 verification, performance profiles, backend selection, measured tok/s metrics, Knowledge Library controls, and Apache 2.0 zero-cost disclosure."
+		],
+		"improvements": ["Permission-gated personal development context builder tracking 7-day vs prior 7-day trends, separating BTech/GATE academics from recreational reading, avoiding repeating completed today tasks, and keeping Secret Chamber/Urge Control completely isolated.", "Local-first query routing with automatic fallback from failed online requests straight to the installed local model, plus honest capability indicators and per-message Local AI / Online AI / offline knowledge tags."],
+		"bugFixes": [
+			"Fixed multi-device cloud sync silently dropping Discipline records and notification history/dismissal stats during merges.",
+			"Fixed false Update Available banners on matching versionCode builds and Capacitor getLong() returning 0 for small JSON integers.",
+			"Fixed stale updater schedule clearing, \"vthis release\" banner typo, and singular \"1 day\" streak label on Home."
+		],
+		"technicalChanges": ["Added com.google.mediapipe:tasks-genai:0.10.35 (mobile ABI filters arm64-v8a, armeabi-v7a) and registered LevelUpLocalAiPlugin with WorkManager-backed resumable downloads and onTrimMemory idle RAM release."]
 	},
 	history: [
+		{
+			"version": "1.0.5",
+			"versionCode": 5,
+			"date": "2026-12-30",
+			"title": "Header Alignment, Native Updater & What's New",
+			"summary": "Refines Android top header spacing, introduces structured in-app release notes, and upgrades APK updates to download and verify directly inside LEVEL UP.",
+			"newFeatures": ["Structured What's New screen before updating and on the first launch after upgrading, plus full Release History in Settings.", "Native Android in-app APK updater powered by WorkManager with live download progress, pause/resume, Tonight at 12:00 AM scheduling, and Remind Me Later."],
+			"improvements": ["Removed the oversized Home screen Go to Tasks button and replaced it with a subtle tappable Daily Completion shortcut so Daily Spark sits higher on mobile.", "Automatic SHA-256 checksum, package ID, version monotonicity, and signing certificate verification before launching Android's official package installer."],
+			"bugFixes": ["Fixed the top header divider line passing through the LEVEL UP logo and Bell/AI/Profile icons on Android devices with status-bar safe-area insets (including POCO F7).", "Removed the external Chrome browser redirect during native Android APK updates."],
+			"technicalChanges": ["GitHub Actions now enriches version.json with structured release notes, exact APK byte size, and SHA-256 checksum.", "Added optional persistent release signing configuration via GitHub Secrets for seamless in-place APK upgrades."]
+		},
 		{
 			"version": "1.0.3",
 			"versionCode": 3,
@@ -64998,8 +67421,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9vn994",
-			"builtAt": "2026-12-30T08:32:38.295Z",
+			"buildId": "1.0.1-my9ww7op",
+			"builtAt": "2026-12-30T09:07:35.785Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}

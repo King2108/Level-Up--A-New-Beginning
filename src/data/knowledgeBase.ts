@@ -1,154 +1,574 @@
-export const KNOWLEDGE_BASE_VERSION = '1.0.0';
+export const KNOWLEDGE_BASE_VERSION = '2.1.0';
+
+export type KnowledgeDomainKey =
+  | 'physical'
+  | 'discipline'
+  | 'academic'
+  | 'reading'
+  | 'productivity'
+  | 'psychology'
+  | 'longterm'
+  | 'levelup_system';
 
 export interface KnowledgeArticle {
   id: string;
+  domainKey?: KnowledgeDomainKey;
   domain: string;
   title: string;
   summary: string;
   takeaways: string[];
   keywords: string[];
   sourceNote: string;
+  version?: string;
 }
 
+export const KNOWLEDGE_DOMAIN_LABELS: Record<KnowledgeDomainKey, string> = {
+  physical: 'A. Physical Development',
+  discipline: 'B. Discipline & Behaviour',
+  academic: 'C. Academic & Intellectual',
+  reading: 'D. Reading & Knowledge',
+  productivity: 'E. Productivity & Life',
+  psychology: 'F. Psychology & Growth',
+  longterm: 'G. Long-Term Development',
+  levelup_system: 'H. LEVEL UP System Rules',
+};
+
 export const KNOWLEDGE_BASE: KnowledgeArticle[] = [
+  // =========================================================================
+  // A. PHYSICAL DEVELOPMENT
+  // =========================================================================
   {
-    id: 'learning-recall',
-    domain: 'Academic Learning',
-    title: 'Active Recall & Spaced Revision',
+    id: 'phys-progressive-overload',
+    domainKey: 'physical',
+    domain: 'Physical Development',
+    title: 'Progressive Overload & Hypertrophy',
     summary:
-      'Testing yourself without looking at notes strengthens long-term retention far better than passive rereading.',
+      'Muscle hypertrophy and strength require gradually increasing mechanical tension over time—not chasing random exhaustion every workout.',
     takeaways: [
-      'Close the textbook after a section and write down every key formula or concept from memory.',
-      'Revisit weak topics after 1 day, 3 days, 7 days, and 21 days.',
-      'Interleave problem types instead of repeating the same solved pattern.',
+      'Use double progression: keep load fixed until you hit the top of your target rep range (e.g. 3×12 with clean form), then add 2.5–5% load and build back up from the bottom (3×8).',
+      'Weekly effective volume for most natural lifters sits around 10–20 hard sets per muscle group (1–3 reps in reserve, RIR) split across 2+ sessions.',
+      'Track total session volume (sets × reps × load) against your own prior logged sessions; deload 30–40% volume every 5–8 weeks if joints ache or performance drops.',
+      'Form and full range of motion beat ego weight—controlled eccentrics (2–3 s lowering) produce more stimulus with lower injury risk.',
     ],
-    keywords: ['study', 'memory', 'recall', 'revision', 'exam', 'learning', 'engineering'],
-    sourceNote: 'Cognitive learning science principles (retrieval practice & spacing effect).',
+    keywords: [
+      'progressive overload', 'hypertrophy', 'strength', 'muscle', 'sets', 'reps',
+      'gym', 'workout', 'lifting', 'weight', 'volume', 'rir', 'deload', 'programming',
+      'pushup', 'pullup', 'calisthenics',
+    ],
+    sourceNote: 'Foundational exercise science & resistance training guidelines (Schoenfeld / NSCA principles).',
+    version: '2.0.0',
   },
   {
-    id: 'gate-strategy',
-    domain: 'BTech & GATE',
-    title: 'High-Retention GATE Preparation Loop',
+    id: 'phys-running-cardio',
+    domainKey: 'physical',
+    domain: 'Physical Development',
+    title: 'Cardiovascular Fitness, Running & Sprints',
     summary:
-      'Balance syllabus coverage with timed previous-year questions (PYQs) and honest error-log reviews.',
+      'Separating easy aerobic volume from hard threshold or sprint work builds endurance and speed while minimizing overtraining and shin/knee injuries.',
     takeaways: [
-      'Keep academic BTech exams and GATE preparation logs separate so weak GATE topics stand out clearly.',
-      'Track accuracy alongside speed; review every wrong or guessed mock-test question before taking the next test.',
-      'Dedicate the final third of weekly study hours to revision rather than only new topics.',
+      'Follow an ~80/20 split: roughly 80% of running time at an easy conversational pace (Zone 2) and ~20% for tempo, intervals, or sprints.',
+      'Increase weekly running distance by no more than ~10% per week to let tendons and bones adapt safely.',
+      'Always precede sprint or interval sessions with 8–12 minutes of dynamic warm-up (leg swings, skips, build-up strides) and finish with a gentle cooldown walk.',
+      'Leave at least 48 hours between demanding sprint sessions or hard leg strength days.',
     ],
-    keywords: ['gate', 'btech', 'mock', 'syllabus', 'accuracy', 'math', 'engineering'],
-    sourceNote: 'Structured competitive exam preparation framework.',
+    keywords: [
+      'run', 'running', 'jog', 'jogging', 'sprint', 'interval', 'pace', 'tempo',
+      'cardio', 'endurance', 'vo2', 'zone 2', '5km', '10km', 'stamina', 'heart rate',
+    ],
+    sourceNote: 'Polarized endurance training & running injury-prevention guidelines.',
+    version: '2.0.0',
   },
   {
-    id: 'reading-comprehension',
-    domain: 'Personal Reading',
-    title: 'Reading for Depth, Not Speed',
+    id: 'phys-recovery-mobility',
+    domainKey: 'physical',
+    domain: 'Physical Development',
+    title: 'Recovery, Sleep, Mobility & Injury Prevention',
     summary:
-      'Personal reading grows perspective when you pause to capture one idea in your own words.',
+      'Training only creates the stimulus; adaptation actually happens during sleep, hydration, protein intake, and low-stress recovery.',
     takeaways: [
-      'Log pages and one concise takeaway after each session rather than racing page counts.',
-      'Keep non-academic books distinct from university coursework so reading stays enjoyable.',
-      'Apply one small idea from a book before starting another.',
+      'Aim for 7–9 hours of consistent sleep—keep wake time steady even after a late study night to protect circadian rhythm.',
+      'Use brief daily mobility (hips, thoracic spine, ankles, shoulders — 5–10 minutes) and reserve static stretching for post-workout cooldowns.',
+      'Distinguish normal muscle soreness (DOMS: dull, symmetric, fades with warm-up) from injury warning signs (sharp, one-sided, joint swelling, worsening under load).',
+      'After an unusually high-volume day, prioritize electrolytes, whole-food protein, walking, and light mobility instead of stacking another maximal session.',
     ],
-    keywords: ['read', 'book', 'atomic', 'chapter', 'comprehension', 'notes'],
-    sourceNote: 'Reflective reading & personal knowledge synthesis practices.',
+    keywords: [
+      'recovery', 'rest', 'sleep', 'mobility', 'flexibility', 'stretch', 'injury',
+      'soreness', 'doms', 'pain', 'joint', 'warm up', 'cooldown', 'overtraining', 'tired',
+    ],
+    sourceNote: 'Sports recovery, sleep hygiene, and musculoskeletal injury-prevention principles.',
+    version: '2.0.0',
   },
   {
-    id: 'running-types',
-    domain: 'Running & Sprints',
-    title: 'Easy Jogging vs. Tempo vs. Sprint Work',
+    id: 'phys-nutrition-basics',
+    domainKey: 'physical',
+    domain: 'Physical Development',
+    title: 'Nutrition Fundamentals & Hydration',
     summary:
-      'Not every run should feel hard. Separating easy aerobic runs from fast sprints prevents fatigue and builds speed safely.',
+      'Sustainable energy for workouts and studying comes from protein adequacy, whole-food carbohydrates, micronutrients, and steady hydration—not crash diets.',
     takeaways: [
-      'Easy jogging should allow relaxed conversational breathing; it builds aerobic endurance.',
-      'Intervals and sprint workouts require a dynamic warm-up (8–12 min) and a gentle cooldown walk.',
-      'Leave at least 48 hours of easier recovery between demanding sprint sessions.',
+      'For active strength/running training, target roughly 1.6–2.0 g protein per kg of bodyweight daily spread across 3–4 meals.',
+      'Pair complex carbohydrates (rice, oats, millets, potatoes, fruit) before/after intense training or long study blocks to sustain glycogen and focus.',
+      'Keep hydration steady: drink a glass of water shortly after waking and replace sweat losses around running or gym sessions (pale-yellow urine is a simple check).',
+      'Fat loss or muscle gain works best gradually (~0.25–0.5 kg/week shift) rather than extreme deficits that tank mood, immunity, and academics.',
     ],
-    keywords: ['run', 'jog', 'sprint', 'interval', 'pace', 'tempo', '5km', 'endurance'],
-    sourceNote: 'Polarized endurance & sprint recovery guidelines.',
+    keywords: [
+      'nutrition', 'protein', 'diet', 'calories', 'carbs', 'fat', 'water', 'hydration',
+      'electrolytes', 'meal', 'breakfast', 'energy', 'cut', 'bulk', 'health',
+    ],
+    sourceNote: 'Evidence-based general sports nutrition fundamentals (non-clinical).',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // B. DISCIPLINE & BEHAVIOURAL DEVELOPMENT
+  // =========================================================================
+  {
+    id: 'disc-habit-formation',
+    domainKey: 'discipline',
+    domain: 'Discipline & Behaviour',
+    title: 'Habit Formation & Sustainable Routines',
+    summary:
+      'Habits stick when you make them obvious, tiny to start, and rewarding to repeat—never by relying on raw willpower all day.',
+    takeaways: [
+      'Use the cue → craving → response → reward loop: attach a new habit to an existing anchor ("After morning water, I review 3 flashcards").',
+      'Apply the 2-minute rule on low-energy days: scale the entry barrier down (open the book, put on shoes) to preserve identity and momentum.',
+      'Design your environment first: keep study books visible and push distracting apps off the home screen or behind friction.',
+      'Focus on "never miss twice" instead of perfection—returning smoothly after a missed day keeps long-term routines intact.',
+    ],
+    keywords: [
+      'habit', 'habits', 'routine', 'morning routine', 'consistency', 'willpower',
+      'cue', 'anchor', 'system', 'atomic', 'discipline', 'daily', 'identity',
+    ],
+    sourceNote: 'Behavioral psychology & habit loop research (implementation intentions & cue-routine design).',
+    version: '2.0.0',
   },
   {
-    id: 'gym-overload',
-    domain: 'Gym & Strength',
-    title: 'Progressive Overload & Recovery Balance',
+    id: 'disc-procrastination',
+    domainKey: 'discipline',
+    domain: 'Discipline & Behaviour',
+    title: 'Overcoming Procrastination & Emotional Resistance',
     summary:
-      'Meaningful strength progress comes from gradually adding reps, control, or load—paired with rest and protein.',
+      'Procrastination is rarely laziness—it is usually emotion regulation: avoiding discomfort, ambiguity, boredom, or fear of doing something imperfectly.',
     takeaways: [
-      'Compare today’s working sets against your previous logged session rather than chasing random numbers.',
-      'Use warm-up sets to prepare joints; save drop sets and supersets for intentional overload blocks.',
-      'After an unusually high volume day (such as 200 push-ups), prioritize sleep, hydration, and light mobility.',
+      'Name the friction before acting: is the task too vague, too huge, boring, or intimidating? Shrink it to one concrete first verb ("solve PYQ #1", not "study signals").',
+      'Commit to just 5–10 minutes with a timer; starting drops amygdala resistance and lets momentum carry you forward.',
+      'Use "if–then" implementation intentions ("If I feel stuck on a proof at 7 PM, I will copy the definitions and try one simpler example").',
+      'Replace harsh self-criticism after slipping with calm diagnosis—guilt increases stress and drives even more avoidance.',
     ],
-    keywords: ['gym', 'strength', 'volume', 'pushup', 'pullup', 'overload', 'sets', 'reps', 'rest'],
-    sourceNote: 'Evidence-based resistance training & recovery fundamentals.',
+    keywords: [
+      'procrastination', 'procrastinate', 'lazy', 'delay', 'avoid', 'stuck', 'start',
+      'resistance', 'overwhelmed', 'motivation', 'distracted', 'excuse',
+    ],
+    sourceNote: 'Empirical procrastination psychology (emotion-regulation model & implementation intentions).',
+    version: '2.0.0',
   },
   {
-    id: 'nutrition-sleep',
-    domain: 'Nutrition & Recovery',
-    title: 'Sleep Consistency & Hydration Basics',
+    id: 'disc-attention-dopamine',
+    domainKey: 'discipline',
+    domain: 'Discipline & Behaviour',
+    title: 'Attention Management, Dopamine & Digital Distraction',
     summary:
-      'Consistent sleep and adequate hydration multiply study focus, workout recovery, and mood regulation.',
+      'High-frequency social scrolling conditions the brain for rapid novelty rewards, making deep study feel artificially slow until you recalibrate.',
     takeaways: [
-      'Anchor wake time as consistently as bedtime whenever feasible.',
-      'Hydrate early after waking and around training sessions.',
-      'Aim for balanced whole meals containing protein, complex carbohydrates, fiber, and micronutrients.',
+      'Keep your phone physically out of reach (or in another room / grayscale) during deep focus blocks—even silent presence lowers working memory capacity.',
+      'Avoid starting the morning with endless feeds; protect the first 30–60 minutes for water, movement, sunlight, or one priority task.',
+      'Separate effort from cheap dopamine: save entertainment as a deliberate post-block reward rather than alternating every 2 minutes.',
+      'Batch checking messages into 2–3 scheduled windows instead of constant micro-interruptions (context-switching costs 10–20 minutes of refocused depth).',
     ],
-    keywords: ['sleep', 'water', 'hydration', 'nutrition', 'protein', 'recovery', 'tired'],
-    sourceNote: 'General sleep hygiene & balanced sports nutrition guidance.',
+    keywords: [
+      'dopamine', 'scrolling', 'reels', 'instagram', 'youtube', 'shorts', 'phone',
+      'attention', 'focus', 'deep work', 'distraction', 'urge', 'impulse', 'self-control',
+      'digital', 'screen time', 'addiction', 'reward',
+    ],
+    sourceNote: 'Cognitive attention-residue & behavioral reward-prediction principles.',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // C. ACADEMIC & INTELLECTUAL DEVELOPMENT
+  // =========================================================================
+  {
+    id: 'acad-active-recall-sr',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Active Recall & Spaced Repetition',
+    summary:
+      'Retrieval practice (testing yourself) plus expanding review intervals creates far stronger long-term memory than highlighting or passive rereading.',
+    takeaways: [
+      'After reading a section, close the notes and write out every definition, derivation, or diagram from memory—then check gaps in red ink.',
+      'Use an expanding review schedule: Day 1 → Day 3 → Day 7 → Day 21 → Day 45, prioritizing items you hesitated on.',
+      'Interleave problem types (mix chapters during practice) so your brain learns *which* method applies, not just mechanical repetition.',
+      'Use the Feynman check: explain a concept in plain words as if teaching a classmate; any vague sentence exposes the exact gap to fix.',
+    ],
+    keywords: [
+      'active recall', 'spaced repetition', 'flashcards', 'anki', 'memory', 'retention',
+      'study', 'revision', 'exam', 'interleaving', 'feynman', 'learn', 'learning',
+    ],
+    sourceNote: 'Cognitive learning science (testing effect, spacing effect, and desirable difficulties).',
+    version: '2.0.0',
   },
   {
-    id: 'mental-wellbeing',
-    domain: 'Mental Wellbeing',
-    title: 'Down-Regulating Stress Quickly',
+    id: 'acad-btech-engineering-math',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Mastering BTech Engineering, Math, Physics & CS',
     summary:
-      'Slow, rhythmic breathing and short walks help reset focus without forcing constant productivity.',
+      'Technical mastery combines visual intuition, clean first-principles derivations, and timed problem solving—not memorizing formulas in isolation.',
     takeaways: [
-      'Try Box Breathing (4-4-4-4) before exams or 4-7-8 breathing before winding down.',
-      'A missed day or lower-energy day is normal recovery feedback, not failure.',
-      'Persistent distress deserves real support from trusted people or a licensed professional.',
+      'For engineering math (linear algebra, calculus, ODEs, Laplace/Fourier transforms, probability): ask "what geometric or physical change does this operator measure?" before memorizing identities.',
+      'For physics & core engineering (circuits, signals, thermodynamics, mechanics): always verify units/dimensions, limiting cases (x→0, x→∞), and sign conventions.',
+      'For programming & computer science (DSA, OS, DBMS, networks): trace small examples by hand first, state time/space complexity explicitly, and implement from scratch without copying.',
+      'Maintain a single "Error & Trap Notebook" recording *why* you missed a question (concept gap, algebra slip, misread condition, or time pressure).',
     ],
-    keywords: ['stress', 'calm', 'meditation', 'breathing', 'anxiety', 'rest', 'burnout'],
-    sourceNote: 'Mindfulness & autonomic breathing fundamentals (non-diagnostic).',
+    keywords: [
+      'btech', 'gate', 'engineering', 'math', 'mathematics', 'calculus', 'linear algebra',
+      'eigenvalue', 'laplace', 'fourier', 'probability', 'physics', 'chemistry',
+      'programming', 'coding', 'dsa', 'algorithm', 'computer science', 'os', 'dbms',
+      'circuits', 'signals', 'derivation', 'formula', 'pyq', 'mock', 'syllabus',
+    ],
+    sourceNote: 'STEM problem-solving pedagogy & GATE/BTech technical mastery framework.',
+    version: '2.0.0',
   },
   {
-    id: 'relationships-balance',
-    domain: 'Relationships',
-    title: 'Protecting Meaningful Connections',
+    id: 'acad-problem-solving',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Step-by-Step Problem Solving & Critical Thinking',
     summary:
-      'Calling family, investing in a partner, and seeing friends are core life pillars—not distractions from work.',
+      'Difficult problems become tractable when you separate understanding, planning, execution, and sanity-checking.',
     takeaways: [
-      'Keep phones away during dedicated quality time to make shorter moments feel genuinely present.',
-      'Treat family calls, romantic plans, and friendships as distinct commitments worth honoring.',
-      'Never share private relationship notes automatically.',
+      'Step 1 (Understand): rewrite knowns, unknowns, constraints, and draw a diagram or table.',
+      'Step 2 (Plan): recall analogous solved problems and break large questions into 2–3 smaller sub-problems.',
+      'Step 3 (Execute): work cleanly step by step so sign or logic bugs stand out instantly.',
+      'Step 4 (Check & Generalize): test boundary values, verify reasonableness, and note the general pattern for next time.',
     ],
-    keywords: ['family', 'mother', 'father', 'girlfriend', 'partner', 'friend', 'relationship', 'social'],
-    sourceNote: 'Relational wellbeing & balanced life design.',
+    keywords: [
+      'problem solving', 'critical thinking', 'logic', 'step by step', 'hard concept',
+      'understand', 'difficult', 'reasoning', 'proof', 'analysis', 'mental model',
+    ],
+    sourceNote: 'Polya heuristic problem-solving & critical reasoning framework.',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // D. READING & KNOWLEDGE DEVELOPMENT
+  // =========================================================================
+  {
+    id: 'read-deep-retention',
+    domainKey: 'reading',
+    domain: 'Reading & Knowledge',
+    title: 'Deep Reading, Note-Taking & Applying Books',
+    summary:
+      'Reading changes your thinking only when you engage actively—summarizing in your own words, questioning claims, and testing one idea in real life.',
+    takeaways: [
+      'Preview a book’s table of contents and central question first so chapters plug into an organized mental map.',
+      'Take brief atomic notes in your own words (3 bullets max per chapter: core idea, evidence/example, how I might test it).',
+      'Question the author: what assumptions are made, what counterexamples exist, and where does this connect to engineering or life?',
+      'Keep recreational/non-academic reading distinct from university coursework so intellectual curiosity stays self-driven.',
+    ],
+    keywords: [
+      'reading', 'read', 'book', 'books', 'chapter', 'notes', 'note taking',
+      'comprehension', 'retention', 'apply', 'curiosity', 'critical reading',
+      'independent thinking', 'synthesis', 'highlight',
+    ],
+    sourceNote: 'Analytical reading & personal knowledge management fundamentals.',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // E. PRODUCTIVITY & LIFE MANAGEMENT
+  // =========================================================================
+  {
+    id: 'prod-planning-prioritization',
+    domainKey: 'productivity',
+    domain: 'Productivity & Life',
+    title: 'Goal Setting, Planning & Prioritization',
+    summary:
+      'Clear plans separate urgent noise from high-leverage priorities, leaving realistic margin for recovery and unexpected events.',
+    takeaways: [
+      'Limit each day to 1–3 Must-Win priorities (plus smaller support tasks); long unprioritized wish-lists cause decision fatigue.',
+      'Align horizons: monthly outcomes → weekly flexible targets → daily scheduled actions.',
+      'Time-block demanding cognitive work (math, coding, design) during your highest-energy window and batch admin/errands into one low-energy block.',
+      'Run a 10-minute weekly review: what worked, what drained energy, what carries forward, and what should be dropped.',
+    ],
+    keywords: [
+      'goal', 'goals', 'plan', 'planning', 'schedule', 'time management', 'priority',
+      'prioritize', 'productivity', 'decision', 'project', 'balance', 'weekly review',
+      'organize', 'task', 'tasks', 'burnout', 'margin',
+    ],
+    sourceNote: 'Personal systems, prioritization, and sustainable time-blocking principles.',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // F. PSYCHOLOGY & PERSONAL DEVELOPMENT
+  // =========================================================================
+  {
+    id: 'psych-emotional-resilience',
+    domainKey: 'psychology',
+    domain: 'Psychology & Growth',
+    title: 'Emotional Regulation, Confidence & Resilience',
+    summary:
+      'Steadiness under pressure comes from recognizing emotions early, slowing physiological arousal, and keeping self-worth anchored in effort and values.',
+    takeaways: [
+      'Slow exhales down-regulate stress quickly: Box Breathing (4-4-4-4) before exams or 4-7-8 breathing before sleep.',
+      'Separate events from identity: "I bombed this mock" is actionable feedback; "I’m terrible at this" is an unhelpful distortion.',
+      'Build real confidence through kept promises to yourself—small completed commitments prove capability faster than positive slogans.',
+      'For persistent anxiety, depression, or crisis distress, always reach out to trusted friends/family or a licensed mental health professional.',
+    ],
+    keywords: [
+      'emotion', 'emotional', 'regulation', 'stress', 'anxiety', 'confidence',
+      'resilience', 'setback', 'failure', 'self-awareness', 'meditation', 'calm',
+      'breathing', 'mindset', 'responsibility', 'mental health', 'overwhelmed',
+    ],
+    sourceNote: 'Evidence-informed emotional regulation & non-clinical resilience strategies.',
+    version: '2.0.0',
   },
   {
-    id: 'habits-discipline',
-    domain: 'Personal Development',
-    title: 'Gentle Consistency Over Fragile Streaks',
+    id: 'psych-communication-relationships',
+    domainKey: 'psychology',
+    domain: 'Psychology & Growth',
+    title: 'Communication, Social Skills & Healthy Relationships',
     summary:
-      'Resilient systems survive busy days and exams because they reward returning smoothly instead of guilt.',
+      'Strong relationships with family, partner, and friends are foundational pillars of a well-built life—not distractions from achievement.',
     takeaways: [
-      'Keep weekly flexible goals independent from fixed daily alarms so life stays adaptable.',
-      'Measure progress against your own history—not someone else’s highlight reel.',
-      'Make the first 2 minutes of a difficult task effortless to begin.',
+      'Listen to understand before replying: reflect back what the other person said and ask one thoughtful follow-up question.',
+      'State boundaries and needs clearly and calmly ("I need 90 minutes to finish this lab, then I’m fully free to talk").',
+      'Protect phone-free quality time—20 minutes of undivided presence outperforms hours of distracted company.',
+      'Repair disagreements early by owning your part without defensiveness.',
     ],
-    keywords: ['habit', 'streak', 'discipline', 'consistency', 'routine', 'procrastination', 'plan'],
-    sourceNote: 'Behavioral habit formation principles.',
+    keywords: [
+      'communication', 'social', 'relationship', 'relationships', 'family', 'parents',
+      'mother', 'father', 'friend', 'friends', 'partner', 'girlfriend', 'boundaries',
+      'listening', 'conversation', 'respect', 'conflict', 'trust',
+    ],
+    sourceNote: 'Interpersonal communication & healthy relationship fundamentals.',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // G. LONG-TERM DEVELOPMENT
+  // =========================================================================
+  {
+    id: 'long-career-finance',
+    domainKey: 'longterm',
+    domain: 'Long-Term Development',
+    title: 'Career Skills, Compounding & Financial Literacy',
+    summary:
+      'Long-term independence grows from building rare, demonstrable skills alongside calm, disciplined financial habits early in adulthood.',
+    takeaways: [
+      'Build real portfolio proof: complete small, end-to-end engineering projects, write clear READMEs, and explain trade-offs you actually made.',
+      'Stack complementary skills (e.g. core engineering + clear writing + systems thinking + communication) rather than chasing shallow buzzwords.',
+      'Financial literacy basics: track income vs expenses, build a simple emergency buffer before risky bets, avoid high-interest debt, and understand compounding early.',
+      'Review long-term direction quarterly: assess physical health, learning velocity, relationships, and skills objectively—adjust direction calmly.',
+    ],
+    keywords: [
+      'career', 'job', 'internship', 'skills', 'portfolio', 'finance', 'financial',
+      'money', 'saving', 'budget', 'investing', 'compound', 'long term', 'future',
+      'assessment', 'growth', 'resume', 'interview',
+    ],
+    sourceNote: 'Career capital & foundational personal finance literacy (educational, not financial advice).',
+    version: '2.0.0',
+  },
+
+  // =========================================================================
+  // H. DEDICATED LEVEL UP SYSTEM ARCHITECTURE & RULES (Verified from Codebase)
+  // =========================================================================
+  {
+    id: 'lu-philosophy-modules',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'LEVEL UP Philosophy & How Modules Connect',
+    summary:
+      'LEVEL UP is a local-first personal development ecosystem uniting physical, academic, reading, discipline, social, and reflection tracking in one place.',
+    takeaways: [
+      'Main navigation modules: Home (clock, Daily Completion, Current/Best Streak, Daily Spark), Tasks (daily checklist & quick add), Plan (daily/weekly/monthly goals & dedicated workspaces), Discipline (Focus & Scrolling tracker, Morning Routine, overrides), Stats (progress analytics & Activity Card Studio), and Settings (cloud sync, notifications, APK updates, backups).',
+      'LEVEL UP AI lives in the top-right header alongside Notifications and Account Centre so every screen stays uncluttered.',
+      'Recording a workout updates Physical Development statistics, your progress log history, and qualifies the day for your streak—whereas simply creating a planned task does NOT.',
+      'Academic study (BTech/GATE records & mock tests) is tracked strictly separately from recreational Reading books so intellectual progress stays accurate.',
+    ],
+    keywords: [
+      'level up', 'levelup', 'module', 'modules', 'home', 'tasks', 'plan', 'planning',
+      'discipline', 'stats', 'statistics', 'activity card', 'philosophy', 'app',
+      'how does this app', 'how to use', 'features',
+    ],
+    sourceNote: 'Verified from actual LEVEL UP codebase architecture.',
+    version: '2.0.0',
   },
   {
-    id: 'life-admin',
-    domain: 'Life Administration',
-    title: 'Low-Friction Personal Organization',
+    id: 'lu-streaks-progress-rules',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Streak Eligibility, Planned vs Completed & Progress Rules',
     summary:
-      'Capturing errands, appointments, and small financial check-ins frees working memory for deep work and rest.',
+      'LEVEL UP streaks are strictly earned from real completed activity on valid local calendar dates—never from opening the app or creating empty plans.',
     takeaways: [
-      'Batch minor errands into one calm weekly window instead of scattering reminders all day.',
-      'Review upcoming week priorities once at the start of the week and reflect at the end.',
+      'What counts toward a streak (local YYYY-MM-DD timezone, DST-safe): completed tasks, logged runs, gym sessions, non-zero calisthenics logs, BTech study records, GATE study/mocks, reading progress, meditations, meaningful relationship entries, non-empty journals, progress entries, or recorded recovery.',
+      'What is strictly excluded: opening/logging into the app, pending/incomplete/missed tasks, empty progress entries, zero-rep logs, untouched books/topics, and weekly/monthly goal rollup flags (to prevent double-counting).',
+      'Milestones are recognized at 3, 7, 14, 21, 30, 50, 100, and 365 qualified days; Best Streak preserves your highest historical run across sync merges.',
+      'Daily Completion on Home reflects completed vs planned daily tasks for today and opens Tasks when tapped.',
     ],
-    keywords: ['admin', 'errand', 'appointment', 'finance', 'organize', 'weekly', 'monthly'],
-    sourceNote: 'Personal systems & cognitive load management.',
+    keywords: [
+      'streak', 'streaks', 'best streak', 'milestone', 'daily completion', 'qualify',
+      'eligible', 'count', 'progress', 'planned', 'completed', 'achievement',
+      'timezone', 'reset',
+    ],
+    sourceNote: 'Verified directly from src/lib/streak.ts and src/lib/storage.ts.',
+    version: '2.0.0',
+  },
+  {
+    id: 'lu-privacy-sync-security',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Privacy Boundaries, Secret Chamber, Sync & Offline AI',
+    summary:
+      'All core data is stored locally first, cloud sync is optional and non-destructive, and private vaults remain strictly isolated from AI context.',
+    takeaways: [
+      'Secret Chamber and Urge Control use local encrypted storage (Web Crypto) and are completely isolated from ordinary AI context, prompts, and Firestore cloud sync.',
+      'Cloud sync merges local and remote records safely by ID across tasks, goals, workouts, study, books, journals, Discipline records, notification history/stats, and AI conversations without silently overwriting newer work.',
+      'Local Recovery Snapshots in Account Centre allow restoring previous states locally if needed.',
+      'On Android, LEVEL UP AI runs quantized open-weight Qwen2.5 models (Apache 2.0) directly on-device via MediaPipe Tasks GenAI (Apache 2.0), never silently retraining model weights on your private conversations.',
+      'Online AI enhancement is optional and only used when explicitly enabled/configured and internet is available.',
+    ],
+    keywords: [
+      'privacy', 'secret chamber', 'urge control', 'encrypted', 'sync', 'cloud',
+      'firebase', 'backup', 'snapshot', 'offline ai', 'local ai', 'model',
+      'notification', 'notifications', 'gps', 'running tracker', 'update',
+    ],
+    sourceNote: 'Verified from LEVEL UP codebase (crypto, syncEngine, localAi, and Android plugin).',
+    version: '2.0.0',
+  },
+  {
+    id: 'lu-navigation-home-tasks',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Navigation, Header Shortcuts, Home Screen & Tasks',
+    summary:
+      'LEVEL UP uses a 6-tab bottom bar on phones (sidebar on desktop) plus 4 top header shortcuts so every feature is 1–2 taps away.',
+    takeaways: [
+      'Bottom navigation tabs: Home, Tasks, Plan (Planning), Discipline, Stats (Statistics), and Settings.',
+      'Top header shortcuts: double-tap the LEVEL UP logo/title to return Home anytime; tap the Bell icon for Notification Centre; tap the Sparkles icon to open LEVEL UP AI; single-tap the Account icon for Google Account Centre (double-tap opens the private Secret Chamber gate).',
+      'Home screen shows the live clock, Daily Completion progress bar (tap it to open Tasks), Current Streak & Best Streak cards, Daily Spark quote/animation, and Weekly Consistency (7-day strip). Home intentionally shows zero task lists.',
+      'Tasks tab has Activity Workspaces along the top, a Log Progress button, natural-language Add Activity input (type e.g. "5 km sprint workout" and tap Interpret to auto-classify), and Today / Pending / Completed / All filters.',
+    ],
+    keywords: [
+      'navigate', 'navigation', 'home', 'header', 'double tap', 'logo', 'bell',
+      'tasks', 'task', 'add activity', 'interpret', 'log progress', 'filter',
+      'bottom bar', 'tab', 'tabs', 'where is', 'how to open', 'daily spark', 'shortcut',
+    ],
+    sourceNote: 'Verified from Header.tsx, Navigation.tsx, HomeView.tsx, and TasksView.tsx.',
+    version: '2.1.0',
+  },
+  {
+    id: 'lu-activity-workspaces',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'All 9 Activity Workspaces Inside Tasks',
+    summary:
+      'Open any specialized tracker from the horizontal Activity Workspaces bar at the top of the Tasks tab.',
+    takeaways: [
+      'Running GPS: Easy Jog, Endurance, Tempo, Intervals, and Sprint modes with live GPS tracking, auto-pause, audio cues, splits, and Activity Card sharing.',
+      'Gym & Push-Ups: 4 sub-tabs (Workout, Calisthenics, Routines, History) with an exercise library, rest timer, and dedicated Push-Up / Pull-Up variation & load tracking.',
+      'BTech Study & GATE Prep: separate academic workspaces with a built-in focus timer, subject/topic/session logging, and mock test tracking — kept strictly separate from Personal Reading.',
+      'Personal Reading tracks books, pages, chapters, and reading minutes. Breathing offers Box 4-4-4-4, Calm 4-7-8, and Open Timer. Sleep & Water logs hydration and sleep. People tracks meaningful time with family/friends/partner. Journal logs hobbies, skills, and reflections.',
+    ],
+    keywords: [
+      'workspace', 'workspaces', 'running gps', 'easy jog', 'tempo', 'sprint', 'intervals',
+      'gym', 'pushups', 'push-ups', 'pullups', 'pull-ups', 'calisthenics', 'rest timer',
+      'btech study', 'gate prep', 'personal reading', 'breathing', 'box breathing',
+      '4-7-8', 'sleep', 'water', 'hydration', 'people', 'journal', 'log workout',
+    ],
+    sourceNote: 'Verified from TasksView.tsx and src/components/workspaces/*.tsx.',
+    version: '2.1.0',
+  },
+  {
+    id: 'lu-planning-stats-cards',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Planning Centre, Statistics & Activity Card Studio',
+    summary:
+      'Plan separates daily schedules from weekly and monthly goals, Stats reads only real logged records, and Activity Card Studio creates shareable images.',
+    takeaways: [
+      'Plan (Planning Centre) has 3 independent tabs: Daily Schedule (pick date, time, duration, category, recurrence, and optional alarm — warns if two tasks overlap), Weekly Goals, and Monthly Goals. Weekly/monthly goals are never duplicated into daily tasks.',
+      'Stats (Statistics & Progress) switches between Daily, Weekly, and Monthly views showing real completion %, running distance, gym volume, push-ups/pull-ups, study hours, reading hours, goal progress, streak milestones, and category bars.',
+      'Activity Card Studio (open from Settings → Activity Card Studio or Share buttons inside workouts/study) turns real sessions into 9:16 Story or Square cards across 9 templates: Running, Sprinting, Gym, Push-Ups, Pull-Ups, Reading, Study, Free-Form, and Achievement.',
+      'Card Studio lets you customize themes (Dark Aura, Neon Perf., Minimal Pro, Athletic, Nature, etc.), layout, fonts, borders, route map style, and your personal signature.',
+    ],
+    keywords: [
+      'plan', 'planning', 'daily schedule', 'weekly goals', 'monthly goals', 'overlap',
+      'conflict', 'recurrence', 'stats', 'statistics', 'kpi', 'activity card',
+      'card studio', 'share card', 'story', '9:16', 'export image', 'template', 'signature',
+    ],
+    sourceNote: 'Verified from PlanningView.tsx, StatisticsView.tsx, and ActivityCardStudio.tsx.',
+    version: '2.1.0',
+  },
+  {
+    id: 'lu-discipline-module',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Discipline Tab: Focus, Scrolling, Routines & Urge Control',
+    summary:
+      'The Discipline tab organizes self-control into 5 focused sub-tabs with user-controlled strictness levels and zero silent changes.',
+    takeaways: [
+      'Overview: shows active Intervention Mode (Adaptive Level 1, 2, or 3), adaptive suggestions (only applied when you tap Apply), planned vs completed routine counts, and the top-right Pause Restrictions / Resume Guidance button.',
+      'Focus & Scrolling: add tracked distraction apps (Social Media, Short Video, Gaming, News, Manhwa safe entertainment, Other), set daily minute limits, log usage/opens, use the intentionality check-in prompt, and run the built-in Focus Session Timer.',
+      'Morning Routine: switch between Full, Short (busy/low-energy day), Weekend, and Custom sequences, add/reorder steps, and log reading steps with pages/chapters.',
+      'Urge Control: local PIN/biometric-protected encrypted vault with custom triggers, a delay challenge timer, and practical reset alternatives (never shared with AI or cloud sync). Controls & Android holds additional overrides and guidance settings.',
+    ],
+    keywords: [
+      'discipline', 'overview', 'intervention', 'level 1', 'level 2', 'level 3',
+      'pause restrictions', 'focus', 'scrolling', 'doomscrolling', 'tracked apps',
+      'app limit', 'manhwa', 'morning routine', 'full', 'short', 'weekend',
+      'urge control', 'delay challenge', 'controls', 'android',
+    ],
+    sourceNote: 'Verified from DisciplineView.tsx and src/components/discipline/*.tsx.',
+    version: '2.1.0',
+  },
+  {
+    id: 'lu-settings-updates-backups',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Settings, Alarms, Quiet Hours, Backups & APK Updates',
+    summary:
+      'Settings Centre controls appearance, Daily Spark animations, alarms, notification intelligence, AI privacy, JSON backups, and native in-app APK updates.',
+    takeaways: [
+      'Appearance & Daily Spark: switch Midnight Dark / Clean Light, Accent Color (Purple, Cyan, Gold, Emerald), Typography Scale, plus Daily Spark Animation Style, Intensity, Speed, Background Style, Reduce Motion, and Disable Animations.',
+      'Alarms & Notifications: choose alarm sound (Resonant Bell, Sharp Pulse, Gentle Rise) and test it, set Quiet Hours Start/End and toggle Respect quiet hours, toggle Vibrate, Achievement alerts, LEVEL UP AI reply alerts, and manage smart rules in Notification Intelligence.',
+      'AI Context & Privacy + Units: individually toggle what LEVEL UP AI may read (daily schedule/goals, running & gym counts, study/GATE/reading progress), switch km/mi and kg/lb, and set your Activity Card Signature.',
+      'Data Backup & Account Centre: Export/Import JSON Backup directly in Settings; open Google Account Centre (bottom of Settings or top-right Account icon) to sign in, sync, review conflicts, or restore local Recovery Snapshots.',
+      'App Version & Updates: tap Check for Updates or What’s New & History. Toggle Automatic update checks and Wi-Fi-only download. On Android, APKs download & verify inside LEVEL UP via WorkManager with Update Now, Tonight at 12:00 AM, or Later; enable "Install unknown apps" if prompted.',
+    ],
+    keywords: [
+      'settings', 'theme', 'dark', 'light', 'accent', 'font', 'spark animation',
+      'reduce motion', 'alarm', 'sound', 'quiet hours', 'vibrate', 'permission',
+      'ai privacy', 'units', 'km', 'mi', 'kg', 'lb', 'backup', 'export json',
+      'import json', 'account centre', 'apk update', 'check for updates', 'tonight',
+      'midnight', 'wifi only', 'unknown apps', 'release notes', 'whats new', 'recovery snapshot',
+    ],
+    sourceNote: 'Verified from SettingsView.tsx, AccountCentreModal.tsx, and NotificationCentreModal.tsx.',
+    version: '2.1.0',
+  },
+  {
+    id: 'lu-ai-history-local',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'How to Use LEVEL UP AI, Offline Models & Chat History',
+    summary:
+      'LEVEL UP AI runs local-first on Android with quantized Qwen2.5 models, pairs with local RAG over this knowledge library, and keeps permanent chat history.',
+    takeaways: [
+      'Top bar inside LEVEL UP AI: tap the CPU icon (or status subtitle) to open Local AI & Offline Models, New to start a fresh chat, History to search/rename/delete/sync past chats, and Knowledge to browse bundled Domains A–H.',
+      'In Local AI & Offline Models (Android APK): download Qwen2.5 1.5B Instruct (~1.5 GB, recommended for POCO F7) or Qwen2.5 0.5B Instruct (~521 MB, compact), pause/resume, verify SHA-256 checksum, switch active model, choose Auto/GPU/CPU backend, pick Fast/Balanced/Quality profile, preload/unload memory, or manage Wi-Fi-only downloads.',
+      'Local Knowledge Library (RAG) inside that modal shows article counts per Domain A–H, Check Updates (HTTPS JSON packs with SHA-256 verification; auto-update OFF by default), and Reset Pack.',
+      'Routing priority: local AI handles general knowledge, BTech/math/coding, planning, and LEVEL UP app help offline; online enhancement is used when configured and connected (especially for live web/news/weather questions); every message is tagged with its real source (Local AI, Online AI, or offline knowledge).',
+    ],
+    keywords: [
+      'level up ai', 'lu ai', 'cpu icon', 'local ai', 'install model', 'download model',
+      'qwen', 'mediapipe', 'gpu', 'cpu', 'preload', 'unload', 'profile', 'balanced',
+      'fast', 'quality', 'history', 'rename chat', 'delete chat', 'new chat', 'rag',
+      'knowledge library', 'offline chat', 'source tag', 'online ai',
+    ],
+    sourceNote: 'Verified from AICompanionView.tsx, LocalAiSettingsModal.tsx, localAi.ts, and localRag.ts.',
+    version: '2.1.0',
   },
 ];
 
@@ -252,6 +672,7 @@ export function matchKnowledgeForQuery(query: string): KnowledgeArticle[] {
       if (lower.includes(kw)) score += 2;
     }
     if (lower.includes(article.domain.toLowerCase())) score += 1;
+    if (lower.includes(article.title.toLowerCase())) score += 3;
     return { article, score };
   })
     .filter((item) => item.score > 0)

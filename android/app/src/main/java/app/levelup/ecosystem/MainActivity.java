@@ -1,18 +1,22 @@
 package app.levelup.ecosystem;
 
+import android.content.ComponentCallbacks2;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import app.levelup.ecosystem.localai.LevelUpLocalAiPlugin;
+import app.levelup.ecosystem.localai.LocalAiEngine;
 import app.levelup.ecosystem.updater.LevelUpUpdaterPlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Must be registered before super.onCreate so Capacitor exposes it to the WebView immediately
+        // Must be registered before super.onCreate so Capacitor exposes plugins to the WebView immediately
         registerPlugin(LevelUpUpdaterPlugin.class);
+        registerPlugin(LevelUpLocalAiPlugin.class);
         super.onCreate(savedInstanceState);
 
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(getIntent());
@@ -38,5 +42,14 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(intent);
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+                || level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+            LocalAiEngine.getInstance().releaseIfIdle();
+        }
     }
 }

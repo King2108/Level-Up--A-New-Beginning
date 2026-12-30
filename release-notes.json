@@ -1,26 +1,51 @@
 {
   "current": {
-    "title": "Header Alignment, Native Updater & What's New",
+    "title": "Offline-First AI Brain, Local RAG & Knowledge Foundation",
     "date": "2026-12-30",
-    "summary": "Refines Android top header spacing, introduces structured in-app release notes, and upgrades APK updates to download and verify directly inside LEVEL UP.",
+    "summary": "Upgrades LEVEL UP AI with a real zero-cost on-device LLM engine (Apache 2.0 MediaPipe Tasks GenAI + Qwen2.5 1.5B/0.5B), a complete Domains A–H personal-development and LEVEL UP knowledge foundation, local BM25/TF-IDF RAG retrieval, and privacy-gated personal development trend intelligence.",
     "newFeatures": [
-      "Structured What's New screen before updating and on the first launch after upgrading, plus full Release History in Settings.",
-      "Native Android in-app APK updater powered by WorkManager with live download progress, pause/resume, Tonight at 12:00 AM scheduling, and Remind Me Later."
+      "Real on-device AI inference on Android via MediaPipe Tasks GenAI (Qwen2.5 1.5B Instruct Q8 4K and Qwen2.5 0.5B Instruct Q8 1.2K, both Apache 2.0) with automatic GPU-to-CPU fallback.",
+      "Local Knowledge Library v2.0.0 (18 structured articles, ~21 KB) covering Physical Development, Discipline & Behaviour, Academic & Intellectual, Reading & Knowledge, Productivity & Life, Psychology & Growth, Long-Term Development, and verified LEVEL UP System Rules.",
+      "Offline BM25/TF-IDF local RAG retriever and SHA-256-verified versioned knowledge pack updater (auto-update off by default, never retrains weights on personal chats).",
+      "Local AI & Offline Models manager inside LEVEL UP AI with device RAM/storage/chipset checks, Wi-Fi-only default, mobile-data confirmation, resumable background downloads, SHA-256 verification, performance profiles, backend selection, measured tok/s metrics, Knowledge Library controls, and Apache 2.0 zero-cost disclosure."
     ],
     "improvements": [
-      "Removed the oversized Home screen Go to Tasks button and replaced it with a subtle tappable Daily Completion shortcut so Daily Spark sits higher on mobile.",
-      "Automatic SHA-256 checksum, package ID, version monotonicity, and signing certificate verification before launching Android's official package installer."
+      "Permission-gated personal development context builder tracking 7-day vs prior 7-day trends, separating BTech/GATE academics from recreational reading, avoiding repeating completed today tasks, and keeping Secret Chamber/Urge Control completely isolated.",
+      "Local-first query routing with automatic fallback from failed online requests straight to the installed local model, plus honest capability indicators and per-message Local AI / Online AI / offline knowledge tags."
     ],
     "bugFixes": [
-      "Fixed the top header divider line passing through the LEVEL UP logo and Bell/AI/Profile icons on Android devices with status-bar safe-area insets (including POCO F7).",
-      "Removed the external Chrome browser redirect during native Android APK updates."
+      "Fixed multi-device cloud sync silently dropping Discipline records and notification history/dismissal stats during merges.",
+      "Fixed false Update Available banners on matching versionCode builds and Capacitor getLong() returning 0 for small JSON integers.",
+      "Fixed stale updater schedule clearing, \"vthis release\" banner typo, and singular \"1 day\" streak label on Home."
     ],
     "technicalChanges": [
-      "GitHub Actions now enriches version.json with structured release notes, exact APK byte size, and SHA-256 checksum.",
-      "Added optional persistent release signing configuration via GitHub Secrets for seamless in-place APK upgrades."
+      "Added com.google.mediapipe:tasks-genai:0.10.35 (mobile ABI filters arm64-v8a, armeabi-v7a) and registered LevelUpLocalAiPlugin with WorkManager-backed resumable downloads and onTrimMemory idle RAM release."
     ]
   },
   "history": [
+    {
+      "version": "1.0.5",
+      "versionCode": 5,
+      "date": "2026-12-30",
+      "title": "Header Alignment, Native Updater & What's New",
+      "summary": "Refines Android top header spacing, introduces structured in-app release notes, and upgrades APK updates to download and verify directly inside LEVEL UP.",
+      "newFeatures": [
+        "Structured What's New screen before updating and on the first launch after upgrading, plus full Release History in Settings.",
+        "Native Android in-app APK updater powered by WorkManager with live download progress, pause/resume, Tonight at 12:00 AM scheduling, and Remind Me Later."
+      ],
+      "improvements": [
+        "Removed the oversized Home screen Go to Tasks button and replaced it with a subtle tappable Daily Completion shortcut so Daily Spark sits higher on mobile.",
+        "Automatic SHA-256 checksum, package ID, version monotonicity, and signing certificate verification before launching Android's official package installer."
+      ],
+      "bugFixes": [
+        "Fixed the top header divider line passing through the LEVEL UP logo and Bell/AI/Profile icons on Android devices with status-bar safe-area insets (including POCO F7).",
+        "Removed the external Chrome browser redirect during native Android APK updates."
+      ],
+      "technicalChanges": [
+        "GitHub Actions now enriches version.json with structured release notes, exact APK byte size, and SHA-256 checksum.",
+        "Added optional persistent release signing configuration via GitHub Secrets for seamless in-place APK upgrades."
+      ]
+    },
     {
       "version": "1.0.3",
       "versionCode": 3,
