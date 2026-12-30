@@ -175,7 +175,11 @@ export const AppUpdateBanner: React.FC<AppUpdateBannerProps> = ({
               className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
             >
               <Sparkles className="w-3 h-3" />
-              <span>What’s New in v{update.remoteVersion || 'this release'}</span>
+              <span>
+                {update.remoteVersion
+                  ? `What’s New in v${update.remoteVersion}`
+                  : 'What’s New in this update'}
+              </span>
             </button>
           )}
 

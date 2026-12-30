@@ -24,7 +24,7 @@ import {
   KNOWLEDGE_BASE_VERSION,
   matchKnowledgeForQuery,
 } from '../data/knowledgeBase';
-import { isNativeApp } from '../lib/api';
+import { hasConfiguredApiBase, isNativeApp } from '../lib/api';
 import { AIMarkdown } from '../lib/aiMarkdown';
 import {
   applyJobToConversationObject,
@@ -595,9 +595,11 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         }
       } catch (err) {
         const msg =
-          err instanceof Error
+          isNativeApp() && !hasConfiguredApiBase()
+            ? 'This Android APK is not connected to an online AI backend yet (VITE_API_BASE_URL is not configured). Your message is saved safely.'
+            : err instanceof Error
             ? err.message
-            : 'Connection interrupted while reaching LEVEL UP AI. Your message is safely saved.';
+            : 'Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.';
         await upsertLocalJobRecord({
           ...pendingPlaceholder,
           status: 'failed',
@@ -1127,13 +1129,18 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       .map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(' | ')}`)
       .join('\n');
 
-    if (!isOnline) {
+    if (!isOnline || (isNativeApp() && !hasConfiguredApiBase())) {
+      const missingNativeBackend = isOnline && isNativeApp() && !hasConfiguredApiBase();
       const offlineMsg: ChatMessage = {
         id: assistantMessageId,
         role: 'assistant',
-        content: `You are currently offline, so online reasoning for LEVEL UP AI is paused. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched
-          .map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`)
-          .join('\n\n')}`,
+        content: missingNativeBackend
+          ? `Online AI is not connected in this Android APK yet because no backend server URL (\`VITE_API_BASE_URL\`) was set when the APK was built. Use the LEVEL UP web app for live AI chat, or deploy \`server.ts\` and add \`VITE_API_BASE_URL\` in GitHub Actions Variables before rebuilding.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched
+              .map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`)
+              .join('\n\n')}`
+          : `You are currently offline, so online reasoning for LEVEL UP AI is paused. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched
+              .map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`)
+              .join('\n\n')}`,
         createdAt: new Date().toISOString(),
         offline: true,
       };
@@ -1585,9 +1592,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         {(error || showRetryBanner) && (
           <div className="rounded-xl border border-[var(--danger)]/40 bg-[var(--surface-2)] px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
             <span className="text-[var(--danger)] flex-1 min-w-[180px]">
-              {activeStage === 'interrupted'
+              {activeStage === 'interrupted' && activeJobForConv && !activeJobForConv.needsSubmit
                 ? 'Connection interrupted. LEVEL UP AI keeps running on the server — tap Retry to check or resume.'
-                : error || activeJobForConv?.error || 'Could not complete this response.'}
+                : error || activeJobForConv?.error || 'Could not reach LEVEL UP AI. Your message is safely saved — tap Retry.'}
             </span>
             {activeJobForConv && (
               <button

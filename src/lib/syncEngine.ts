@@ -62,8 +62,82 @@ export function countStateRecords(state: LevelUpState): number {
     state.achievements.length +
     state.chatHistory.length +
     (state.progressLogs?.length || 0) +
-    (state.savedCards?.length || 0)
+    (state.savedCards?.length || 0) +
+    (state.discipline?.appUsageLogs?.length || 0) +
+    (state.discipline?.focusSessions?.length || 0) +
+    (state.discipline?.routineLogs?.length || 0)
   );
+}
+
+function mergeDisciplineStates(
+  local: LevelUpState['discipline'],
+  remote: LevelUpState['discipline']
+): LevelUpState['discipline'] {
+  if (!local && !remote) return undefined;
+  if (!local) return remote;
+  if (!remote) return local;
+
+  const localTs = new Date(local.updatedAt || 0).getTime() || 0;
+  const remoteTs = new Date(remote.updatedAt || 0).getTime() || 0;
+  const newer = localTs >= remoteTs ? local : remote;
+  const older = localTs >= remoteTs ? remote : local;
+
+  const mergedApps = mergeById(local.trackedApps || [], remote.trackedApps || []);
+  const mergedUsage = mergeById(local.appUsageLogs || [], remote.appUsageLogs || []).sort((a, b) =>
+    (b.date || '').localeCompare(a.date || '')
+  );
+  const mergedFocus = mergeById(local.focusSessions || [], remote.focusSessions || []).sort((a, b) =>
+    (b.startedAt || '').localeCompare(a.startedAt || '')
+  );
+  const mergedRoutineLogs = mergeById(local.routineLogs || [], remote.routineLogs || []).sort((a, b) =>
+    (b.date || '').localeCompare(a.date || '')
+  );
+  const mergedOverrides = mergeById(local.overrideLogs || [], remote.overrideLogs || []).sort((a, b) =>
+    (b.createdAt || '').localeCompare(a.createdAt || '')
+  );
+
+  return {
+    ...older,
+    ...newer,
+    exceptions: Array.from(new Set([...(remote.exceptions || []), ...(local.exceptions || [])])),
+    trackedApps: mergedApps,
+    appUsageLogs: mergedUsage,
+    focusSessions: mergedFocus,
+    routineLogs: mergedRoutineLogs,
+    overrideLogs: mergedOverrides,
+    morningRoutine: newer.morningRoutine || older.morningRoutine,
+    dayContext: newer.dayContext || older.dayContext,
+    notificationPrefs: {
+      ...older.notificationPrefs,
+      ...newer.notificationPrefs,
+    },
+    updatedAt: new Date(Math.max(localTs, remoteTs, Date.now())).toISOString(),
+  };
+}
+
+function mergeNotificationDismissStats(
+  local: LevelUpState['notificationDismissStats'],
+  remote: LevelUpState['notificationDismissStats']
+): NonNullable<LevelUpState['notificationDismissStats']> {
+  const out: NonNullable<LevelUpState['notificationDismissStats']> = { ...(remote || {}) };
+  for (const [key, lStat] of Object.entries(local || {})) {
+    const rStat = out[key];
+    if (!rStat) {
+      out[key] = lStat;
+    } else {
+      const lTs = new Date(lStat.lastDismissedAt || 0).getTime() || 0;
+      const rTs = new Date(rStat.lastDismissedAt || 0).getTime() || 0;
+      out[key] = {
+        ...rStat,
+        ...lStat,
+        dismissCount: Math.max(rStat.dismissCount || 0, lStat.dismissCount || 0),
+        cooldownFactor: Math.max(rStat.cooldownFactor || 1, lStat.cooldownFactor || 1),
+        lastDismissedAt: lTs >= rTs ? lStat.lastDismissedAt : rStat.lastDismissedAt,
+        mutedSuggested: Boolean(rStat.mutedSuggested || lStat.mutedSuggested),
+      };
+    }
+  }
+  return out;
 }
 
 export function mergeLevelUpStates(
@@ -128,6 +202,20 @@ export function mergeLevelUpStates(
     savedCards: mergeById(local.savedCards || [], remote.savedCards || []).sort((a, b) =>
       b.updatedAt.localeCompare(a.updatedAt)
     ),
+    notificationHistory: mergeById(
+      local.notificationHistory || [],
+      remote.notificationHistory || []
+    )
+      .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+      .slice(0, 250),
+    notificationDismissStats: mergeNotificationDismissStats(
+      local.notificationDismissStats,
+      remote.notificationDismissStats
+    ),
+    notificationSentKeys: Array.from(
+      new Set([...(remote.notificationSentKeys || []), ...(local.notificationSentKeys || [])])
+    ).slice(-600),
+    discipline: mergeDisciplineStates(local.discipline, remote.discipline),
     streakRecord: {
       bestStreak: Math.max(local.streakRecord?.bestStreak || 0, remote.streakRecord?.bestStreak || 0),
       qualifiedDays: Array.from(

@@ -107,6 +107,10 @@ public final class UpdateStorage {
             ed.putBoolean(KEY_VERIFIED, false);
             ed.putLong(KEY_VERIFIED_VERSION_CODE, 0L);
             ed.putString(KEY_ERROR_MESSAGE, "");
+            ed.putString(KEY_SCHEDULED_MODE, "none");
+            ed.putLong(KEY_SCHEDULED_AT_MS, 0L);
+            ed.putLong(KEY_REMIND_AFTER_MS, 0L);
+            ed.putBoolean(KEY_PENDING_INSTALL_PROMPT, false);
         }
         ed.putLong(KEY_LAST_UPDATED_MS, System.currentTimeMillis());
         ed.apply();

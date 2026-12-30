@@ -112,7 +112,7 @@ public class LevelUpUpdaterPlugin extends Plugin {
             return;
         }
 
-        long versionCode = call.getLong("versionCode", 0L);
+        long versionCode = readLongArg(call, "versionCode", 0L);
         long installedCode = ApkVerifier.getInstalledVersionCode(ctx);
         if (versionCode <= installedCode) {
             call.reject("Remote version (" + versionCode + ") is not newer than installed version (" + installedCode + ").");
@@ -122,7 +122,7 @@ public class LevelUpUpdaterPlugin extends Plugin {
         String version = call.getString("version", "");
         String buildId = call.getString("buildId", "");
         String sha256 = call.getString("sha256", "");
-        long sizeBytes = call.getLong("sizeBytes", 0L);
+        long sizeBytes = readLongArg(call, "sizeBytes", 0L);
         String releaseNotes = call.getString("releaseNotes", "");
         String expectedPkg = call.getString("expectedPackageName", ctx.getPackageName());
         String mode = call.getString("mode", "immediate");
@@ -184,7 +184,7 @@ public class LevelUpUpdaterPlugin extends Plugin {
             return;
         }
 
-        long versionCode = call.getLong("versionCode", storage.getVersionCode());
+        long versionCode = readLongArg(call, "versionCode", storage.getVersionCode());
         long installedCode = ApkVerifier.getInstalledVersionCode(ctx);
         if (versionCode <= installedCode) {
             call.reject("Remote version is not newer than installed version.");
@@ -198,7 +198,7 @@ public class LevelUpUpdaterPlugin extends Plugin {
                 apkUrl,
                 trustedHost,
                 call.getString("sha256", storage.getSha256()),
-                call.getLong("sizeBytes", storage.getSizeBytes()),
+                readLongArg(call, "sizeBytes", storage.getSizeBytes()),
                 call.getString("releaseNotes", storage.getReleaseNotes()),
                 call.getString("expectedPackageName", ctx.getPackageName())
         );
@@ -419,5 +419,23 @@ public class LevelUpUpdaterPlugin extends Plugin {
         obj.put("canRequestPackageInstalls", canInstall);
         obj.put("notificationsEnabled", UpdateNotifications.hasNotificationPermission(ctx));
         return obj;
+    }
+
+    /**
+     * Capacitor's PluginCall.getLong() returns defaultValue when org.json parses small numbers
+     * like versionCode=5 or APK sizeBytes as Integer instead of Long.
+     */
+    private static long readLongArg(PluginCall call, String name, long defaultValue) {
+        try {
+            Object raw = call.getData().opt(name);
+            if (raw == null) return defaultValue;
+            if (raw instanceof Number) return ((Number) raw).longValue();
+            if (raw instanceof String) {
+                String s = ((String) raw).trim();
+                if (!s.isEmpty()) return Long.parseLong(s);
+            }
+        } catch (Exception ignored) {
+        }
+        return defaultValue;
     }
 }

@@ -193,15 +193,30 @@ function isSafeHttpsUrl(raw: unknown): raw is string {
 function isRemoteNewer(
   localVersionCode: number,
   localBuildId: string,
-  remote: RemoteVersionManifest
+  remote: RemoteVersionManifest,
+  isNativeApk: boolean
 ): boolean {
-  if (
-    typeof remote.versionCode === 'number' &&
-    remote.versionCode > 0 &&
-    remote.versionCode > localVersionCode
-  ) {
-    return true;
+  const remoteCode =
+    typeof remote.versionCode === 'number' && Number.isFinite(remote.versionCode)
+      ? Math.floor(remote.versionCode)
+      : 0;
+  const localCode =
+    typeof localVersionCode === 'number' && Number.isFinite(localVersionCode)
+      ? Math.floor(localVersionCode)
+      : 0;
+
+  // When both version codes are known, versionCode is strictly authoritative
+  // (prevents false positives from GitHub target_commitish "main" vs commit-SHA buildId)
+  if (remoteCode > 0 && localCode > 0) {
+    return remoteCode > localCode;
   }
+
+  // On native Android APKs, never show an update without a strictly newer positive versionCode
+  if (isNativeApk) {
+    return false;
+  }
+
+  // Web/PWA fallback when version codes are unavailable
   if (remote.buildId && localBuildId && remote.buildId !== localBuildId) {
     if (localBuildId === 'dev') return false;
     return true;
@@ -262,7 +277,7 @@ function mergeNativeSnapshot(snap: NativeUpdaterSnapshot, opts?: { forceShowBann
   } else if (snap.status === 'cancelled') {
     mappedStatus = 'cancelled';
     message = snap.errorMessage || 'Download paused. Tap Update Now to resume.';
-  } else if (snap.status === 'failed') {
+  } else if (snap.status === 'failed' && hasCandidate) {
     mappedStatus = 'error';
     message = snap.errorMessage || 'Update failed. Your current installed app stays intact.';
   } else if (hasCandidate) {
@@ -270,32 +285,35 @@ function mergeNativeSnapshot(snap: NativeUpdaterSnapshot, opts?: { forceShowBann
     message = undefined;
   } else if (currentState.status !== 'checking' && currentState.status !== 'up_to_date') {
     mappedStatus = 'idle';
+    message = undefined;
   }
 
   if (snap.autoCheckEnabled !== currentState.preferences?.autoCheckEnabled) {
     writeLocalAutoCheckPref(snap.autoCheckEnabled);
   }
 
+  const clearStale = !hasCandidate && (snap.status === 'idle' || snap.status === 'failed');
+
   return {
     ...currentState,
     status: mappedStatus,
-    kind: hasCandidate ? 'apk' : currentState.kind,
+    kind: hasCandidate ? 'apk' : clearStale ? undefined : currentState.kind,
     nativeSupported: true,
-    remoteVersion: hasCandidate ? snap.version || `${snap.versionCode}` : currentState.remoteVersion,
-    remoteVersionCode: hasCandidate ? snap.versionCode : currentState.remoteVersionCode,
-    remoteBuildId: hasCandidate ? snap.buildId : currentState.remoteBuildId,
-    releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : currentState.releaseNotes,
-    apkUrl: hasCandidate ? snap.apkUrl : currentState.apkUrl,
-    sha256: hasCandidate ? snap.sha256 || currentState.sha256 : currentState.sha256,
-    sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : currentState.sizeBytes,
+    remoteVersion: hasCandidate ? snap.version || `${snap.versionCode}` : clearStale ? undefined : currentState.remoteVersion,
+    remoteVersionCode: hasCandidate ? snap.versionCode : clearStale ? undefined : currentState.remoteVersionCode,
+    remoteBuildId: hasCandidate ? snap.buildId : clearStale ? undefined : currentState.remoteBuildId,
+    releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : clearStale ? undefined : currentState.releaseNotes,
+    apkUrl: hasCandidate ? snap.apkUrl : clearStale ? undefined : currentState.apkUrl,
+    sha256: hasCandidate ? snap.sha256 || currentState.sha256 : clearStale ? undefined : currentState.sha256,
+    sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : clearStale ? undefined : currentState.sizeBytes,
     packageName: snap.packageName,
     installedVersionName: snap.installedVersionName,
     installedVersionCode: snap.installedVersionCode,
     signingCertShort: snap.signingCertShort,
-    downloadedBytes: snap.downloadedBytes,
-    totalBytes: snap.totalBytes,
-    progressPct: snap.progressPct,
-    verified: snap.verified && snap.verifiedVersionCode === snap.versionCode,
+    downloadedBytes: clearStale ? 0 : snap.downloadedBytes,
+    totalBytes: clearStale ? 0 : snap.totalBytes,
+    progressPct: clearStale ? 0 : snap.progressPct,
+    verified: clearStale ? false : snap.verified && snap.verifiedVersionCode === snap.versionCode,
     scheduledMode: snap.scheduledMode,
     scheduledAtMs: snap.scheduledAtMs,
     remindAfterMs: snap.remindAfterMs,
@@ -306,7 +324,8 @@ function mergeNativeSnapshot(snap: NativeUpdaterSnapshot, opts?: { forceShowBann
       wifiOnlyDownload: snap.wifiOnlyDownload,
       notifyOnUpdate: snap.notifyOnUpdate,
     },
-    bannerDismissed: snoozed || (nativeBannerHiddenThisSession && !opts?.forceShowBanner && !snap.pendingInstallPrompt),
+    bannerDismissed:
+      clearStale || snoozed || (nativeBannerHiddenThisSession && !opts?.forceShowBanner && !snap.pendingInstallPrompt),
     message,
   };
 }
@@ -393,9 +412,13 @@ async function fetchRemoteManifest(manifestUrl: string): Promise<RemoteVersionMa
   const raw = (await res.json()) as Record<string, unknown>;
 
   if (typeof raw.tag_name === 'string' && Array.isArray(raw.assets)) {
-    const tag = raw.tag_name.replace(/^v/i, '');
+    const tag = raw.tag_name.replace(/^v/i, '').trim();
     const parts = tag.split('.');
     const parsedCode = parts.length >= 3 ? Number(parts[2]) : undefined;
+    const validCode =
+      typeof parsedCode === 'number' && Number.isInteger(parsedCode) && parsedCode > 0
+        ? parsedCode
+        : undefined;
     const assets = raw.assets as { name?: string; browser_download_url?: string; size?: number }[];
     const apkAsset = assets.find(
       (a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk')
@@ -406,7 +429,7 @@ async function fetchRemoteManifest(manifestUrl: string): Promise<RemoteVersionMa
 
     const base: RemoteVersionManifest = {
       version: tag,
-      versionCode: parsedCode && Number.isFinite(parsedCode) ? parsedCode : undefined,
+      versionCode: validCode,
       buildId:
         typeof raw.target_commitish === 'string'
           ? `${tag}-${raw.target_commitish.slice(0, 7)}`
@@ -597,7 +620,7 @@ export async function checkForAppUpdate(opts?: { silent?: boolean }): Promise<Ap
       }
     }
 
-    if (isRemoteNewer(localCode, local.buildId, remote)) {
+    if (isRemoteNewer(localCode, local.buildId, remote, native && Boolean(remote.apkUrl))) {
       // Respect snooze window on silent checks ("Later")
       const now = Date.now();
       const snoozed =
@@ -635,6 +658,13 @@ export async function checkForAppUpdate(opts?: { silent?: boolean }): Promise<Ap
     const ok: AppUpdateState = {
       ...currentState,
       status: 'up_to_date',
+      remoteVersion: undefined,
+      remoteVersionCode: undefined,
+      remoteBuildId: undefined,
+      apkUrl: undefined,
+      sha256: undefined,
+      sizeBytes: undefined,
+      bannerDismissed: true,
       lastCheckedAt: new Date().toISOString(),
       message: `LEVEL UP v${currentState.installedVersionName || local.version} is up to date.`,
     };

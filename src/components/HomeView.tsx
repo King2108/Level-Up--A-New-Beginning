@@ -119,7 +119,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <span className="block text-[11px] sm:text-xs text-[var(--muted)] truncate">Current Streak</span>
             <div className="font-mono-num text-2xl sm:text-3xl font-semibold leading-tight text-[var(--fg)]">
               {metrics.currentStreak}
-              <span className="text-xs sm:text-sm font-normal text-[var(--muted)] ml-1">days</span>
+              <span className="text-xs sm:text-sm font-normal text-[var(--muted)] ml-1">
+                {metrics.currentStreak === 1 ? 'day' : 'days'}
+              </span>
             </div>
             <p className="text-[10px] sm:text-[11px] text-[var(--muted)] leading-snug line-clamp-1">
               {metrics.todayCompleted
@@ -139,7 +141,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <span className="block text-[11px] sm:text-xs text-[var(--muted)] truncate">Best Streak</span>
             <div className="font-mono-num text-2xl sm:text-3xl font-semibold leading-tight text-[var(--fg)]">
               {metrics.bestStreak}
-              <span className="text-xs sm:text-sm font-normal text-[var(--muted)] ml-1">days</span>
+              <span className="text-xs sm:text-sm font-normal text-[var(--muted)] ml-1">
+                {metrics.bestStreak === 1 ? 'day' : 'days'}
+              </span>
             </div>
             <p className="text-[10px] sm:text-[11px] text-[var(--muted)] leading-snug line-clamp-1">
               {metrics.nextMilestone

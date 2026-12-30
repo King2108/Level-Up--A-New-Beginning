@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-msSYPmZ9.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-C54Nxsj0.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-NQl5ttTq.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BpON43Xo.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -22163,6 +22163,15 @@ function isNativeApp() {
 	}
 }
 /**
+* True when API requests have a usable backend origin:
+* - Always true on web/PWA (handled by the same-origin Express server).
+* - On native Capacitor Android/iOS builds, true only when `VITE_API_BASE_URL` is configured.
+*/
+function hasConfiguredApiBase() {
+	if (!isNativeApp()) return true;
+	return false;
+}
+/**
 * Resolves relative `/api/...` routes cleanly for both web and native Android APK builds.
 * - On the web, returns the relative path unchanged (handled by the Vite/Express server).
 * - In Capacitor Android builds, prefixes `VITE_API_BASE_URL` when set (e.g. your deployed HTTPS backend URL).
@@ -24782,7 +24791,58 @@ function mergeById(localArr, remoteArr) {
 	return Array.from(map.values());
 }
 function countStateRecords(state) {
-	return state.tasks.length + state.goals.length + state.runs.length + state.gymRoutines.length + state.gymSessions.length + state.calisthenicsLogs.length + state.studyRecords.length + state.gateTopics.length + state.gateMocks.length + state.books.length + state.meditations.length + Object.keys(state.habits).length + state.relationships.length + state.journals.length + state.alarms.length + state.achievements.length + state.chatHistory.length + (state.progressLogs?.length || 0) + (state.savedCards?.length || 0);
+	return state.tasks.length + state.goals.length + state.runs.length + state.gymRoutines.length + state.gymSessions.length + state.calisthenicsLogs.length + state.studyRecords.length + state.gateTopics.length + state.gateMocks.length + state.books.length + state.meditations.length + Object.keys(state.habits).length + state.relationships.length + state.journals.length + state.alarms.length + state.achievements.length + state.chatHistory.length + (state.progressLogs?.length || 0) + (state.savedCards?.length || 0) + (state.discipline?.appUsageLogs?.length || 0) + (state.discipline?.focusSessions?.length || 0) + (state.discipline?.routineLogs?.length || 0);
+}
+function mergeDisciplineStates(local, remote) {
+	if (!local && !remote) return void 0;
+	if (!local) return remote;
+	if (!remote) return local;
+	const localTs = new Date(local.updatedAt || 0).getTime() || 0;
+	const remoteTs = new Date(remote.updatedAt || 0).getTime() || 0;
+	const newer = localTs >= remoteTs ? local : remote;
+	const older = localTs >= remoteTs ? remote : local;
+	const mergedApps = mergeById(local.trackedApps || [], remote.trackedApps || []);
+	const mergedUsage = mergeById(local.appUsageLogs || [], remote.appUsageLogs || []).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+	const mergedFocus = mergeById(local.focusSessions || [], remote.focusSessions || []).sort((a, b) => (b.startedAt || "").localeCompare(a.startedAt || ""));
+	const mergedRoutineLogs = mergeById(local.routineLogs || [], remote.routineLogs || []).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+	const mergedOverrides = mergeById(local.overrideLogs || [], remote.overrideLogs || []).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+	return {
+		...older,
+		...newer,
+		exceptions: Array.from(/* @__PURE__ */ new Set([...remote.exceptions || [], ...local.exceptions || []])),
+		trackedApps: mergedApps,
+		appUsageLogs: mergedUsage,
+		focusSessions: mergedFocus,
+		routineLogs: mergedRoutineLogs,
+		overrideLogs: mergedOverrides,
+		morningRoutine: newer.morningRoutine || older.morningRoutine,
+		dayContext: newer.dayContext || older.dayContext,
+		notificationPrefs: {
+			...older.notificationPrefs,
+			...newer.notificationPrefs
+		},
+		updatedAt: new Date(Math.max(localTs, remoteTs, Date.now())).toISOString()
+	};
+}
+function mergeNotificationDismissStats(local, remote) {
+	const out = { ...remote || {} };
+	for (const [key, lStat] of Object.entries(local || {})) {
+		const rStat = out[key];
+		if (!rStat) out[key] = lStat;
+		else {
+			const lTs = new Date(lStat.lastDismissedAt || 0).getTime() || 0;
+			const rTs = new Date(rStat.lastDismissedAt || 0).getTime() || 0;
+			out[key] = {
+				...rStat,
+				...lStat,
+				dismissCount: Math.max(rStat.dismissCount || 0, lStat.dismissCount || 0),
+				cooldownFactor: Math.max(rStat.cooldownFactor || 1, lStat.cooldownFactor || 1),
+				lastDismissedAt: lTs >= rTs ? lStat.lastDismissedAt : rStat.lastDismissedAt,
+				mutedSuggested: Boolean(rStat.mutedSuggested || lStat.mutedSuggested)
+			};
+		}
+	}
+	return out;
 }
 function mergeLevelUpStates(localRaw, remoteRaw, ownerUid) {
 	const local = normalizeState(localRaw);
@@ -24830,6 +24890,10 @@ function mergeLevelUpStates(localRaw, remoteRaw, ownerUid) {
 		progressLogs: mergeById(local.progressLogs || [], remote.progressLogs || []).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
 		customProgressCategories: Array.from(/* @__PURE__ */ new Set([...remote.customProgressCategories || [], ...local.customProgressCategories || []])),
 		savedCards: mergeById(local.savedCards || [], remote.savedCards || []).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+		notificationHistory: mergeById(local.notificationHistory || [], remote.notificationHistory || []).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 250),
+		notificationDismissStats: mergeNotificationDismissStats(local.notificationDismissStats, remote.notificationDismissStats),
+		notificationSentKeys: Array.from(/* @__PURE__ */ new Set([...remote.notificationSentKeys || [], ...local.notificationSentKeys || []])).slice(-600),
+		discipline: mergeDisciplineStates(local.discipline, remote.discipline),
 		streakRecord: {
 			bestStreak: Math.max(local.streakRecord?.bestStreak || 0, remote.streakRecord?.bestStreak || 0),
 			qualifiedDays: Array.from(/* @__PURE__ */ new Set([...local.streakRecord?.qualifiedDays || [], ...remote.streakRecord?.qualifiedDays || []])).sort(),
@@ -56817,7 +56881,7 @@ var HomeView = ({ state, onGoToTasks }) => {
 								className: "font-mono-num text-2xl sm:text-3xl font-semibold leading-tight text-[var(--fg)]",
 								children: [metrics.currentStreak, /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-xs sm:text-sm font-normal text-[var(--muted)] ml-1",
-									children: "days"
+									children: metrics.currentStreak === 1 ? "day" : "days"
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -56842,7 +56906,7 @@ var HomeView = ({ state, onGoToTasks }) => {
 								className: "font-mono-num text-2xl sm:text-3xl font-semibold leading-tight text-[var(--fg)]",
 								children: [metrics.bestStreak, /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-xs sm:text-sm font-normal text-[var(--muted)] ml-1",
-									children: "days"
+									children: metrics.bestStreak === 1 ? "day" : "days"
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -61464,7 +61528,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 			if (isActiveJobStatus(job.status)) attachToJobStream(job, true);
 			else await finalizeJobIntoConversation(job, savedRec, true);
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : "Connection interrupted while reaching LEVEL UP AI. Your message is safely saved.";
+			const msg = isNativeApp() && !hasConfiguredApiBase() ? "This Android APK is not connected to an online AI backend yet (VITE_API_BASE_URL is not configured). Your message is saved safely." : err instanceof Error ? err.message : "Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.";
 			await upsertLocalJobRecord({
 				...pendingPlaceholder,
 				status: "failed",
@@ -61870,11 +61934,11 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		onUpdateHistory(nextMessages);
 		const matched = matchKnowledgeForQuery(text);
 		const kbText = matched.map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(" | ")}`).join("\n");
-		if (!isOnline) {
+		if (!isOnline || isNativeApp() && !hasConfiguredApiBase()) {
 			const offlineMsg = {
 				id: assistantMessageId,
 				role: "assistant",
-				content: `You are currently offline, so online reasoning for LEVEL UP AI is paused. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched.map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`).join("\n\n")}`,
+				content: isOnline && isNativeApp() && !hasConfiguredApiBase() ? `Online AI is not connected in this Android APK yet because no backend server URL (\`VITE_API_BASE_URL\`) was set when the APK was built. Use the LEVEL UP web app for live AI chat, or deploy \`server.ts\` and add \`VITE_API_BASE_URL\` in GitHub Actions Variables before rebuilding.\n\nYour message is saved safely on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched.map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`).join("\n\n")}` : `You are currently offline, so online reasoning for LEVEL UP AI is paused. Your message is saved permanently on this device. Here is relevant guidance from your local Knowledge Base (v${KNOWLEDGE_BASE_VERSION}):\n\n${matched.map((m) => `• ${m.title}: ${m.summary}\n  ${m.takeaways[0]}`).join("\n\n")}`,
 				createdAt: (/* @__PURE__ */ new Date()).toISOString(),
 				offline: true
 			};
@@ -62266,7 +62330,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 						className: "rounded-xl border border-[var(--danger)]/40 bg-[var(--surface-2)] px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "text-[var(--danger)] flex-1 min-w-[180px]",
-							children: activeStage === "interrupted" ? "Connection interrupted. LEVEL UP AI keeps running on the server — tap Retry to check or resume." : error || activeJobForConv?.error || "Could not complete this response."
+							children: activeStage === "interrupted" && activeJobForConv && !activeJobForConv.needsSubmit ? "Connection interrupted. LEVEL UP AI keeps running on the server — tap Retry to check or resume." : error || activeJobForConv?.error || "Could not reach LEVEL UP AI. Your message is safely saved — tap Retry."
 						}), activeJobForConv && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => void handleRetryJob(activeJobForConv),
@@ -64934,8 +64998,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9uyny5",
-			"builtAt": "2026-12-30T08:13:30.941Z",
+			"buildId": "1.0.1-my9vn994",
+			"builtAt": "2026-12-30T08:32:38.295Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}
@@ -65001,8 +65065,11 @@ function isSafeHttpsUrl(raw) {
 		return false;
 	}
 }
-function isRemoteNewer(localVersionCode, localBuildId, remote) {
-	if (typeof remote.versionCode === "number" && remote.versionCode > 0 && remote.versionCode > localVersionCode) return true;
+function isRemoteNewer(localVersionCode, localBuildId, remote, isNativeApk) {
+	const remoteCode = typeof remote.versionCode === "number" && Number.isFinite(remote.versionCode) ? Math.floor(remote.versionCode) : 0;
+	const localCode = typeof localVersionCode === "number" && Number.isFinite(localVersionCode) ? Math.floor(localVersionCode) : 0;
+	if (remoteCode > 0 && localCode > 0) return remoteCode > localCode;
+	if (isNativeApk) return false;
 	if (remote.buildId && localBuildId && remote.buildId !== localBuildId) {
 		if (localBuildId === "dev") return false;
 		return true;
@@ -65039,34 +65106,38 @@ function mergeNativeSnapshot(snap, opts) {
 	} else if (snap.status === "cancelled") {
 		mappedStatus = "cancelled";
 		message = snap.errorMessage || "Download paused. Tap Update Now to resume.";
-	} else if (snap.status === "failed") {
+	} else if (snap.status === "failed" && hasCandidate) {
 		mappedStatus = "error";
 		message = snap.errorMessage || "Update failed. Your current installed app stays intact.";
 	} else if (hasCandidate) {
 		mappedStatus = "available";
 		message = void 0;
-	} else if (currentState.status !== "checking" && currentState.status !== "up_to_date") mappedStatus = "idle";
+	} else if (currentState.status !== "checking" && currentState.status !== "up_to_date") {
+		mappedStatus = "idle";
+		message = void 0;
+	}
 	if (snap.autoCheckEnabled !== currentState.preferences?.autoCheckEnabled) writeLocalAutoCheckPref(snap.autoCheckEnabled);
+	const clearStale = !hasCandidate && (snap.status === "idle" || snap.status === "failed");
 	return {
 		...currentState,
 		status: mappedStatus,
-		kind: hasCandidate ? "apk" : currentState.kind,
+		kind: hasCandidate ? "apk" : clearStale ? void 0 : currentState.kind,
 		nativeSupported: true,
-		remoteVersion: hasCandidate ? snap.version || `${snap.versionCode}` : currentState.remoteVersion,
-		remoteVersionCode: hasCandidate ? snap.versionCode : currentState.remoteVersionCode,
-		remoteBuildId: hasCandidate ? snap.buildId : currentState.remoteBuildId,
-		releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : currentState.releaseNotes,
-		apkUrl: hasCandidate ? snap.apkUrl : currentState.apkUrl,
-		sha256: hasCandidate ? snap.sha256 || currentState.sha256 : currentState.sha256,
-		sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : currentState.sizeBytes,
+		remoteVersion: hasCandidate ? snap.version || `${snap.versionCode}` : clearStale ? void 0 : currentState.remoteVersion,
+		remoteVersionCode: hasCandidate ? snap.versionCode : clearStale ? void 0 : currentState.remoteVersionCode,
+		remoteBuildId: hasCandidate ? snap.buildId : clearStale ? void 0 : currentState.remoteBuildId,
+		releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : clearStale ? void 0 : currentState.releaseNotes,
+		apkUrl: hasCandidate ? snap.apkUrl : clearStale ? void 0 : currentState.apkUrl,
+		sha256: hasCandidate ? snap.sha256 || currentState.sha256 : clearStale ? void 0 : currentState.sha256,
+		sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : clearStale ? void 0 : currentState.sizeBytes,
 		packageName: snap.packageName,
 		installedVersionName: snap.installedVersionName,
 		installedVersionCode: snap.installedVersionCode,
 		signingCertShort: snap.signingCertShort,
-		downloadedBytes: snap.downloadedBytes,
-		totalBytes: snap.totalBytes,
-		progressPct: snap.progressPct,
-		verified: snap.verified && snap.verifiedVersionCode === snap.versionCode,
+		downloadedBytes: clearStale ? 0 : snap.downloadedBytes,
+		totalBytes: clearStale ? 0 : snap.totalBytes,
+		progressPct: clearStale ? 0 : snap.progressPct,
+		verified: clearStale ? false : snap.verified && snap.verifiedVersionCode === snap.versionCode,
 		scheduledMode: snap.scheduledMode,
 		scheduledAtMs: snap.scheduledAtMs,
 		remindAfterMs: snap.remindAfterMs,
@@ -65077,7 +65148,7 @@ function mergeNativeSnapshot(snap, opts) {
 			wifiOnlyDownload: snap.wifiOnlyDownload,
 			notifyOnUpdate: snap.notifyOnUpdate
 		},
-		bannerDismissed: snoozed || nativeBannerHiddenThisSession && !opts?.forceShowBanner && !snap.pendingInstallPrompt,
+		bannerDismissed: clearStale || snoozed || nativeBannerHiddenThisSession && !opts?.forceShowBanner && !snap.pendingInstallPrompt,
 		message
 	};
 }
@@ -65135,15 +65206,16 @@ async function fetchRemoteManifest(manifestUrl) {
 	if (!res.ok) throw new Error(`Update check returned HTTP ${res.status}`);
 	const raw = await res.json();
 	if (typeof raw.tag_name === "string" && Array.isArray(raw.assets)) {
-		const tag = raw.tag_name.replace(/^v/i, "");
+		const tag = raw.tag_name.replace(/^v/i, "").trim();
 		const parts = tag.split(".");
 		const parsedCode = parts.length >= 3 ? Number(parts[2]) : void 0;
+		const validCode = typeof parsedCode === "number" && Number.isInteger(parsedCode) && parsedCode > 0 ? parsedCode : void 0;
 		const assets = raw.assets;
 		const apkAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
 		const manifestAsset = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase() === "version.json");
 		const base = {
 			version: tag,
-			versionCode: parsedCode && Number.isFinite(parsedCode) ? parsedCode : void 0,
+			versionCode: validCode,
 			buildId: typeof raw.target_commitish === "string" ? `${tag}-${raw.target_commitish.slice(0, 7)}` : tag,
 			builtAt: typeof raw.published_at === "string" ? raw.published_at : void 0,
 			releaseNotes: typeof raw.body === "string" ? raw.body.replace(/\r?\n/g, " ").trim().slice(0, 220) : void 0,
@@ -65255,7 +65327,7 @@ async function checkForAppUpdate(opts) {
 				return merged;
 			}
 		} catch {}
-		if (isRemoteNewer(localCode, local.buildId, remote)) {
+		if (isRemoteNewer(localCode, local.buildId, remote, native && Boolean(remote.apkUrl))) {
 			const now = Date.now();
 			const snoozed = Boolean(opts?.silent) && currentState.scheduledMode === "later" && (currentState.remindAfterMs || 0) > now && currentState.remoteVersionCode === remote.versionCode;
 			const next = {
@@ -65283,6 +65355,13 @@ async function checkForAppUpdate(opts) {
 		const ok = {
 			...currentState,
 			status: "up_to_date",
+			remoteVersion: void 0,
+			remoteVersionCode: void 0,
+			remoteBuildId: void 0,
+			apkUrl: void 0,
+			sha256: void 0,
+			sizeBytes: void 0,
+			bannerDismissed: true,
 			lastCheckedAt: (/* @__PURE__ */ new Date()).toISOString(),
 			message: `LEVEL UP v${currentState.installedVersionName || local.version} is up to date.`
 		};
@@ -73469,7 +73548,7 @@ var AppUpdateBanner = ({ update, onApply, onOpenReleaseNotes, onScheduleMidnight
 						type: "button",
 						onClick: onOpenReleaseNotes,
 						className: "inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["What’s New in v", update.remoteVersion || "this release"] })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Sparkles, { className: "w-3 h-3" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: update.remoteVersion ? `What’s New in v${update.remoteVersion}` : "What’s New in this update" })]
 					}),
 					(isDownloading || isQueued || isVerifying) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "space-y-1.5",
