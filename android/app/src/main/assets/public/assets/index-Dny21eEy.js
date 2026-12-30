@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-BPOuLFYc.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-A7SURN3E.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-DPWDYkVd.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BWptHuSS.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -56647,60 +56647,61 @@ var HomeView = ({ state, onGoToTasks }) => {
 						className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--surface)]/95 via-[var(--surface)]/75 to-[var(--surface)]/45"
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-1.5",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs sm:text-sm text-[var(--muted)]",
-									children: dateLabel
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]",
-									children: timeLabel
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs sm:text-sm text-[var(--muted)] max-w-xl",
-									children: greeting
-								})
-							]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: onGoToTasks,
-							className: "w-full sm:w-auto min-h-[42px] sm:min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl font-display text-sm font-semibold tracking-wide text-white bg-[var(--accent)] hover:opacity-92 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Go to Tasks" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4" })]
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "relative z-10 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[var(--border)] space-y-2",
+						className: "relative z-10 space-y-1.5",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm text-[var(--muted)]",
+								children: dateLabel
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]",
+								children: timeLabel
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs sm:text-sm text-[var(--muted)] max-w-xl",
+								children: greeting
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: onGoToTasks,
+						"aria-label": `Daily Completion ${metrics.dailyPct}%. Open Tasks`,
+						className: "group relative z-10 mt-3 pt-3 sm:mt-4 sm:pt-3.5 w-full text-left border-t border-[var(--border)] space-y-2 rounded-b-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 cursor-pointer transition-opacity active:opacity-80",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 								className: "flex items-baseline justify-between gap-3",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-xs sm:text-sm font-medium text-[var(--fg)]",
+									className: "text-xs sm:text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors",
 									children: "Daily Completion"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "font-mono-num text-xl sm:text-2xl font-semibold text-[var(--accent-2)]",
 									children: [metrics.dailyPct, "%"]
 								})]
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								role: "progressbar",
 								"aria-valuenow": metrics.dailyPct,
 								"aria-valuemin": 0,
 								"aria-valuemax": 100,
-								className: "w-full h-2.5 rounded-full bg-[var(--surface-2)] overflow-hidden",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "h-full rounded-full transition-all duration-300",
+								className: "block w-full h-2.5 rounded-full bg-[var(--surface-2)] overflow-hidden",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "block h-full rounded-full transition-all duration-300",
 									style: {
 										width: `${metrics.dailyPct}%`,
 										background: "linear-gradient(90deg, var(--accent), var(--accent-2))"
 									}
 								})
 							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-[11px] sm:text-xs text-[var(--muted)]",
-								children: metrics.totalToday === 0 ? "No activities logged for today yet — open Tasks when ready." : `${metrics.completedToday} of ${metrics.totalToday} completed today`
+							/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "block text-[11px] sm:text-xs text-[var(--muted)] min-w-0 truncate",
+									children: metrics.totalToday === 0 ? "No activities logged for today yet." : `${metrics.completedToday} of ${metrics.totalToday} completed today`
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-[var(--muted)] group-hover:text-[var(--accent)] transition-colors shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Open Tasks" }), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-3 h-3 transition-transform group-hover:translate-x-0.5" })]
+								})]
 							})
 						]
 					})
@@ -64607,8 +64608,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9s8bae",
-			"builtAt": "2026-12-30T06:57:02.246Z",
+			"buildId": "1.0.1-my9tl5fh",
+			"builtAt": "2026-12-30T07:35:00.797Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}

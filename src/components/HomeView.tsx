@@ -60,54 +60,56 @@ export const HomeView: React.FC<HomeViewProps> = ({
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--surface)]/95 via-[var(--surface)]/75 to-[var(--surface)]/45"
         />
 
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-5">
-          <div className="space-y-1.5">
-            <p className="text-xs sm:text-sm text-[var(--muted)]">{dateLabel}</p>
-            <div className="font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]">
-              {timeLabel}
-            </div>
-            <p className="text-xs sm:text-sm text-[var(--muted)] max-w-xl">{greeting}</p>
+        <div className="relative z-10 space-y-1.5">
+          <p className="text-xs sm:text-sm text-[var(--muted)]">{dateLabel}</p>
+          <div className="font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]">
+            {timeLabel}
           </div>
-
-          <button
-            type="button"
-            onClick={onGoToTasks}
-            className="w-full sm:w-auto min-h-[42px] sm:min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl font-display text-sm font-semibold tracking-wide text-white bg-[var(--accent)] hover:opacity-92 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
-          >
-            <span>Go to Tasks</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <p className="text-xs sm:text-sm text-[var(--muted)] max-w-xl">{greeting}</p>
         </div>
 
-        {/* Real Daily Completion Bar */}
-        <div className="relative z-10 mt-4 pt-3.5 sm:mt-5 sm:pt-4 border-t border-[var(--border)] space-y-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-xs sm:text-sm font-medium text-[var(--fg)]">Daily Completion</span>
+        {/* Real Daily Completion Bar — subtle tappable shortcut to Tasks */}
+        <button
+          type="button"
+          onClick={onGoToTasks}
+          aria-label={`Daily Completion ${metrics.dailyPct}%. Open Tasks`}
+          className="group relative z-10 mt-3 pt-3 sm:mt-4 sm:pt-3.5 w-full text-left border-t border-[var(--border)] space-y-2 rounded-b-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/60 cursor-pointer transition-opacity active:opacity-80"
+        >
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="text-xs sm:text-sm font-medium text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
+              Daily Completion
+            </span>
             <span className="font-mono-num text-xl sm:text-2xl font-semibold text-[var(--accent-2)]">
               {metrics.dailyPct}%
             </span>
-          </div>
-          <div
+          </span>
+          <span
             role="progressbar"
             aria-valuenow={metrics.dailyPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="w-full h-2.5 rounded-full bg-[var(--surface-2)] overflow-hidden"
+            className="block w-full h-2.5 rounded-full bg-[var(--surface-2)] overflow-hidden"
           >
-            <div
-              className="h-full rounded-full transition-all duration-300"
+            <span
+              className="block h-full rounded-full transition-all duration-300"
               style={{
                 width: `${metrics.dailyPct}%`,
                 background: 'linear-gradient(90deg, var(--accent), var(--accent-2))',
               }}
             />
-          </div>
-          <p className="text-[11px] sm:text-xs text-[var(--muted)]">
-            {metrics.totalToday === 0
-              ? 'No activities logged for today yet — open Tasks when ready.'
-              : `${metrics.completedToday} of ${metrics.totalToday} completed today`}
-          </p>
-        </div>
+          </span>
+          <span className="flex items-center justify-between gap-3">
+            <span className="block text-[11px] sm:text-xs text-[var(--muted)] min-w-0 truncate">
+              {metrics.totalToday === 0
+                ? 'No activities logged for today yet.'
+                : `${metrics.completedToday} of ${metrics.totalToday} completed today`}
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-medium text-[var(--muted)] group-hover:text-[var(--accent)] transition-colors shrink-0">
+              <span>Open Tasks</span>
+              <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </span>
+        </button>
       </section>
 
       {/* Compact side-by-side Streaks (equal-sized on mobile & desktop) */}

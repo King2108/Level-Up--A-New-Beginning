@@ -28,27 +28,111 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK (API 36)
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK Platform 36 & Build-Tools
+      - name: Prepare Android SDK (API 36 & Build-Tools 36.0.0)
         shell: bash
         run: |
+          set -euo pipefail
+
+          # Locate the runner's preinstalled Android SDK (avoids third-party setup-android@v3 issues)
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            for candidate in /usr/local/lib/android/sdk /opt/android-sdk "$HOME/Android/Sdk"; do
+              if [ -d "$candidate" ]; then
+                SDK_ROOT="$candidate"
+                break
+              fi
+            done
+          fi
+          mkdir -p "$SDK_ROOT"
+          echo "Using ANDROID_HOME=$SDK_ROOT"
+
+          # Find sdkmanager (or bootstrap Google command-line tools only if missing)
+          SDKMGR=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager \
+            "$(command -v sdkmanager 2>/dev/null || true)"; do
+            if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+              SDKMGR="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMGR" ]; then
+            echo "sdkmanager not found; downloading Google command-line tools..."
+            TMP_ZIP="/tmp/cmdline-tools.zip"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip" -o "$TMP_ZIP"
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            rm -rf "$SDK_ROOT/cmdline-tools/tmp_extract"
+            unzip -q "$TMP_ZIP" -d "$SDK_ROOT/cmdline-tools/tmp_extract"
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/tmp_extract/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+            rm -rf "$SDK_ROOT/cmdline-tools/tmp_extract" "$TMP_ZIP"
+            SDKMGR="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+            chmod +x "$SDKMGR"
+          fi
+          echo "Using sdkmanager=$SDKMGR"
+
+          # Run sdkmanager (with automatic fallback to preinstalled JDK 17 if older cmdline-tools balks at JDK 21)
+          run_sdkmgr() {
+            local args=("$@")
+            if "$SDKMGR" --sdk_root="$SDK_ROOT" "${args[@]}"; then
+              return 0
+            fi
+            local jdk17=""
+            for j in "${JAVA_HOME_17_X64:-}" /usr/lib/jvm/temurin-17-jdk-amd64 /usr/lib/jvm/java-17-openjdk-amd64; do
+              if [ -n "$j" ] && [ -x "$j/bin/java" ]; then
+                jdk17="$j"
+                break
+              fi
+            done
+            if [ -n "$jdk17" ]; then
+              echo "Retrying sdkmanager with JDK 17 ($jdk17)..."
+              JAVA_HOME="$jdk17" PATH="$jdk17/bin:$PATH" "$SDKMGR" --sdk_root="$SDK_ROOT" "${args[@]}"
+            else
+              return 1
+            fi
+          }
+
+          # Accept licenses safely without pipefail SIGPIPE errors
           set +o pipefail
-          yes | sdkmanager --licenses > /dev/null || true
+          yes | "$SDKMGR" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
           set -o pipefail
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+          # Install only what is missing (Capacitor 8 requires compileSdk 36 & build-tools 36.0.0)
+          NEEDED=()
+          [ -d "$SDK_ROOT/platform-tools" ] || NEEDED+=("platform-tools")
+          [ -d "$SDK_ROOT/platforms/android-36" ] || NEEDED+=("platforms;android-36")
+          [ -d "$SDK_ROOT/build-tools/36.0.0" ] || NEEDED+=("build-tools;36.0.0")
+
+          if [ ${#NEEDED[@]} -gt 0 ]; then
+            echo "Installing SDK packages: ${NEEDED[*]}"
+            run_sdkmgr "${NEEDED[@]}"
+          else
+            echo "All required Android SDK packages are already installed."
+          fi
+
+          # Export SDK paths for subsequent steps & Gradle
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$(dirname "$SDKMGR")" >> "$GITHUB_PATH"
+          printf "sdk.dir=%s\n" "$SDK_ROOT" > android/local.properties
+
+          ls -la "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools"
 
       - name: Install web dependencies
+        shell: bash
         run: |
           if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+            npm ci --legacy-peer-deps --no-audit --no-fund || npm install --legacy-peer-deps --no-audit --no-fund
           else
-            npm install --legacy-peer-deps
+            npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
       - name: Compute monotonic app version
         id: ver
+        shell: bash
         run: |
           CODE=${{ github.run_number }}
           NAME="1.0.${CODE}"
@@ -64,11 +148,14 @@ jobs:
           echo "manifest_url=${MANIFEST_URL}" >> "$GITHUB_OUTPUT"
 
       - name: Stamp Android versionCode & versionName
+        shell: bash
         run: |
           sed -i -E "s/versionCode [0-9]+/versionCode ${{ steps.ver.outputs.code }}/" android/app/build.gradle
           sed -i -E "s/versionName \"[^\"]+\"/versionName \"${{ steps.ver.outputs.name }}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Build web app & sync Capacitor Android project
+        shell: bash
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_APP_VERSION_CODE: ${{ steps.ver.outputs.code }}
@@ -80,17 +167,25 @@ jobs:
           npm run build
           npx cap sync android
 
-      - name: Ensure gradlew is executable
-        run: chmod +x android/gradlew
-
       - name: Build installable Android APK (debug-signed for zero-setup sideload)
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Package APK & update manifest
+        shell: bash
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk LEVEL-UP-android.apk
           cp dist/version.json version.json
+          ls -lh LEVEL-UP-android.apk version.json
+          {
+            echo "### LEVEL UP APK Ready"
+            echo "- Version: \`${{ steps.ver.outputs.name }}\` (versionCode \`${{ steps.ver.outputs.code }}\`)"
+            echo "- File: \`LEVEL-UP-android.apk\` ($(du -h LEVEL-UP-android.apk | cut -f1))"
+            echo "- Download from **Artifacts → LEVEL-UP-android-apk** below (or **Releases → ${{ steps.ver.outputs.tag }}**)."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -102,6 +197,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release for automatic in-app update checks
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
