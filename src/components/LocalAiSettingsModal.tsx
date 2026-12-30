@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import {
   formatBytes,
+  formatSpeed,
   getPerformanceProfileSettings,
   localAiBridge,
   type LocalAiPreferences,
@@ -87,6 +88,35 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
   const metrics = localState.metrics;
   const isDownloading =
     dl.status === 'queued' || dl.status === 'downloading' || dl.status === 'verifying';
+
+  // Sync authoritative native state whenever modal opens
+  useEffect(() => {
+    let active = true;
+    void localAiBridge.getState().then((st) => {
+      if (active) onStateUpdate(st);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Auto-clear stale "Downloading..." toast if download pauses, fails, or completes
+  useEffect(() => {
+    if (
+      message.startsWith('Downloading ') &&
+      (dl.status === 'paused' || dl.status === 'failed' || dl.status === 'ready' || dl.status === 'idle')
+    ) {
+      setMessage('');
+    }
+  }, [dl.status, message]);
+
+  const liveStorageUsedBytes = localState.catalog.reduce((sum, m) => {
+    if (m.installed) return sum + m.installedBytes;
+    if (dl.modelId === m.id && dl.downloadedBytes > m.partialBytes) {
+      return sum + dl.downloadedBytes;
+    }
+    return sum + m.partialBytes;
+  }, 0);
 
   const handleDownload = async (spec: LocalModelSpec, allowMetered = false) => {
     setError('');
@@ -309,12 +339,12 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                   </div>
                 </div>
               </div>
-              {localState.totalStorageUsedBytes > 0 && (
+              {liveStorageUsedBytes > 0 && (
                 <div className="text-[11px] text-[var(--muted)] flex items-center gap-1.5 pt-0.5">
                   <HardDrive className="w-3 h-3" />
                   Local AI storage used:{' '}
                   <span className="text-[var(--fg)] font-mono-num">
-                    {formatBytes(localState.totalStorageUsedBytes)}
+                    {formatBytes(liveStorageUsedBytes)}
                   </span>
                 </div>
               )}
@@ -526,19 +556,19 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                           }}
                         />
                       </div>
-                      <div className="flex justify-between text-[10px] font-mono-num text-[var(--muted)]">
-                        <span>
+                      <div className="flex justify-between gap-2 text-[10px] font-mono-num text-[var(--muted)]">
+                        <span className="truncate">
                           {dl.status === 'verifying' && dl.modelId === spec.id
                             ? 'Verifying SHA-256 checksum…'
                             : isThisPaused
                             ? `Paused · ${dl.error || 'saved for resume'}`
                             : isThisDownloading
                             ? dl.status === 'queued'
-                              ? 'Waiting for network…'
-                              : 'Downloading…'
+                              ? dl.error || 'Waiting for network…'
+                              : dl.error || `Downloading${formatSpeed(dl.speedBytesPerSec) ? ` · ${formatSpeed(dl.speedBytesPerSec)}` : '…'}`
                             : 'Partial download saved'}
                         </span>
-                        <span>
+                        <span className="shrink-0">
                           {formatBytes(
                             isThisDownloading || isThisPaused ? dl.downloadedBytes : spec.partialBytes
                           )}{' '}

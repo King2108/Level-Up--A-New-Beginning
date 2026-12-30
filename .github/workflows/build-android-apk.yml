@@ -176,18 +176,24 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
             KS_PATH="$RUNNER_TEMP/levelup-release.keystore"
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KS_PATH"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$KS_PATH"
+            if ! keytool -list -keystore "$KS_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::Failed to read release keystore from ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS. Verify the Base64 secret, password, and alias."
+              exit 1
+            fi
             echo "LEVELUP_KEYSTORE_PATH=$KS_PATH" >> "$GITHUB_ENV"
             echo "LEVELUP_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
             echo "LEVELUP_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "LEVELUP_KEY_PASSWORD=${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "LEVELUP_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
             echo "mode=release" >> "$GITHUB_OUTPUT"
-            echo "Using persistent release signing keystore."
+            echo "Using verified persistent release signing keystore."
           else
             echo "mode=debug" >> "$GITHUB_OUTPUT"
-            echo "No persistent keystore secrets configured; building debug-signed APK."
+            echo "::warning title=Ephemeral Debug Signing::No persistent keystore secrets configured (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD). This build uses a temporary debug key, so Android will block in-place updates with 'Signing certificate mismatch' on phones running a different build."
           fi
 
       - name: Build installable Android APK
@@ -212,6 +218,12 @@ jobs:
           SHA256=$(sha256sum LEVEL-UP-android.apk | awk '{print $1}')
           SIZE_BYTES=$(stat -c%s LEVEL-UP-android.apk)
           LAST_COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null || echo "")
+          SIGNING_MODE="${{ steps.sign.outputs.mode }}"
+          SIGNING_CERT_SHA256=""
+          APKSIGNER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/apksigner"
+          if [ -x "$APKSIGNER" ]; then
+            SIGNING_CERT_SHA256=$("$APKSIGNER" verify --print-certs LEVEL-UP-android.apk 2>/dev/null | grep -m1 'SHA-256 digest:' | awk '{print $NF}' | tr '[:upper:]' '[:lower:]' || true)
+          fi
           node -e '
             const fs = require("fs");
             const sha256 = process.argv[1];
@@ -220,10 +232,16 @@ jobs:
             const verCode = Number(process.argv[4]);
             const commitSha = process.argv[5];
             const lastCommitMsg = process.argv[6];
+            const signingMode = process.argv[7];
+            const signingCertSha256 = process.argv[8];
             const data = JSON.parse(fs.readFileSync("dist/version.json", "utf8"));
             data.sha256 = sha256;
             data.sizeBytes = sizeBytes;
             data.packageName = "app.levelup.ecosystem";
+            data.signingMode = signingMode;
+            if (signingCertSha256) {
+              data.signingCertSha256 = signingCertSha256;
+            }
 
             let current = null;
             let history = [];
@@ -282,18 +300,22 @@ jobs:
             lines.push("---");
             lines.push(`Built from commit \`${commitSha.slice(0, 7)}\` · SHA-256: \`${sha256}\``);
             fs.writeFileSync("RELEASE_NOTES.md", lines.join("\n"), "utf8");
-          ' "$SHA256" "$SIZE_BYTES" "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" "${{ github.sha }}" "$LAST_COMMIT_MSG"
+          ' "$SHA256" "$SIZE_BYTES" "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" "${{ github.sha }}" "$LAST_COMMIT_MSG" "$SIGNING_MODE" "$SIGNING_CERT_SHA256"
           ls -lh LEVEL-UP-android.apk version.json RELEASE_NOTES.md
           cat version.json
           {
             echo "### LEVEL UP APK Ready"
             echo "- Version: \`${{ steps.ver.outputs.name }}\` (versionCode \`${{ steps.ver.outputs.code }}\`)"
-            echo "- Signing: \`${{ steps.sign.outputs.mode }}\`"
-            echo "- SHA-256: \`$SHA256\`"
+            echo "- Signing: \`$SIGNING_MODE\`"
+            if [ -n "$SIGNING_CERT_SHA256" ]; then
+              echo "- Signing Cert SHA-256: \`$SIGNING_CERT_SHA256\`"
+            fi
+            echo "- APK SHA-256: \`$SHA256\`"
             echo "- Size: \`$SIZE_BYTES\` bytes ($(du -h LEVEL-UP-android.apk | cut -f1))"
             echo "- Download from **Artifacts → LEVEL-UP-android-apk** below (or **Releases → ${{ steps.ver.outputs.tag }}**)."
-            if [ "${{ steps.sign.outputs.mode }}" = "debug" ]; then
-              echo "- Note: Add \`ANDROID_KEYSTORE_BASE64\`, \`ANDROID_KEYSTORE_PASSWORD\`, \`ANDROID_KEY_ALIAS\`, and \`ANDROID_KEY_PASSWORD\` GitHub Secrets so every future release shares the exact same signing certificate for in-place updates."
+            if [ "$SIGNING_MODE" = "debug" ]; then
+              echo ""
+              echo "> **Warning — Ephemeral Debug Signing:** This APK used a temporary GitHub runner key, so Android will block in-place updates with *Signing certificate mismatch*. Add \`ANDROID_KEYSTORE_BASE64\`, \`ANDROID_KEYSTORE_PASSWORD\`, \`ANDROID_KEY_ALIAS\`, and \`ANDROID_KEY_PASSWORD\` under **Settings → Secrets and variables → Actions** once, back up your app data, then do a one-time reinstall of the release-signed APK."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -130,8 +130,14 @@ public final class ApkVerifier {
             }
         }
         if (!certMatches) {
+            String installedShort = firstShortFingerprint(installedCerts);
+            String archiveShort = firstShortFingerprint(archiveCerts);
+            String detail = (!installedShort.isEmpty() && !archiveShort.isEmpty())
+                    ? " (installed " + installedShort + "… vs new APK " + archiveShort + "…)"
+                    : "";
             return VerificationResult.fail(
-                    "Signing certificate mismatch. This APK was signed with a different key than your installed LEVEL UP app, so Android cannot safely update it in place."
+                    "Signing certificate mismatch" + detail
+                            + ". Android cannot update across different keys. Save one permanent keystore in GitHub Secrets, back up your data, then reinstall once."
             );
         }
 
@@ -160,14 +166,20 @@ public final class ApkVerifier {
     public static String getInstalledSigningCertShort(Context context) {
         try {
             PackageInfo info = getPackageInfoWithSigners(context.getPackageManager(), context.getPackageName());
-            Set<String> certs = extractCertFingerprints(info);
-            for (String c : certs) {
-                return c.length() > 16 ? c.substring(0, 16) : c;
-            }
-            return "";
+            return firstShortFingerprint(extractCertFingerprints(info));
         } catch (Exception e) {
             return "";
         }
+    }
+
+    private static String firstShortFingerprint(Set<String> certs) {
+        if (certs == null) return "";
+        for (String c : certs) {
+            if (c != null && !c.isEmpty()) {
+                return c.length() > 16 ? c.substring(0, 16) : c;
+            }
+        }
+        return "";
     }
 
     @SuppressWarnings("deprecation")

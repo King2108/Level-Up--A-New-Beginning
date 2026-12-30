@@ -30,6 +30,9 @@ public final class LocalAiStorage {
     private static final String KEY_DL_PCT = "dl_pct";
     private static final String KEY_DL_ERROR = "dl_error";
     private static final String KEY_DL_ERROR_CODE = "dl_error_code";
+    private static final String KEY_DL_SESSION_ID = "dl_session_id";
+    private static final String KEY_DL_USER_PAUSED = "dl_user_paused";
+    private static final String KEY_DL_SPEED_BPS = "dl_speed_bps";
 
     private static final String KEY_WIFI_ONLY = "pref_wifi_only";
     private static final String KEY_AUTO_UPDATE = "pref_auto_update";
@@ -127,6 +130,48 @@ public final class LocalAiStorage {
         return prefs.getString(KEY_DL_ERROR_CODE, "");
     }
 
+    public String getActiveDownloadSessionId() {
+        return prefs.getString(KEY_DL_SESSION_ID, "");
+    }
+
+    public boolean isCurrentDownloadSession(String sessionId) {
+        if (sessionId == null || sessionId.isEmpty()) return false;
+        return sessionId.equals(prefs.getString(KEY_DL_SESSION_ID, ""));
+    }
+
+    public boolean isUserPaused() {
+        return prefs.getBoolean(KEY_DL_USER_PAUSED, false);
+    }
+
+    public long getDownloadSpeedBps() {
+        return prefs.getLong(KEY_DL_SPEED_BPS, 0L);
+    }
+
+    public String beginDownloadSession() {
+        String id = "dl_" + System.currentTimeMillis() + "_" + System.nanoTime();
+        prefs.edit()
+                .putString(KEY_DL_SESSION_ID, id)
+                .putBoolean(KEY_DL_USER_PAUSED, false)
+                .putLong(KEY_DL_SPEED_BPS, 0L)
+                .commit();
+        return id;
+    }
+
+    public void markUserPaused() {
+        prefs.edit()
+                .putBoolean(KEY_DL_USER_PAUSED, true)
+                .putLong(KEY_DL_SPEED_BPS, 0L)
+                .commit();
+    }
+
+    public void invalidateDownloadSession() {
+        prefs.edit()
+                .putString(KEY_DL_SESSION_ID, "")
+                .putBoolean(KEY_DL_USER_PAUSED, false)
+                .putLong(KEY_DL_SPEED_BPS, 0L)
+                .commit();
+    }
+
     public void setDownloadState(
             String status,
             String modelId,
@@ -136,6 +181,19 @@ public final class LocalAiStorage {
             String error,
             String errorCode
     ) {
+        setDownloadState(status, modelId, downloadedBytes, totalBytes, pct, error, errorCode, 0L);
+    }
+
+    public void setDownloadState(
+            String status,
+            String modelId,
+            long downloadedBytes,
+            long totalBytes,
+            int pct,
+            String error,
+            String errorCode,
+            long speedBps
+    ) {
         prefs.edit()
                 .putString(KEY_DL_STATUS, safe(status))
                 .putString(KEY_DL_MODEL_ID, safe(modelId))
@@ -144,7 +202,8 @@ public final class LocalAiStorage {
                 .putInt(KEY_DL_PCT, Math.max(0, Math.min(100, pct)))
                 .putString(KEY_DL_ERROR, safe(error))
                 .putString(KEY_DL_ERROR_CODE, safe(errorCode))
-                .apply();
+                .putLong(KEY_DL_SPEED_BPS, Math.max(0L, speedBps))
+                .commit();
     }
 
     public boolean isWifiOnly() {
@@ -361,6 +420,7 @@ public final class LocalAiStorage {
         dl.put("progressPct", getDownloadPct());
         dl.put("error", getDownloadError());
         dl.put("errorCode", getDownloadErrorCode());
+        dl.put("speedBytesPerSec", getDownloadSpeedBps());
         out.put("download", dl);
 
         JSObject prefObj = new JSObject();

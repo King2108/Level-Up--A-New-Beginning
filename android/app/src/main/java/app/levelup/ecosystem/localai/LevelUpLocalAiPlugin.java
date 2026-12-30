@@ -1,12 +1,16 @@
 package app.levelup.ecosystem.localai;
 
 import android.content.Context;
+import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -54,6 +58,7 @@ public class LevelUpLocalAiPlugin extends Plugin {
         payload.put("progressPct", st.getDownloadPct());
         payload.put("error", st.getDownloadError());
         payload.put("errorCode", st.getDownloadErrorCode());
+        payload.put("speedBytesPerSec", st.getDownloadSpeedBps());
         plugin.notifyListeners("localAiDownloadProgress", payload);
     }
 
@@ -66,8 +71,43 @@ public class LevelUpLocalAiPlugin extends Plugin {
         plugin.notifyListeners("localAiStateChanged", snap);
     }
 
+    private void reconcileDownloadStateWithWorkManager() {
+        String status = storage.getDownloadStatus();
+        if (!"downloading".equals(status) && !"queued".equals(status) && !"verifying".equals(status)) {
+            return;
+        }
+        try {
+            List<WorkInfo> infos = WorkManager.getInstance(getContext())
+                    .getWorkInfosForUniqueWork(LocalAiConstants.WORK_DOWNLOAD_NAME)
+                    .get(250L, TimeUnit.MILLISECONDS);
+            boolean hasActiveWork = false;
+            if (infos != null) {
+                for (WorkInfo info : infos) {
+                    WorkInfo.State ws = info.getState();
+                    if (ws == WorkInfo.State.RUNNING
+                            || ws == WorkInfo.State.ENQUEUED
+                            || ws == WorkInfo.State.BLOCKED) {
+                        hasActiveWork = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasActiveWork) {
+                String dlId = storage.getDownloadingModelId();
+                LocalAiConstants.ModelSpec spec = LocalAiConstants.findModelById(dlId);
+                long saved = (spec != null) ? LocalAiConstants.getPartialModelFile(getContext(), spec).length() : storage.getDownloadedBytes();
+                long total = (spec != null) ? spec.sizeBytes : storage.getDownloadTotalBytes();
+                int pct = total > 0L ? (int) Math.max(0L, Math.min(100L, (saved * 100L) / total)) : 0;
+                storage.setDownloadState("paused", dlId, saved, total, pct, "Paused — tap Resume to continue.", "INTERRUPTED", 0L);
+            }
+        } catch (Throwable ignored) {
+            // Leave current state untouched if WorkManager lookup times out
+        }
+    }
+
     @PluginMethod
     public void getState(PluginCall call) {
+        reconcileDownloadStateWithWorkManager();
         LocalAiEngine eng = LocalAiEngine.getInstance();
         JSObject snap = storage.buildStateSnapshot(eng.isLoaded(), eng.getLoadedModelId(), eng.getLoadedBackend(), eng.isGenerating());
         call.resolve(snap);
@@ -140,17 +180,30 @@ public class LevelUpLocalAiPlugin extends Plugin {
         Constraints.Builder cb = new Constraints.Builder()
                 .setRequiredNetworkType((allowMetered || !storage.isWifiOnly()) ? NetworkType.CONNECTED : NetworkType.UNMETERED);
 
+        String sessionId = storage.beginDownloadSession();
+        storage.setDownloadState(
+                "queued",
+                spec.id,
+                existing,
+                spec.sizeBytes,
+                spec.sizeBytes > 0L ? (int) ((existing * 100L) / spec.sizeBytes) : 0,
+                "",
+                "",
+                0L
+        );
+
         Data input = new Data.Builder()
                 .putString(ModelDownloadWorker.KEY_MODEL_ID, spec.id)
                 .putBoolean(ModelDownloadWorker.KEY_ALLOW_METERED, allowMetered)
+                .putString(ModelDownloadWorker.KEY_SESSION_ID, sessionId)
                 .build();
 
         OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(ModelDownloadWorker.class)
                 .setConstraints(cb.build())
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 10L, TimeUnit.SECONDS)
                 .setInputData(input)
                 .build();
 
-        storage.setDownloadState("queued", spec.id, existing, spec.sizeBytes, spec.sizeBytes > 0L ? (int) ((existing * 100L) / spec.sizeBytes) : 0, "", "");
         WorkManager.getInstance(getContext())
                 .enqueueUniqueWork(LocalAiConstants.WORK_DOWNLOAD_NAME, ExistingWorkPolicy.REPLACE, req);
 
@@ -164,13 +217,14 @@ public class LevelUpLocalAiPlugin extends Plugin {
 
     @PluginMethod
     public void pauseModelDownload(PluginCall call) {
+        storage.markUserPaused();
         WorkManager.getInstance(getContext()).cancelUniqueWork(LocalAiConstants.WORK_DOWNLOAD_NAME);
         String dlId = storage.getDownloadingModelId();
         LocalAiConstants.ModelSpec spec = LocalAiConstants.findModelById(dlId);
         long saved = (spec != null) ? LocalAiConstants.getPartialModelFile(getContext(), spec).length() : storage.getDownloadedBytes();
         long total = (spec != null) ? spec.sizeBytes : storage.getDownloadTotalBytes();
         int pct = total > 0L ? (int) Math.max(0L, Math.min(100L, (saved * 100L) / total)) : 0;
-        storage.setDownloadState("paused", dlId, saved, total, pct, "", "");
+        storage.setDownloadState("paused", dlId, saved, total, pct, "", "", 0L);
         emitDownloadSnapshot(getContext());
         LocalAiEngine eng = LocalAiEngine.getInstance();
         call.resolve(storage.buildStateSnapshot(eng.isLoaded(), eng.getLoadedModelId(), eng.getLoadedBackend(), eng.isGenerating()));
@@ -179,6 +233,7 @@ public class LevelUpLocalAiPlugin extends Plugin {
     @PluginMethod
     public void deleteModel(PluginCall call) {
         String modelId = call.getString("modelId", "");
+        storage.invalidateDownloadSession();
         WorkManager.getInstance(getContext()).cancelUniqueWork(LocalAiConstants.WORK_DOWNLOAD_NAME);
         if (modelId == null || modelId.isEmpty()) {
             for (LocalAiConstants.ModelSpec spec : LocalAiConstants.CATALOG) {

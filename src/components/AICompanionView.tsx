@@ -737,10 +737,35 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     register(
       localAiBridge.addDownloadProgressListener((dl) => {
         if (!disposed) {
-          setLocalAiState((prev) => ({ ...prev, download: dl }));
+          setLocalAiState((prev) => {
+            const nextCatalog = prev.catalog.map((m) =>
+              m.id === dl.modelId && !m.installed
+                ? { ...m, partialBytes: Math.max(0, dl.downloadedBytes || 0) }
+                : m
+            );
+            const nextTotalUsed = nextCatalog.reduce(
+              (sum, m) => sum + (m.installed ? m.installedBytes : m.partialBytes),
+              0
+            );
+            return {
+              ...prev,
+              catalog: nextCatalog,
+              totalStorageUsedBytes: nextTotalUsed,
+              download: dl,
+            };
+          });
         }
       })
     );
+
+    const refreshOnVisible = () => {
+      if (document.visibilityState === 'visible' && !disposed) {
+        void localAiBridge.getState().then((st) => {
+          if (!disposed) setLocalAiState(st);
+        });
+      }
+    };
+    document.addEventListener('visibilitychange', refreshOnVisible);
 
     register(
       localAiBridge.addTokenListener((evt) => {
@@ -854,6 +879,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
     return () => {
       disposed = true;
+      document.removeEventListener('visibilitychange', refreshOnVisible);
       for (const h of handles) {
         void h.remove();
       }

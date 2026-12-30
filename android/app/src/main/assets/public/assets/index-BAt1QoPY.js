@@ -11805,7 +11805,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-4aBbHrgr.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-Cw_MfZ0u.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11917,7 +11917,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-Bjb3FGAz.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BECnqmD6.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -61966,6 +61966,11 @@ function formatBytes(bytes) {
 	if (bytes < 0x40000000) return `${(bytes / 1048576).toFixed(0)} MB`;
 	return `${(bytes / 0x40000000).toFixed(2)} GB`;
 }
+function formatSpeed(bytesPerSec) {
+	if (!bytesPerSec || !Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return "";
+	if (bytesPerSec >= 1048576) return `${(bytesPerSec / 1048576).toFixed(1)} MB/s`;
+	return `${(bytesPerSec / 1024).toFixed(0)} KB/s`;
+}
 var LIVE_INFO_PATTERNS = [
 	/\b(today'?s?|current|latest|breaking|live|right now|this week'?s?|yesterday'?s?)\s+(news|headlines|weather|forecast|temperature|score|scores|match|price|stock|stocks|crypto|bitcoin|exchange rate|rate|election|results|standings|release|update|version)\b/i,
 	/\b(weather|forecast)\s+(in|at|for|today|tomorrow|now)\b/i,
@@ -62394,6 +62399,23 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 	const prefs = localState.preferences;
 	const metrics = localState.metrics;
 	const isDownloading = dl.status === "queued" || dl.status === "downloading" || dl.status === "verifying";
+	import_react.useEffect(() => {
+		let active = true;
+		localAiBridge.getState().then((st) => {
+			if (active) onStateUpdate(st);
+		});
+		return () => {
+			active = false;
+		};
+	}, []);
+	import_react.useEffect(() => {
+		if (message.startsWith("Downloading ") && (dl.status === "paused" || dl.status === "failed" || dl.status === "ready" || dl.status === "idle")) setMessage("");
+	}, [dl.status, message]);
+	const liveStorageUsedBytes = localState.catalog.reduce((sum, m) => {
+		if (m.installed) return sum + m.installedBytes;
+		if (dl.modelId === m.id && dl.downloadedBytes > m.partialBytes) return sum + dl.downloadedBytes;
+		return sum + m.partialBytes;
+	}, 0);
 	const handleDownload = async (spec, allowMetered = false) => {
 		setError("");
 		setMessage("");
@@ -62621,7 +62643,7 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 									})
 								]
 							}),
-							localState.totalStorageUsedBytes > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							liveStorageUsedBytes > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "text-[11px] text-[var(--muted)] flex items-center gap-1.5 pt-0.5",
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsx(HardDrive, { className: "w-3 h-3" }),
@@ -62629,7 +62651,7 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 									" ",
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-[var(--fg)] font-mono-num",
-										children: formatBytes(localState.totalStorageUsedBytes)
+										children: formatBytes(liveStorageUsedBytes)
 									})
 								]
 							})
@@ -62834,13 +62856,19 @@ var LocalAiSettingsModal = ({ localState, onClose, onStateUpdate, isOnline }) =>
 												style: { width: `${isThisDownloading || isThisPaused ? dl.progressPct : Math.round(spec.partialBytes / Math.max(1, spec.sizeBytes) * 100)}%` }
 											})
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex justify-between text-[10px] font-mono-num text-[var(--muted)]",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: dl.status === "verifying" && dl.modelId === spec.id ? "Verifying SHA-256 checksum…" : isThisPaused ? `Paused · ${dl.error || "saved for resume"}` : isThisDownloading ? dl.status === "queued" ? "Waiting for network…" : "Downloading…" : "Partial download saved" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-												formatBytes(isThisDownloading || isThisPaused ? dl.downloadedBytes : spec.partialBytes),
-												" ",
-												"/ ",
-												formatBytes(spec.sizeBytes)
-											] })]
+											className: "flex justify-between gap-2 text-[10px] font-mono-num text-[var(--muted)]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "truncate",
+												children: dl.status === "verifying" && dl.modelId === spec.id ? "Verifying SHA-256 checksum…" : isThisPaused ? `Paused · ${dl.error || "saved for resume"}` : isThisDownloading ? dl.status === "queued" ? dl.error || "Waiting for network…" : dl.error || `Downloading${formatSpeed(dl.speedBytesPerSec) ? ` · ${formatSpeed(dl.speedBytesPerSec)}` : "…"}` : "Partial download saved"
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "shrink-0",
+												children: [
+													formatBytes(isThisDownloading || isThisPaused ? dl.downloadedBytes : spec.partialBytes),
+													" ",
+													"/ ",
+													formatBytes(spec.sizeBytes)
+												]
+											})]
 										})]
 									}),
 									localState.supported && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -63751,11 +63779,26 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 			if (!disposed) setLocalAiState(snap);
 		}));
 		register(localAiBridge.addDownloadProgressListener((dl) => {
-			if (!disposed) setLocalAiState((prev) => ({
-				...prev,
-				download: dl
-			}));
+			if (!disposed) setLocalAiState((prev) => {
+				const nextCatalog = prev.catalog.map((m) => m.id === dl.modelId && !m.installed ? {
+					...m,
+					partialBytes: Math.max(0, dl.downloadedBytes || 0)
+				} : m);
+				const nextTotalUsed = nextCatalog.reduce((sum, m) => sum + (m.installed ? m.installedBytes : m.partialBytes), 0);
+				return {
+					...prev,
+					catalog: nextCatalog,
+					totalStorageUsedBytes: nextTotalUsed,
+					download: dl
+				};
+			});
 		}));
+		const refreshOnVisible = () => {
+			if (document.visibilityState === "visible" && !disposed) localAiBridge.getState().then((st) => {
+				if (!disposed) setLocalAiState(st);
+			});
+		};
+		document.addEventListener("visibilitychange", refreshOnVisible);
 		register(localAiBridge.addTokenListener((evt) => {
 			const meta = localReqMetaRef.current.get(evt.requestId);
 			if (!meta) return;
@@ -63849,6 +63892,7 @@ var AICompanionView = ({ user, state, isOnline, onUpdateHistory }) => {
 		}));
 		return () => {
 			disposed = true;
+			document.removeEventListener("visibilitychange", refreshOnVisible);
 			for (const h of handles) h.remove();
 		};
 	}, [
@@ -67433,8 +67477,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-my9xg6to",
-			"builtAt": "2026-12-30T09:23:07.788Z",
+			"buildId": "1.0.1-my9xtihb",
+			"builtAt": "2026-12-30T09:33:29.423Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}

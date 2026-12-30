@@ -206,12 +206,20 @@ public final class LocalAiEngine {
                     activeSession = session;
                 }
 
-                // Cap prompt conservatively relative to target model context
+                // Cap prompt conservatively relative to target model context while preserving the system header
                 LocalAiConstants.ModelSpec spec = LocalAiConstants.findModelById(targetId);
                 int maxPromptChars = (spec != null && spec.maxContextTokens >= 4096) ? 10500 : 3200;
-                String safePrompt = prompt.length() > maxPromptChars
-                        ? prompt.substring(prompt.length() - maxPromptChars)
-                        : prompt;
+                String safePrompt = prompt;
+                if (prompt.length() > maxPromptChars) {
+                    int sysEnd = prompt.indexOf("<|im_end|>\n");
+                    if (prompt.startsWith("<|im_start|>system\n") && sysEnd > 0 && sysEnd + 11 < maxPromptChars - 200) {
+                        String sysHeader = prompt.substring(0, sysEnd + 11);
+                        int tailBudget = maxPromptChars - sysHeader.length();
+                        safePrompt = sysHeader + prompt.substring(prompt.length() - tailBudget);
+                    } else {
+                        safePrompt = prompt.substring(prompt.length() - maxPromptChars);
+                    }
+                }
 
                 session.addQueryChunk(safePrompt);
 
