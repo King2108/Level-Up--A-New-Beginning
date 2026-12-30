@@ -1,0 +1,433 @@
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, Bell, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import {
+  CATEGORY_META,
+  type FlexibleGoal,
+  type LevelUpState,
+  type TaskCategory,
+  type TaskItem,
+} from '../types/levelup';
+import { getISOWeekKey, getMonthKey, makeId, todayISO } from '../lib/storage';
+
+interface PlanningViewProps {
+  state: LevelUpState;
+  onAddDailyTask: (task: TaskItem, withAlarm: boolean) => void;
+  onRescheduleTask: (taskId: string, date: string, time: string) => void;
+  onSaveGoal: (goal: FlexibleGoal) => void;
+  onDeleteGoal: (goalId: string) => void;
+  onSaveReviewNote: (periodKey: string, note: string) => void;
+}
+
+export const PlanningView: React.FC<PlanningViewProps> = ({
+  state,
+  onAddDailyTask,
+  onRescheduleTask,
+  onSaveGoal,
+  onDeleteGoal,
+  onSaveReviewNote,
+}) => {
+  const [level, setLevel] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [selectedDate, setSelectedDate] = useState(todayISO());
+  const currentWeek = getISOWeekKey();
+  const currentMonth = getMonthKey();
+
+  // Daily add form
+  const [dTitle, setDTitle] = useState('');
+  const [dTime, setDTime] = useState('08:00');
+  const [dDur, setDDur] = useState('60');
+  const [dCat, setDCat] = useState<TaskCategory>('btech_study');
+  const [dAlarm, setDAlarm] = useState(true);
+  const [dRecur, setDRecur] = useState<TaskItem['recurrence']>('none');
+
+  // Weekly/Monthly goal form
+  const [gTitle, setGTitle] = useState('');
+  const [gCat, setGCat] = useState<TaskCategory>('gym');
+  const [gTarget, setGTarget] = useState('3');
+  const [gUnit, setGUnit] = useState('sessions');
+
+  const dailyTasks = useMemo(
+    () =>
+      state.tasks
+        .filter((t) => t.scheduledDate === selectedDate)
+        .sort((a, b) => (a.scheduledTime || '99:99').localeCompare(b.scheduledTime || '99:99')),
+    [state.tasks, selectedDate]
+  );
+
+  // Detect simple time overlap conflicts on the selected day
+  const conflicts = useMemo(() => {
+    const msgs: string[] = [];
+    const timed = dailyTasks.filter((t) => !!t.scheduledTime);
+    for (let i = 0; i < timed.length; i++) {
+      for (let j = i + 1; j < timed.length; j++) {
+        const a = timed[i];
+        const b = timed[j];
+        const [ah, am] = (a.scheduledTime || '00:00').split(':').map(Number);
+        const [bh, bm] = (b.scheduledTime || '00:00').split(':').map(Number);
+        const aStart = ah * 60 + am;
+        const aEnd = aStart + (a.targetMinutes || 30);
+        const bStart = bh * 60 + bm;
+        const bEnd = bStart + (b.targetMinutes || 30);
+        if (Math.max(aStart, bStart) < Math.min(aEnd, bEnd)) {
+          msgs.push(`Overlap between “${a.title}” (${a.scheduledTime}) and “${b.title}” (${b.scheduledTime}).`);
+        }
+      }
+    }
+    return msgs;
+  }, [dailyTasks]);
+
+  const weeklyGoals = state.goals.filter((g) => g.scope === 'weekly' && g.periodKey === currentWeek);
+  const monthlyGoals = state.goals.filter((g) => g.scope === 'monthly' && g.periodKey === currentMonth);
+
+  const handleAddDaily = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dTitle.trim()) return;
+    const now = new Date().toISOString();
+    onAddDailyTask(
+      {
+        id: makeId('tsk'),
+        title: dTitle.trim(),
+        category: dCat,
+        workspaceType: CATEGORY_META[dCat].workspace,
+        status: 'pending',
+        targetMinutes: Math.max(5, parseInt(dDur, 10) || 30),
+        scheduledDate: selectedDate,
+        scheduledTime: dTime || undefined,
+        recurrence: dRecur,
+        alarmEnabled: dAlarm && !!dTime,
+        createdAt: now,
+        updatedAt: now,
+      },
+      dAlarm && !!dTime
+    );
+    setDTitle('');
+  };
+
+  const handleAddGoal = (scope: 'weekly' | 'monthly') => {
+    if (!gTitle.trim()) return;
+    const now = new Date().toISOString();
+    onSaveGoal({
+      id: makeId('goal'),
+      scope,
+      periodKey: scope === 'weekly' ? currentWeek : currentMonth,
+      title: gTitle.trim(),
+      category: gCat,
+      targetValue: Math.max(1, parseFloat(gTarget) || 1),
+      currentValue: 0,
+      unit: gUnit.trim() || 'times',
+      completed: false,
+      createdAt: now,
+      updatedAt: now,
+    });
+    setGTitle('');
+  };
+
+  return (
+    <div className="space-y-6 animate-lu-rise min-w-0 max-w-full overflow-x-clip">
+      <div className="space-y-1">
+        <h2 className="font-display text-2xl font-semibold">Planning Centre</h2>
+        <p className="text-xs text-[var(--muted)]">
+          Three independent layers — weekly and monthly goals are never duplicated into daily tasks.
+        </p>
+      </div>
+
+      {/* Independent Level Switcher */}
+      <div
+        role="tablist"
+        aria-label="Planning layers"
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] w-full max-w-full overflow-hidden sm:w-fit sm:inline-grid"
+      >
+        {([
+          { id: 'daily', title: 'Daily Schedule', sub: '' },
+          { id: 'weekly', title: 'Weekly Goals', sub: currentWeek },
+          { id: 'monthly', title: 'Monthly Goals', sub: currentMonth },
+        ] as const).map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            type="button"
+            aria-selected={level === t.id}
+            onClick={() => setLevel(t.id)}
+            className={`min-w-0 min-h-[44px] h-full px-1.5 sm:px-4 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium leading-tight text-center flex flex-col items-center justify-center cursor-pointer transition-colors break-words ${
+              level === t.id ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            <span className="max-w-full">{t.title}</span>
+            {t.sub && (
+              <span
+                className={`text-[9.5px] sm:text-[10px] font-mono-num leading-tight mt-0.5 max-w-full truncate ${
+                  level === t.id ? 'text-white/85' : 'text-[var(--muted)]/80'
+                }`}
+              >
+                {t.sub}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {level === 'daily' && (
+        <div className="space-y-4">
+          <form onSubmit={handleAddDaily} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold">Schedule Task for Date & Time</h3>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input
+                type="text"
+                value={dTitle}
+                onChange={(e) => setDTitle(e.target.value)}
+                placeholder="Scheduled activity..."
+                className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+              />
+              <select
+                value={dCat}
+                onChange={(e) => setDCat(e.target.value as TaskCategory)}
+                className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+              >
+                {(Object.keys(CATEGORY_META) as TaskCategory[]).map((c) => (
+                  <option key={c} value={c}>{CATEGORY_META[c].label}</option>
+                ))}
+              </select>
+              <input
+                type="time"
+                value={dTime}
+                onChange={(e) => setDTime(e.target.value)}
+                className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <label className="flex items-center gap-1.5 text-[var(--muted)]">
+                  <span>Min</span>
+                  <input
+                    type="number"
+                    min="5"
+                    value={dDur}
+                    onChange={(e) => setDDur(e.target.value)}
+                    className="w-16 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+                  />
+                </label>
+                <select
+                  value={dRecur}
+                  onChange={(e) => setDRecur(e.target.value as TaskItem['recurrence'])}
+                  className="min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+                >
+                  <option value="none">One-time</option>
+                  <option value="daily">Daily</option>
+                  <option value="weekdays">Weekdays</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+                <label className="flex items-center gap-1.5 text-[var(--muted)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={dAlarm}
+                    onChange={(e) => setDAlarm(e.target.checked)}
+                    className="accent-[var(--accent)]"
+                  />
+                  <Bell className="w-3.5 h-3.5" /> Alarm
+                </label>
+              </div>
+              <button
+                type="submit"
+                className="min-h-[40px] px-5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+              >
+                Add to Schedule
+              </button>
+            </div>
+          </form>
+
+          {conflicts.length > 0 && (
+            <div className="rounded-xl border border-[var(--gold)]/40 bg-[var(--surface)] p-3.5 space-y-1">
+              {conflicts.map((c, idx) => (
+                <p key={idx} className="text-xs text-[var(--gold)] flex items-center gap-2">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{c}</span>
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+            {dailyTasks.length === 0 ? (
+              <p className="p-6 text-sm text-[var(--muted)] text-center">
+                No daily tasks scheduled for {selectedDate}.
+              </p>
+            ) : (
+              dailyTasks.map((t) => (
+                <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-[var(--fg)]">{t.title}</div>
+                    <div className="text-xs text-[var(--muted)] font-mono-num">
+                      {t.scheduledTime || 'Flexible time'} · {t.targetMinutes || 30}m · {CATEGORY_META[t.category].label}
+                      {t.alarmEnabled ? ' · Alarm on' : ''}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="time"
+                      value={t.scheduledTime || ''}
+                      onChange={(e) => onRescheduleTask(t.id, t.scheduledDate, e.target.value)}
+                      aria-label="Reschedule time"
+                      className="min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+                    />
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+
+      {(level === 'weekly' || level === 'monthly') && (() => {
+        const list = level === 'weekly' ? weeklyGoals : monthlyGoals;
+        const periodKey = level === 'weekly' ? currentWeek : currentMonth;
+        return (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+              <h3 className="text-sm font-semibold">
+                {level === 'weekly' ? 'New Flexible Weekly Goal' : 'New Monthly Milestone'}
+              </h3>
+              <p className="text-xs text-[var(--muted)]">
+                {level === 'weekly'
+                  ? 'Complete anytime during this week — e.g., “Complete 3 gym sessions” or “Study Engineering Math 8 hours”.'
+                  : 'Longer-term milestone for this month — e.g., “Finish Atomic Habits” or “Run 40 km total”.'}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <input
+                  type="text"
+                  value={gTitle}
+                  onChange={(e) => setGTitle(e.target.value)}
+                  placeholder="Goal description..."
+                  className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  value={gTarget}
+                  onChange={(e) => setGTarget(e.target.value)}
+                  placeholder="Target"
+                  className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+                />
+                <input
+                  type="text"
+                  value={gUnit}
+                  onChange={(e) => setGUnit(e.target.value)}
+                  placeholder="Unit (sessions, hrs, km)"
+                  className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <select
+                  value={gCat}
+                  onChange={(e) => setGCat(e.target.value as TaskCategory)}
+                  className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+                >
+                  {(Object.keys(CATEGORY_META) as TaskCategory[]).map((c) => (
+                    <option key={c} value={c}>{CATEGORY_META[c].label}</option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => handleAddGoal(level)}
+                  className="min-h-[40px] px-5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" /> Add {level === 'weekly' ? 'Weekly' : 'Monthly'} Goal
+                </button>
+              </div>
+            </div>
+
+            {list.length === 0 ? (
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm text-[var(--muted)]">
+                No {level} goals for {periodKey} yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {list.map((g) => {
+                  const pct = Math.min(100, Math.round((g.currentValue / Math.max(1, g.targetValue)) * 100));
+                  return (
+                    <div key={g.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[var(--fg)] flex items-center gap-2">
+                            {g.completed && <CheckCircle2 className="w-4 h-4 text-[var(--emerald)]" />}
+                            <span>{g.title}</span>
+                          </div>
+                          <div className="text-xs text-[var(--muted)] font-mono-num">
+                            {CATEGORY_META[g.category].label} · {g.currentValue} / {g.targetValue} {g.unit} ({pct}%)
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteGoal(g.id)}
+                          aria-label="Delete goal"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-[var(--surface-2)] overflow-hidden">
+                        <div className="h-full bg-[var(--accent-2)] transition-all" style={{ width: `${pct}%` }} />
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = Math.min(g.targetValue, g.currentValue + 1);
+                            onSaveGoal({
+                              ...g,
+                              currentValue: nextVal,
+                              completed: nextVal >= g.targetValue,
+                              updatedAt: new Date().toISOString(),
+                            });
+                          }}
+                          className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+                        >
+                          +1 {g.unit}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = Math.max(0, g.currentValue - 1);
+                            onSaveGoal({
+                              ...g,
+                              currentValue: nextVal,
+                              completed: nextVal >= g.targetValue,
+                              updatedAt: new Date().toISOString(),
+                            });
+                          }}
+                          className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer"
+                        >
+                          -1
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Period Review */}
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+              <h3 className="text-sm font-semibold">
+                {level === 'weekly' ? 'End-of-Week Review' : 'Monthly Reflection'} ({periodKey})
+              </h3>
+              <textarea
+                rows={3}
+                value={state.reviewNotes[periodKey] || ''}
+                onChange={(e) => onSaveReviewNote(periodKey, e.target.value)}
+                placeholder="What went well? What small adjustment would make next period calmer and more consistent?"
+                className="w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+              />
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+};

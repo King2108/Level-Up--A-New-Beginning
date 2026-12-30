@@ -1,0 +1,451 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #eceff6;
+  --fg: #0f172a;
+  --muted: #475569;
+  --border: rgba(15, 23, 42, 0.1);
+  --accent: #7c3aed;
+  --accent-soft: rgba(124, 58, 237, 0.12);
+  --accent-2: #0891b2;
+  --gold: #d97706;
+  --emerald: #059669;
+  --danger: #dc2626;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.dark {
+  --bg: #070914;
+  --surface: #0f1426;
+  --surface-2: #161c33;
+  --fg: #f1f5f9;
+  --muted: #94a3b8;
+  --border: rgba(148, 163, 184, 0.14);
+  --accent: #8b5cf6;
+  --accent-soft: rgba(139, 92, 246, 0.16);
+  --accent-2: #22d3ee;
+  --gold: #f59e0b;
+  --emerald: #10b981;
+  --danger: #ef4444;
+}
+
+html[data-accent="cyan"] {
+  --accent: #06b6d4;
+  --accent-soft: rgba(6, 182, 212, 0.16);
+  --accent-2: #8b5cf6;
+}
+
+html[data-accent="gold"] {
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-2: #22d3ee;
+}
+
+html[data-accent="emerald"] {
+  --accent: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent-2: #22d3ee;
+}
+
+html[data-scale="compact"] {
+  font-size: 14px;
+}
+html[data-scale="comfortable"] {
+  font-size: 16px;
+}
+html[data-scale="large"] {
+  font-size: 17.5px;
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--fg);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Purposeful, GPU-composited Daily Spark animations (transform/opacity/stroke-dashoffset) */
+@keyframes lu-aura-shift {
+  0%, 100% { transform: scale(0.95) translateY(3px); opacity: 0.65; }
+  50% { transform: scale(1.07) translateY(-3px); opacity: 1; }
+}
+
+@keyframes lu-rise {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes lu-breathe {
+  0%, 100% { transform: scale(0.88); opacity: 0.68; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes lu-energy-sweep {
+  0% { transform: translateX(-10%) scale(0.96); opacity: 0.65; }
+  100% { transform: translateX(8%) scale(1.04); opacity: 1; }
+}
+
+@keyframes lu-float {
+  0%, 100% { transform: translateY(2px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes lu-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lu-spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes lu-spark-rise {
+  0% { transform: translateY(14px) scale(0.55); opacity: 0; }
+  25% { opacity: 0.95; }
+  80% { opacity: 0.8; }
+  100% { transform: translateY(-30px) scale(0.2); opacity: 0; }
+}
+
+@keyframes lu-streak-x {
+  0% { transform: translateX(-28px); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateX(48px); opacity: 0; }
+}
+
+@keyframes lu-wave-drift {
+  0%, 100% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+}
+
+@keyframes lu-leaf-sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes lu-stride-a {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(30deg); }
+}
+
+@keyframes lu-stride-b {
+  0%, 100% { transform: rotate(30deg); }
+  50% { transform: rotate(-28deg); }
+}
+
+@keyframes lu-climb-body {
+  0% { transform: translate(-24px, 20px); opacity: 0.25; }
+  15% { opacity: 1; }
+  82% { transform: translate(18px, -16px); opacity: 1; }
+  100% { transform: translate(22px, -19px); opacity: 0.15; }
+}
+
+@keyframes lu-journey-walk {
+  0% { transform: translateX(-34px); opacity: 0.2; }
+  15% { opacity: 1; }
+  85% { transform: translateX(34px); opacity: 1; }
+  100% { transform: translateX(40px); opacity: 0.2; }
+}
+
+@keyframes lu-run-bob {
+  0%, 100% { transform: translateY(0px); }
+  25% { transform: translateY(-3.5px); }
+  50% { transform: translateY(0px); }
+  75% { transform: translateY(-3.5px); }
+}
+
+@keyframes lu-cheer-arm-l {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(12deg); }
+}
+
+@keyframes lu-cheer-arm-r {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-12deg); }
+}
+
+@keyframes lu-dash-flow {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes lu-ring-ripple {
+  0% { transform: scale(0.45); opacity: 0.85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes lu-sun-rise {
+  0% { transform: translateY(16px); opacity: 0.35; }
+  45%, 75% { transform: translateY(-2px); opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0.35; }
+}
+
+@keyframes lu-dust-puff {
+  0% { transform: translate(0px, 0px) scale(0.5); opacity: 0.7; }
+  100% { transform: translate(-22px, -6px) scale(1.3); opacity: 0; }
+}
+
+@keyframes lu-ambient-glow {
+  0%, 100% { opacity: 0.22; transform: scale(0.96); }
+  50% { opacity: 0.44; transform: scale(1.06); }
+}
+
+@keyframes lu-stand-up {
+  0%, 18% { transform: translateY(12px) scaleY(0.76) rotate(-10deg); opacity: 0.8; }
+  48%, 78% { transform: translateY(-2px) scaleY(1) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(12px) scaleY(0.76) rotate(-10deg); opacity: 0.8; }
+}
+
+@keyframes lu-barrier-break {
+  0%, 30% { transform: scaleY(0.95) scaleX(1); opacity: 0.85; }
+  55% { transform: scaleY(1.22) scaleX(2.1); opacity: 0.12; }
+  100% { transform: scaleY(0.95) scaleX(1); opacity: 0; }
+}
+
+@keyframes lu-orbit-a {
+  from { transform: rotate(0deg) translateX(28px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(28px) rotate(-360deg); }
+}
+
+@keyframes lu-orbit-b {
+  from { transform: rotate(180deg) translateX(18px) rotate(-180deg); }
+  to { transform: rotate(-180deg) translateX(18px) rotate(180deg); }
+}
+
+.animate-lu-rise {
+  animation: lu-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-lu-aura {
+  animation: lu-aura-shift calc(4.2s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-breathe {
+  animation: lu-breathe calc(4.4s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-energy {
+  animation: lu-energy-sweep calc(1.3s * var(--lu-spark-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) infinite alternate;
+}
+
+.animate-lu-float {
+  animation: lu-float calc(3.6s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-spin-slow {
+  animation: lu-spin-slow calc(16s * var(--lu-spark-speed, 1)) linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-lu-spin-reverse {
+  animation: lu-spin-reverse calc(22s * var(--lu-spark-speed, 1)) linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-lu-spark {
+  animation: lu-spark-rise calc(2.6s * var(--lu-spark-speed, 1)) ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-lu-streak {
+  animation: lu-streak-x calc(1.4s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-wave {
+  animation: lu-wave-drift calc(4.2s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-leaf {
+  animation: lu-leaf-sway calc(3.8s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.animate-lu-stride-a {
+  animation: lu-stride-a calc(0.62s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.animate-lu-stride-b {
+  animation: lu-stride-b calc(0.62s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.animate-lu-climb {
+  animation: lu-climb-body calc(3.4s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-journey {
+  animation: lu-journey-walk calc(4.8s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-run-bob {
+  animation: lu-run-bob calc(0.62s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-cheer-l {
+  animation: lu-cheer-arm-l calc(1.6s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.animate-lu-cheer-r {
+  animation: lu-cheer-arm-r calc(1.6s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+  transform-origin: 0px 0px;
+}
+
+.animate-lu-dash {
+  animation: lu-dash-flow calc(1.8s * var(--lu-spark-speed, 1)) linear infinite;
+}
+
+.animate-lu-ripple {
+  animation: lu-ring-ripple calc(2.8s * var(--lu-spark-speed, 1)) ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-lu-sunrise {
+  animation: lu-sun-rise calc(5.4s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-dust {
+  animation: lu-dust-puff calc(1.1s * var(--lu-spark-speed, 1)) ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-lu-ambient {
+  animation: lu-ambient-glow calc(5s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+}
+
+.animate-lu-standup {
+  animation: lu-stand-up calc(4.2s * var(--lu-spark-speed, 1)) ease-in-out infinite;
+  transform-origin: 0px 26px;
+}
+
+.animate-lu-barrier {
+  animation: lu-barrier-break calc(2.2s * var(--lu-spark-speed, 1)) ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-lu-orbit-a {
+  animation: lu-orbit-a calc(5.2s * var(--lu-spark-speed, 1)) linear infinite;
+}
+
+.animate-lu-orbit-b {
+  animation: lu-orbit-b calc(3.8s * var(--lu-spark-speed, 1)) linear infinite;
+}
+
+.lu-motion {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lu-spark-stage,
+  .lu-spark-stage *,
+  .animate-lu-rise,
+  .animate-lu-aura,
+  .animate-lu-breathe,
+  .animate-lu-energy,
+  .animate-lu-float,
+  .animate-lu-spin-slow,
+  .animate-lu-spin-reverse,
+  .animate-lu-spark,
+  .animate-lu-streak,
+  .animate-lu-wave,
+  .animate-lu-leaf,
+  .animate-lu-stride-a,
+  .animate-lu-stride-b,
+  .animate-lu-climb,
+  .animate-lu-journey,
+  .animate-lu-run-bob,
+  .animate-lu-cheer-l,
+  .animate-lu-cheer-r,
+  .animate-lu-dash,
+  .animate-lu-ripple,
+  .animate-lu-sunrise,
+  .animate-lu-dust,
+  .animate-lu-ambient,
+  .animate-lu-standup,
+  .animate-lu-barrier,
+  .animate-lu-orbit-a,
+  .animate-lu-orbit-b {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-reduce-motion="true"] .lu-spark-stage,
+html[data-reduce-motion="true"] .lu-spark-stage *,
+html[data-reduce-motion="true"] .animate-lu-rise,
+html[data-reduce-motion="true"] .animate-lu-aura,
+html[data-reduce-motion="true"] .animate-lu-breathe,
+html[data-reduce-motion="true"] .animate-lu-energy,
+html[data-reduce-motion="true"] .animate-lu-float,
+html[data-reduce-motion="true"] .animate-lu-spin-slow,
+html[data-reduce-motion="true"] .animate-lu-spin-reverse,
+html[data-reduce-motion="true"] .animate-lu-spark,
+html[data-reduce-motion="true"] .animate-lu-streak,
+html[data-reduce-motion="true"] .animate-lu-wave,
+html[data-reduce-motion="true"] .animate-lu-leaf,
+html[data-reduce-motion="true"] .animate-lu-stride-a,
+html[data-reduce-motion="true"] .animate-lu-stride-b,
+html[data-reduce-motion="true"] .animate-lu-climb,
+html[data-reduce-motion="true"] .animate-lu-journey,
+html[data-reduce-motion="true"] .animate-lu-run-bob,
+html[data-reduce-motion="true"] .animate-lu-cheer-l,
+html[data-reduce-motion="true"] .animate-lu-cheer-r,
+html[data-reduce-motion="true"] .animate-lu-dash,
+html[data-reduce-motion="true"] .animate-lu-ripple,
+html[data-reduce-motion="true"] .animate-lu-sunrise,
+html[data-reduce-motion="true"] .animate-lu-dust,
+html[data-reduce-motion="true"] .animate-lu-ambient,
+html[data-reduce-motion="true"] .animate-lu-standup,
+html[data-reduce-motion="true"] .animate-lu-barrier,
+html[data-reduce-motion="true"] .animate-lu-orbit-a,
+html[data-reduce-motion="true"] .animate-lu-orbit-b {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-spark-disabled="true"],
+[data-spark-disabled="true"] * {
+  animation: none !important;
+  transition: none !important;
+}

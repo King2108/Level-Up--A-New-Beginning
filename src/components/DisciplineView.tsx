@@ -1,0 +1,515 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Activity,
+  Lock,
+  PauseCircle,
+  PlayCircle,
+  Settings2,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Sun,
+} from 'lucide-react';
+import type {
+  DayContextType,
+  DisciplineInterventionMode,
+  DisciplineLevel,
+  DisciplineState,
+  EnergyLevel,
+  LevelUpState,
+  WorkspaceType,
+} from '../types/levelup';
+import {
+  LEVEL_META,
+  buildDailyDisciplineGuidance,
+  computeAdaptiveRecommendation,
+  getEffectiveDiscipline,
+  isDisciplinePaused,
+} from '../lib/discipline';
+import { DoomscrollingPanel } from './discipline/DoomscrollingPanel';
+import { MorningRoutinePanel } from './discipline/MorningRoutinePanel';
+import { PrivateUrgeControl } from './discipline/PrivateUrgeControl';
+
+interface DisciplineViewProps {
+  state: LevelUpState;
+  onUpdateDiscipline: (next: DisciplineState) => void;
+  onOpenWorkspace: (ws: WorkspaceType) => void;
+}
+
+type DisciplineTab = 'overview' | 'focus' | 'routine' | 'urge' | 'settings';
+
+export const DisciplineView: React.FC<DisciplineViewProps> = ({
+  state,
+  onUpdateDiscipline,
+  onOpenWorkspace,
+}) => {
+  const [tab, setTab] = useState<DisciplineTab>('overview');
+  const [exceptionInput, setExceptionInput] = useState('');
+
+  const discipline = useMemo(() => getEffectiveDiscipline(state.discipline), [state.discipline]);
+  const rec = useMemo(() => computeAdaptiveRecommendation(discipline), [discipline]);
+  const guidance = useMemo(() => buildDailyDisciplineGuidance(state), [state]);
+  const paused = isDisciplinePaused(discipline);
+
+  const setMode = (mode: DisciplineInterventionMode, level?: DisciplineLevel) => {
+    onUpdateDiscipline({
+      ...discipline,
+      interventionMode: mode,
+      activeLevel: level ?? discipline.activeLevel,
+      pausedUntil: mode === 'paused' ? undefined : discipline.pausedUntil,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-[var(--accent)]" />
+            <h1 className="font-display text-2xl font-bold text-[var(--fg)]">Discipline</h1>
+          </div>
+          <p className="text-xs text-[var(--muted)] mt-1">
+            Adaptive self-control, intentional screen use, flexible morning routines, and private recovery tools.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            onUpdateDiscipline({
+              ...discipline,
+              interventionMode: paused ? 'adaptive' : 'paused',
+              pausedUntil: undefined,
+              updatedAt: new Date().toISOString(),
+            })
+          }
+          className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+            paused
+              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
+          }`}
+        >
+          {paused ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
+          <span>{paused ? 'Resume Guidance' : 'Pause Restrictions'}</span>
+        </button>
+      </div>
+
+      {/* Sub-Navigation Tabs */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {([
+          ['overview', 'Overview', Sparkles],
+          ['focus', 'Focus & Scrolling', Activity],
+          ['routine', 'Morning Routine', Sun],
+          ['urge', 'Urge Control', Lock],
+          ['settings', 'Controls & Android', Settings2],
+        ] as const).map(([id, label, Icon]) => {
+          const active = tab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition-colors ${
+                active
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB 1: Overview & Adaptive Intelligence */}
+      {tab === 'overview' && (
+        <div className="space-y-5">
+          {/* Adaptive Level Card */}
+          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-[var(--muted)] font-medium">
+                  Active Intervention Mode
+                </div>
+                <div className="font-display text-lg font-semibold text-[var(--fg)] mt-0.5">
+                  {paused
+                    ? 'Paused (User Override)'
+                    : `${discipline.interventionMode === 'adaptive' ? 'Adaptive · ' : ''}Level ${discipline.activeLevel} — ${LEVEL_META[discipline.activeLevel].name}`}
+                </div>
+                <p className="text-xs text-[var(--muted)] mt-0.5">
+                  {LEVEL_META[discipline.activeLevel].tagline}
+                </p>
+              </div>
+              <div className="flex gap-1.5">
+                {([1, 2, 3] as DisciplineLevel[]).map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setMode(discipline.interventionMode === 'adaptive' ? 'adaptive' : lvl === 1 ? 'gentle' : lvl === 2 ? 'moderate' : 'strong', lvl)}
+                    className={`min-h-[36px] px-3 rounded-xl text-xs font-medium border cursor-pointer ${
+                      discipline.activeLevel === lvl
+                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]'
+                        : 'border-[var(--border)] text-[var(--muted)]'
+                    }`}
+                  >
+                    L{lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {rec.shouldPromptChange && (
+              <div className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-[var(--fg)]">
+                    Adaptive Suggestion: Level {rec.recommendedLevel} ({LEVEL_META[rec.recommendedLevel].name})
+                  </div>
+                  <p className="text-[11px] text-[var(--muted)] mt-0.5">{rec.reason}</p>
+                  <p className="text-[10px] text-[var(--muted)] mt-1">
+                    LEVEL UP never changes your strictness silently—your approval is always required.
+                  </p>
+                </div>
+                <div className="flex gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setMode('adaptive', rec.recommendedLevel)}
+                    className="min-h-[36px] px-3 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                  >
+                    Apply L{rec.recommendedLevel}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <div className="rounded-2xl bg-[var(--surface-2)]/70 p-3">
+                <div className="text-[10px] text-[var(--muted)]">Planned Routine</div>
+                <div className="font-mono-num text-lg font-bold text-[var(--fg)] mt-0.5">
+                  {guidance.completedRoutineCount}/{guidance.plannedRoutineCount}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-[var(--surface-2)]/70 p-3">
+                <div className="text-[10px] text-[var(--muted)]">Meaningful Done</div>
+                <div className="font-mono-num text-lg font-bold text-emerald-400 mt-0.5">
+                  {guidance.meaningfulCompletedCount}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-[var(--surface-2)]/70 p-3">
+                <div className="text-[10px] text-[var(--muted)]">Scrolling Today</div>
+                <div className="font-mono-num text-lg font-bold text-[var(--fg)] mt-0.5">
+                  {guidance.harmfulMinutesToday}m
+                </div>
+              </div>
+              <div className="rounded-2xl bg-[var(--surface-2)]/70 p-3">
+                <div className="text-[10px] text-[var(--muted)]">Manhwa (Safe)</div>
+                <div className="font-mono-num text-lg font-bold text-cyan-400 mt-0.5">
+                  {guidance.safeEntertainmentToday}m
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Intelligent Daily Guidance + Context Selector */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[var(--fg)]">{guidance.headline}</h3>
+                <p className="text-xs text-[var(--muted)] mt-0.5">{guidance.suggestion}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateDiscipline({
+                    ...discipline,
+                    morningRoutine: { ...discipline.morningRoutine, activeVariant: guidance.suggestedVariant },
+                    updatedAt: new Date().toISOString(),
+                  });
+                  setTab('routine');
+                }}
+                className="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+              >
+                Use {guidance.suggestedVariant} routine
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--border)]">
+              <select
+                value={discipline.dayContext.dayType}
+                onChange={(e) =>
+                  onUpdateDiscipline({
+                    ...discipline,
+                    dayContext: { ...discipline.dayContext, dayType: e.target.value as DayContextType },
+                    updatedAt: new Date().toISOString(),
+                  })
+                }
+                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+              >
+                <option value="college">College Schedule</option>
+                <option value="weekend">Weekend</option>
+                <option value="holiday">Holiday</option>
+                <option value="exam">Exam Day</option>
+                <option value="busy">Busy / Unexpected</option>
+                <option value="recovery">Rest &amp; Recovery</option>
+              </select>
+              <select
+                value={discipline.dayContext.energyLevel}
+                onChange={(e) =>
+                  onUpdateDiscipline({
+                    ...discipline,
+                    dayContext: { ...discipline.dayContext, energyLevel: e.target.value as EnergyLevel },
+                    updatedAt: new Date().toISOString(),
+                  })
+                }
+                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+              >
+                <option value="high">High Energy</option>
+                <option value="medium">Medium Energy</option>
+                <option value="low">Low Energy</option>
+              </select>
+              <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 min-h-[38px]">
+                <span className="text-[11px] text-[var(--muted)] shrink-0">Morning min:</span>
+                <input
+                  type="number"
+                  min={10}
+                  max={240}
+                  value={discipline.dayContext.availableMorningMin}
+                  onChange={(e) =>
+                    onUpdateDiscipline({
+                      ...discipline,
+                      dayContext: {
+                        ...discipline.dayContext,
+                        availableMorningMin: Math.max(10, Number(e.target.value)),
+                      },
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  className="w-full bg-transparent text-xs text-[var(--fg)] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="text-[11px] text-[var(--muted)] flex flex-wrap gap-x-4 gap-y-1">
+              <span>Unplanned progress today: {guidance.unplannedActivityCount}</span>
+              <span>Rest/calm logged: {guidance.restLogged ? 'Yes' : 'Not yet'}</span>
+              <span>7d focus sessions: {rec.completedFocus7d}</span>
+              <span>7d routine days: {rec.routineConsistencyDays7d}</span>
+            </div>
+          </div>
+
+          {/* Native Android Transparency Card */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex items-start gap-3">
+            <Smartphone className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div className="text-xs text-[var(--muted)] leading-relaxed">
+              <span className="text-[var(--fg)] font-semibold">Native Android note:</span> Inside the
+              current web / Capacitor WebView build, LEVEL UP cannot silently read other apps&apos; screen
+              time or forcibly block them. Full cross-app monitoring and blocking on your POCO F7
+              (HyperOS) require native Android modules (`UsageStatsManager`, Overlay, and optional
+              Accessibility Service) plus unrestricted battery settings. See the{' '}
+              <button
+                type="button"
+                onClick={() => setTab('settings')}
+                className="text-[var(--accent)] hover:underline cursor-pointer"
+              >
+                Controls &amp; Android
+              </button>{' '}
+              tab for the exact breakdown.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: Doomscrolling & Focus */}
+      {tab === 'focus' && (
+        <DoomscrollingPanel
+          discipline={discipline}
+          onUpdate={onUpdateDiscipline}
+          onSwitchWorkspace={onOpenWorkspace}
+        />
+      )}
+
+      {/* TAB 3: Flexible Morning Routine */}
+      {tab === 'routine' && (
+        <MorningRoutinePanel
+          discipline={discipline}
+          onUpdate={onUpdateDiscipline}
+          onOpenReading={() => onOpenWorkspace('reading')}
+        />
+      )}
+
+      {/* TAB 4: Isolated Encrypted Private Urge Control */}
+      {tab === 'urge' && <PrivateUrgeControl />}
+
+      {/* TAB 5: Controls, Notifications & Native Android Permissions */}
+      {tab === 'settings' && (
+        <div className="space-y-4">
+          {/* Intervention Mode Controls */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-[var(--fg)]">Adaptive Strictness &amp; Mode</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {([
+                ['adaptive', 'Adaptive'],
+                ['gentle', 'Level 1 Gentle'],
+                ['moderate', 'Level 2 Moderate'],
+                ['strong', 'Level 3 Strong'],
+              ] as const).map(([m, label]) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() =>
+                    setMode(m, m === 'gentle' ? 1 : m === 'moderate' ? 2 : m === 'strong' ? 3 : discipline.activeLevel)
+                  }
+                  className={`min-h-[40px] px-3 rounded-xl border text-xs font-medium cursor-pointer ${
+                    discipline.interventionMode === m
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]'
+                      : 'border-[var(--border)] text-[var(--muted)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <label className="flex items-center justify-between gap-3 text-xs text-[var(--fg)] cursor-pointer">
+              <span>Allow Adaptive recommendations (never changes settings silently)</span>
+              <input
+                type="checkbox"
+                checked={discipline.adaptiveEnabled}
+                onChange={(e) =>
+                  onUpdateDiscipline({
+                    ...discipline,
+                    adaptiveEnabled: e.target.checked,
+                    updatedAt: new Date().toISOString(),
+                  })
+                }
+                className="accent-[var(--accent)] w-4 h-4"
+              />
+            </label>
+
+            <div>
+              <label className="text-[11px] text-[var(--muted)] block mb-1">
+                Intentional Interruption Prompt
+              </label>
+              <input
+                type="text"
+                value={discipline.interruptionMessage}
+                onChange={(e) =>
+                  onUpdateDiscipline({
+                    ...discipline,
+                    interruptionMessage: e.target.value,
+                    updatedAt: new Date().toISOString(),
+                  })
+                }
+                className="w-full min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] text-[var(--muted)] block mb-1">Exceptions</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={exceptionInput}
+                  onChange={(e) => setExceptionInput(e.target.value)}
+                  placeholder="e.g. College WhatsApp group, Manhwa weekends"
+                  className="flex-1 min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const v = exceptionInput.trim();
+                    if (!v) return;
+                    onUpdateDiscipline({
+                      ...discipline,
+                      exceptions: Array.from(new Set([...discipline.exceptions, v])),
+                      updatedAt: new Date().toISOString(),
+                    });
+                    setExceptionInput('');
+                  }}
+                  className="px-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+                >
+                  Add
+                </button>
+              </div>
+              {discipline.exceptions.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {discipline.exceptions.map((ex) => (
+                    <button
+                      key={ex}
+                      type="button"
+                      onClick={() =>
+                        onUpdateDiscipline({
+                          ...discipline,
+                          exceptions: discipline.exceptions.filter((x) => x !== ex),
+                          updatedAt: new Date().toISOString(),
+                        })
+                      }
+                      className="px-2.5 py-1 rounded-lg bg-[var(--surface-2)] text-[11px] text-[var(--fg)] cursor-pointer"
+                    >
+                      {ex} ×
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Notification Toggles */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5">
+            <h3 className="text-sm font-semibold text-[var(--fg)]">Discipline Notification Triggers</h3>
+            <p className="text-[11px] text-[var(--muted)]">
+              Integrated with Settings → Notifications → Notification Intelligence (respects quiet hours, DND &amp; daily caps).
+            </p>
+            {([
+              ['morningReading', 'Morning reading reminders'],
+              ['workoutReminder', 'Movement / workout reminders'],
+              ['focusReminder', 'Focus session reminders'],
+              ['doomscrollIntervention', 'Doomscrolling check-in observations'],
+              ['urgeReminder', 'Optional evening check-in (privacy-safe generic text only)'],
+              ['consistencyRecognition', 'Positive consistency recognition'],
+              ['weeklySummary', 'Weekly discipline summary'],
+            ] as const).map(([key, label]) => (
+              <label key={key} className="flex items-center justify-between gap-3 text-xs text-[var(--fg)] py-1 cursor-pointer">
+                <span>{label}</span>
+                <input
+                  type="checkbox"
+                  checked={discipline.notificationPrefs[key]}
+                  onChange={(e) =>
+                    onUpdateDiscipline({
+                      ...discipline,
+                      notificationPrefs: {
+                        ...discipline.notificationPrefs,
+                        [key]: e.target.checked,
+                      },
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  className="accent-[var(--accent)] w-4 h-4"
+                />
+              </label>
+            ))}
+          </div>
+
+          {/* Honest Android Permissions & HyperOS Limitations */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
+            <h3 className="text-sm font-semibold text-[var(--fg)]">Android Permissions &amp; HyperOS Reality</h3>
+            <p>
+              To preserve privacy, LEVEL UP never reads keystrokes, messages, or unrelated personal content.
+            </p>
+            <ul className="list-disc pl-5 space-y-1">
+              <li><strong className="text-[var(--fg)]">Usage Access (`PACKAGE_USAGE_STATS`)</strong> — Required in a native Android plugin to read real per-app foreground time and reopen counts via `UsageStatsManager`.</li>
+              <li><strong className="text-[var(--fg)]">Display Over Other Apps (`SYSTEM_ALERT_WINDOW`)</strong> — Required for showing an intentional pause overlay above other apps.</li>
+              <li><strong className="text-[var(--fg)]">Accessibility Service (Optional)</strong> — Required only if enforcing strict blocking; must be explicitly enabled by the user in Android Settings.</li>
+              <li><strong className="text-[var(--fg)]">POCO F7 / HyperOS Battery</strong> — Background monitoring may be killed unless Auto-start is enabled and Battery Saver is set to &ldquo;No restrictions&rdquo;.</li>
+            </ul>
+            <p className="text-[11px] pt-1">
+              Current status: All controls above work genuinely inside the app today, while OS-level cross-app monitoring and forced app blocking are not active in the WebView build and require native Kotlin plugin integration.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

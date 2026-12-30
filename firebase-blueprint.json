@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "UserBackup": {
+      "title": "User Backup Snapshot",
+      "description": "Versioned cloud backup of a user's non-sensitive LEVEL UP data (tasks, plans, runs, gym, study, reading, habits, streaks, settings).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer"
+        },
+        "clientUpdatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "deviceId", "version", "clientUpdatedAt", "payload", "createdAt", "updatedAt"]
+    },
+    "EncryptedVaultBackup": {
+      "title": "Encrypted Secret Chamber Vault Backup",
+      "description": "Client-side AES-GCM encrypted private health vault stored only when the user explicitly opts in.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profile": {
+          "type": "string",
+          "enum": ["male", "female"]
+        },
+        "ciphertext": {
+          "type": "string",
+          "maxLength": 600000
+        },
+        "iv": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "salt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "version": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "profile", "ciphertext", "iv", "salt", "version", "createdAt", "updatedAt"]
+    },
+    "AIConversation": {
+      "title": "LEVEL UP AI Persistent Conversation",
+      "description": "Indefinitely retained user-owned LEVEL UP AI chat thread, completely isolated from Secret Chamber data.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "titleAuto": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "messages": {
+          "type": "array",
+          "maxItems": 400
+        },
+        "clientCreatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "clientUpdatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "conversationId", "title", "preview", "messageCount", "messages", "clientCreatedAt", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserMedia": {
+      "title": "Offloaded Media Blob",
+      "description": "Individual compressed progress photos or card thumbnails stored outside the core backup document.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mediaId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dataUrl": { "type": "string", "minLength": 1, "maxLength": 750000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mediaId", "dataUrl", "createdAt", "updatedAt"]
+    },
+    "BackupChunk": {
+      "title": "Sharded Backup Chunk",
+      "description": "Automatic multi-document shard for core state backups exceeding 450 KB.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chunkId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "index": { "type": "integer" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 600000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "chunkId", "index", "data", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/UserBackup" },
+      "description": "Strict per-user versioned backup snapshots for cross-device sync and recovery."
+    },
+    "/users/{userId}/privateVault/{profileId}": {
+      "schema": { "$ref": "#/entities/EncryptedVaultBackup" },
+      "description": "Opt-in client-encrypted male/female Secret Chamber vaults isolated strictly per authenticated user."
+    },
+    "/users/{userId}/aiConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AIConversation" },
+      "description": "Strict per-user permanent LEVEL UP AI conversations isolated from other users and Secret Chamber."
+    },
+    "/users/{userId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/UserMedia" },
+      "description": "Per-user offloaded progress photos and card thumbnails so backups never hit the 1MB doc limit."
+    },
+    "/users/{userId}/backupChunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/BackupChunk" },
+      "description": "Per-user automatic backup shards for large multi-year state payloads."
+    }
+  }
+}

@@ -1,0 +1,1907 @@
+LEVEL UP — THE COMPLETE MASTER APP-BUILDING PROMPT
+
+Final Product Vision, Functional Requirements, UI/UX Design, AI Intelligence, Technical Architecture and Testing Specification
+
+Project name: LEVEL UP
+Platform: Android
+Primary device for initial testing: POCO F7 (HyperOS)
+Development approach: Native Android application
+Primary objective: Build a complete, reliable, intelligent personal development and life-management application.
+
+---
+
+1. UNDERSTAND THE PURPOSE OF LEVEL UP
+
+LEVEL UP is not simply a to-do list, reminder app, workout tracker, study planner or productivity application.
+
+It is a personal development ecosystem.
+
+Its purpose is to help a person gradually improve their life across multiple dimensions:
+
+- Academic education and competitive examinations.
+- Reading and intellectual development.
+- Physical fitness and strength.
+- Running, jogging and endurance.
+- Health, sleep and recovery.
+- Mental wellbeing.
+- Personal discipline and consistency.
+- Family relationships.
+- Romantic relationships.
+- Friendships and social life.
+- Personal responsibilities.
+- Hobbies, skills and meaningful experiences.
+
+The application should understand that a person's life is bigger than productivity.
+
+Studying for three hours, completing a workout, reading a book, calling one's mother, spending meaningful time with a girlfriend, meeting friends and getting enough rest are all valuable activities, but they are fundamentally different.
+
+The app must understand these differences.
+
+The central philosophy:
+
+Help the user become a better version of themselves without turning their entire life into a checklist.
+
+The application should motivate without manipulating, guide without controlling, and measure progress without making the user feel guilty for resting or missing a day.
+
+It should feel like a personal development companion—not a strict manager.
+
+---
+
+2. CORE DESIGN PHILOSOPHY
+
+The entire application must follow these principles:
+
+1. Reliability is more important than unnecessary visual effects.
+2. Functionality is more important than decorative features.
+3. User control is more important than automatic AI decisions.
+4. Existing routines should be respected.
+5. Personal progress should be measured against the user's own history.
+6. Different activities must have different tracking systems.
+7. Data must never be fabricated.
+8. Privacy must be taken seriously.
+9. The app must work offline wherever technically possible.
+10. The interface must remain simple despite the application's extensive capabilities.
+
+Do not build a complicated application that overwhelms the user.
+
+The underlying system can be sophisticated. The user experience should remain intuitive.
+
+---
+
+3. VISUAL IDENTITY AND DESIGN LANGUAGE
+
+Create a distinctive visual identity for LEVEL UP.
+
+The inspiration is the feeling of colourful, powerful, large-scale energy scenes found in fantasy and action manhwa, but the application must have its own original visual identity.
+
+Do not copy copyrighted characters, logos, artwork or specific franchise designs.
+
+Overall appearance
+
+- Premium dark interface.
+- Midnight navy or deep void background.
+- Electric purple and cyan highlights.
+- Orange or gold for achievements.
+- Carefully selected gradients.
+- Subtle glowing effects.
+- Smooth transitions.
+- Elegant typography.
+- Attractive progress visualisations.
+- Purposeful animations.
+
+The interface should feel powerful, modern and immersive.
+
+However, avoid excessive glowing elements, unnecessary animations, clutter and visual noise.
+
+Typography
+
+Use attractive, readable typography.
+
+- Decorative typography may be used for the LEVEL UP branding and important headings.
+- Clean typography must be used for descriptions, timers, numbers, statistics and controls.
+- No ugly font fallback.
+- No clipped letters.
+- No overlapping elements.
+- No text that becomes unreadable because of excessive effects.
+
+Responsive design
+
+The application must adapt to:
+
+- Different Android screen sizes.
+- Different screen densities.
+- Display cutouts.
+- System navigation bars.
+- Font scaling.
+- Portrait and supported landscape layouts.
+
+All screens must scroll appropriately when necessary.
+
+Never allow buttons, labels, cards or important information to become clipped or inaccessible.
+
+---
+
+4. MAIN APPLICATION STRUCTURE
+
+The main application should contain these primary destinations:
+
+1. Home
+2. Tasks
+3. Planning
+4. AI Companion
+5. Statistics
+6. Settings
+
+The navigation must be intuitive and consistent.
+
+The LEVEL UP branding should remain visible at the top throughout the application.
+
+Important interaction: Double-tapping the LEVEL UP title from any section should return the user to Home.
+
+All navigation elements must work. Do not create decorative buttons that do nothing.
+
+---
+
+5. HOME SCREEN — THE STATUS CHAMBER
+
+The Home screen is the visual identity of the entire application.
+
+It should communicate the user's current overall progress without overwhelming them.
+
+Absolute requirement: NO TASKS ON THE HOME SCREEN
+
+Do not display:
+
+- Today's task list.
+- Task previews.
+- Upcoming task cards.
+- Pending task lists.
+- A checklist.
+- Individual task descriptions.
+
+I want the Home screen to remain clean.
+
+Tasks belong inside the Tasks section.
+
+Do not reintroduce task previews during later redesigns.
+
+Header
+
+At the top:
+
+- Display LEVEL UP prominently.
+- Place a small Google account icon in the top-right corner.
+- Both elements should occupy the same header line.
+
+The Google account icon must support two interactions:
+
+- Single tap: Open the normal Google Account Centre.
+- Double tap: Open the hidden entrance to the Secret Chamber, described later.
+
+Make the double-tap detection reliable and prevent accidental activation.
+
+Main Home elements
+
+Display:
+
+1. Today's date.
+2. Live current time, including seconds.
+3. Daily completion percentage.
+4. An attractive daily progress bar.
+5. Current streak.
+6. Best streak.
+7. A weekly consistency indicator.
+8. Daily Spark.
+
+The time must update live without requiring the user to reopen the screen.
+
+The daily completion percentage must be calculated using actual task data and a clearly defined completion calculation. Do not manipulate the percentage by inventing progress.
+
+Universal action
+
+Include a prominent GO TO TASKS action.
+
+The greeting and action should be time-aware.
+
+For example:
+
+- Morning: A suitable morning greeting.
+- Afternoon: A suitable afternoon greeting.
+- Evening: A suitable evening greeting.
+- Late night: A calm, appropriate greeting.
+
+Never display an inappropriate greeting such as "Start your day" late at night.
+
+---
+
+6. DAILY SPARK — MOTIVATION WITH PERSONALITY
+
+Daily Spark is a motivational feature on the Home screen.
+
+It should display:
+
+- A meaningful quote.
+- A suitable animation.
+- A visual reflection of the user's current progress or situation.
+
+The animation should relate to the quote.
+
+Examples:
+
+- A character climbing when the quote concerns persistence.
+- A runner moving forward when the quote concerns consistency.
+- A character rising after falling when the quote concerns resilience.
+- A powerful aura effect when the quote concerns achievement.
+- A calm natural animation when the quote concerns recovery or balance.
+
+The animation should be able to respond to the user's general progress and long-term consistency.
+
+Do not use random animation that has no connection to the quote.
+
+Animation styles
+
+Provide user-selectable animation styles in Settings:
+
+1. Cinematic Aura.
+2. Stickman Evolution.
+3. Anime-inspired Energy.
+4. Nature and Calm.
+5. Minimal Motion / Reduce Motion.
+
+Animations must be:
+
+- Short.
+- Smooth.
+- Purposeful.
+- Optimised for performance.
+- Optional.
+- Respectful of battery consumption.
+
+Do not create endless loops designed merely to keep the user staring at the screen.
+
+---
+
+7. TASK MANAGEMENT AND INTELLIGENT CLASSIFICATION
+
+The Tasks section is where users create, view, edit and complete activities.
+
+However, the application must not treat every task as an identical checkbox.
+
+It must understand the purpose of each task.
+
+Intelligent task classification
+
+When the user enters a task in natural language, the AI should identify:
+
+- What the activity is.
+- Why the user is doing it.
+- Its category.
+- Its expected outcome.
+- Its duration or target, if applicable.
+- Whether it requires a specialised workspace.
+
+Examples:
+
+"Read Atomic Habits for 30 minutes."
+
+Classify as personal reading.
+
+"Study Engineering Mathematics."
+
+Classify as BTech academic study.
+
+"Prepare for GATE."
+
+Classify as competitive examination preparation.
+
+"Jog 5 km."
+
+Classify as an endurance running activity.
+
+"Complete a 5 km sprint workout."
+
+Classify as sprint or interval training, not ordinary jogging.
+
+"Spend two hours at the gym."
+
+Open the gym workspace.
+
+"Call my mother."
+
+Classify as family connection.
+
+"Spend time with my girlfriend."
+
+Classify as relationship quality time.
+
+"Meet my friends."
+
+Classify as social activity.
+
+"Drink water after waking up."
+
+Classify as a health habit.
+
+The AI must distinguish activities that sound similar but have different purposes.
+
+For example, reading a novel and studying an engineering subject must not be combined into one generic reading category.
+
+Likewise, spending time with friends, spending time with a girlfriend and calling family members must remain distinguishable.
+
+Task creation workflow
+
+1. User enters a task.
+2. AI interprets its meaning.
+3. AI proposes a category and activity type.
+4. AI asks only for essential missing information.
+5. User can correct the classification.
+6. The application opens the appropriate workspace.
+7. Completion and activity data are recorded.
+8. Progress and statistics are updated.
+
+Do not ask unnecessary questions when the user's intention is already clear.
+
+---
+
+8. TASK WORKSPACES — EACH ACTIVITY MUST HAVE ITS OWN INTELLIGENCE
+
+Different activities require different interfaces and tracking systems.
+
+Do not simply change the icon and title of a generic task page.
+
+Build genuine specialised workspaces.
+
+A. Running and Jogging Workspace
+
+This is a mandatory, high-priority feature.
+
+Build a genuine Strava-like running experience inside LEVEL UP.
+
+It must support:
+
+- Live GPS route recording.
+- Distance.
+- Elapsed time.
+- Moving time.
+- Current pace.
+- Average pace.
+- Kilometre or mile splits.
+- Elevation gain.
+- Elevation profile where available.
+- Heart rate when a compatible device or supported integration is connected.
+- GPS signal and accuracy information.
+- Audio announcements.
+- Pause.
+- Resume.
+- Manual finish.
+- Auto-pause.
+- Configurable distance and duration goals.
+
+Background tracking
+
+Running must continue to record when:
+
+- The screen is locked.
+- The user switches applications.
+- The app is in the background.
+
+Use a properly implemented Android foreground location service and persistent notification.
+
+Handle location permissions correctly.
+
+Test background behaviour on POCO F7 and HyperOS, including battery restrictions.
+
+Offline support
+
+GPS recording and activity storage should work without internet.
+
+Offline maps require downloaded or cached map tiles. Never claim that complete offline maps work unless they have actually been implemented.
+
+Post-run summary
+
+After finishing a run, display:
+
+- Recorded route.
+- Total distance.
+- Total time.
+- Moving time.
+- Average pace.
+- Splits.
+- Elevation.
+- Personal records.
+- Historical comparison.
+
+Save the activity permanently.
+
+Different running types
+
+Distinguish:
+
+- Easy jogging.
+- Endurance running.
+- Tempo running.
+- Interval training.
+- Sprint training.
+
+Each should have appropriate targets and recovery guidance.
+
+Do not treat a sprint workout as a normal jogging session.
+
+Include warm-up and cooldown guidance.
+
+Never fabricate GPS routes, distance, pace or calories.
+
+---
+
+B. Gym Workspace
+
+The gym interface must be a proper workout tracking system.
+
+It must support:
+
+Workout routines
+
+- Create custom routines.
+- Save reusable routines.
+- Add exercises.
+- Arrange exercise order.
+- Edit or remove exercises.
+- Track workout duration.
+
+Exercise tracking
+
+For every exercise, support:
+
+- Sets.
+- Repetitions.
+- Weight.
+- Warm-up sets.
+- Working sets.
+- Drop sets.
+- Supersets.
+- Rest timers.
+
+Historical performance
+
+Track:
+
+- Previous workout performance.
+- Exercise history.
+- Total training volume.
+- Personal records.
+- Session duration.
+- Progression over time.
+
+Push-up and pull-up tracking
+
+Provide dedicated tracking for:
+
+- Push-ups.
+- Pull-ups.
+- Different exercise variations.
+- Weighted exercises.
+- Assisted exercises.
+- Repetitions.
+- Sets.
+- Best set.
+- Daily totals.
+- Historical records.
+
+For example, a user should be able to create a two-hour gym session containing a warm-up, 20 push-ups, two sets of biceps curls and other exercises.
+
+This is only an illustrative example. Users must be able to build their own routines.
+
+The AI should understand workout volume, recovery and progression.
+
+Never encourage dangerous overtraining merely to increase streaks or statistics.
+
+---
+
+C. BTech Academic Study Workspace
+
+This must be distinct from personal reading.
+
+Support:
+
+- Subject selection.
+- Topic tracking.
+- Study sessions.
+- Focus timers.
+- Assignment tracking.
+- Problem-solving sessions.
+- Revision.
+- Notes.
+- Exam preparation.
+- Subject-wise progress.
+- Study history.
+
+The AI should understand that studying Engineering Mathematics is not the same as reading a general book.
+
+---
+
+D. GATE Preparation Workspace
+
+Build a specialised competitive-examination preparation system.
+
+Support:
+
+- Subject-wise organisation.
+- Syllabus tracking.
+- Topic completion.
+- Study plans.
+- Revision schedules.
+- Practice questions.
+- Mock tests.
+- Accuracy.
+- Time spent.
+- Weak-topic identification.
+- Performance history.
+
+Recommendations should consider the user's actual syllabus and progress.
+
+---
+
+E. Personal Reading Workspace
+
+Support:
+
+- Book title.
+- Author.
+- Reading sessions.
+- Pages read.
+- Chapters completed.
+- Reading duration.
+- Notes.
+- Important ideas.
+- Reading history.
+- Reading consistency.
+
+Reading must remain a separate activity from academic studying.
+
+---
+
+F. Meditation and Mental Wellbeing Workspace
+
+Support:
+
+- Meditation timer.
+- Breathing exercises.
+- Session duration.
+- Guided breathing where available.
+- Reflection.
+- Session history.
+- Stress-management resources.
+
+Do not diagnose mental health conditions.
+
+---
+
+G. Sleep and Health Workspace
+
+Support:
+
+- Sleep schedules.
+- Sleep consistency.
+- Hydration habits.
+- General health routines.
+- Hygiene habits.
+- Recovery tracking.
+- Health-related reminders.
+
+Avoid pretending to measure health metrics that the application cannot actually access.
+
+---
+
+H. Family, Relationships and Social Life
+
+Provide distinct activity types for:
+
+- Calling family.
+- Visiting family.
+- Spending meaningful time with family.
+- Spending quality time with a girlfriend.
+- Shared plans.
+- Meeting friends.
+- Social activities.
+
+The AI should understand the meaning of these activities.
+
+Do not treat every interaction as a generic social task.
+
+These activities are valuable parts of a balanced life and must be represented respectfully.
+
+Do not automatically share relationship or family activity information with anyone.
+
+---
+
+I. General Tasks and Personal Development
+
+Support ordinary tasks, responsibilities, hobbies, journaling, skill development, reflection and personal projects.
+
+Not every activity requires a complex workspace.
+
+Use a simple interface when a specialised system is unnecessary.
+
+---
+
+9. PLANNING CENTRE — THREE INDEPENDENT LEVELS
+
+Planning must be a properly functioning section.
+
+It must contain three distinct planning systems.
+
+Level 1: Daily Scheduled Tasks
+
+These are tasks attached to a particular date and time.
+
+Support:
+
+- Date.
+- Start time.
+- Optional duration.
+- Alarm.
+- Recurrence.
+- Completion.
+- Editing.
+- Rescheduling.
+- Missed status.
+- Reminders.
+
+Level 2: Weekly Flexible Goals
+
+These goals belong to a particular week.
+
+They are not tied to a specific day or time.
+
+For example:
+
+"Complete three gym sessions this week."
+
+"Study Engineering Mathematics for eight hours this week."
+
+The user should be able to complete these goals whenever convenient during that week.
+
+The weekly planning system must allow the user to create an entire week's goals at the beginning of the week.
+
+At the end of the week, show a review and allow the user to plan the next week.
+
+Level 3: Monthly Flexible Goals
+
+These goals belong to a particular month.
+
+They have a monthly deadline or milestone, but do not necessarily require a fixed daily schedule.
+
+For example:
+
+- Finish a book.
+- Complete a particular syllabus section.
+- Reach a running milestone.
+
+Important separation rules
+
+Daily tasks, weekly goals and monthly goals must remain independent.
+
+Do not automatically duplicate weekly or monthly goals into daily tasks.
+
+Do not create scheduling conflicts.
+
+The application must understand the difference between:
+
+- A task scheduled for Tuesday at 8 AM.
+- A goal that can be completed anytime during the week.
+- A milestone that should be achieved before the end of the month.
+
+Provide weekly and monthly reviews.
+
+---
+
+10. REAL AND FUNCTIONAL ALARMS
+
+This is a mandatory feature.
+
+A scheduled task must be capable of triggering an actual alarm even when the application is not open.
+
+A simple notification is not sufficient.
+
+Implement native Android alarm functionality using appropriate scheduling APIs, including exact alarms where permitted.
+
+Support:
+
+- Alarm sound.
+- Vibration.
+- Snooze.
+- Dismiss.
+- Recurring alarms.
+- Editing and rescheduling.
+- Permission handling.
+- Restoration after device reboot.
+
+Dismissing an alarm must NOT automatically mark the task as completed.
+
+The user should complete the task separately.
+
+Use a distinctive, audible alarm sound rather than relying only on a tiny notification sound.
+
+Provide clear permission guidance.
+
+Test alarm behaviour under POCO F7 / HyperOS background and battery restrictions.
+
+Never claim alarms work when the app is closed until that behaviour has been tested.
+
+---
+
+11. DAILY REMINDERS AND ACHIEVEMENT RECOGNITION
+
+Daily reminder
+
+If the user has not opened the application, it should be capable of sending a reminder to start the day's activities.
+
+The reminder should:
+
+- Respect notification preferences.
+- Respect quiet hours.
+- Avoid repeated spam.
+- Be configurable.
+- Use appropriate wording.
+
+Achievement Recognition Intelligence
+
+This is an important feature.
+
+The application should recognise genuinely meaningful accomplishments using verified activity records and the user's own history.
+
+For example:
+
+If the user completes 200 push-ups in one day, the app may send a personalised notification the following day.
+
+Example:
+
+"You did something remarkable yesterday. Give your body the recovery it needs, and let's make today meaningful."
+
+Other examples:
+
+- Completing the first 5 km run.
+- Achieving a running personal record.
+- Improving gym performance.
+- Maintaining excellent study consistency.
+- Completing a difficult weekly goal.
+- Returning to a routine after a long break.
+- Reaching an important personal milestone.
+
+Recognition should be based on personal progress, not only arbitrary universal numbers.
+
+A first 5 km run may be just as meaningful as a much larger achievement for another person.
+
+Safety and notification rules
+
+- Never encourage unsafe overtraining.
+- Never pressure the user to repeat an extreme achievement.
+- Never shame users for missing days.
+- Make achievement notifications optional.
+- Allow category-specific notification controls.
+- Respect quiet hours.
+- Avoid notification spam.
+
+The purpose is encouragement, not guilt.
+
+---
+
+12. AI COMPANION — A REAL CHAT EXPERIENCE
+
+The AI Companion must be a proper conversational interface.
+
+It must look and behave like a messaging application.
+
+Include:
+
+- Chat bubbles.
+- Message history.
+- Text input.
+- Send button.
+- Loading state.
+- Error handling.
+- Conversation continuity.
+- Appropriate scrolling.
+- Clear conversation controls.
+
+Do NOT replace the chat interface with a dashboard full of action buttons.
+
+What the AI should understand
+
+The AI should understand the user's:
+
+- Daily schedule.
+- Weekly goals.
+- Monthly goals.
+- Activity history.
+- Study progress.
+- Reading progress.
+- Fitness history.
+- Running history.
+- Gym performance.
+- Preferences.
+- Recovery patterns.
+- General development objectives.
+
+Only access personal information permitted by the user and the relevant privacy settings.
+
+Recommendation philosophy
+
+The user's existing schedule is the foundation.
+
+The AI must not constantly redesign it.
+
+Recommendations should generally be small and optional.
+
+Examples:
+
+- Suggest a slightly shorter workout if recovery appears insufficient.
+- Suggest revision after a completed study session.
+- Suggest an appropriate rest period.
+- Suggest a small change to improve consistency.
+
+The AI should explain why a recommendation might help.
+
+Major schedule changes require explicit approval.
+
+Never automatically delete, rearrange or replace the user's established routine.
+
+Do not make recommendations merely to appear intelligent.
+
+---
+
+13. ONLINE AI AND THE KNOWLEDGE SYSTEM
+
+The application should use online AI for advanced reasoning and natural-language understanding.
+
+It should also maintain useful offline capabilities.
+
+Architecture
+
+Use:
+
+1. A curated, versioned knowledge base.
+2. An online AI model.
+3. Personal user context stored locally.
+4. Retrieval from reputable external sources when fresh information is needed.
+5. Local caching.
+6. Appropriate offline fallback behaviour.
+
+The app must not claim that advanced online AI works without an internet connection.
+
+Required knowledge domains
+
+The initial knowledge base should cover:
+
+Academic learning
+
+- Active recall.
+- Spaced repetition.
+- Revision strategies.
+- Learning methods.
+- Exam preparation.
+- Problem-solving.
+
+BTech and GATE
+
+- Engineering subjects.
+- Topic organisation.
+- Syllabus planning.
+- Practice strategies.
+- Mock tests.
+- Revision.
+
+Reading
+
+- Reading comprehension.
+- Retention.
+- Note-taking.
+- Reflection.
+- Reading habits.
+
+Fitness
+
+- Strength training.
+- Progressive overload.
+- Exercise technique.
+- Training volume.
+- Recovery.
+- Rest.
+
+Running
+
+- Jogging.
+- Endurance.
+- Pacing.
+- Tempo training.
+- Intervals.
+- Sprinting.
+- Warm-up and cooldown.
+
+Gym
+
+- Exercise selection.
+- Muscle groups.
+- Sets and repetitions.
+- Weight progression.
+- Rest periods.
+- Training history.
+
+Nutrition and health
+
+- Balanced nutrition.
+- Hydration.
+- Protein fundamentals.
+- Sleep.
+- Recovery.
+- General health habits.
+
+Mental wellbeing
+
+- Stress management.
+- Emotional regulation.
+- Healthy routines.
+- Reflection.
+
+Relationships
+
+- Communication.
+- Family relationships.
+- Friendships.
+- Romantic relationships.
+- Meaningful time together.
+
+Personal development
+
+- Discipline.
+- Habit formation.
+- Time management.
+- Consistency.
+- Goal setting.
+
+Life administration
+
+- Organisation.
+- Appointments.
+- Responsibilities.
+- Basic financial literacy.
+
+Knowledge must be evidence-conscious and appropriately updated.
+
+Do not let an AI model silently rewrite its own trusted knowledge base.
+
+Use versioned updates and maintain source information where relevant.
+
+Health-related AI must not diagnose users or present uncertain claims as medical facts.
+
+---
+
+14. STATISTICS AND PROGRESS SYSTEM
+
+Statistics must reflect actual recorded activity.
+
+Create meaningful daily, weekly and monthly statistics.
+
+Daily statistics
+
+Display:
+
+- Tasks completed.
+- Completion percentage.
+- Time invested.
+- Category breakdown.
+- Study time.
+- Reading time.
+- Exercise activity.
+- Relevant health and personal activity records.
+
+Weekly statistics
+
+Display:
+
+- Consistency.
+- Weekly completion.
+- Study hours.
+- Running distance.
+- Gym sessions.
+- Reading progress.
+- Weekly goal completion.
+- Activity distribution.
+
+Monthly statistics
+
+Display:
+
+- Progress trends.
+- Personal records.
+- Category performance.
+- Monthly goal completion.
+- Streak history.
+- Consistency trends.
+- Areas requiring attention.
+
+Streak system
+
+Support:
+
+- Current streak.
+- Best streak.
+- Activity-specific streaks where appropriate.
+- Milestones.
+- Recovery history.
+
+Streaks must encourage consistency without punishing breaks.
+
+Do not make the entire app revolve around preserving a streak.
+
+All charts and statistics must use genuine stored records.
+
+---
+
+15. ACTIVITY CARD STUDIO — SHARE REAL ACHIEVEMENTS
+
+This is a mandatory feature.
+
+I want to share my daily achievements on Instagram Stories.
+
+For example:
+
+- Today's running activity.
+- Today's sprint workout.
+- Today's gym session.
+- Push-up achievements.
+- Pull-up achievements.
+- Reading sessions.
+- Study sessions.
+- Other meaningful accomplishments.
+
+Create a dedicated section:
+
+Settings → Activity Card Studio
+
+Templates
+
+Provide templates for:
+
+- Running.
+- Sprinting.
+- Gym.
+- Push-ups.
+- Pull-ups.
+- Reading.
+- Study sessions.
+- General achievements.
+
+Customisation
+
+Allow the user to customise:
+
+Themes
+
+- Dark Aura.
+- Neon.
+- Minimal.
+- Nature.
+- Gradient.
+
+Accent colours
+
+- Purple.
+- Cyan.
+- Orange.
+- Green.
+- Custom colours.
+
+Backgrounds
+
+- Gradients.
+- Abstract designs.
+- Optional photographs.
+
+Layouts
+
+- Compact.
+- Detailed.
+- Cinematic.
+
+Other options
+
+- Show or hide individual metrics.
+- LEVEL UP branding.
+- Personal signature.
+- 9:16 Instagram Story format.
+- Square social post format.
+
+Export workflow
+
+1. Complete and save an activity.
+2. Open its summary.
+3. Select Generate Activity Card.
+4. Choose a template.
+5. Customise the design.
+6. Preview the result.
+7. Download a high-resolution image.
+8. Use Android's native sharing interface to share it.
+
+The cards must display actual activity data.
+
+Never invent distance, pace, calories, repetitions, achievements or workout statistics.
+
+Provide privacy options to hide GPS start and end locations.
+
+Do not claim direct Instagram integration unless it has actually been implemented and tested.
+
+---
+
+16. SETTINGS CENTRE
+
+Settings should be comprehensive without becoming unnecessarily complicated.
+
+Include the following categories.
+
+Appearance
+
+- Dark mode.
+- Light mode.
+- Accent colour.
+- Typography scale.
+
+Animations
+
+- Animation style.
+- Animation intensity.
+- Reduce Motion.
+
+Daily Spark
+
+- Quote preferences.
+- Animation preferences.
+
+Notifications
+
+- Daily reminders.
+- Achievement notifications.
+- Quiet hours.
+- Category-specific controls.
+
+Alarms
+
+- Sound.
+- Vibration.
+- Snooze.
+- Permission status.
+
+AI
+
+- Recommendation frequency.
+- Online AI settings.
+- Knowledge update preferences.
+- Privacy controls.
+
+Planning
+
+- Week-start preference.
+- Recurrence.
+- Scheduling preferences.
+
+Fitness
+
+- Distance units.
+- Pace units.
+- Workout defaults.
+
+Activity Card Studio
+
+- Templates.
+- Themes.
+- Backgrounds.
+- Branding.
+- Export formats.
+
+Statistics
+
+- Display preferences.
+- Category visibility.
+
+Data
+
+- Export.
+- Backup.
+- Restore.
+- Cloud sync status.
+
+Privacy
+
+- Location permissions.
+- Sensitive data controls.
+- Privacy preferences.
+
+Account
+
+- Google account.
+- Cloud backup.
+- Sync settings.
+
+The Google Account Centre must be accessible both through the top-right Home icon and from the bottom of Settings.
+
+Both entrances must access the same account system.
+
+---
+
+17. SECRET CHAMBER — PRIVATE HEALTH AND PERSONAL TRACKING
+
+This is a completely private section of the application.
+
+It must not appear in the ordinary navigation system.
+
+Hidden entrance
+
+The entrance is activated by double-tapping the Google account icon in the top-right corner of Home.
+
+Single tap must continue to open the normal Google Account Centre.
+
+Double tap should open a discreet authentication screen.
+
+The double-tap gesture is only the hidden entrance.
+
+It is NOT authentication.
+
+Require biometric authentication or a separate PIN before displaying any sensitive information.
+
+Privacy requirements
+
+- Automatic locking after inactivity.
+- Automatic locking when the app enters the background.
+- No sensitive information in ordinary notifications.
+- No sensitive information in public statistics.
+- No sensitive information in task lists.
+- No sensitive information in Daily Spark.
+- No exposure in ordinary application search.
+- No automatic sharing with a girlfriend, family member or another person.
+- No sensitive health information in ordinary AI conversations without explicit authorisation.
+- Secure-window protection against screenshots and recent-app previews.
+- Separate encryption for sensitive records.
+- Explicit consent for cloud backup.
+- Explicit consent for any data sharing.
+- Clear export controls.
+- Permanent deletion controls.
+
+Use strict isolation between male and female profiles, even when the same device is used.
+
+Never allow one profile's private records to appear in another profile.
+
+Male health tracking
+
+Provide optional tracking for:
+
+- Masturbation frequency.
+- Number of times per day.
+- Sexual activity frequency.
+- Libido.
+- Optional morning erection records.
+- Energy.
+- Sleep.
+- Mood.
+- Stress.
+- Recovery.
+- Relevant symptoms.
+- Hormone and laboratory records.
+
+Hormone and laboratory records
+
+Support recording:
+
+- Total testosterone.
+- Free testosterone.
+- SHBG.
+- LH.
+- FSH.
+- Estradiol.
+- Prolactin.
+- Thyroid markers where relevant.
+- Other relevant laboratory results.
+
+Store:
+
+- Test date.
+- Result.
+- Units.
+- Laboratory reference range.
+- Notes.
+
+Never present a single result without its units and relevant reference information.
+
+Female health tracking
+
+Female health must be a fully developed part of the Secret Chamber, not a small additional feature.
+
+Support optional tracking for:
+
+- Menstrual start date.
+- Menstrual end date.
+- Cycle length.
+- Cycle regularity.
+- Symptoms.
+- Pain.
+- Mood.
+- Energy.
+- Estimated ovulation.
+- Optional pregnancy-related tracking.
+- Relevant hormone laboratory results.
+- General health records.
+
+Clearly label predicted dates and ovulation information as estimates.
+
+Never assume that a user has a regular cycle.
+
+Pregnancy-related features should be optional.
+
+Health AI
+
+The AI should offer evidence-based information and appropriately cautious suggestions.
+
+Important rules:
+
+- Do not diagnose.
+- Do not present myths as science.
+- Do not assume that masturbation frequency measures testosterone.
+- Do not claim that a universal ideal masturbation frequency exists.
+- Do not recommend abstinence or increased frequency as a guaranteed way to optimise testosterone.
+- Consider broader factors such as sleep, stress, recovery and symptoms.
+- Recommend appropriate medical evaluation when necessary.
+
+The Secret Chamber must remain private and independent from the normal productivity experience.
+
+---
+
+18. DATA STORAGE, BACKUP AND SYNCHRONISATION
+
+This is one of the most important engineering requirements.
+
+I cannot afford to lose my progress or historical records.
+
+Data integrity must be treated as a core product requirement.
+
+Local-first storage
+
+The application should store essential user data locally on the device.
+
+This includes:
+
+- Daily tasks.
+- Weekly goals.
+- Monthly goals.
+- Schedules.
+- Alarms and task states.
+- Completed and missed activities.
+- Study records.
+- Reading history.
+- GPS routes.
+- Running metrics.
+- Gym routines.
+- Exercise logs.
+- Health habits.
+- Relationship and personal activity records.
+- Streaks.
+- Statistics.
+- AI chat history.
+- Preferences.
+- Achievement records.
+- Activity Card Studio settings.
+
+Normal application functionality should remain available offline wherever possible.
+
+GPS recording must be capable of working offline.
+
+Online AI, Google authentication, cloud sync and fresh web information require internet access.
+
+Google backup and synchronisation
+
+Implement real Google authentication.
+
+Do not create a fake login screen or pretend that synchronisation is working.
+
+Support:
+
+- Secure account authentication.
+- Cloud backup.
+- Cloud synchronisation.
+- New-device restoration.
+- Reinstallation recovery.
+- Backup status.
+- Last successful sync.
+- Version tracking.
+- Duplicate prevention.
+- Conflict resolution.
+- Recovery snapshots.
+
+The system must never allow an older cloud copy to silently overwrite newer local data.
+
+Provide a clear restore process.
+
+Sensitive Secret Chamber data must have separate backup consent and stronger protection.
+
+Data integrity tests
+
+Before calling the system reliable, test:
+
+1. Save data.
+2. Close the application.
+3. Reopen the application.
+4. Restart the phone.
+5. Check whether data remains.
+6. Simulate interrupted writes.
+7. Test backup.
+8. Restore onto another installation.
+9. Test conflicting local and cloud versions.
+10. Verify that sensitive data remains isolated.
+
+Do not promise zero data loss without evidence.
+
+---
+
+19. TECHNICAL ARCHITECTURE
+
+Build this as a genuine native Android application.
+
+Do not deliver a web page disguised as an app.
+
+Recommended technology stack:
+
+Application
+
+- Kotlin.
+- Jetpack Compose.
+- Android-native architecture.
+
+Local database
+
+- Room.
+
+Background work
+
+- WorkManager where appropriate.
+- Foreground services for ongoing GPS recording.
+- Android AlarmManager for actual scheduled alarms.
+
+Location and maps
+
+- Android location services.
+- Suitable mapping SDK.
+- Offline map caching where supported.
+
+Authentication and cloud
+
+- Google authentication.
+- Secure cloud backend.
+- Firebase or another suitable backend, selected according to actual security and synchronisation requirements.
+
+AI
+
+- Online AI API.
+- Curated knowledge base.
+- Retrieval system.
+- Local user-context storage.
+- Offline fallback.
+
+Notifications
+
+- Native Android notification channels.
+- Correct permission handling.
+- Reliable scheduling.
+
+Activity Card Studio
+
+- Native image rendering.
+- High-resolution image export.
+- Android sharing interface.
+
+Security
+
+- Android Keystore.
+- Encrypted sensitive storage.
+- Biometric authentication.
+- Secure-window protection.
+- Proper authentication and authorisation.
+
+These are architectural requirements and recommendations, not permission to pretend that external services are configured.
+
+All required API keys, credentials, developer accounts and backend resources must be configured securely.
+
+Never place private API keys directly in publicly distributed source code.
+
+---
+
+20. POCO F7 AND HYPEROS COMPATIBILITY
+
+The first real-device testing target is POCO F7 running HyperOS.
+
+Pay special attention to:
+
+- Background location.
+- GPS recording.
+- Exact alarms.
+- Notification permissions.
+- Battery optimisation.
+- Foreground services.
+- App restart.
+- Device reboot.
+- Background restrictions.
+- Screen locking during a run.
+
+Provide clear in-app instructions when the operating system requires permissions or battery-setting changes.
+
+Do not assume that functionality working on an emulator automatically works on POCO F7.
+
+Test on the actual device.
+
+---
+
+21. PERFORMANCE AND RELIABILITY
+
+The application must be:
+
+- Fast.
+- Responsive.
+- Stable.
+- Battery-conscious.
+- Memory-efficient.
+- Accessible.
+- Easy to navigate.
+
+Avoid unnecessary network calls.
+
+Avoid excessive animations.
+
+Avoid unnecessary background processing.
+
+Handle:
+
+- Network failures.
+- Permission denial.
+- Database errors.
+- Interrupted operations.
+- Application crashes.
+- Invalid input.
+- Missing services.
+- Authentication failures.
+
+Provide meaningful error messages rather than silently failing.
+
+All important user actions must produce visible feedback.
+
+Never use dummy statistics or placeholder data in production.
+
+---
+
+22. IMPLEMENTATION PHASES
+
+The application is large. Build it in controlled phases rather than pretending that everything can be completed in one step.
+
+However, the final objective remains the complete LEVEL UP application described in this specification.
+
+Phase 1 — Foundation and core experience
+
+Build:
+
+- Native Android project.
+- Main navigation.
+- Approved visual identity.
+- Home Status Chamber.
+- Live time and date.
+- Daily completion percentage.
+- Streak indicators.
+- Daily Spark.
+- Tasks.
+- Intelligent classification foundation.
+- Planning with daily, weekly and monthly separation.
+- Local database.
+- Settings foundation.
+
+Acceptance requirement: The core app must be navigable, visually polished, responsive and able to save and restore its local records after closing and reopening.
+
+Phase 2 — AI Companion and intelligent task workspaces
+
+Build:
+
+- Real conversational AI interface.
+- AI task interpretation.
+- BTech study workspace.
+- GATE workspace.
+- Reading workspace.
+- General personal development.
+- Family, relationship and social activity categories.
+- Meditation and health routines.
+- Personalised but optional recommendations.
+
+Acceptance requirement: Different activities must genuinely behave differently and be recorded in their correct categories.
+
+Phase 3 — Fitness systems
+
+Build:
+
+- GPS running tracker.
+- Background GPS service.
+- Run history and summaries.
+- Splits and pace.
+- Running categories.
+- Gym routines.
+- Exercise library.
+- Sets, reps and weight tracking.
+- Push-up and pull-up tracking.
+- Rest timers.
+- Personal records.
+
+Acceptance requirement: Real GPS recording and workout records must be verified on a physical Android device.
+
+Phase 4 — Alarms and intelligence
+
+Build:
+
+- Actual scheduled alarms.
+- Snooze and dismissal.
+- Recurring alarms.
+- Reboot restoration.
+- Daily reminders.
+- Achievement Recognition Intelligence.
+- Recovery-aware notifications.
+
+Acceptance requirement: Test alarms and reminders with the app closed, in the background and after reboot.
+
+Phase 5 — Statistics and Activity Card Studio
+
+Build:
+
+- Daily statistics.
+- Weekly statistics.
+- Monthly statistics.
+- Streak history.
+- Progress charts.
+- Activity Card Studio.
+- Custom templates.
+- High-resolution exports.
+- Native sharing.
+
+Acceptance requirement: Every displayed metric must come from real saved records. Exported cards must accurately reproduce the activity data.
+
+Phase 6 — Secret Chamber
+
+Build:
+
+- Hidden double-tap entrance.
+- Biometric or PIN authentication.
+- Male health tracking.
+- Female health tracking.
+- Hormone and laboratory records.
+- Private health AI.
+- Encryption.
+- Profile isolation.
+- Automatic locking.
+- Privacy and deletion controls.
+
+Acceptance requirement: Perform security and isolation tests before exposing this feature to users.
+
+Phase 7 — Cloud and final reliability
+
+Build:
+
+- Real Google sign-in.
+- Cloud backup.
+- Synchronisation.
+- Conflict resolution.
+- Restore.
+- Backup status.
+- Final performance optimisation.
+- Device compatibility testing.
+
+Acceptance requirement: Successfully test backup, restoration, interrupted operations and device-change recovery.
+
+---
+
+23. STRICT DEVELOPMENT RULES
+
+These rules must be followed throughout development.
+
+1. Do not put tasks on the Home screen.
+2. Do not turn the AI Companion into a dashboard.
+3. Do not replace specialised workspaces with generic checklists.
+4. Do not fabricate GPS data.
+5. Do not fabricate statistics.
+6. Do not create fake Google authentication.
+7. Do not simulate cloud backup.
+8. Do not claim an alarm works when only a notification is displayed.
+9. Do not allow AI to automatically disrupt the user's established schedule.
+10. Do not create excessive notifications.
+11. Do not shame users for missed days.
+12. Do not expose private Secret Chamber information.
+13. Do not combine personal reading with BTech study.
+14. Do not combine jogging with sprint training.
+15. Do not combine different relationship activities into one indistinguishable category.
+16. Do not sacrifice reliability for visual effects.
+17. Do not remove approved features during redesign.
+18. Do not leave important buttons or settings non-functional.
+19. Do not use placeholder screens as finished features.
+20. Do not claim that a feature is complete merely because its interface exists.
+
+If a feature requires an external API, account, permission, backend or subscription, clearly identify that dependency.
+
+If something cannot be implemented immediately, explain the limitation and retain it in the development roadmap.
+
+---
+
+24. FINAL QUALITY-ASSURANCE CHECKLIST
+
+Before declaring LEVEL UP ready for testing, verify the following.
+
+Interface
+
+- [ ] Home has no task previews.
+- [ ] LEVEL UP header remains visible.
+- [ ] Google account icon works.
+- [ ] Double-tap title returns Home.
+- [ ] Date and live time work.
+- [ ] Progress percentage is accurate.
+- [ ] Daily Spark works.
+- [ ] Animations can be customised.
+- [ ] No clipping or overlapping.
+- [ ] Navigation works on every screen.
+
+Task intelligence
+
+- [ ] Natural-language task creation works.
+- [ ] Categories are correctly identified.
+- [ ] Users can correct classifications.
+- [ ] Specialised workspaces open correctly.
+- [ ] Different activity types remain separate.
+
+Planning
+
+- [ ] Daily tasks work.
+- [ ] Weekly flexible goals work.
+- [ ] Monthly flexible goals work.
+- [ ] No unintended duplication.
+- [ ] Scheduling conflicts are handled.
+- [ ] Weekly review works.
+
+Running
+
+- [ ] GPS records a real route.
+- [ ] Distance and pace are calculated correctly.
+- [ ] Splits work.
+- [ ] Background recording works.
+- [ ] Screen locking does not stop recording.
+- [ ] Pause and resume work.
+- [ ] Offline recording works.
+- [ ] Historical runs are saved.
+
+Gym
+
+- [ ] Custom routines work.
+- [ ] Sets and reps save correctly.
+- [ ] Weight tracking works.
+- [ ] Rest timers work.
+- [ ] Exercise history works.
+- [ ] Push-up and pull-up tracking works.
+- [ ] Personal records are accurate.
+
+Alarms and notifications
+
+- [ ] Actual alarms ring.
+- [ ] Snooze works.
+- [ ] Dismissal does not complete tasks.
+- [ ] Recurring alarms work.
+- [ ] Reboot restoration works.
+- [ ] Quiet hours work.
+- [ ] Achievement notifications respect recovery.
+
+AI
+
+- [ ] Chat interface works.
+- [ ] Chat history is saved.
+- [ ] AI understands the user's task categories.
+- [ ] AI recommendations are optional.
+- [ ] Existing schedules are protected.
+- [ ] Offline limitations are communicated.
+
+Statistics and Activity Card Studio
+
+- [ ] Daily statistics are accurate.
+- [ ] Weekly statistics are accurate.
+- [ ] Monthly statistics are accurate.
+- [ ] Streaks are accurate.
+- [ ] Activity cards use real data.
+- [ ] Image exports work.
+- [ ] Sharing works.
+- [ ] Sensitive location information can be hidden.
+
+Secret Chamber
+
+- [ ] Hidden entrance works.
+- [ ] Authentication is required.
+- [ ] Automatic locking works.
+- [ ] Male and female profiles remain isolated.
+- [ ] Sensitive records are encrypted.
+- [ ] No sensitive data appears in ordinary notifications.
+- [ ] Export and deletion work.
+- [ ] Cloud backup requires explicit consent.
+
+Data and recovery
+
+- [ ] Local data survives app restart.
+- [ ] Local data survives device reboot.
+- [ ] Backup works.
+- [ ] Restore works.
+- [ ] Sync conflicts are handled.
+- [ ] Interrupted writes are tested.
+- [ ] No false backup-success messages.
+
+---
+
+25. WHAT THE FINAL DELIVERABLE MUST CONTAIN
+
+The objective is a real, installable Android application—not merely a UI prototype.
+
+The final development handover should include:
+
+1. Complete Android Studio project.
+2. Full Kotlin source code.
+3. Database implementation and schema.
+4. Backend and AI integration documentation.
+5. Secure configuration instructions.
+6. Required permissions and setup instructions.
+7. APK build instructions.
+8. A signed release APK when signing credentials are configured.
+9. Test results.
+10. Known limitations.
+11. Remaining implementation roadmap.
+12. Instructions for installing and testing on POCO F7.
+
+If the developer cannot build or sign an APK in their environment, they must provide the complete project and explain exactly how to build it elsewhere.
+
+Do not represent an uncompiled project as a finished APK.
+
+Do not claim real-device testing unless it has actually happened.
+
+---
+
+FINAL MESSAGE TO THE DEVELOPMENT TEAM
+
+I want LEVEL UP to feel like a personal development journey.
+
+When I open it, I should see my progress, feel motivated and understand where I stand.
+
+When I add an activity, the app should understand what I mean.
+
+When I go running, I should have a proper running tracker.
+
+When I enter the gym, I should have a proper workout system.
+
+When I study engineering, the app should understand academic learning.
+
+When I read a book, it should recognise reading as a different activity.
+
+When I spend time with family, my girlfriend or friends, those activities should be respected as meaningful parts of life.
+
+When I make an exceptional achievement, the app should recognise it.
+
+When I need help, the AI Companion should understand my situation without constantly trying to change my routine.
+
+When I close the application, my data must remain safe.
+
+When I change phones, I should be able to restore my progress.
+
+And when I enter the Secret Chamber, my private information must remain private.
+
+I do not want a beautiful application with broken functionality.
+
+I do not want a collection of screens pretending to be a complete product.
+
+I want a genuinely useful, intelligent, reliable and beautifully designed Android application.
+
+Build the complete vision in stages. Preserve every requirement. Test every important feature. Be honest about limitations.
+
+The goal is not to make me spend more time inside LEVEL UP.
+
+The goal is to help me spend my time better outside it.
+
+LEVEL UP — Build yourself, one day at a time.

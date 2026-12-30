@@ -1,0 +1,988 @@
+import React, { useEffect, useState } from 'react';
+import { Download, Fingerprint, Loader2, Lock, ShieldAlert, Trash2, X } from 'lucide-react';
+import type { User } from 'firebase/auth';
+import type {
+  FemaleCycleEntry,
+  FemaleVaultData,
+  HormoneLabRecord,
+  MaleHealthEntry,
+  MaleVaultData,
+} from '../types/levelup';
+import {
+  decryptExternalEnvelope,
+  decryptVaultPayload,
+  encryptVaultPayload,
+  getAutoLockMs,
+  getPinLockoutRemainingMs,
+  hasPinConfigured,
+  permanentlyDeleteVault,
+  rotateVaultPin,
+  saveExternalEnvelope,
+  setAutoLockMs,
+  setupVaultPin,
+  verifyVaultPin,
+} from '../lib/crypto';
+import {
+  checkBiometricSupport,
+  disableBiometricUnlock,
+  enableBiometricUnlock,
+  hasBiometricEnabled,
+  rewrapBiometricPin,
+  unlockWithBiometric,
+} from '../lib/biometric';
+import {
+  deleteEncryptedVaultBackup,
+  fetchEncryptedVaultBackup,
+  pushEncryptedVaultBackup,
+} from '../lib/firebase';
+import { makeId, todayISO } from '../lib/storage';
+import { apiUrl } from '../lib/api';
+
+interface SecretChamberProps {
+  user: User | null;
+  cloudConsent: boolean;
+  onToggleCloudConsent: (next: boolean) => void;
+  onClose: () => void;
+}
+
+const MALE_EMPTY: MaleVaultData = { profile: 'male', entries: [], labs: [], updatedAt: new Date().toISOString() };
+const FEMALE_EMPTY: FemaleVaultData = {
+  profile: 'female',
+  cycles: [],
+  labs: [],
+  pregnancyTrackingEnabled: false,
+  updatedAt: new Date().toISOString(),
+};
+
+const MALE_MARKERS = ['Total Testosterone', 'Free Testosterone', 'SHBG', 'LH', 'FSH', 'Estradiol', 'Prolactin', 'TSH / Thyroid'];
+const FEMALE_MARKERS = ['Estradiol (E2)', 'Progesterone', 'LH', 'FSH', 'Prolactin', 'TSH / Thyroid', 'AMH', 'Total Testosterone'];
+
+export const SecretChamber: React.FC<SecretChamberProps> = ({
+  user,
+  cloudConsent,
+  onToggleCloudConsent,
+  onClose,
+}) => {
+  const [pinConfigured, setPinConfigured] = useState(() => hasPinConfigured());
+  const [unlockedPin, setUnlockedPin] = useState<string | null>(null);
+  const [pinInput, setPinInput] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
+  const [authError, setAuthError] = useState('');
+
+  // Strict male / female isolation — only active profile is loaded into memory
+  const [profile, setProfile] = useState<'male' | 'female'>('male');
+  const [maleData, setMaleData] = useState<MaleVaultData | null>(null);
+  const [femaleData, setFemaleData] = useState<FemaleVaultData | null>(null);
+  const [vaultVersion, setVaultVersion] = useState(0);
+  const [activeTab, setActiveTab] = useState<'log' | 'labs' | 'ai' | 'privacy'>('log');
+  const [statusMsg, setStatusMsg] = useState('');
+  const [autoLockMs, setAutoLockMsState] = useState<number>(() => getAutoLockMs());
+  const [lockoutSec, setLockoutSec] = useState<number>(() => Math.ceil(getPinLockoutRemainingMs() / 1000));
+  const [oldPinChange, setOldPinChange] = useState('');
+  const [newPinChange, setNewPinChange] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [bioEnabled, setBioEnabled] = useState(() => hasBiometricEnabled());
+  const [bioSupported, setBioSupported] = useState<boolean | null>(null);
+  const [bioReason, setBioReason] = useState('');
+  const [bioBusy, setBioBusy] = useState(false);
+
+  // Male entry form
+  const [mDate, setMDate] = useState(todayISO());
+  const [mMast, setMMast] = useState(0);
+  const [mSex, setMSex] = useState(0);
+  const [mLibido, setMLibido] = useState(3);
+  const [mErection, setMErection] = useState<'unspecified' | 'yes' | 'no'>('unspecified');
+  const [mEnergy, setMEnergy] = useState(3);
+  const [mSleep, setMSleep] = useState(7.5);
+  const [mMood, setMMood] = useState('Balanced');
+  const [mStress, setMStress] = useState(2);
+  const [mSymptoms, setMSymptoms] = useState('');
+
+  // Female cycle form
+  const [fStart, setFStart] = useState(todayISO());
+  const [fEnd, setFEnd] = useState('');
+  const [fPain, setFPain] = useState(2);
+  const [fMood, setFMood] = useState('Calm');
+  const [fEnergy, setFEnergy] = useState(3);
+  const [fSymptoms, setFSymptoms] = useState('');
+  const [fPregNotes, setFPregNotes] = useState('');
+
+  // Hormone lab form
+  const [labDate, setLabDate] = useState(todayISO());
+  const [labMarker, setLabMarker] = useState(MALE_MARKERS[0]);
+  const [labValue, setLabValue] = useState('');
+  const [labUnit, setLabUnit] = useState('ng/dL');
+  const [labRange, setLabRange] = useState('');
+  const [labNotes, setLabNotes] = useState('');
+
+  // Health AI Q&A
+  const [aiQuestion, setAiQuestion] = useState('');
+  const [aiAnswer, setAiAnswer] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+
+  const lockChamber = () => {
+    setUnlockedPin(null);
+    setMaleData(null);
+    setFemaleData(null);
+    setPinInput('');
+    setAiAnswer('');
+    onClose();
+  };
+
+  // Live PIN lockout countdown
+  useEffect(() => {
+    if (lockoutSec <= 0) return;
+    const id = window.setInterval(() => {
+      const rem = Math.ceil(getPinLockoutRemainingMs() / 1000);
+      setLockoutSec(rem);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [lockoutSec]);
+
+  // Check platform biometric (WebAuthn) availability on mount
+  useEffect(() => {
+    let active = true;
+    checkBiometricSupport().then((res) => {
+      if (!active) return;
+      setBioSupported(res.supported);
+      setBioReason(res.reason || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Auto-lock when app goes to background or after configurable period of inactivity
+  useEffect(() => {
+    if (!unlockedPin) return;
+    let inactivityTimer: number;
+    const resetTimer = () => {
+      window.clearTimeout(inactivityTimer);
+      inactivityTimer = window.setTimeout(lockChamber, autoLockMs);
+    };
+    const onVisibility = () => {
+      if (document.hidden) lockChamber();
+    };
+    resetTimer();
+    window.addEventListener('pointerdown', resetTimer);
+    window.addEventListener('keydown', resetTimer);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearTimeout(inactivityTimer);
+      window.removeEventListener('pointerdown', resetTimer);
+      window.removeEventListener('keydown', resetTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [unlockedPin, autoLockMs]);
+
+  const loadActiveProfile = async (targetProfile: 'male' | 'female', pin: string) => {
+    // Wipe the other profile from memory immediately for strict isolation
+    if (targetProfile === 'male') {
+      setFemaleData(null);
+      setLabMarker(MALE_MARKERS[0]);
+      const res = await decryptVaultPayload<MaleVaultData>('male', pin);
+      setMaleData(res.data || { ...MALE_EMPTY });
+      setVaultVersion(res.version);
+    } else {
+      setMaleData(null);
+      setLabMarker(FEMALE_MARKERS[0]);
+      const res = await decryptVaultPayload<FemaleVaultData>('female', pin);
+      setFemaleData(res.data || { ...FEMALE_EMPTY });
+      setVaultVersion(res.version);
+    }
+  };
+
+  const handlePinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    if (pinInput.length < 4) {
+      setAuthError('Please enter at least 4 digits.');
+      return;
+    }
+
+    if (!pinConfigured) {
+      if (pinInput !== pinConfirm) {
+        setAuthError('PIN entries do not match.');
+        return;
+      }
+      await setupVaultPin(pinInput);
+      setPinConfigured(true);
+      setUnlockedPin(pinInput);
+      await loadActiveProfile(profile, pinInput);
+      return;
+    }
+
+    const result = await verifyVaultPin(pinInput);
+    if (!result.ok) {
+      if (result.lockoutMs && result.lockoutMs > 0) {
+        const secs = Math.ceil(result.lockoutMs / 1000);
+        setLockoutSec(secs);
+        setAuthError(`Too many attempts. Vault locked for ${secs}s.`);
+      } else {
+        setAuthError(
+          result.attemptsRemaining !== undefined
+            ? `Incorrect PIN (${result.attemptsRemaining} attempts left before cooldown).`
+            : 'Incorrect PIN.'
+        );
+      }
+      return;
+    }
+    setUnlockedPin(pinInput);
+    await loadActiveProfile(profile, pinInput);
+  };
+
+  const handleBiometricUnlock = async () => {
+    if (lockoutSec > 0 || bioBusy) return;
+    setAuthError('');
+    setBioBusy(true);
+    try {
+      const res = await unlockWithBiometric();
+      if (!res.ok || !res.pin) {
+        setAuthError(res.error || 'Fingerprint unlock failed. Enter your PIN instead.');
+        return;
+      }
+      const verified = await verifyVaultPin(res.pin);
+      if (!verified.ok) {
+        setAuthError('Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-enable fingerprint.');
+        return;
+      }
+      setUnlockedPin(res.pin);
+      await loadActiveProfile(profile, res.pin);
+    } finally {
+      setBioBusy(false);
+    }
+  };
+
+  const saveProfileData = async (nextProfile: 'male' | 'female', payload: MaleVaultData | FemaleVaultData) => {
+    if (!unlockedPin) return;
+    const envelope = await encryptVaultPayload(nextProfile, payload, unlockedPin, vaultVersion);
+    setVaultVersion(envelope.version);
+    if (nextProfile === 'male') setMaleData(payload as MaleVaultData);
+    else setFemaleData(payload as FemaleVaultData);
+    setStatusMsg('Saved encrypted locally.');
+    if (cloudConsent && user) {
+      try {
+        await pushEncryptedVaultBackup(user.uid, nextProfile, envelope);
+        setStatusMsg('Saved & encrypted cloud copy updated.');
+      } catch {
+        setStatusMsg('Saved locally (encrypted cloud backup failed).');
+      }
+    }
+  };
+
+  const estimateNextCycle = () => {
+    if (!femaleData || femaleData.cycles.length < 2) return null;
+    const sorted = [...femaleData.cycles].sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const diffs: number[] = [];
+    for (let i = 1; i < sorted.length; i++) {
+      const d =
+        (new Date(`${sorted[i].startDate}T00:00:00`).getTime() -
+          new Date(`${sorted[i - 1].startDate}T00:00:00`).getTime()) /
+        86400000;
+      if (d >= 18 && d <= 55) diffs.push(d);
+    }
+    if (diffs.length === 0) return null;
+    const avgLen = Math.round(diffs.reduce((s, d) => s + d, 0) / diffs.length);
+    const irregular = Math.max(...diffs) - Math.min(...diffs) > 7;
+    const lastStart = new Date(`${sorted[sorted.length - 1].startDate}T00:00:00`);
+    const nextStart = new Date(lastStart.getTime() + avgLen * 86400000);
+    const estOvulation = new Date(nextStart.getTime() - 14 * 86400000);
+    return {
+      avgLen,
+      irregular,
+      nextStart: nextStart.toISOString().slice(0, 10),
+      estOvulation: estOvulation.toISOString().slice(0, 10),
+    };
+  };
+
+  const handleAskHealthAI = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiQuestion.trim()) return;
+    setAiLoading(true);
+    setAiAnswer('');
+    try {
+      const res = await fetch(apiUrl('/api/ai/health'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profileType: profile,
+          question: aiQuestion.trim(),
+        }),
+      });
+      const data = await res.json();
+      setAiAnswer(res.ok ? data.reply : data.error || 'Health AI unavailable.');
+    } catch {
+      setAiAnswer('Network unavailable. Please consult a qualified healthcare professional.');
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  if (!unlockedPin) {
+    return (
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050710]/95 backdrop-blur-md"
+      >
+        <div className="w-full max-w-sm rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[var(--accent)]" />
+              <h2 className="font-display text-lg font-semibold">Private Access</h2>
+            </div>
+            <button type="button" onClick={onClose} className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[var(--muted)] cursor-pointer">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <p className="text-xs text-[var(--muted)] leading-relaxed">
+            {pinConfigured
+              ? bioEnabled
+                ? 'Use your fingerprint or enter your separate PIN to decrypt this private vault. Auto-locks on backgrounding or inactivity.'
+                : 'Enter your separate PIN to decrypt this private vault. Auto-locks on backgrounding or inactivity.'
+              : 'Create a dedicated PIN (separate from your phone lock). Your PIN derives AES-GCM encryption in memory.'}
+          </p>
+          {pinConfigured && bioEnabled && (
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={handleBiometricUnlock}
+                disabled={lockoutSec > 0 || bioBusy}
+                className="w-full min-h-[50px] px-4 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50"
+              >
+                {bioBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Fingerprint className="w-5 h-5" />}
+                {bioBusy ? 'Waiting for Fingerprint...' : 'Unlock with Fingerprint'}
+              </button>
+              <div className="flex items-center gap-3 text-[11px] text-[var(--muted)]">
+                <div className="h-px flex-1 bg-[var(--border)]" />
+                <span>or enter PIN</span>
+                <div className="h-px flex-1 bg-[var(--border)]" />
+              </div>
+            </div>
+          )}
+          <form onSubmit={handlePinSubmit} className="space-y-3">
+            <input
+              type="password"
+              inputMode="numeric"
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              placeholder={pinConfigured ? 'Enter PIN' : 'Create PIN (4+ digits)'}
+              className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 font-mono-num text-center tracking-widest text-base text-[var(--fg)]"
+            />
+            {!pinConfigured && (
+              <input
+                type="password"
+                inputMode="numeric"
+                value={pinConfirm}
+                onChange={(e) => setPinConfirm(e.target.value)}
+                placeholder="Confirm PIN"
+                className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 font-mono-num text-center tracking-widest text-base text-[var(--fg)]"
+              />
+            )}
+            {authError && <p className="text-xs text-[var(--danger)]">{authError}</p>}
+            {lockoutSec > 0 && (
+              <p className="text-xs text-amber-400">Cooldown active: try again in {lockoutSec}s.</p>
+            )}
+            <button
+              type="submit"
+              disabled={lockoutSec > 0}
+              className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer disabled:opacity-50"
+            >
+              {pinConfigured ? 'Unlock Vault' : 'Set PIN & Open'}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  const est = profile === 'female' ? estimateNextCycle() : null;
+  const currentLabs = profile === 'male' ? maleData?.labs || [] : femaleData?.labs || [];
+
+  return (
+    <div className="fixed inset-0 z-50 bg-[#050710] text-slate-100 overflow-y-auto select-none">
+      <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div className="flex items-center gap-2.5">
+            <Lock className="w-5 h-5 text-violet-400" />
+            <div>
+              <h2 className="font-display text-lg font-semibold">Secret Chamber</h2>
+              <p className="text-[11px] text-slate-400">Encrypted AES-GCM · Isolated from Home, Tasks, Stats & normal AI</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={profile}
+              onChange={async (e) => {
+                const next = e.target.value as 'male' | 'female';
+                setProfile(next);
+                await loadActiveProfile(next, unlockedPin);
+              }}
+              aria-label="Isolated profile"
+              className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-900 text-xs text-slate-100"
+            >
+              <option value="male">Male Profile (Isolated)</option>
+              <option value="female">Female Profile (Isolated)</option>
+            </select>
+            <button
+              type="button"
+              onClick={lockChamber}
+              className="min-h-[38px] px-3.5 rounded-lg bg-slate-800 text-xs font-medium text-slate-100 cursor-pointer"
+            >
+              Lock & Exit
+            </button>
+          </div>
+        </div>
+
+        <div className="flex gap-1.5 overflow-x-auto">
+          {([
+            { id: 'log', label: profile === 'male' ? 'Health Log' : 'Cycle & Health' },
+            { id: 'labs', label: 'Hormone Labs' },
+            { id: 'ai', label: 'Evidence-Based AI' },
+            { id: 'privacy', label: 'Privacy & Backup' },
+          ] as const).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setActiveTab(t.id)}
+              className={`min-h-[40px] px-4 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer ${
+                activeTab === t.id ? 'bg-violet-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {statusMsg && <p className="text-xs text-emerald-400">{statusMsg}</p>}
+
+        {activeTab === 'log' && profile === 'male' && maleData && (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+              <h3 className="font-display text-base font-semibold">Optional Male Health Entry</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <label className="space-y-1">
+                  <span className="text-slate-400">Date</span>
+                  <input type="date" value={mDate} onChange={(e) => setMDate(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-100" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Masturbation / day</span>
+                  <input type="number" min="0" value={mMast} onChange={(e) => setMMast(parseInt(e.target.value, 10) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Sexual activity / day</span>
+                  <input type="number" min="0" value={mSex} onChange={(e) => setMSex(parseInt(e.target.value, 10) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Morning erection</span>
+                  <select value={mErection} onChange={(e) => setMErection(e.target.value as MaleHealthEntry['morningErection'])} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950">
+                    <option value="unspecified">Skip</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Libido (1–5)</span>
+                  <input type="number" min="1" max="5" value={mLibido} onChange={(e) => setMLibido(parseInt(e.target.value, 10) || 3)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Energy (1–5)</span>
+                  <input type="number" min="1" max="5" value={mEnergy} onChange={(e) => setMEnergy(parseInt(e.target.value, 10) || 3)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Sleep (hrs)</span>
+                  <input type="number" min="0" max="16" step="0.5" value={mSleep} onChange={(e) => setMSleep(parseFloat(e.target.value) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Stress (1–5)</span>
+                  <input type="number" min="1" max="5" value={mStress} onChange={(e) => setMStress(parseInt(e.target.value, 10) || 2)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input value={mMood} onChange={(e) => setMMood(e.target.value)} placeholder="Mood" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+                <input value={mSymptoms} onChange={(e) => setMSymptoms(e.target.value)} placeholder="Optional symptoms / notes" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Note: Masturbation frequency is not a reliable measure of testosterone, and there is no universal medically established ideal frequency.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  saveProfileData('male', {
+                    ...maleData,
+                    entries: [
+                      {
+                        id: makeId('mh'),
+                        date: mDate,
+                        masturbationCount: mMast,
+                        sexualActivityCount: mSex,
+                        libido: mLibido,
+                        morningErection: mErection,
+                        energy: mEnergy,
+                        sleepHours: mSleep,
+                        mood: mMood,
+                        stress: mStress,
+                        symptoms: mSymptoms,
+                        createdAt: new Date().toISOString(),
+                      },
+                      ...maleData.entries,
+                    ],
+                    updatedAt: new Date().toISOString(),
+                  })
+                }
+                className="min-h-[42px] px-5 rounded-xl bg-violet-600 text-white text-xs font-medium cursor-pointer"
+              >
+                Save Encrypted Entry
+              </button>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
+              <h4 className="text-xs font-semibold text-slate-300">Saved Male Entries ({maleData.entries.length})</h4>
+              {maleData.entries.slice(0, 10).map((e) => (
+                <div key={e.id} className="text-xs text-slate-400 flex justify-between border-b border-slate-800/70 py-2">
+                  <span>{e.date} · Libido {e.libido}/5 · Energy {e.energy}/5 · Sleep {e.sleepHours}h</span>
+                  <span className="font-mono-num">M:{e.masturbationCount} S:{e.sexualActivityCount}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'log' && profile === 'female' && femaleData && (
+          <div className="space-y-4">
+            {est && (
+              <div className="rounded-2xl border border-cyan-500/30 bg-slate-900/70 p-4 text-xs space-y-1">
+                <div className="font-medium text-cyan-300">
+                  Cycle Estimates Only ({est.irregular ? 'Irregular pattern observed' : `avg ~${est.avgLen} days`})
+                </div>
+                <div className="text-slate-300 font-mono-num">
+                  Estimated next start: {est.nextStart} · Estimated ovulation: {est.estOvulation}
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Estimates are approximate and never assume regular cycles or serve as contraception.
+                </p>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-base font-semibold">Menstrual & Health Record</h3>
+                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={femaleData.pregnancyTrackingEnabled}
+                    onChange={(e) =>
+                      saveProfileData('female', {
+                        ...femaleData,
+                        pregnancyTrackingEnabled: e.target.checked,
+                        updatedAt: new Date().toISOString(),
+                      })
+                    }
+                    className="accent-violet-500"
+                  />
+                  Optional pregnancy tracking
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <label className="space-y-1">
+                  <span className="text-slate-400">Start Date</span>
+                  <input type="date" value={fStart} onChange={(e) => setFStart(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">End Date</span>
+                  <input type="date" value={fEnd} onChange={(e) => setFEnd(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Pain (0–10)</span>
+                  <input type="number" min="0" max="10" value={fPain} onChange={(e) => setFPain(parseInt(e.target.value, 10) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-slate-400">Energy (1–5)</span>
+                  <input type="number" min="1" max="5" value={fEnergy} onChange={(e) => setFEnergy(parseInt(e.target.value, 10) || 3)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <input value={fMood} onChange={(e) => setFMood(e.target.value)} placeholder="Mood" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+                <input value={fSymptoms} onChange={(e) => setFSymptoms(e.target.value)} placeholder="Symptoms (cramps, fatigue, etc.)" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+              </div>
+              {femaleData.pregnancyTrackingEnabled && (
+                <input value={fPregNotes} onChange={(e) => setFPregNotes(e.target.value)} placeholder="Optional pregnancy-related notes or appointment reminders" className="w-full min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 text-xs" />
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const entry: FemaleCycleEntry = {
+                    id: makeId('fc'),
+                    startDate: fStart,
+                    endDate: fEnd || undefined,
+                    painLevel: fPain,
+                    mood: fMood,
+                    energy: fEnergy,
+                    symptoms: fSymptoms,
+                    pregnancyMode: femaleData.pregnancyTrackingEnabled,
+                    pregnancyNotes: fPregNotes || undefined,
+                    createdAt: new Date().toISOString(),
+                  };
+                  saveProfileData('female', {
+                    ...femaleData,
+                    cycles: [entry, ...femaleData.cycles],
+                    updatedAt: new Date().toISOString(),
+                  });
+                  setFSymptoms('');
+                  setFPregNotes('');
+                }}
+                className="min-h-[42px] px-5 rounded-xl bg-violet-600 text-white text-xs font-medium cursor-pointer"
+              >
+                Save Encrypted Cycle Record
+              </button>
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
+              <h4 className="text-xs font-semibold text-slate-300">Saved Cycle Records ({femaleData.cycles.length})</h4>
+              {femaleData.cycles.slice(0, 10).map((c) => (
+                <div key={c.id} className="text-xs text-slate-400 flex justify-between border-b border-slate-800/70 py-2">
+                  <span>{c.startDate}{c.endDate ? ` → ${c.endDate}` : ''} · Pain {c.painLevel}/10 · {c.mood}</span>
+                  <span>{c.symptoms || '—'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'labs' && (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+              <h3 className="font-display text-base font-semibold">Hormone & Laboratory Record</h3>
+              <p className="text-xs text-slate-400">Always record test date, units, and your lab’s reference range together.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <select value={labMarker} onChange={(e) => setLabMarker(e.target.value)} className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950">
+                  {(profile === 'male' ? MALE_MARKERS : FEMALE_MARKERS).map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+                <input type="date" value={labDate} onChange={(e) => setLabDate(e.target.value)} className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+                <input value={labValue} onChange={(e) => setLabValue(e.target.value)} placeholder="Result value" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                <input value={labUnit} onChange={(e) => setLabUnit(e.target.value)} placeholder="Units (e.g., ng/dL, pg/mL)" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+                <input value={labRange} onChange={(e) => setLabRange(e.target.value)} placeholder="Reference range (e.g., 264–916)" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+                <input value={labNotes} onChange={(e) => setLabNotes(e.target.value)} placeholder="Notes (fasting/time)" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!labValue.trim() || !labUnit.trim() || !labRange.trim()) {
+                    setStatusMsg('Please enter result value, units, and laboratory reference range.');
+                    return;
+                  }
+                  const lab: HormoneLabRecord = {
+                    id: makeId('lab'),
+                    testDate: labDate,
+                    marker: labMarker,
+                    value: labValue.trim(),
+                    unit: labUnit.trim(),
+                    referenceRange: labRange.trim(),
+                    notes: labNotes.trim(),
+                    createdAt: new Date().toISOString(),
+                  };
+                  if (profile === 'male' && maleData) {
+                    saveProfileData('male', { ...maleData, labs: [lab, ...maleData.labs], updatedAt: new Date().toISOString() });
+                  } else if (profile === 'female' && femaleData) {
+                    saveProfileData('female', { ...femaleData, labs: [lab, ...femaleData.labs], updatedAt: new Date().toISOString() });
+                  }
+                  setLabValue('');
+                  setLabNotes('');
+                }}
+                className="min-h-[42px] px-5 rounded-xl bg-violet-600 text-white text-xs font-medium cursor-pointer"
+              >
+                Save Lab Record
+              </button>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
+              {currentLabs.length === 0 ? (
+                <p className="text-xs text-slate-400">No laboratory records saved for this profile yet.</p>
+              ) : (
+                currentLabs.map((l) => (
+                  <div key={l.id} className="text-xs flex flex-wrap justify-between gap-2 border-b border-slate-800/70 py-2">
+                    <div>
+                      <span className="font-medium text-slate-100">{l.marker}</span>
+                      <span className="text-slate-400"> · {l.testDate} {l.notes ? `· ${l.notes}` : ''}</span>
+                    </div>
+                    <span className="font-mono-num text-cyan-300">
+                      {l.value} {l.unit} (ref: {l.referenceRange})
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'ai' && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+            <h3 className="font-display text-base font-semibold">Cautious, Evidence-Based Health Q&A</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Educational guidance only — never diagnoses, never promotes hormone myths, and never automatically forwards your saved records without consent.
+            </p>
+            <form onSubmit={handleAskHealthAI} className="flex gap-2">
+              <input
+                value={aiQuestion}
+                onChange={(e) => setAiQuestion(e.target.value)}
+                placeholder="Ask an evidence-based health question..."
+                className="flex-1 min-h-[42px] px-3.5 rounded-xl border border-slate-700 bg-slate-950 text-sm text-slate-100"
+              />
+              <button type="submit" disabled={aiLoading} className="min-h-[42px] px-5 rounded-xl bg-violet-600 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                {aiLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Ask
+              </button>
+            </form>
+            {aiAnswer && (
+              <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+                {aiAnswer}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'privacy' && (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-5">
+            <label className="flex items-start gap-3 cursor-pointer text-xs">
+              <input
+                type="checkbox"
+                checked={cloudConsent}
+                onChange={(e) => onToggleCloudConsent(e.target.checked)}
+                className="mt-0.5 accent-violet-500 w-4 h-4"
+              />
+              <span className="text-slate-300 leading-relaxed">
+                <strong>Explicit Cloud Backup Consent:</strong> Store client-encrypted AES-GCM blobs in my private Firestore vault when signed in. (Disabled by default; PIN never leaves this device.)
+              </span>
+            </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-800">
+              <label className="space-y-1.5">
+                <span className="text-slate-400">Auto-lock inactivity timeout</span>
+                <select
+                  value={autoLockMs}
+                  onChange={(e) => {
+                    const nextMs = Number(e.target.value);
+                    setAutoLockMsState(nextMs);
+                    setAutoLockMs(nextMs);
+                    setStatusMsg(`Auto-lock timeout updated to ${nextMs / 1000}s.`);
+                  }}
+                  className="w-full min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 text-slate-100"
+                >
+                  <option value={30000}>30 seconds</option>
+                  <option value={60000}>1 minute</option>
+                  <option value={120000}>2 minutes</option>
+                  <option value={300000}>5 minutes</option>
+                </select>
+              </label>
+
+              {user && (
+                <div className="flex items-end">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!unlockedPin) return;
+                      try {
+                        const remote = await fetchEncryptedVaultBackup(user.uid, profile);
+                        if (!remote) {
+                          setStatusMsg(`No encrypted cloud backup found for ${profile} profile.`);
+                          return;
+                        }
+                        const decrypted = await decryptExternalEnvelope<MaleVaultData | FemaleVaultData>(
+                          remote,
+                          unlockedPin
+                        );
+                        saveExternalEnvelope(profile, remote);
+                        setVaultVersion(remote.version);
+                        if (profile === 'male') setMaleData(decrypted as MaleVaultData);
+                        else setFemaleData(decrypted as FemaleVaultData);
+                        setStatusMsg(`Restored encrypted ${profile} vault from cloud (v${remote.version}).`);
+                      } catch {
+                        setStatusMsg('Could not decrypt cloud vault — verify you are using the original PIN.');
+                      }
+                    }}
+                    className="w-full min-h-[38px] px-3 rounded-lg bg-slate-800 text-cyan-300 font-medium cursor-pointer"
+                  >
+                    Restore Encrypted Cloud Vault
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-800 space-y-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 font-semibold text-slate-200">
+                    <Fingerprint className="w-4 h-4 text-violet-400" />
+                    <span>Fingerprint / Biometric Unlock</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 max-w-md leading-relaxed">
+                    {bioEnabled
+                      ? 'Enabled on this device. Uses real WebAuthn verification and a non-extractable AES-GCM device key — your PIN is never stored in plaintext and stays your fallback/recovery key.'
+                      : bioSupported === false
+                        ? bioReason || 'Platform biometric authentication is unavailable in this browser context.'
+                        : 'Unlock Secret Chamber with your device fingerprint instead of typing your PIN every time. Your PIN stays as your fallback and cloud-recovery key.'}
+                  </p>
+                </div>
+                {bioEnabled ? (
+                  <button
+                    type="button"
+                    disabled={bioBusy}
+                    onClick={async () => {
+                      setBioBusy(true);
+                      try {
+                        await disableBiometricUnlock();
+                        setBioEnabled(false);
+                        setStatusMsg('Fingerprint unlock disabled on this device.');
+                      } finally {
+                        setBioBusy(false);
+                      }
+                    }}
+                    className="min-h-[38px] px-4 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    Disable Fingerprint
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={bioBusy || bioSupported === false}
+                    onClick={async () => {
+                      if (!unlockedPin) return;
+                      setBioBusy(true);
+                      try {
+                        const res = await enableBiometricUnlock(unlockedPin);
+                        if (!res.ok) {
+                          setStatusMsg(res.error || 'Could not enable fingerprint unlock.');
+                          return;
+                        }
+                        setBioEnabled(true);
+                        setStatusMsg('Fingerprint unlock enabled! You can now unlock Secret Chamber with one tap.');
+                      } finally {
+                        setBioBusy(false);
+                      }
+                    }}
+                    className="min-h-[38px] px-4 rounded-lg bg-violet-600 text-white font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {bioBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Fingerprint className="w-4 h-4" />}
+                    Enable Fingerprint
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800 space-y-2 text-xs">
+              <h4 className="font-semibold text-slate-200">Change Private PIN</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={oldPinChange}
+                  onChange={(e) => setOldPinChange(e.target.value)}
+                  placeholder="Current PIN"
+                  className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 font-mono-num"
+                />
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={newPinChange}
+                  onChange={(e) => setNewPinChange(e.target.value)}
+                  placeholder="New PIN (4+ digits)"
+                  className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 font-mono-num"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (newPinChange.length < 4) {
+                      setStatusMsg('New PIN must be at least 4 digits.');
+                      return;
+                    }
+                    const ok = await verifyVaultPin(oldPinChange);
+                    if (!ok.ok) {
+                      setStatusMsg('Current PIN is incorrect.');
+                      return;
+                    }
+                    await rotateVaultPin(oldPinChange, newPinChange);
+                    await rewrapBiometricPin(newPinChange);
+                    setBioEnabled(hasBiometricEnabled());
+                    setUnlockedPin(newPinChange);
+                    setOldPinChange('');
+                    setNewPinChange('');
+                    setStatusMsg('Private PIN rotated and both isolated vaults re-encrypted.');
+                  }}
+                  className="min-h-[38px] px-4 rounded-lg bg-violet-600 text-white font-medium cursor-pointer"
+                >
+                  Update PIN
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  const data = profile === 'male' ? maleData : femaleData;
+                  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `levelup-private-${profile}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="min-h-[40px] px-4 rounded-xl bg-slate-800 text-xs text-slate-100 flex items-center gap-2 cursor-pointer"
+              >
+                <Download className="w-4 h-4" /> Export {profile} JSON
+              </button>
+              {!confirmDelete ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="min-h-[40px] px-4 rounded-xl border border-rose-500/40 text-xs text-rose-400 flex items-center gap-2 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" /> Delete {profile} Vault
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      permanentlyDeleteVault(profile);
+                      if (user && cloudConsent) {
+                        try {
+                          await deleteEncryptedVaultBackup(user.uid, profile);
+                        } catch {
+                          // ignore if none exists remotely
+                        }
+                      }
+                      if (profile === 'male') setMaleData({ ...MALE_EMPTY });
+                      else setFemaleData({ ...FEMALE_EMPTY });
+                      setConfirmDelete(false);
+                      setStatusMsg(`Permanently deleted ${profile} profile vault (local${user && cloudConsent ? ' and cloud' : ''}).`);
+                    }}
+                    className="min-h-[40px] px-4 rounded-xl bg-rose-600 text-white text-xs font-medium cursor-pointer"
+                  >
+                    Confirm Permanent Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    className="min-h-[40px] px-3 rounded-xl bg-slate-800 text-xs text-slate-300 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-[11px] text-slate-400 flex gap-2">
+              <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                In this web/PWA build, vault encryption uses Web Crypto AES-GCM with your separate PIN, plus optional WebAuthn fingerprint/biometric unlock (wrapped by a non-extractable device key in IndexedDB) when opened over HTTPS in supported browsers/installed PWAs such as Chrome on your POCO F7 (HyperOS 3). Hardware Android Keystore wrapping and FLAG_SECURE screenshot/recent-app blocking still require native Capacitor packaging.
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

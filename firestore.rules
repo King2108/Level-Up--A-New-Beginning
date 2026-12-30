@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn()
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidBackup(data, userId) {
+      return data.keys().hasAll(['ownerId', 'deviceId', 'version', 'clientUpdatedAt', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'deviceId', 'version', 'clientUpdatedAt', 'summary', 'payload', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && data.deviceId is string && data.deviceId.size() >= 1 && data.deviceId.size() <= 128
+        && data.version is int && data.version >= 1
+        && data.clientUpdatedAt is string && data.clientUpdatedAt.size() >= 1 && data.clientUpdatedAt.size() <= 64
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 400))
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVault(data, userId, profileId) {
+      return data.keys().hasAll(['ownerId', 'profile', 'ciphertext', 'iv', 'salt', 'version', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'profile', 'ciphertext', 'iv', 'salt', 'version', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && data.profile is string && (data.profile == 'male' || data.profile == 'female') && data.profile == profileId
+        && data.ciphertext is string && data.ciphertext.size() >= 1 && data.ciphertext.size() <= 600000
+        && data.iv is string && data.iv.size() >= 1 && data.iv.size() <= 64
+        && data.salt is string && data.salt.size() >= 1 && data.salt.size() <= 64
+        && data.version is int && data.version >= 1
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/backups/{backupId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(backupId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(backupId)
+        && isValidBackup(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(backupId)
+        && isValidBackup(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['deviceId', 'version', 'clientUpdatedAt', 'summary', 'payload', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(backupId);
+    }
+
+    match /users/{userId}/privateVault/{profileId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(profileId) && (profileId == 'male' || profileId == 'female');
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(profileId)
+        && isValidVault(incoming(), userId, profileId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(profileId)
+        && isValidVault(incoming(), userId, profileId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().profile == existing().profile
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ciphertext', 'iv', 'salt', 'version', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(profileId);
+    }
+    function isValidAIConversation(data, userId, convId) {
+      return data.keys().hasAll(['ownerId', 'conversationId', 'title', 'preview', 'messageCount', 'messages', 'clientCreatedAt', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'conversationId', 'title', 'titleAuto', 'preview', 'messageCount', 'messages', 'clientCreatedAt', 'clientUpdatedAt', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && data.conversationId is string && data.conversationId == convId && data.conversationId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && (!('titleAuto' in data) || data.titleAuto is bool)
+        && data.preview is string && data.preview.size() <= 240
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 400
+        && data.messages is list && data.messages.size() <= 400
+        && data.clientCreatedAt is string && data.clientCreatedAt.size() >= 1 && data.clientCreatedAt.size() <= 64
+        && data.clientUpdatedAt is string && data.clientUpdatedAt.size() >= 1 && data.clientUpdatedAt.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/aiConversations/{conversationId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(conversationId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(conversationId)
+        && isValidAIConversation(incoming(), userId, conversationId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(conversationId)
+        && isValidAIConversation(incoming(), userId, conversationId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().conversationId == existing().conversationId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'titleAuto', 'preview', 'messageCount', 'messages', 'clientUpdatedAt', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(conversationId);
+    }
+
+    function isValidMedia(data, userId, mediaId) {
+      return data.keys().hasAll(['ownerId', 'mediaId', 'dataUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'mediaId', 'dataUrl', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && data.mediaId is string && data.mediaId == mediaId && data.mediaId.size() <= 128
+        && data.dataUrl is string && data.dataUrl.size() >= 1 && data.dataUrl.size() <= 750000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/media/{mediaId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(mediaId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(mediaId)
+        && isValidMedia(incoming(), userId, mediaId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(mediaId)
+        && isValidMedia(incoming(), userId, mediaId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().mediaId == existing().mediaId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(mediaId);
+    }
+
+    function isValidBackupChunk(data, userId, chunkId) {
+      return data.keys().hasAll(['ownerId', 'chunkId', 'index', 'data', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'chunkId', 'index', 'data', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128
+        && data.chunkId is string && data.chunkId == chunkId && data.chunkId.size() <= 128
+        && data.index is int && data.index >= 0 && data.index <= 500
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 600000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/backupChunks/{chunkId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(chunkId);
+      allow list: if isVerifiedOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(chunkId)
+        && isValidBackupChunk(incoming(), userId, chunkId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(chunkId)
+        && isValidBackupChunk(incoming(), userId, chunkId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().chunkId == existing().chunkId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['index', 'data', 'updatedAt']);
+      allow delete: if isVerifiedOwner(userId) && isValidId(chunkId);
+    }
+  }
+}

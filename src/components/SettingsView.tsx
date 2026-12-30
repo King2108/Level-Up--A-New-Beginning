@@ -1,0 +1,525 @@
+import React, { useState } from 'react';
+import {
+  Bell,
+  Download,
+  Image as ImageIcon,
+  RefreshCw,
+  Smartphone,
+  Upload,
+  User as UserIcon,
+  Volume2,
+} from 'lucide-react';
+import type { User } from 'firebase/auth';
+import type {
+  AccentTheme,
+  AppSettings,
+  FontScale,
+  LevelUpState,
+  SparkBackground,
+  SparkIntensity,
+  SparkSpeed,
+  SparkStyle,
+} from '../types/levelup';
+import { KNOWLEDGE_BASE_VERSION } from '../data/knowledgeBase';
+import { SPARK_STYLE_META } from '../lib/sparkContext';
+import { playAlarmTone } from '../lib/sound';
+import { usePWAInstall } from '../hooks/usePWAInstall';
+import { NotificationIntelligenceSettings } from './NotificationIntelligenceSettings';
+import { getCurrentBuild, type AppUpdateState } from '../lib/appUpdater';
+import { isNativeApp } from '../lib/api';
+
+interface SettingsViewProps {
+  user: User | null;
+  state: LevelUpState;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
+  onOpenCardStudio: () => void;
+  onOpenAccountCentre: () => void;
+  onOpenNotificationCentre?: () => void;
+  onRunNotificationCheck?: () => void;
+  appUpdate?: AppUpdateState;
+  onCheckAppUpdate?: () => void;
+  onApplyAppUpdate?: () => void;
+  onExportAll: () => void;
+  onImportAll: (rawJson: string) => void;
+  onLoadSampleWeek: () => void;
+}
+
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  user,
+  state,
+  onUpdateSettings,
+  onOpenCardStudio,
+  onOpenAccountCentre,
+  onOpenNotificationCentre,
+  onRunNotificationCheck,
+  appUpdate,
+  onCheckAppUpdate,
+  onApplyAppUpdate,
+  onExportAll,
+  onImportAll,
+  onLoadSampleWeek,
+}) => {
+  const s = state.settings;
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [notifStatus, setNotifStatus] = useState(
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
+  const [importMsg, setImportMsg] = useState('');
+
+  const requestNotifPermission = async () => {
+    if (typeof Notification === 'undefined') return;
+    const perm = await Notification.requestPermission();
+    setNotifStatus(perm);
+  };
+
+  return (
+    <div className="space-y-5 animate-lu-rise">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-2xl font-semibold">Settings Centre</h2>
+          <p className="text-xs text-[var(--muted)]">
+            Customize appearance, Daily Spark, alarms, AI privacy, Activity Card Studio & cloud sync.
+          </p>
+        </div>
+        {!isInstalled && isInstallable && (
+          <button
+            type="button"
+            onClick={install}
+            className="min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-2 cursor-pointer"
+          >
+            <Smartphone className="w-4 h-4" /> Install App
+          </button>
+        )}
+      </div>
+
+      {isIOS && !isInstalled && (
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs text-[var(--muted)]">
+          To install on iPhone/iPad: tap Share → Add to Home Screen.
+        </div>
+      )}
+
+      {/* Activity Card Studio Primary Entry */}
+      <button
+        type="button"
+        onClick={onOpenCardStudio}
+        className="w-full rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-5 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent)]">
+            <ImageIcon className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="font-display text-base font-semibold text-[var(--fg)]">Activity Card Studio</div>
+            <div className="text-xs text-[var(--muted)]">
+              Create 9:16 Story & Square share cards from your real runs, workouts, reading, and study sessions.
+            </div>
+          </div>
+        </div>
+        <span className="text-xs font-medium text-[var(--accent)] shrink-0">Open →</span>
+      </button>
+
+      {/* Appearance */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <h3 className="font-display text-base font-semibold">Appearance</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Theme</span>
+            <select
+              value={s.theme}
+              onChange={(e) => onUpdateSettings({ theme: e.target.value as 'dark' | 'light' })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              <option value="dark">Midnight Dark</option>
+              <option value="light">Clean Light</option>
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Accent Color</span>
+            <select
+              value={s.accent}
+              onChange={(e) => onUpdateSettings({ accent: e.target.value as AccentTheme })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              <option value="purple">Electric Purple</option>
+              <option value="cyan">Cyan Aura</option>
+              <option value="gold">Achievement Gold</option>
+              <option value="emerald">Nature Emerald</option>
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Typography Scale</span>
+            <select
+              value={s.fontScale}
+              onChange={(e) => onUpdateSettings({ fontScale: e.target.value as FontScale })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              <option value="compact">Compact</option>
+              <option value="comfortable">Comfortable</option>
+              <option value="large">Large</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {/* Daily Spark Animation & Appearance Settings */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div>
+          <h3 className="font-display text-base font-semibold">Daily Spark — Animation &amp; Appearance</h3>
+          <p className="text-xs text-[var(--muted)] mt-0.5">
+            Choose how the Daily Spark animation appears on your Home screen. Changes apply immediately and save automatically.
+          </p>
+        </div>
+
+        {/* Relocated animation-style selector tabs from Home screen */}
+        <div className="space-y-1.5">
+          <span className="text-xs text-[var(--muted)]">Animation Style</span>
+          <div className="flex flex-wrap gap-1.5">
+            {SPARK_STYLE_META.map((opt) => {
+              const active = s.sparkStyle === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onUpdateSettings({ sparkStyle: opt.id })}
+                  className={`min-h-[36px] px-3.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-[var(--accent)] text-white'
+                      : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
+                  }`}
+                >
+                  {opt.shortLabel}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-[var(--muted)]">
+            {SPARK_STYLE_META.find((opt) => opt.id === s.sparkStyle)?.description}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <label className="space-y-1.5 sm:col-span-2 lg:col-span-1">
+            <span className="text-[var(--muted)]">Selected Style</span>
+            <select
+              value={s.sparkStyle}
+              onChange={(e) => onUpdateSettings({ sparkStyle: e.target.value as SparkStyle })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              {SPARK_STYLE_META.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Animation Intensity</span>
+            <select
+              value={s.sparkIntensity}
+              onChange={(e) => onUpdateSettings({ sparkIntensity: e.target.value as SparkIntensity })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              <option value="subtle">Subtle</option>
+              <option value="balanced">Balanced</option>
+              <option value="vivid">Vivid</option>
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Animation Speed</span>
+            <select
+              value={s.sparkSpeed}
+              onChange={(e) => onUpdateSettings({ sparkSpeed: e.target.value as SparkSpeed })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              <option value="slow">Slow & Calm</option>
+              <option value="normal">Normal</option>
+              <option value="dynamic">Dynamic</option>
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Background Style</span>
+            <select
+              value={s.sparkBackground}
+              onChange={(e) => onUpdateSettings({ sparkBackground: e.target.value as SparkBackground })}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            >
+              <option value="adaptive">Adaptive (Matches Scene)</option>
+              <option value="midnight">Midnight Navy</option>
+              <option value="aurora">Aurora Glow</option>
+              <option value="minimal">Minimal Surface</option>
+            </select>
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-5 text-xs">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={s.reduceMotion}
+              onChange={(e) => onUpdateSettings({ reduceMotion: e.target.checked })}
+              className="accent-[var(--accent)]"
+            />
+            Reduce Motion
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={s.disableSparkAnimation}
+              onChange={(e) => onUpdateSettings({ disableSparkAnimation: e.target.checked })}
+              className="accent-[var(--accent)]"
+            />
+            Disable Animations
+          </label>
+        </div>
+      </section>
+
+      {/* Alarms & Notifications */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-base font-semibold">Alarms & Notifications</h3>
+          <button
+            type="button"
+            onClick={requestNotifPermission}
+            className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+          >
+            <Bell className="w-3.5 h-3.5" /> Permission: {notifStatus}
+          </button>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Alarm Sound</span>
+            <div className="flex gap-1.5">
+              <select
+                value={s.alarmSound}
+                onChange={(e) => onUpdateSettings({ alarmSound: e.target.value as AppSettings['alarmSound'] })}
+                className="flex-1 min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+              >
+                <option value="bell">Resonant Bell</option>
+                <option value="pulse">Sharp Pulse</option>
+                <option value="rise">Gentle Rise</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => playAlarmTone(s.alarmSound)}
+                aria-label="Test alarm sound"
+                className="min-w-[38px] min-h-[38px] rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center cursor-pointer"
+              >
+                <Volume2 className="w-4 h-4" />
+              </button>
+            </div>
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Quiet Hours Start</span>
+            <input
+              type="time"
+              value={s.quietStart}
+              onChange={(e) => onUpdateSettings({ quietStart: e.target.value })}
+              className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+            />
+          </label>
+          <label className="space-y-1.5">
+            <span className="text-[var(--muted)]">Quiet Hours End</span>
+            <input
+              type="time"
+              value={s.quietEnd}
+              onChange={(e) => onUpdateSettings({ quietEnd: e.target.value })}
+              className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+            />
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-5 text-xs">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.alarmVibrate} onChange={(e) => onUpdateSettings({ alarmVibrate: e.target.checked })} className="accent-[var(--accent)]" />
+            Vibrate on alarm
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.achievementNotifications} onChange={(e) => onUpdateSettings({ achievementNotifications: e.target.checked })} className="accent-[var(--accent)]" />
+            Achievement recognition alerts
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiCompletionNotifications !== false} onChange={(e) => onUpdateSettings({ aiCompletionNotifications: e.target.checked })} className="accent-[var(--accent)]" />
+            LEVEL UP AI reply alerts
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.quietHoursEnabled} onChange={(e) => onUpdateSettings({ quietHoursEnabled: e.target.checked })} className="accent-[var(--accent)]" />
+            Respect quiet hours
+          </label>
+        </div>
+      </section>
+
+      <NotificationIntelligenceSettings
+        settings={s}
+        unreadCount={(state.notificationHistory || []).filter((n) => !n.read && !n.dismissed).length}
+        onUpdateSettings={onUpdateSettings}
+        onOpenCentre={() => onOpenNotificationCentre?.()}
+        onRunEvaluationNow={() => onRunNotificationCheck?.()}
+      />
+
+      {/* AI Privacy, Units & Planning */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+          <h3 className="font-display text-base font-semibold">AI Context & Privacy</h3>
+          <p className="text-[var(--muted)]">
+            Curated Knowledge Base v{KNOWLEDGE_BASE_VERSION}. Choose what LEVEL UP AI may read:
+          </p>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiShareSchedule} onChange={(e) => onUpdateSettings({ aiShareSchedule: e.target.checked })} className="accent-[var(--accent)]" />
+            Share daily schedule & weekly/monthly goal summary
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiShareFitness} onChange={(e) => onUpdateSettings({ aiShareFitness: e.target.checked })} className="accent-[var(--accent)]" />
+            Share running & gym session counts
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiShareStudy} onChange={(e) => onUpdateSettings({ aiShareStudy: e.target.checked })} className="accent-[var(--accent)]" />
+            Share study, GATE & reading progress
+          </label>
+        </section>
+
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+          <h3 className="font-display text-base font-semibold">Fitness, Planning & Cards</h3>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1">
+              <span className="text-[var(--muted)]">Distance Unit</span>
+              <select value={s.distanceUnit} onChange={(e) => onUpdateSettings({ distanceUnit: e.target.value as 'km' | 'mi' })} className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]">
+                <option value="km">Kilometers (km)</option>
+                <option value="mi">Miles (mi)</option>
+              </select>
+            </label>
+            <label className="space-y-1">
+              <span className="text-[var(--muted)]">Weight Unit</span>
+              <select value={s.weightUnit} onChange={(e) => onUpdateSettings({ weightUnit: e.target.value as 'kg' | 'lb' })} className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]">
+                <option value="kg">Kilograms (kg)</option>
+                <option value="lb">Pounds (lb)</option>
+              </select>
+            </label>
+          </div>
+          <label className="block space-y-1">
+            <span className="text-[var(--muted)]">Activity Card Signature</span>
+            <input
+              type="text"
+              value={s.personalSignature}
+              onChange={(e) => onUpdateSettings({ personalSignature: e.target.value })}
+              className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+            />
+          </label>
+        </section>
+      </div>
+
+      {/* Data Integrity & POCO F7 Notes */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <h3 className="font-display text-base font-semibold">Data Backup & Recovery</h3>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={onExportAll}
+            className="min-h-[40px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer"
+          >
+            <Download className="w-4 h-4" /> Export JSON Backup
+          </button>
+          <label className="min-h-[40px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer">
+            <Upload className="w-4 h-4" /> Import JSON Backup
+            <input
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                  onImportAll(String(reader.result || ''));
+                  setImportMsg('Backup imported safely.');
+                };
+                reader.readAsText(file);
+              }}
+            />
+          </label>
+          {!state.hasLoadedSample && (
+            <button
+              type="button"
+              onClick={onLoadSampleWeek}
+              className="min-h-[40px] px-4 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+            >
+              Load Sample Starter Data
+            </button>
+          )}
+        </div>
+        {importMsg && <p className="text-xs text-[var(--emerald)]">{importMsg}</p>}
+      </section>
+
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
+        <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
+          POCO F7 (HyperOS) & Native Android Capabilities
+        </h3>
+        <p>
+          This installable PWA runs offline-first with real browser GPS, Wake Lock, Web Audio alarms, Canvas 2D exports, Web Crypto AES-GCM encryption, and Firebase Google Sign-In/Firestore sync. For OS-level killed-app <strong className="text-[var(--fg)]">AlarmManager</strong> exact alarms, reboot restoration, locked-screen foreground GPS recording, and <strong className="text-[var(--fg)]">FLAG_SECURE</strong> screenshot blocking on HyperOS, wrap or port these modules into Kotlin/Jetpack Compose with Room + Autostart enabled and Battery Saver set to “No restrictions”.
+        </p>
+      </section>
+
+      {/* App Version & Automatic Update Status */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
+              App Version &amp; Updates
+            </h3>
+            <p className="text-xs text-[var(--muted)] font-mono-num mt-0.5">
+              v{getCurrentBuild().version} · build {getCurrentBuild().versionCode} · {isNativeApp() ? 'Android APK' : 'Web / PWA'}
+            </p>
+          </div>
+          {onCheckAppUpdate && (
+            <button
+              type="button"
+              disabled={appUpdate?.status === 'checking'}
+              onClick={onCheckAppUpdate}
+              className="min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${appUpdate?.status === 'checking' ? 'animate-spin' : ''}`} />
+              <span>{appUpdate?.status === 'checking' ? 'Checking…' : 'Check for Updates'}</span>
+            </button>
+          )}
+        </div>
+        {appUpdate?.status === 'available' && onApplyAppUpdate && (
+          <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[var(--fg)] font-medium">
+              {appUpdate.remoteVersion ? `Version ${appUpdate.remoteVersion} is ready.` : 'New update ready to apply.'}
+            </span>
+            <button
+              type="button"
+              onClick={onApplyAppUpdate}
+              className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
+            >
+              {appUpdate.kind === 'apk' ? 'Download Update' : 'Update & Restart'}
+            </button>
+          </div>
+        )}
+        {appUpdate?.message && appUpdate.status !== 'available' && (
+          <p className="text-xs text-[var(--muted)]">{appUpdate.message}</p>
+        )}
+        <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+          Web/PWA updates download and restart in place with zero data loss. Android APK updates detect new GitHub Releases automatically and open the signed APK installer (Android requires your tap to confirm installation).
+        </p>
+      </section>
+
+      {/* Bottom Google Account Centre Entrance (shared with top-right Home icon) */}
+      <button
+        type="button"
+        onClick={onOpenAccountCentre}
+        className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-5 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--fg)]">
+            <UserIcon className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-sm font-semibold text-[var(--fg)]">Google Account Centre</div>
+            <div className="text-xs text-[var(--muted)]">
+              {user ? `Signed in as ${user.email}` : 'Sign in with Google for cloud backup & restore'}
+            </div>
+          </div>
+        </div>
+        <span className="text-xs text-[var(--accent)] shrink-0">Manage →</span>
+      </button>
+    </div>
+  );
+};

@@ -1,0 +1,6 @@
+{
+  "name": "LEVEL UP",
+  "description": "Personal development and life-management ecosystem with specialized workspaces for BTech study, GATE prep, reading, GPS running, gym tracking, planning, AI coaching, Activity Card Studio, and a PIN-encrypted Secret Chamber.",
+  "requestFramePermissions": ["geolocation", "notifications"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

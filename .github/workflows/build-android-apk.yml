@@ -1,0 +1,112 @@
+name: Build Android APK (LEVEL UP)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK (API 36)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Platform 36 & Build-Tools
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install web dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Compute monotonic app version
+        id: ver
+        run: |
+          CODE=${{ github.run_number }}
+          NAME="1.0.${CODE}"
+          TAG="v${NAME}"
+          BUILD_ID="${NAME}-${GITHUB_SHA::7}"
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}/LEVEL-UP-android.apk"
+          MANIFEST_URL="https://api.github.com/repos/${{ github.repository }}/releases/latest"
+          echo "code=${CODE}" >> "$GITHUB_OUTPUT"
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "build_id=${BUILD_ID}" >> "$GITHUB_OUTPUT"
+          echo "apk_url=${APK_URL}" >> "$GITHUB_OUTPUT"
+          echo "manifest_url=${MANIFEST_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp Android versionCode & versionName
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ steps.ver.outputs.code }}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"${{ steps.ver.outputs.name }}\"/" android/app/build.gradle
+
+      - name: Build web app & sync Capacitor Android project
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_APP_VERSION_CODE: ${{ steps.ver.outputs.code }}
+          VITE_APP_VERSION: ${{ steps.ver.outputs.name }}
+          VITE_APP_BUILD_ID: ${{ steps.ver.outputs.build_id }}
+          VITE_UPDATE_MANIFEST_URL: ${{ steps.ver.outputs.manifest_url }}
+          VITE_APK_DOWNLOAD_URL: ${{ steps.ver.outputs.apk_url }}
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Ensure gradlew is executable
+        run: chmod +x android/gradlew
+
+      - name: Build installable Android APK (debug-signed for zero-setup sideload)
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Package APK & update manifest
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk LEVEL-UP-android.apk
+          cp dist/version.json version.json
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEVEL-UP-android-apk
+          path: |
+            LEVEL-UP-android.apk
+            version.json
+          retention-days: 30
+
+      - name: Publish GitHub Release for automatic in-app update checks
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "LEVEL UP ${{ steps.ver.outputs.tag }}"
+          body: |
+            Installable Android APK built automatically from commit `${{ github.sha }}`.
+            Your installed app checks `version.json` on GitHub Releases automatically so you will be prompted whenever a newer version is published.
+          make_latest: "true"
+          files: |
+            LEVEL-UP-android.apk
+            version.json

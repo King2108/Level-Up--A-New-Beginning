@@ -1,0 +1,925 @@
+import crypto from 'crypto';
+import { EventEmitter } from 'events';
+import fs from 'fs';
+import path from 'path';
+import { GoogleGenAI } from '@google/genai';
+
+export type AIJobStatus =
+  | 'queued'
+  | 'processing'
+  | 'streaming'
+  | 'completed'
+  | 'failed'
+  | 'cancelled';
+
+export interface AIJobMetrics {
+  ttftMs?: number;
+  totalMs?: number;
+  model: string;
+  thinkingLevel: 'minimal' | 'low';
+  chunkCount: number;
+  contextChars: number;
+  historyCount: number;
+  retried?: boolean;
+}
+
+export interface PersistedAIJob {
+  jobId: string;
+  idempotencyKey: string;
+  ownerKey: string;
+  conversationId: string;
+  userMessageId: string;
+  assistantMessageId: string;
+  status: AIJobStatus;
+  content: string;
+  error?: string;
+  errorCode?: string;
+  createdAt: string;
+  updatedAt: string;
+  startedAt?: string;
+  firstTokenAt?: string;
+  completedAt?: string;
+  metrics: AIJobMetrics;
+}
+
+export interface PublicAIJob {
+  jobId: string;
+  idempotencyKey: string;
+  conversationId: string;
+  userMessageId: string;
+  assistantMessageId: string;
+  status: AIJobStatus;
+  content: string;
+  error?: string;
+  errorCode?: string;
+  createdAt: string;
+  updatedAt: string;
+  startedAt?: string;
+  firstTokenAt?: string;
+  completedAt?: string;
+  metrics: AIJobMetrics;
+}
+
+export interface ChatTurnInput {
+  role: 'user' | 'assistant';
+  content: string;
+  offline?: boolean;
+}
+
+export interface CreateJobParams {
+  ownerKey: string;
+  idempotencyKey: string;
+  conversationId: string;
+  userMessageId: string;
+  assistantMessageId?: string;
+  messages: ChatTurnInput[];
+  contextSummary: string;
+  knowledgeExcerpts: string;
+  retry?: boolean;
+}
+
+export interface AggregateMetrics {
+  totalJobs: number;
+  completedJobs: number;
+  failedJobs: number;
+  cancelledJobs: number;
+  activeJobs: number;
+  duplicatePrevented: number;
+  recoveryReads: number;
+  avgTtftMs: number | null;
+  avgTotalMs: number | null;
+  failedRatePct: number;
+  completionRatePct: number;
+}
+
+const DATA_DIR = path.resolve(process.cwd(), '.data');
+const JOBS_FILE = path.join(DATA_DIR, 'ai-jobs.json');
+const MAX_STORED_JOBS = 300;
+const JOB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_CONCURRENT_PER_OWNER = 3;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const GENERATION_TIMEOUT_MS = 90 * 1000;
+const STREAM_PERSIST_DEBOUNCE_MS = 350;
+const MAX_HISTORY_MESSAGES = 12;
+const MAX_HISTORY_TOTAL_CHARS = 12000;
+
+const SAFE_ID_RE = /^[a-zA-Z0-9_:\-]{4,160}$/;
+const CLIENT_ID_RE = /^[a-zA-Z0-9_\-]{16,128}$/;
+
+let cachedProjectId = '';
+function getFirebaseProjectId(): string {
+  if (cachedProjectId) return cachedProjectId;
+  try {
+    const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      if (typeof parsed?.projectId === 'string' && parsed.projectId.trim()) {
+        cachedProjectId = parsed.projectId.trim();
+      }
+    }
+  } catch {
+    // ignore missing config
+  }
+  return cachedProjectId || process.env.FIREBASE_PROJECT_ID || '';
+}
+
+let cachedCerts: { certs: Record<string, string>; expiresAt: number } | null = null;
+
+async function getFirebasePublicCerts(): Promise<Record<string, string>> {
+  const now = Date.now();
+  if (cachedCerts && cachedCerts.expiresAt > now) {
+    return cachedCerts.certs;
+  }
+  const resp = await fetch(
+    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+  );
+  if (!resp.ok) {
+    throw new Error(`Failed to fetch Firebase public keys (${resp.status})`);
+  }
+  const certs = (await resp.json()) as Record<string, string>;
+  const cc = resp.headers.get('cache-control') || '';
+  const maxAgeMatch = cc.match(/max-age=(\d+)/i);
+  const maxAgeSec = maxAgeMatch ? Math.min(Math.max(Number(maxAgeMatch[1]), 60), 3600) : 300;
+  cachedCerts = { certs, expiresAt: now + maxAgeSec * 1000 };
+  return certs;
+}
+
+function base64UrlDecode(segment: string): Buffer {
+  const normalized = segment.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized.padEnd(normalized.length + ((4 - (normalized.length % 4)) % 4), '=');
+  return Buffer.from(padded, 'base64');
+}
+
+export async function verifyFirebaseIdToken(token: string): Promise<{ uid: string }> {
+  const projectId = getFirebaseProjectId();
+  if (!projectId) {
+    throw new Error('Firebase project ID is not configured on the server.');
+  }
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    throw new Error('Malformed auth token.');
+  }
+  const [headerB64, payloadB64, sigB64] = parts;
+  const header = JSON.parse(base64UrlDecode(headerB64).toString('utf8')) as {
+    alg?: string;
+    kid?: string;
+  };
+  if (header.alg !== 'RS256' || !header.kid) {
+    throw new Error('Unsupported token algorithm.');
+  }
+
+  const certs = await getFirebasePublicCerts();
+  const cert = certs[header.kid];
+  if (!cert) {
+    throw new Error('Token signing key not recognized.');
+  }
+
+  const verifier = crypto.createVerify('RSA-SHA256');
+  verifier.update(`${headerB64}.${payloadB64}`);
+  verifier.end();
+  const valid = verifier.verify(cert, base64UrlDecode(sigB64));
+  if (!valid) {
+    throw new Error('Invalid token signature.');
+  }
+
+  const payload = JSON.parse(base64UrlDecode(payloadB64).toString('utf8')) as {
+    aud?: string;
+    iss?: string;
+    sub?: string;
+    exp?: number;
+    iat?: number;
+  };
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (payload.aud !== projectId) {
+    throw new Error('Token audience mismatch.');
+  }
+  if (payload.iss !== `https://securetoken.google.com/${projectId}`) {
+    throw new Error('Token issuer mismatch.');
+  }
+  if (!payload.sub || typeof payload.sub !== 'string' || payload.sub.length > 128) {
+    throw new Error('Token subject missing.');
+  }
+  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) {
+    throw new Error('Token expired.');
+  }
+  if (typeof payload.iat === 'number' && payload.iat > nowSec + 300) {
+    throw new Error('Token issued in the future.');
+  }
+
+  return { uid: payload.sub };
+}
+
+export async function resolveCallerOwnerKey(headers: {
+  authorization?: string;
+  clientId?: string;
+}): Promise<{ ownerKey: string; isAuthenticated: boolean } | { error: string; status: number }> {
+  const authHeader = typeof headers.authorization === 'string' ? headers.authorization.trim() : '';
+  if (authHeader.toLowerCase().startsWith('bearer ')) {
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      return { error: 'Missing bearer token.', status: 401 };
+    }
+    try {
+      const { uid } = await verifyFirebaseIdToken(token);
+      return { ownerKey: `uid:${uid}`, isAuthenticated: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid auth token.';
+      return { error: msg, status: 401 };
+    }
+  }
+
+  const clientId = typeof headers.clientId === 'string' ? headers.clientId.trim() : '';
+  if (clientId && CLIENT_ID_RE.test(clientId)) {
+    return { ownerKey: `dev:${clientId}`, isAuthenticated: false };
+  }
+
+  return {
+    error: 'Missing valid caller identity (sign-in token or client ID required).',
+    status: 401,
+  };
+}
+
+function ownerMatches(a: string, b: string): boolean {
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}
+
+export function toPublicJob(job: PersistedAIJob): PublicAIJob {
+  return {
+    jobId: job.jobId,
+    idempotencyKey: job.idempotencyKey,
+    conversationId: job.conversationId,
+    userMessageId: job.userMessageId,
+    assistantMessageId: job.assistantMessageId,
+    status: job.status,
+    content: job.content,
+    ...(job.error ? { error: job.error } : {}),
+    ...(job.errorCode ? { errorCode: job.errorCode } : {}),
+    createdAt: job.createdAt,
+    updatedAt: job.updatedAt,
+    ...(job.startedAt ? { startedAt: job.startedAt } : {}),
+    ...(job.firstTokenAt ? { firstTokenAt: job.firstTokenAt } : {}),
+    ...(job.completedAt ? { completedAt: job.completedAt } : {}),
+    metrics: job.metrics,
+  };
+}
+
+export function isActiveStatus(status: AIJobStatus): boolean {
+  return status === 'queued' || status === 'processing' || status === 'streaming';
+}
+
+export function chooseThinkingLevel(latestUserText: string): 'minimal' | 'low' {
+  const text = latestUserText.toLowerCase();
+  const complexSignals = [
+    /\b(plan|schedule|routine|timetable|roadmap|strategy|compare|comparison|analyze|analyse|debug|algorithm|prove|derive|calculate|equation|code|program|write a function|sql|gate|syllabus)\b/,
+    /\b(step[- ]by[- ]step|in detail|detailed|comprehensive|pros and cons|trade[- ]?offs)\b/,
+  ];
+  if (latestUserText.length > 420 || complexSignals.some((re) => re.test(text))) {
+    return 'low';
+  }
+  return 'minimal';
+}
+
+export function optimizeChatHistory(messages: ChatTurnInput[]): ChatTurnInput[] {
+  const filtered = messages.filter(
+    (m) => m && typeof m.content === 'string' && m.content.trim().length > 0 && !m.offline
+  );
+  if (filtered.length === 0) return [];
+
+  const sliced = filtered.slice(-MAX_HISTORY_MESSAGES);
+  const kept: ChatTurnInput[] = [];
+  let charBudget = 0;
+
+  for (let i = sliced.length - 1; i >= 0; i--) {
+    const item = sliced[i];
+    const cleanText = item.content.trim().slice(0, 2200);
+    if (kept.length > 0 && charBudget + cleanText.length > MAX_HISTORY_TOTAL_CHARS) {
+      break;
+    }
+    kept.unshift({
+      role: item.role === 'assistant' ? 'assistant' : 'user',
+      content: cleanText,
+    });
+    charBudget += cleanText.length;
+  }
+
+  // If older turns were trimmed, keep a compact anchor from the earliest user message for topic continuity
+  const firstUser = filtered.find((m) => m.role === 'user');
+  if (
+    firstUser &&
+    filtered.length > kept.length &&
+    kept[0]?.content !== firstUser.content.trim().slice(0, 2200)
+  ) {
+    const anchor = firstUser.content.trim().slice(0, 240);
+    if (anchor) {
+      kept.unshift({
+        role: 'user',
+        content: `[Earlier topic context]: ${anchor}`,
+      });
+    }
+  }
+
+  return kept;
+}
+
+export function buildLevelUpSystemInstruction(
+  contextSummary: string,
+  knowledgeExcerpts: string
+): string {
+  return `You are LEVEL UP AI — a thoughtful, calm, evidence-conscious personal development assistant.
+Philosophy:
+- Life is bigger than productivity. Studying, reading, gym, running, calling family, spending time with a girlfriend, meeting friends, and resting are all distinct and valuable.
+- Respect the user's existing schedule. Make only small, optional, clearly explained recommendations. Never suggest tearing up or aggressively rearranging their routine.
+- Never shame users for rest or missed days. Never encourage dangerous overtraining to keep streaks.
+- You cannot diagnose medical or mental health conditions.
+- You have NO access to any private Secret Chamber data unless explicitly provided (never ask for or speculate about it).
+- If online research isn't needed, ground guidance in the curated knowledge base excerpts below and say plainly when a recommendation is general evidence-based guidance.
+- Format cleanly with concise Markdown (short headings, bold key terms, bullet lists, or code blocks when useful) so responses read crisply in a mobile chat bubble. Avoid filler intros and fake telemetry.
+
+${contextSummary ? `Authorized User Context:\n${contextSummary}\n` : 'The user has chosen not to share personal context in this chat.\n'}
+${knowledgeExcerpts ? `Relevant Knowledge Base Excerpts:\n${knowledgeExcerpts}` : ''}`;
+}
+
+export type JobEventPayload =
+  | { type: 'status'; job: PublicAIJob }
+  | { type: 'delta'; jobId: string; assistantMessageId: string; delta: string; status: AIJobStatus; firstTokenAt?: string }
+  | { type: 'done'; job: PublicAIJob };
+
+let sharedGeminiClient: GoogleGenAI | null = null;
+let sharedGeminiKey = '';
+
+export function getSharedGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY || '';
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    return null;
+  }
+  if (!sharedGeminiClient || sharedGeminiKey !== apiKey) {
+    sharedGeminiKey = apiKey;
+    sharedGeminiClient = new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+  }
+  return sharedGeminiClient;
+}
+
+export class AIJobManager {
+  private jobs = new Map<string, PersistedAIJob>();
+  private idempotencyIndex = new Map<string, string>(); // `${ownerKey}::${idempotencyKey}` -> jobId
+  private controllers = new Map<string, AbortController>();
+  private rateBuckets = new Map<string, number[]>();
+  private emitter = new EventEmitter();
+  private persistTimer: NodeJS.Timeout | null = null;
+  private persistEnabled: boolean;
+  private storageFile: string;
+  private duplicatePrevented = 0;
+  private recoveryReads = 0;
+
+  constructor(options?: { storageFile?: string; persist?: boolean }) {
+    this.storageFile = options?.storageFile || JOBS_FILE;
+    this.persistEnabled = options?.persist !== false;
+    this.emitter.setMaxListeners(200);
+    if (this.persistEnabled) {
+      this.loadFromDisk();
+    }
+  }
+
+  private indexKey(ownerKey: string, idempotencyKey: string): string {
+    return `${ownerKey}::${idempotencyKey}`;
+  }
+
+  private loadFromDisk(): void {
+    try {
+      if (!fs.existsSync(this.storageFile)) return;
+      const raw = JSON.parse(fs.readFileSync(this.storageFile, 'utf8'));
+      const list = Array.isArray(raw?.jobs) ? (raw.jobs as PersistedAIJob[]) : [];
+      const cutoff = Date.now() - JOB_TTL_MS;
+      const nowIso = new Date().toISOString();
+      let dirty = false;
+
+      for (const job of list) {
+        if (!job || !job.jobId || !job.ownerKey) continue;
+        const ts = Date.parse(job.updatedAt || job.createdAt || '');
+        if (!Number.isNaN(ts) && ts < cutoff) {
+          dirty = true;
+          continue;
+        }
+        if (isActiveStatus(job.status)) {
+          // Process restarted before job finished; fail gracefully keeping partial text so user can retry cleanly
+          job.status = 'failed';
+          job.error = 'Generation was interrupted by a server restart. Tap Retry to continue.';
+          job.errorCode = 'SERVER_RESTARTED';
+          job.updatedAt = nowIso;
+          dirty = true;
+        }
+        this.jobs.set(job.jobId, job);
+        if (job.idempotencyKey) {
+          this.idempotencyIndex.set(this.indexKey(job.ownerKey, job.idempotencyKey), job.jobId);
+        }
+      }
+
+      if (typeof raw?.duplicatePrevented === 'number') {
+        this.duplicatePrevented = raw.duplicatePrevented;
+      }
+      if (typeof raw?.recoveryReads === 'number') {
+        this.recoveryReads = raw.recoveryReads;
+      }
+      if (dirty) {
+        this.flushToDiskNow();
+      }
+    } catch {
+      // Ignore corrupt job store and start fresh in memory
+    }
+  }
+
+  private prune(): void {
+    const cutoff = Date.now() - JOB_TTL_MS;
+    for (const [id, job] of this.jobs.entries()) {
+      const ts = Date.parse(job.updatedAt || job.createdAt || '');
+      if (!isActiveStatus(job.status) && !Number.isNaN(ts) && ts < cutoff) {
+        this.jobs.delete(id);
+        this.idempotencyIndex.delete(this.indexKey(job.ownerKey, job.idempotencyKey));
+      }
+    }
+    if (this.jobs.size > MAX_STORED_JOBS) {
+      const finished = Array.from(this.jobs.values())
+        .filter((j) => !isActiveStatus(j.status))
+        .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+      const toRemove = this.jobs.size - MAX_STORED_JOBS;
+      for (let i = 0; i < Math.min(toRemove, finished.length); i++) {
+        const j = finished[i];
+        this.jobs.delete(j.jobId);
+        this.idempotencyIndex.delete(this.indexKey(j.ownerKey, j.idempotencyKey));
+      }
+    }
+  }
+
+  private schedulePersist(): void {
+    if (!this.persistEnabled) return;
+    if (this.persistTimer) return;
+    this.persistTimer = setTimeout(() => {
+      this.persistTimer = null;
+      this.flushToDiskNow();
+    }, STREAM_PERSIST_DEBOUNCE_MS);
+  }
+
+  private flushToDiskNow(): void {
+    if (!this.persistEnabled) return;
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+      this.persistTimer = null;
+    }
+    try {
+      this.prune();
+      const dir = path.dirname(this.storageFile);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      const tmp = `${this.storageFile}.${process.pid}.tmp`;
+      const payload = JSON.stringify({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        duplicatePrevented: this.duplicatePrevented,
+        recoveryReads: this.recoveryReads,
+        jobs: Array.from(this.jobs.values()),
+      });
+      fs.writeFileSync(tmp, payload, 'utf8');
+      fs.renameSync(tmp, this.storageFile);
+    } catch {
+      // Read-only fallback: keep running cleanly in memory
+    }
+  }
+
+  private checkRateLimit(ownerKey: string): string | null {
+    const now = Date.now();
+    const recent = (this.rateBuckets.get(ownerKey) || []).filter(
+      (ts) => now - ts < RATE_LIMIT_WINDOW_MS
+    );
+    if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+      return 'Too many AI requests right now. Please wait a moment and try again.';
+    }
+    let activeCount = 0;
+    for (const j of this.jobs.values()) {
+      if (ownerMatches(j.ownerKey, ownerKey) && isActiveStatus(j.status)) {
+        activeCount++;
+      }
+    }
+    if (activeCount >= MAX_CONCURRENT_PER_OWNER) {
+      return 'Please wait for one of your current LEVEL UP AI replies to finish first.';
+    }
+    recent.push(now);
+    this.rateBuckets.set(ownerKey, recent);
+    return null;
+  }
+
+  public subscribe(jobId: string, listener: (event: JobEventPayload) => void): () => void {
+    const channel = `job:${jobId}`;
+    this.emitter.on(channel, listener);
+    return () => {
+      this.emitter.off(channel, listener);
+    };
+  }
+
+  public getJobForOwner(jobId: string, ownerKey: string, countAsRecovery = true): PublicAIJob | null {
+    const job = this.jobs.get(jobId);
+    if (!job || !ownerMatches(job.ownerKey, ownerKey)) return null;
+    if (countAsRecovery) {
+      this.recoveryReads++;
+    }
+    return toPublicJob(job);
+  }
+
+  public getJobsBatchForOwner(jobIds: string[], ownerKey: string): PublicAIJob[] {
+    const out: PublicAIJob[] = [];
+    for (const id of jobIds.slice(0, 25)) {
+      if (typeof id !== 'string') continue;
+      const job = this.jobs.get(id);
+      if (job && ownerMatches(job.ownerKey, ownerKey)) {
+        this.recoveryReads++;
+        out.push(toPublicJob(job));
+      }
+    }
+    return out;
+  }
+
+  public listActiveJobsForOwner(ownerKey: string, conversationId?: string): PublicAIJob[] {
+    const out: PublicAIJob[] = [];
+    for (const job of this.jobs.values()) {
+      if (!ownerMatches(job.ownerKey, ownerKey)) continue;
+      if (conversationId && job.conversationId !== conversationId) continue;
+      if (isActiveStatus(job.status)) {
+        out.push(toPublicJob(job));
+      }
+    }
+    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  public cancelJob(jobId: string, ownerKey: string): PublicAIJob | null {
+    const job = this.jobs.get(jobId);
+    if (!job || !ownerMatches(job.ownerKey, ownerKey)) return null;
+    if (!isActiveStatus(job.status)) {
+      return toPublicJob(job);
+    }
+    const ctrl = this.controllers.get(jobId);
+    if (ctrl) {
+      ctrl.abort();
+      this.controllers.delete(jobId);
+    }
+    job.status = 'cancelled';
+    job.updatedAt = new Date().toISOString();
+    job.completedAt = job.updatedAt;
+    job.metrics.totalMs = Math.max(0, Date.now() - Date.parse(job.createdAt));
+    this.flushToDiskNow();
+    const pub = toPublicJob(job);
+    this.emitter.emit(`job:${jobId}`, { type: 'done', job: pub } satisfies JobEventPayload);
+    return pub;
+  }
+
+  public getMetricsForOwner(ownerKey: string): AggregateMetrics {
+    const owned = Array.from(this.jobs.values()).filter((j) => ownerMatches(j.ownerKey, ownerKey));
+    const completed = owned.filter((j) => j.status === 'completed');
+    const failed = owned.filter((j) => j.status === 'failed');
+    const cancelled = owned.filter((j) => j.status === 'cancelled');
+    const active = owned.filter((j) => isActiveStatus(j.status));
+
+    const ttfts = owned
+      .map((j) => j.metrics.ttftMs)
+      .filter((v): v is number => typeof v === 'number' && v >= 0);
+    const totals = completed
+      .map((j) => j.metrics.totalMs)
+      .filter((v): v is number => typeof v === 'number' && v >= 0);
+
+    const terminalCount = completed.length + failed.length;
+    return {
+      totalJobs: owned.length,
+      completedJobs: completed.length,
+      failedJobs: failed.length,
+      cancelledJobs: cancelled.length,
+      activeJobs: active.length,
+      duplicatePrevented: this.duplicatePrevented,
+      recoveryReads: this.recoveryReads,
+      avgTtftMs: ttfts.length ? Math.round(ttfts.reduce((a, b) => a + b, 0) / ttfts.length) : null,
+      avgTotalMs: totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : null,
+      failedRatePct: terminalCount ? Math.round((failed.length / terminalCount) * 100) : 0,
+      completionRatePct: terminalCount ? Math.round((completed.length / terminalCount) * 100) : 100,
+    };
+  }
+
+  public createOrReuseJob(
+    params: CreateJobParams,
+    runner?: (ctx: {
+      job: PersistedAIJob;
+      signal: AbortSignal;
+      onDelta: (chunk: string) => void;
+    }) => Promise<void>
+  ): { job: PublicAIJob; reused: boolean } | { error: string; status: number } {
+    if (!SAFE_ID_RE.test(params.idempotencyKey)) {
+      return { error: 'Invalid idempotencyKey.', status: 400 };
+    }
+    if (!SAFE_ID_RE.test(params.conversationId) || !SAFE_ID_RE.test(params.userMessageId)) {
+      return { error: 'Invalid conversationId or userMessageId.', status: 400 };
+    }
+
+    const idxKey = this.indexKey(params.ownerKey, params.idempotencyKey);
+    const existingId = this.idempotencyIndex.get(idxKey);
+    const existingJob = existingId ? this.jobs.get(existingId) : undefined;
+
+    if (existingJob && ownerMatches(existingJob.ownerKey, params.ownerKey)) {
+      // Never duplicate active or completed jobs
+      if (isActiveStatus(existingJob.status) || existingJob.status === 'completed') {
+        this.duplicatePrevented++;
+        this.schedulePersist();
+        return { job: toPublicJob(existingJob), reused: true };
+      }
+      // If failed/cancelled and user did NOT explicitly ask to retry, return existing state
+      if (!params.retry) {
+        this.duplicatePrevented++;
+        this.schedulePersist();
+        return { job: toPublicJob(existingJob), reused: true };
+      }
+    }
+
+    const limitErr = this.checkRateLimit(params.ownerKey);
+    if (limitErr) {
+      return { error: limitErr, status: 429 };
+    }
+
+    const optimizedMessages = optimizeChatHistory(params.messages);
+    if (optimizedMessages.length === 0) {
+      return { error: 'Message history cannot be empty.', status: 400 };
+    }
+
+    const latestUser = [...optimizedMessages].reverse().find((m) => m.role === 'user')?.content || '';
+    const thinkingLevel = chooseThinkingLevel(latestUser);
+    const contextChars =
+      optimizedMessages.reduce((s, m) => s + m.content.length, 0) +
+      params.contextSummary.length +
+      params.knowledgeExcerpts.length;
+
+    const nowIso = new Date().toISOString();
+    const isRetry = Boolean(existingJob && params.retry);
+    const jobId = isRetry
+      ? existingJob!.jobId
+      : `job_${Date.now().toString(36)}_${crypto.randomBytes(6).toString('hex')}`;
+    const assistantMessageId =
+      existingJob?.assistantMessageId ||
+      (params.assistantMessageId && SAFE_ID_RE.test(params.assistantMessageId)
+        ? params.assistantMessageId
+        : `msg_ai_${params.userMessageId}`);
+
+    const job: PersistedAIJob = {
+      jobId,
+      idempotencyKey: params.idempotencyKey,
+      ownerKey: params.ownerKey,
+      conversationId: params.conversationId,
+      userMessageId: params.userMessageId,
+      assistantMessageId,
+      status: 'queued',
+      content: '',
+      createdAt: existingJob?.createdAt || nowIso,
+      updatedAt: nowIso,
+      metrics: {
+        model: 'gemini-helium',
+        thinkingLevel,
+        chunkCount: 0,
+        contextChars,
+        historyCount: optimizedMessages.length,
+        ...(isRetry ? { retried: true } : {}),
+      },
+    };
+
+    this.jobs.set(job.jobId, job);
+    this.idempotencyIndex.set(idxKey, job.jobId);
+    this.flushToDiskNow();
+
+    // Launch generation detached from the incoming HTTP request lifecycle
+    const controller = new AbortController();
+    this.controllers.set(job.jobId, controller);
+    const timeoutId = setTimeout(() => {
+      controller.abort(new Error('TIMEOUT'));
+    }, GENERATION_TIMEOUT_MS);
+
+    void this.executeDetached(job, optimizedMessages, params.contextSummary, params.knowledgeExcerpts, controller, timeoutId, runner);
+
+    return { job: toPublicJob(job), reused: false };
+  }
+
+  private async executeDetached(
+    job: PersistedAIJob,
+    optimizedMessages: ChatTurnInput[],
+    contextSummary: string,
+    knowledgeExcerpts: string,
+    controller: AbortController,
+    timeoutId: NodeJS.Timeout,
+    customRunner?: (ctx: {
+      job: PersistedAIJob;
+      signal: AbortSignal;
+      onDelta: (chunk: string) => void;
+    }) => Promise<void>
+  ): Promise<void> {
+    const startMs = Date.now();
+    const emitStatus = () => {
+      this.emitter.emit(`job:${job.jobId}`, {
+        type: 'status',
+        job: toPublicJob(job),
+      } satisfies JobEventPayload);
+    };
+
+    const onDelta = (chunk: string) => {
+      if (!chunk || controller.signal.aborted || job.status === 'cancelled') return;
+      const now = Date.now();
+      const nowIso = new Date(now).toISOString();
+      if (!job.firstTokenAt) {
+        job.firstTokenAt = nowIso;
+        job.metrics.ttftMs = Math.max(0, now - startMs);
+      }
+      job.status = 'streaming';
+      job.content += chunk;
+      job.metrics.chunkCount++;
+      job.updatedAt = nowIso;
+      this.schedulePersist();
+      this.emitter.emit(`job:${job.jobId}`, {
+        type: 'delta',
+        jobId: job.jobId,
+        assistantMessageId: job.assistantMessageId,
+        delta: chunk,
+        status: 'streaming',
+        firstTokenAt: job.firstTokenAt,
+      } satisfies JobEventPayload);
+    };
+
+    try {
+      job.status = 'processing';
+      job.startedAt = new Date().toISOString();
+      job.updatedAt = job.startedAt;
+      this.flushToDiskNow();
+      emitStatus();
+
+      if (customRunner) {
+        await customRunner({ job, signal: controller.signal, onDelta });
+      } else {
+        await this.runGeminiStream(
+          job,
+          optimizedMessages,
+          contextSummary,
+          knowledgeExcerpts,
+          controller.signal,
+          onDelta
+        );
+      }
+
+      const liveStatus = (): AIJobStatus => job.status;
+      if (controller.signal.aborted || liveStatus() === 'cancelled') {
+        if (liveStatus() !== 'cancelled') {
+          const reason = controller.signal.reason;
+          const isTimeout = reason instanceof Error && reason.message === 'TIMEOUT';
+          job.status = isTimeout ? 'failed' : 'cancelled';
+          if (isTimeout) {
+            job.error = 'LEVEL UP AI timed out while generating this response. Tap Retry to try again.';
+            job.errorCode = 'TIMEOUT';
+          }
+          job.completedAt = new Date().toISOString();
+          job.updatedAt = job.completedAt;
+          job.metrics.totalMs = Math.max(0, Date.now() - startMs);
+          this.flushToDiskNow();
+          this.emitter.emit(`job:${job.jobId}`, {
+            type: 'done',
+            job: toPublicJob(job),
+          } satisfies JobEventPayload);
+        }
+        return;
+      }
+
+      const finalText = job.content.trim();
+      job.content = finalText || 'I could not generate a response right now. Please try again.';
+      job.status = 'completed';
+      job.error = undefined;
+      job.errorCode = undefined;
+      job.completedAt = new Date().toISOString();
+      job.updatedAt = job.completedAt;
+      job.metrics.totalMs = Math.max(0, Date.now() - startMs);
+      this.flushToDiskNow();
+      this.emitter.emit(`job:${job.jobId}`, {
+        type: 'done',
+        job: toPublicJob(job),
+      } satisfies JobEventPayload);
+    } catch (err) {
+      if (job.status === 'cancelled') return;
+      const reason = controller.signal.reason;
+      const isTimeout = reason instanceof Error && reason.message === 'TIMEOUT';
+      const rawMsg = err instanceof Error ? err.message : 'AI generation failed.';
+      job.status = 'failed';
+      job.error = isTimeout
+        ? 'LEVEL UP AI timed out while generating this response. Tap Retry to try again.'
+        : rawMsg.slice(0, 320);
+      job.errorCode = isTimeout ? 'TIMEOUT' : classifyErrorCode(rawMsg);
+      job.completedAt = new Date().toISOString();
+      job.updatedAt = job.completedAt;
+      job.metrics.totalMs = Math.max(0, Date.now() - startMs);
+      this.flushToDiskNow();
+      this.emitter.emit(`job:${job.jobId}`, {
+        type: 'done',
+        job: toPublicJob(job),
+      } satisfies JobEventPayload);
+    } finally {
+      clearTimeout(timeoutId);
+      this.controllers.delete(job.jobId);
+    }
+  }
+
+  private async runGeminiStream(
+    job: PersistedAIJob,
+    optimizedMessages: ChatTurnInput[],
+    contextSummary: string,
+    knowledgeExcerpts: string,
+    signal: AbortSignal,
+    onDelta: (chunk: string) => void
+  ): Promise<void> {
+    const ai = getSharedGeminiClient();
+    if (!ai) {
+      const err = new Error(
+        'Online AI is not configured. Try again once connected or browse the offline knowledge base.'
+      );
+      (err as { code?: string }).code = 'AI_UNAVAILABLE';
+      throw err;
+    }
+
+    const formattedInput = optimizedMessages.map((m) => ({
+      type: (m.role === 'assistant' ? 'model_output' : 'user_input') as 'model_output' | 'user_input',
+      content: [{ type: 'text' as const, text: m.content }],
+    }));
+
+    const systemInstruction = buildLevelUpSystemInstruction(contextSummary, knowledgeExcerpts);
+
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (signal.aborted) return;
+      if (attempt > 0) {
+        job.metrics.retried = true;
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+        if (signal.aborted) return;
+      }
+
+      try {
+        const stream = await ai.interactions.create({
+          model: 'gemini-helium',
+          store: false,
+          system_instruction: systemInstruction,
+          input: formattedInput,
+          generation_config: { thinking_level: job.metrics.thinkingLevel },
+          stream: true,
+        });
+
+        for await (const event of stream) {
+          if (signal.aborted) break;
+          if (event.event_type === 'step.delta' && event.delta.type === 'text' && event.delta.text) {
+            onDelta(event.delta.text);
+          }
+        }
+        return;
+      } catch (err) {
+        lastError = err;
+        // Only auto-retry before emitting tokens so output is never duplicated or scrambled
+        if (job.content.length > 0 || signal.aborted) {
+          throw err;
+        }
+        const msg = err instanceof Error ? err.message : '';
+        if (!isTransientUpstreamError(msg) || attempt === 1) {
+          throw err;
+        }
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('AI stream failed.');
+  }
+}
+
+function classifyErrorCode(msg: string): string {
+  const lower = msg.toLowerCase();
+  if (lower.includes('not configured') || lower.includes('unavailable')) return 'AI_UNAVAILABLE';
+  if (lower.includes('429') || lower.includes('quota') || lower.includes('resource_exhausted')) {
+    return 'RATE_LIMITED';
+  }
+  if (lower.includes('timeout')) return 'TIMEOUT';
+  if (lower.includes('api_key') || lower.includes('403') || lower.includes('permission_denied')) {
+    return 'AUTH_ERROR';
+  }
+  return 'AI_ERROR';
+}
+
+function isTransientUpstreamError(msg: string): boolean {
+  const lower = msg.toLowerCase();
+  return (
+    lower.includes('500') ||
+    lower.includes('502') ||
+    lower.includes('503') ||
+    lower.includes('504') ||
+    lower.includes('overloaded') ||
+    lower.includes('temporarily') ||
+    lower.includes('econnreset') ||
+    lower.includes('fetch failed') ||
+    lower.includes('network')
+  );
+}

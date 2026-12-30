@@ -1,0 +1,1547 @@
+import { useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { isNativeApp } from './lib/api';
+import { Award, WifiOff } from 'lucide-react';
+import {
+  type AlarmEntry,
+  type AppSettings,
+  type BookRecord,
+  type CalisthenicsLog,
+  type ChatMessage,
+  type DailyHabitLog,
+  type DisciplineState,
+  type FlexibleGoal,
+  type GateMockTest,
+  type GateTopic,
+  type GymRoutine,
+  type GymSession,
+  type JournalEntry,
+  type LevelUpState,
+  type MainRoute,
+  type MeditationSession,
+  type ProgressLogEntry,
+  type RecoverySnapshot,
+  type RelationshipLog,
+  type RunRecord,
+  type RunType,
+  type SavedActivityCard,
+  type StudyRecord,
+  type SyncStatus,
+  type TaskItem,
+  type TaskStatus,
+  type WorkspaceType,
+} from './types/levelup';
+import {
+  getISOWeekKey,
+  getMonthKey,
+  loadSnapshots,
+  loadState,
+  makeId,
+  normalizeState,
+  todayISO,
+} from './lib/storage';
+import {
+  bootLoadDatabase,
+  saveSnapshotToDb,
+  saveStateToDb,
+} from './lib/localDb';
+import { countStateRecords } from './lib/syncEngine';
+import {
+  auth,
+  fetchCloudBackup,
+  pushCloudBackup,
+  testConnection,
+  type CloudBackupDoc,
+} from './lib/firebase';
+import { evaluateAchievements, isInQuietHours } from './lib/achievements';
+import { buildStreakRecordSnapshot } from './lib/streak';
+import {
+  attachStructuredProgressForCompletedTask,
+  removeTaskAutoStubs,
+} from './lib/activitySync';
+import { recoverFinishedAIJobsInBackground } from './lib/aiJobs';
+import { playAlarmTone, vibratePattern } from './lib/sound';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { Header } from './components/Header';
+import { DesktopSidebar, MobileBottomNav } from './components/Navigation';
+import { HomeView } from './components/HomeView';
+import { TasksView } from './components/TasksView';
+import { PlanningView } from './components/PlanningView';
+import { DisciplineView } from './components/DisciplineView';
+import { AICompanionView } from './components/AICompanionView';
+import { StatisticsView } from './components/StatisticsView';
+import { SettingsView } from './components/SettingsView';
+import { RunningWorkspace } from './components/workspaces/RunningWorkspace';
+import { GymWorkspace } from './components/workspaces/GymWorkspace';
+import {
+  GateWorkspace,
+  ReadingWorkspace,
+  StudyWorkspace,
+} from './components/workspaces/StudyGateReadingWorkspaces';
+import {
+  HealthWorkspace,
+  JournalWorkspace,
+  MeditationWorkspace,
+  SocialWorkspace,
+} from './components/workspaces/WellbeingSocialWorkspaces';
+import { ActivityCardStudio, type CardSeed } from './components/ActivityCardStudio';
+import { ProgressLogModal } from './components/ProgressLogModal';
+import { AccountCentreModal } from './components/AccountCentreModal';
+import { AlarmOverlay } from './components/AlarmOverlay';
+import { SecretChamber } from './components/SecretChamber';
+import { NotificationCentreModal } from './components/NotificationCentreModal';
+import { AppUpdateBanner } from './components/AppUpdateBanner';
+import {
+  applyAppUpdate,
+  checkForAppUpdate,
+  dismissAppUpdateBanner,
+  subscribeAppUpdates,
+  type AppUpdateState,
+} from './lib/appUpdater';
+import {
+  clearCategoryDismissalStat,
+  deliverOsNotification,
+  evaluateNotificationCandidates,
+  filterAndGateNotifications,
+  getEffectiveNotificationSettings,
+  recordCategoryDismissal,
+  trimNotificationHistory,
+  trimSentKeys,
+} from './lib/notifications';
+import type {
+  NotificationActionDescriptor,
+  NotificationCategoryId,
+  NotificationRecord,
+} from './types/levelup';
+
+interface ActiveWorkspace {
+  type: WorkspaceType;
+  taskId?: string;
+  runType?: RunType;
+}
+
+export default function App() {
+  const [state, setState] = useState<LevelUpState>(() => loadState());
+  const [snapshots, setSnapshots] = useState<RecoverySnapshot[]>(() => loadSnapshots());
+  const [route, setRoute] = useState<MainRoute>('home');
+  const [workspace, setWorkspace] = useState<ActiveWorkspace | null>(null);
+  const [cardStudioOpen, setCardStudioOpen] = useState(false);
+  const [cardSeed, setCardSeed] = useState<CardSeed | null>(null);
+  const [progressLogOpen, setProgressLogOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [notificationCentreOpen, setNotificationCentreOpen] = useState(false);
+  const [aiReplyReady, setAiReplyReady] = useState(false);
+  const [appUpdate, setAppUpdate] = useState<AppUpdateState>({ status: 'idle' });
+  const [secretGateOpen, setSecretGateOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [activeAlarm, setActiveAlarm] = useState<AlarmEntry | null>(null);
+  const [toast, setToast] = useState<{ title: string; body: string } | null>(null);
+  const [dbHydrated, setDbHydrated] = useState(false);
+  const [storageEngine, setStorageEngine] = useState<'indexeddb' | 'localstorage-fallback'>('indexeddb');
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('local_only');
+  const [syncError, setSyncError] = useState('');
+  const [pendingConflict, setPendingConflict] = useState<CloudBackupDoc | null>(null);
+  const isOnline = useOnlineStatus();
+  const isFirstRender = useRef(true);
+  const syncInFlightRef = useRef(false);
+  const checkedUidRef = useRef<string | null>(null);
+  const dirtySinceSyncRef = useRef(false);
+  const stateRef = useRef(state);
+  const runNotificationEvalRef = useRef<((opts?: { manual?: boolean; syncErr?: string }) => void) | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  // Android hardware back button navigation inside Capacitor WebView
+  const navStateRef = useRef({
+    secretGateOpen,
+    notificationCentreOpen,
+    progressLogOpen,
+    cardStudioOpen,
+    accountOpen,
+    workspace,
+    route,
+  });
+  useEffect(() => {
+    navStateRef.current = {
+      secretGateOpen,
+      notificationCentreOpen,
+      progressLogOpen,
+      cardStudioOpen,
+      accountOpen,
+      workspace,
+      route,
+    };
+  }, [secretGateOpen, notificationCentreOpen, progressLogOpen, cardStudioOpen, accountOpen, workspace, route]);
+
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    let disposed = false;
+    let handle: { remove: () => Promise<void> } | null = null;
+    CapApp.addListener('backButton', () => {
+      const cur = navStateRef.current;
+      if (cur.secretGateOpen) {
+        setSecretGateOpen(false);
+      } else if (cur.notificationCentreOpen) {
+        setNotificationCentreOpen(false);
+      } else if (cur.progressLogOpen) {
+        setProgressLogOpen(false);
+      } else if (cur.cardStudioOpen) {
+        setCardStudioOpen(false);
+      } else if (cur.accountOpen) {
+        setAccountOpen(false);
+      } else if (cur.workspace) {
+        setWorkspace(null);
+      } else if (cur.route !== 'home') {
+        setRoute('home');
+      } else {
+        void CapApp.minimizeApp();
+      }
+    }).then((h) => {
+      if (disposed) {
+        void h.remove();
+      } else {
+        handle = h;
+      }
+    });
+    return () => {
+      disposed = true;
+      if (handle) void handle.remove();
+    };
+  }, []);
+
+  // Persistent IndexedDB boot hydration + sequential schema migration check
+  useEffect(() => {
+    let active = true;
+    bootLoadDatabase()
+      .then((res) => {
+        if (!active) return;
+        setState(res.state);
+        setSnapshots(res.snapshots);
+        setStorageEngine(res.storageEngine);
+        setDbHydrated(true);
+        if (res.recoveryWarning) {
+          setToast({ title: 'Data Recovery Notice', body: res.recoveryWarning });
+        } else if (res.migratedFrom) {
+          setToast({
+            title: 'Data Upgraded Safely',
+            body: `Migrated from ${res.migratedFrom} with an automatic backup snapshot saved.`,
+          });
+        }
+      })
+      .catch(() => {
+        if (active) setDbHydrated(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Firebase Auth listener & startup connection check
+  useEffect(() => {
+    testConnection().catch(() => {});
+    const unsub = onAuthStateChanged(auth, (u) => {
+      setUser(u);
+      if (!u) {
+        checkedUidRef.current = null;
+        setPendingConflict(null);
+        setSyncStatus('local_only');
+        setSyncError('');
+      }
+    });
+    return unsub;
+  }, []);
+
+  // Automatic app update checks on boot, resume, reconnect, and every 30 minutes
+  useEffect(() => {
+    const unsub = subscribeAppUpdates(setAppUpdate);
+    const bootTimer = window.setTimeout(() => {
+      void checkForAppUpdate({ silent: true });
+    }, 3000);
+    const intervalId = window.setInterval(() => {
+      void checkForAppUpdate({ silent: true });
+    }, 30 * 60 * 1000);
+    const onOnline = () => void checkForAppUpdate({ silent: true });
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        void checkForAppUpdate({ silent: true });
+      }
+    };
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisible);
+
+    let capRemove: (() => void) | undefined;
+    if (isNativeApp()) {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) void checkForAppUpdate({ silent: true });
+      }).then((h) => {
+        capRemove = () => void h.remove();
+      });
+    }
+
+    return () => {
+      unsub();
+      window.clearTimeout(bootTimer);
+      window.clearInterval(intervalId);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisible);
+      capRemove?.();
+    };
+  }, []);
+
+  // Recover completed background LEVEL UP AI replies when returning to the app on any screen
+  useEffect(() => {
+    if (!dbHydrated || !isOnline) return;
+    const runRecovery = () => {
+      if (route === 'ai') return; // AICompanionView manages live streaming & recovery when active
+      const s = stateRef.current.settings;
+      const quiet = s.quietHoursEnabled && isInQuietHours(s.quietStart, s.quietEnd);
+      const notifyAllowed = s.aiCompletionNotifications !== false && !quiet;
+      void recoverFinishedAIJobsInBackground(user, notifyAllowed, (updatedConv) => {
+        if (updatedConv.id) {
+          setAiReplyReady(true);
+          setToast({
+            title: 'LEVEL UP AI',
+            body: 'LEVEL UP AI has finished responding.',
+          });
+        }
+      });
+    };
+
+    runRecovery();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') runRecovery();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', runRecovery);
+
+    let capRemove: (() => void) | undefined;
+    if (isNativeApp()) {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) runRecovery();
+      }).then((handle) => {
+        capRemove = () => {
+          void handle.remove();
+        };
+      });
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', runRecovery);
+      capRemove?.();
+    };
+  }, [dbHydrated, isOnline, user, route]);
+
+  // On Google sign-in: check cloud backup first to prevent overwriting existing account data with an empty profile
+  useEffect(() => {
+    if (!dbHydrated || !user || !isOnline) return;
+    if (checkedUidRef.current === user.uid) return;
+    checkedUidRef.current = user.uid;
+
+    const verifyCloudOnSignIn = async () => {
+      setSyncStatus('syncing');
+      setSyncError('');
+      try {
+        const remote = await fetchCloudBackup(user.uid);
+        const current = stateRef.current;
+        const localCount = countStateRecords(current);
+
+        if (!remote) {
+          if (localCount > 0 && (!current.ownerUid || current.ownerUid === user.uid)) {
+            await pushCloudBackup(user.uid, current);
+            const iso = new Date().toISOString();
+            setState((prev) => ({ ...prev, ownerUid: user.uid, lastSyncedAt: iso }));
+            setSyncStatus('synced');
+          } else {
+            setSyncStatus('pending');
+          }
+          return;
+        }
+
+        const remoteState = normalizeState({
+          ...(remote.payload as Partial<LevelUpState>),
+          ownerUid: user.uid,
+        });
+        const remoteCount = countStateRecords(remoteState);
+
+        // If local device is empty/fresh and cloud has user data -> auto-restore immediately!
+        if (localCount === 0 && remoteCount > 0) {
+          const snaps = await saveSnapshotToDb(current, 'Before automatic Google cloud restore');
+          setSnapshots(snaps);
+          const iso = new Date().toISOString();
+          setState({ ...remoteState, lastSyncedAt: iso });
+          setSyncStatus('synced');
+          setToast({
+            title: 'Account Data Restored',
+            body: `Restored your latest backup (v${remote.version}) from your Google account.`,
+          });
+          return;
+        }
+
+        // Cross-account protection: never silently push Account A data onto Account B
+        if (current.ownerUid && current.ownerUid !== user.uid) {
+          setPendingConflict(remote);
+          setSyncStatus('conflict');
+          return;
+        }
+
+        const localTs = new Date(current.updatedAt).getTime();
+        const remoteTs = new Date(remote.clientUpdatedAt).getTime();
+        const lastSyncTs = current.lastSyncedAt ? new Date(current.lastSyncedAt).getTime() : 0;
+
+        if (remoteTs > localTs && localTs <= lastSyncTs) {
+          // Local has no unsynced changes and cloud is newer -> safe seamless fast-forward
+          const snaps = await saveSnapshotToDb(current, `Before cloud update (v${remote.version})`);
+          setSnapshots(snaps);
+          const iso = new Date().toISOString();
+          setState({ ...remoteState, lastSyncedAt: iso });
+          setSyncStatus('synced');
+        } else if (localTs > remoteTs && remoteTs <= lastSyncTs) {
+          // Cloud hasn't changed since last sync; push pending local offline edits safely
+          dirtySinceSyncRef.current = true;
+          setSyncStatus('pending');
+          await pushCloudBackup(user.uid, current);
+          dirtySinceSyncRef.current = false;
+          const iso = new Date().toISOString();
+          setState((prev) => ({ ...prev, ownerUid: user.uid, lastSyncedAt: iso }));
+          setSyncStatus('synced');
+        } else if (remoteTs !== localTs && localCount > 0 && remoteCount > 0 && Math.abs(remoteTs - localTs) > 2000) {
+          // Diverged multi-device edits -> hold safely for Smart Merge / user choice
+          setPendingConflict(remote);
+          setSyncStatus('conflict');
+        } else {
+          setSyncStatus('synced');
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unable to check cloud backup.';
+        setSyncError(msg);
+        setSyncStatus('error');
+        runNotificationEvalRef.current?.({ syncErr: msg });
+      }
+    };
+
+    verifyCloudOnSignIn();
+  }, [dbHydrated, user, isOnline]);
+
+  // Apply appearance tokens to <html>
+  useEffect(() => {
+    const html = document.documentElement;
+    if (state.settings.theme === 'dark') {
+      html.classList.add('dark');
+    } else {
+      html.classList.remove('dark');
+    }
+    html.setAttribute('data-accent', state.settings.accent);
+    html.setAttribute('data-scale', state.settings.fontScale);
+    html.setAttribute('data-reduce-motion', String(state.settings.reduceMotion));
+  }, [state.settings.theme, state.settings.accent, state.settings.fontScale, state.settings.reduceMotion]);
+
+  // Persist local-first state into IndexedDB (and mirror) on every change after hydration
+  useEffect(() => {
+    if (!dbHydrated) return;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    saveStateToDb(state);
+  }, [state, dbHydrated]);
+
+  // Automatic debounced background cloud backup when signed in & online
+  useEffect(() => {
+    if (!dbHydrated || !user || !dirtySinceSyncRef.current) return;
+    if (state.ownerUid && state.ownerUid !== user.uid) return;
+    if (pendingConflict) {
+      setSyncStatus('conflict');
+      return;
+    }
+    if (!isOnline) {
+      setSyncStatus('pending');
+      return;
+    }
+
+    setSyncStatus('pending');
+    const timer = window.setTimeout(async () => {
+      if (syncInFlightRef.current) return;
+      syncInFlightRef.current = true;
+      setSyncStatus('syncing');
+      setSyncError('');
+      try {
+        const current = stateRef.current;
+        const remote = await fetchCloudBackup(user.uid);
+        if (
+          remote &&
+          new Date(remote.clientUpdatedAt).getTime() > new Date(current.updatedAt).getTime()
+        ) {
+          setPendingConflict(remote);
+          setSyncStatus('conflict');
+          return;
+        }
+        await pushCloudBackup(user.uid, current);
+        dirtySinceSyncRef.current = false;
+        const iso = new Date().toISOString();
+        setState((prev) => ({ ...prev, ownerUid: user.uid, lastSyncedAt: iso }));
+        setSyncStatus('synced');
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Auto-backup failed.';
+        setSyncError(msg);
+        setSyncStatus('error');
+        runNotificationEvalRef.current?.({ syncErr: msg });
+      } finally {
+        syncInFlightRef.current = false;
+      }
+    }, 2500);
+
+    return () => window.clearTimeout(timer);
+  }, [state.version, user, isOnline, dbHydrated, pendingConflict, state.ownerUid]);
+
+  // Auto-hide toast
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 5500);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  // Functional Alarm Scheduler (fires Web Audio + vibration + notification while open)
+  useEffect(() => {
+    const checkAlarms = () => {
+      if (activeAlarm) return;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const todayKey = todayISO();
+      const dayOfWeek = now.getDay();
+
+      for (const alarm of state.alarms) {
+        if (!alarm.enabled || alarm.time !== hhmm) continue;
+        const triggerKey = `${todayKey}_${hhmm}`;
+        if (alarm.lastTriggeredKey === triggerKey) continue;
+        if (alarm.recurrence === 'none' && alarm.date && alarm.date !== todayKey) continue;
+        if (alarm.recurrence === 'weekdays' && (dayOfWeek === 0 || dayOfWeek === 6)) continue;
+
+        // Mark triggered so it doesn't loop in the same minute
+        setState((prev) => ({
+          ...prev,
+          alarms: prev.alarms.map((a) =>
+            a.id === alarm.id ? { ...a, lastTriggeredKey: triggerKey } : a
+          ),
+        }));
+        setActiveAlarm(alarm);
+        playAlarmTone(alarm.sound);
+        if (alarm.vibrate) vibratePattern([300, 120, 300, 120, 300]);
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          try {
+            new Notification(`LEVEL UP — ${alarm.label}`, {
+              body: 'Scheduled activity alarm. Dismissing does not mark the task complete.',
+            });
+          } catch {
+            // Ignore notification failures
+          }
+        }
+        break;
+      }
+    };
+
+    const id = window.setInterval(checkAlarms, 10000);
+    return () => window.clearInterval(id);
+  }, [state.alarms, activeAlarm]);
+
+  const runNotificationEvaluation = (opts?: { manual?: boolean; syncErr?: string }) => {
+    const current = stateRef.current;
+    const candidates = evaluateNotificationCandidates(current, new Date(), {
+      syncError: opts?.syncErr,
+    });
+    const result = filterAndGateNotifications(candidates, current, new Date());
+    if (result.toDeliver.length > 0) {
+      const top = result.toDeliver[0];
+      setState((prev) => ({
+        ...prev,
+        version: prev.version + 1,
+        updatedAt: new Date().toISOString(),
+        notificationHistory: trimNotificationHistory([
+          ...result.toDeliver,
+          ...(prev.notificationHistory || []),
+        ]),
+        notificationSentKeys: trimSentKeys([
+          ...(prev.notificationSentKeys || []),
+          ...result.newSentKeys,
+        ]),
+      }));
+      setToast({ title: top.title, body: top.body.split('\n')[0] });
+      void deliverOsNotification(top, current.settings);
+    } else if (opts?.manual) {
+      setToast({
+        title: 'Notification Intelligence',
+        body: 'Checked all 12 categories — nothing new or urgent needs your attention right now.',
+      });
+    }
+  };
+  runNotificationEvalRef.current = runNotificationEvaluation;
+
+  // Run context-aware Notification Intelligence gently on boot, resume, and every 60s while open
+  useEffect(() => {
+    if (!dbHydrated) return;
+    runNotificationEvaluation();
+    const id = window.setInterval(() => runNotificationEvaluation(), 60000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') runNotificationEvaluation();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [dbHydrated]);
+
+  const handleNotificationAction = (
+    record: NotificationRecord,
+    action: NotificationActionDescriptor
+  ) => {
+    // Mark acted/read without deleting history
+    setState((prev) => ({
+      ...prev,
+      notificationHistory: (prev.notificationHistory || []).map((n) =>
+        n.id === record.id ? { ...n, read: true, acted: true } : n
+      ),
+    }));
+
+    switch (action.type) {
+      case 'open_task':
+        setNotificationCentreOpen(false);
+        setRoute('tasks');
+        setWorkspace(null);
+        break;
+      case 'complete_task':
+        if (action.targetId) {
+          const t = stateRef.current.tasks.find((x) => x.id === action.targetId);
+          if (t && t.status !== 'completed') {
+            handleToggleComplete(t.id);
+          }
+        }
+        setNotificationCentreOpen(false);
+        break;
+      case 'open_planning':
+      case 'review_report':
+        setNotificationCentreOpen(false);
+        setWorkspace(null);
+        setRoute('planning');
+        break;
+      case 'open_stats':
+      case 'view_achievement':
+        setNotificationCentreOpen(false);
+        setWorkspace(null);
+        setRoute('stats');
+        break;
+      case 'open_running':
+        setNotificationCentreOpen(false);
+        setRoute('tasks');
+        setWorkspace({ type: 'running' });
+        break;
+      case 'open_gym':
+        setNotificationCentreOpen(false);
+        setRoute('tasks');
+        setWorkspace({ type: 'gym' });
+        break;
+      case 'open_study':
+        setNotificationCentreOpen(false);
+        setRoute('tasks');
+        setWorkspace({ type: 'study' });
+        break;
+      case 'open_reading':
+        setNotificationCentreOpen(false);
+        setRoute('tasks');
+        setWorkspace({ type: 'reading' });
+        break;
+      case 'open_wellbeing':
+        setNotificationCentreOpen(false);
+        setRoute('tasks');
+        setWorkspace({ type: 'meditation' });
+        break;
+      case 'open_ai':
+        setNotificationCentreOpen(false);
+        setAiReplyReady(false);
+        setWorkspace(null);
+        setRoute('ai');
+        break;
+      case 'open_discipline':
+        setNotificationCentreOpen(false);
+        setWorkspace(null);
+        setRoute('discipline');
+        break;
+      case 'snooze': {
+        const untilIso = new Date(Date.now() + (action.snoozeMinutes || 15) * 60000).toISOString();
+        setState((prev) => ({
+          ...prev,
+          notificationHistory: (prev.notificationHistory || []).map((n) =>
+            n.id === record.id ? { ...n, snoozedUntil: untilIso, read: true } : n
+          ),
+        }));
+        setToast({
+          title: 'Snoozed',
+          body: `Reminder snoozed for ${action.snoozeMinutes || 15} minutes.`,
+        });
+        break;
+      }
+      default:
+        break;
+    }
+  };
+
+  const mutate = (updater: (prev: LevelUpState) => LevelUpState) => {
+    dirtySinceSyncRef.current = true;
+    setState((prev) => {
+      const updated = updater(prev);
+      const stamped: LevelUpState = {
+        ...updated,
+        version: prev.version + 1,
+        updatedAt: new Date().toISOString(),
+      };
+      // Keep persistent successful-day history & permanent best streak synchronized
+      stamped.streakRecord = buildStreakRecordSnapshot(stamped);
+
+      // Check Achievement Recognition Intelligence on verified data mutations
+      const newAch = evaluateAchievements(stamped);
+      if (newAch.length > 0) {
+        stamped.achievements = [...stamped.achievements, ...newAch];
+        const quiet =
+          stamped.settings.quietHoursEnabled &&
+          isInQuietHours(stamped.settings.quietStart, stamped.settings.quietEnd);
+        if (stamped.settings.achievementNotifications && !quiet) {
+          setToast({ title: newAch[0].title, body: newAch[0].recoveryNote });
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            try {
+              new Notification(`LEVEL UP — ${newAch[0].title}`, {
+                body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
+                icon: '/pwa-192x192.png',
+              });
+            } catch {
+              // Ignore notification failures on restricted browsers
+            }
+          }
+        }
+      }
+      return stamped;
+    });
+  };
+
+  const handleAddTask = (task: TaskItem, createAlarm?: boolean) => {
+    mutate((prev) => {
+      const alarms =
+        createAlarm && task.scheduledTime
+          ? [
+              ...prev.alarms,
+              {
+                id: makeId('alm'),
+                taskId: task.id,
+                label: task.title,
+                time: task.scheduledTime,
+                date: task.scheduledDate,
+                recurrence: task.recurrence || 'none',
+                sound: prev.settings.alarmSound,
+                vibrate: prev.settings.alarmVibrate,
+                snoozeMinutes: prev.settings.alarmSnoozeMin,
+                enabled: true,
+              } satisfies AlarmEntry,
+            ]
+          : prev.alarms;
+      return { ...prev, tasks: [task, ...prev.tasks], alarms };
+    });
+    setToast({ title: 'Activity saved', body: `${task.title} added to your schedule.` });
+  };
+
+  const handleToggleComplete = (taskId: string) => {
+    mutate((prev) => {
+      const target = prev.tasks.find((t) => t.id === taskId);
+      if (!target || target.status === 'completed') return prev;
+      const nowIso = new Date().toISOString();
+      const updatedTask: TaskItem = {
+        ...target,
+        previousStatus: target.status,
+        status: 'completed',
+        completedAt: nowIso,
+        updatedAt: nowIso,
+      };
+      const synced = attachStructuredProgressForCompletedTask(prev, updatedTask, nowIso);
+      return {
+        ...prev,
+        tasks: prev.tasks.map((t) => (t.id === taskId ? updatedTask : t)),
+        progressLogs: synced.progressLogs,
+        studyRecords: synced.studyRecords,
+      };
+    });
+  };
+
+  const handleUndoComplete = (taskId: string) => {
+    mutate((prev) => {
+      const cleaned = removeTaskAutoStubs(prev, taskId);
+      return {
+        ...prev,
+        tasks: prev.tasks.map((t) =>
+          t.id === taskId
+            ? {
+                ...t,
+                status: t.previousStatus || 'pending',
+                completedAt: undefined,
+                updatedAt: new Date().toISOString(),
+              }
+            : t
+        ),
+        progressLogs: cleaned.progressLogs,
+        studyRecords: cleaned.studyRecords,
+      };
+    });
+  };
+
+  const handleSetStatus = (taskId: string, status: TaskStatus) => {
+    mutate((prev) => {
+      const target = prev.tasks.find((t) => t.id === taskId);
+      if (!target) return prev;
+      const nowIso = new Date().toISOString();
+      const updatedTask: TaskItem = {
+        ...target,
+        status,
+        completedAt: status === 'completed' ? nowIso : undefined,
+        updatedAt: nowIso,
+      };
+      const synced =
+        status === 'completed'
+          ? attachStructuredProgressForCompletedTask(prev, updatedTask, nowIso)
+          : removeTaskAutoStubs(prev, taskId);
+      return {
+        ...prev,
+        tasks: prev.tasks.map((t) => (t.id === taskId ? updatedTask : t)),
+        progressLogs: synced.progressLogs,
+        studyRecords: synced.studyRecords,
+      };
+    });
+  };
+
+  const markLinkedTaskDone = (prev: LevelUpState, taskId?: string): TaskItem[] => {
+    if (!taskId) return prev.tasks;
+    return prev.tasks.map((t) =>
+      t.id === taskId && t.status !== 'completed'
+        ? { ...t, previousStatus: t.status, status: 'completed', completedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+        : t
+    );
+  };
+
+  const openRunCard = (run: RunRecord) => {
+    const unitMeters = state.settings.distanceUnit === 'mi' ? 1609.344 : 1000;
+    const dist = run.distanceM / unitMeters;
+    const pace = dist > 0 ? run.movingSec / dist : 0;
+    const paceStr = pace > 0 ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')}` : '--:--';
+    setCardSeed({
+      template: run.runType === 'sprint' || run.runType === 'interval' ? 'sprinting' : 'running',
+      title: run.title,
+      subtitle: `${run.runType.toUpperCase()} · Real GPS Recorded`,
+      routePoints: run.points,
+      metrics: [
+        { key: 'dist', label: `Distance (${state.settings.distanceUnit})`, value: dist.toFixed(2), enabled: true },
+        { key: 'time', label: 'Moving Time', value: `${Math.floor(run.movingSec / 60)}m ${run.movingSec % 60}s`, enabled: true },
+        { key: 'pace', label: `Avg Pace /${state.settings.distanceUnit}`, value: paceStr, enabled: true },
+        { key: 'elev', label: 'Elevation Gain', value: `+${run.elevationGainM}m`, enabled: true },
+      ],
+    });
+    setCardStudioOpen(true);
+  };
+
+  const handleLoadSampleWeek = () => {
+    saveSnapshotToDb(state, 'Before loading sample data').then(setSnapshots);
+    const today = todayISO();
+    const nowIso = new Date().toISOString();
+    const sampleTasks: TaskItem[] = [
+      { id: makeId('s'), title: 'Study Engineering Mathematics — Matrices', category: 'btech_study', workspaceType: 'study', status: 'completed', targetMinutes: 90, scheduledDate: today, scheduledTime: '08:00', completedAt: nowIso, createdAt: nowIso, updatedAt: nowIso },
+      { id: makeId('s'), title: 'Read Atomic Habits — 20 pages', category: 'reading', workspaceType: 'reading', status: 'completed', targetMinutes: 30, scheduledDate: today, scheduledTime: '13:00', completedAt: nowIso, createdAt: nowIso, updatedAt: nowIso },
+      { id: makeId('s'), title: 'Upper body strength & push-ups', category: 'gym', workspaceType: 'gym', status: 'pending', targetMinutes: 60, scheduledDate: today, scheduledTime: '17:30', createdAt: nowIso, updatedAt: nowIso },
+      { id: makeId('s'), title: 'Call my mother', category: 'family', workspaceType: 'social', status: 'pending', targetMinutes: 20, scheduledDate: today, scheduledTime: '20:00', createdAt: nowIso, updatedAt: nowIso },
+    ];
+    const sampleGoals: FlexibleGoal[] = [
+      { id: makeId('g'), scope: 'weekly', periodKey: getISOWeekKey(), title: 'Complete 3 gym sessions this week', category: 'gym', targetValue: 3, currentValue: 1, unit: 'sessions', completed: false, createdAt: nowIso, updatedAt: nowIso },
+      { id: makeId('g'), scope: 'monthly', periodKey: getMonthKey(), title: 'Finish Atomic Habits', category: 'reading', targetValue: 320, currentValue: 64, unit: 'pages', completed: false, createdAt: nowIso, updatedAt: nowIso },
+    ];
+    mutate((prev) => ({
+      ...prev,
+      tasks: [...prev.tasks, ...sampleTasks],
+      goals: [...prev.goals, ...sampleGoals],
+      books:
+        prev.books.length > 0
+          ? prev.books
+          : [{ id: makeId('bk'), title: 'Atomic Habits', author: 'James Clear', totalPages: 320, currentPage: 64, totalChapters: 20, chaptersCompleted: 4, totalMinutes: 110, notes: [{ id: makeId('bn'), text: 'You do not rise to the level of your goals; you fall to the level of your systems.', createdAt: nowIso }], finished: false, updatedAt: nowIso }],
+      studyRecords:
+        prev.studyRecords.length > 0
+          ? prev.studyRecords
+          : [{ id: makeId('st'), subject: 'Engineering Mathematics', topic: 'Eigenvalues & Eigenvectors', kind: 'revision', durationMin: 90, notes: 'Reviewed diagonalization proofs.', completed: true, date: today, createdAt: nowIso }],
+      hasLoadedSample: true,
+    }));
+    setToast({ title: 'Sample starter data loaded', body: 'Clearly labeled example entries added — delete anytime.' });
+  };
+
+  const handleNavigate = (nextRoute: MainRoute) => {
+    setWorkspace(null);
+    setCardStudioOpen(false);
+    if (nextRoute === 'ai') {
+      setAiReplyReady(false);
+    }
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const renderMainContent = () => {
+    if (cardStudioOpen) {
+      return (
+        <ActivityCardStudio
+          state={state}
+          seed={cardSeed}
+          onSaveCard={(card: SavedActivityCard) => {
+            mutate((prev) => {
+              const existing = prev.savedCards || [];
+              const exists = existing.some((c) => c.id === card.id);
+              return {
+                ...prev,
+                savedCards: exists
+                  ? existing.map((c) => (c.id === card.id ? card : c))
+                  : [card, ...existing],
+              };
+            });
+          }}
+          onDeleteCard={(cardId: string) => {
+            mutate((prev) => ({
+              ...prev,
+              savedCards: (prev.savedCards || []).filter((c) => c.id !== cardId),
+            }));
+          }}
+          onBack={() => {
+            setCardStudioOpen(false);
+            setCardSeed(null);
+          }}
+        />
+      );
+    }
+
+    if (workspace) {
+      if (workspace.type === 'running') {
+        return (
+          <RunningWorkspace
+            runs={state.runs}
+            distanceUnit={state.settings.distanceUnit}
+            defaultRunType={workspace.runType}
+            linkedTaskId={workspace.taskId}
+            onSaveRun={(run, taskId) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  runs: [...prev.runs, run],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onOpenCardStudio={openRunCard}
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'gym') {
+        return (
+          <GymWorkspace
+            routines={state.gymRoutines}
+            sessions={state.gymSessions}
+            calisthenicsLogs={state.calisthenicsLogs}
+            weightUnit={state.settings.weightUnit}
+            linkedTaskId={workspace.taskId}
+            onSaveRoutine={(rt: GymRoutine) =>
+              mutate((prev) => ({ ...prev, gymRoutines: [rt, ...prev.gymRoutines] }))
+            }
+            onDeleteRoutine={(id) =>
+              mutate((prev) => ({ ...prev, gymRoutines: prev.gymRoutines.filter((r) => r.id !== id) }))
+            }
+            onSaveSession={(sess: GymSession, taskId?: string) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  gymSessions: [...prev.gymSessions, sess],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onSaveCalisthenics={(log: CalisthenicsLog, taskId?: string) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  calisthenicsLogs: [...prev.calisthenicsLogs, log],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onOpenCardStudio={(kind, payload) => {
+              if (kind === 'gym') {
+                const s = payload as GymSession;
+                setCardSeed({
+                  template: 'gym',
+                  title: s.routineName,
+                  subtitle: `${s.exercises.length} exercises completed`,
+                  metrics: [
+                    { key: 'vol', label: `Volume (${state.settings.weightUnit})`, value: String(s.totalVolumeKg), enabled: true },
+                    { key: 'dur', label: 'Duration', value: `${Math.round(s.durationSec / 60)}m`, enabled: true },
+                  ],
+                });
+              } else {
+                const p = payload as { total: number; bestSet: number };
+                setCardSeed({
+                  template: kind,
+                  title: kind === 'pushups' ? 'Push-Ups Today' : 'Pull-Ups Today',
+                  subtitle: 'Verified calisthenics log',
+                  metrics: [
+                    { key: 'tot', label: 'Total Reps', value: String(p.total), enabled: true },
+                    { key: 'best', label: 'Best Set', value: `${p.bestSet} reps`, enabled: true },
+                  ],
+                });
+              }
+              setCardStudioOpen(true);
+            }}
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'study') {
+        return (
+          <StudyWorkspace
+            records={state.studyRecords}
+            linkedTaskId={workspace.taskId}
+            onAddRecord={(rec: StudyRecord, taskId?: string) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  studyRecords: [...cleaned.studyRecords, rec],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                };
+              })
+            }
+            onOpenCardStudio={(rec) => {
+              setCardSeed({
+                template: 'study',
+                title: rec.subject,
+                subtitle: rec.topic,
+                metrics: [
+                  { key: 'dur', label: 'Focus Time', value: `${rec.durationMin}m`, enabled: true },
+                  { key: 'kind', label: 'Mode', value: rec.kind, enabled: true },
+                ],
+              });
+              setCardStudioOpen(true);
+            }}
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'gate') {
+        return (
+          <GateWorkspace
+            topics={state.gateTopics}
+            mocks={state.gateMocks}
+            linkedTaskId={workspace.taskId}
+            onSaveTopic={(t: GateTopic, taskId?: string) =>
+              mutate((prev) => {
+                const exists = prev.gateTopics.some((x) => x.id === t.id);
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  gateTopics: exists ? prev.gateTopics.map((x) => (x.id === t.id ? t : x)) : [...prev.gateTopics, t],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onAddMock={(m: GateMockTest, taskId?: string) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  gateMocks: [...prev.gateMocks, m],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'reading') {
+        return (
+          <ReadingWorkspace
+            books={state.books}
+            linkedTaskId={workspace.taskId}
+            onSaveBook={(b: BookRecord, taskId?: string) =>
+              mutate((prev) => {
+                const exists = prev.books.some((x) => x.id === b.id);
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  books: exists ? prev.books.map((x) => (x.id === b.id ? b : x)) : [...prev.books, b],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onOpenCardStudio={(b) => {
+              setCardSeed({
+                template: 'reading',
+                title: b.title,
+                subtitle: `by ${b.author}`,
+                metrics: [
+                  { key: 'pg', label: 'Pages Read', value: `${b.currentPage}/${b.totalPages}`, enabled: true },
+                  { key: 'time', label: 'Reading Time', value: `${b.totalMinutes}m`, enabled: true },
+                ],
+              });
+              setCardStudioOpen(true);
+            }}
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'meditation') {
+        return (
+          <MeditationWorkspace
+            sessions={state.meditations}
+            linkedTaskId={workspace.taskId}
+            onSave={(s: MeditationSession, taskId?: string) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  meditations: [...prev.meditations, s],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'health') {
+        return (
+          <HealthWorkspace
+            habits={state.habits}
+            onUpdateHabit={(log: DailyHabitLog) =>
+              mutate((prev) => ({ ...prev, habits: { ...prev.habits, [log.date]: log } }))
+            }
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      if (workspace.type === 'social') {
+        return (
+          <SocialWorkspace
+            logs={state.relationships}
+            linkedTaskId={workspace.taskId}
+            onAddLog={(log: RelationshipLog, taskId?: string) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, taskId);
+                return {
+                  ...prev,
+                  relationships: [...prev.relationships, log],
+                  tasks: markLinkedTaskDone(prev, taskId),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onBack={() => setWorkspace(null)}
+          />
+        );
+      }
+      return (
+        <JournalWorkspace
+          entries={state.journals}
+          linkedTaskId={workspace.taskId}
+          onAddEntry={(entry: JournalEntry, taskId?: string) =>
+            mutate((prev) => {
+              const cleaned = removeTaskAutoStubs(prev, taskId);
+              return {
+                ...prev,
+                journals: [...prev.journals, entry],
+                tasks: markLinkedTaskDone(prev, taskId),
+                progressLogs: cleaned.progressLogs,
+                studyRecords: cleaned.studyRecords,
+              };
+            })
+          }
+          onBack={() => setWorkspace(null)}
+        />
+      );
+    }
+
+    switch (route) {
+      case 'home':
+        return (
+          <HomeView
+            state={state}
+            onGoToTasks={() => handleNavigate('tasks')}
+          />
+        );
+      case 'tasks':
+        return (
+          <TasksView
+            state={state}
+            isOnline={isOnline}
+            onAddTask={handleAddTask}
+            onToggleComplete={handleToggleComplete}
+            onUndoComplete={handleUndoComplete}
+            onSetStatus={handleSetStatus}
+            onDeleteTask={(id) =>
+              mutate((prev) => {
+                const cleaned = removeTaskAutoStubs(prev, id);
+                return {
+                  ...prev,
+                  tasks: prev.tasks.filter((t) => t.id !== id),
+                  alarms: prev.alarms.filter((a) => a.taskId !== id),
+                  progressLogs: cleaned.progressLogs,
+                  studyRecords: cleaned.studyRecords,
+                };
+              })
+            }
+            onOpenWorkspace={(type, taskId, runType) => setWorkspace({ type, taskId, runType })}
+            onOpenProgressLog={() => setProgressLogOpen(true)}
+          />
+        );
+      case 'planning':
+        return (
+          <PlanningView
+            state={state}
+            onAddDailyTask={handleAddTask}
+            onRescheduleTask={(taskId, date, time) =>
+              mutate((prev) => ({
+                ...prev,
+                tasks: prev.tasks.map((t) =>
+                  t.id === taskId ? { ...t, scheduledDate: date, scheduledTime: time, updatedAt: new Date().toISOString() } : t
+                ),
+                alarms: prev.alarms.map((a) =>
+                  a.taskId === taskId ? { ...a, date, time, lastTriggeredKey: undefined } : a
+                ),
+              }))
+            }
+            onSaveGoal={(goal: FlexibleGoal) =>
+              mutate((prev) => {
+                const exists = prev.goals.some((g) => g.id === goal.id);
+                return {
+                  ...prev,
+                  goals: exists ? prev.goals.map((g) => (g.id === goal.id ? goal : g)) : [...prev.goals, goal],
+                };
+              })
+            }
+            onDeleteGoal={(goalId) =>
+              mutate((prev) => ({ ...prev, goals: prev.goals.filter((g) => g.id !== goalId) }))
+            }
+            onSaveReviewNote={(periodKey, note) =>
+              mutate((prev) => ({ ...prev, reviewNotes: { ...prev.reviewNotes, [periodKey]: note } }))
+            }
+          />
+        );
+      case 'discipline':
+        return (
+          <DisciplineView
+            state={state}
+            onUpdateDiscipline={(next: DisciplineState) =>
+              mutate((prev) => ({ ...prev, discipline: next }))
+            }
+            onOpenWorkspace={(type) => setWorkspace({ type })}
+          />
+        );
+      case 'ai':
+        return (
+          <AICompanionView
+            user={user}
+            state={state}
+            isOnline={isOnline}
+            onUpdateHistory={(msgs: ChatMessage[]) =>
+              mutate((prev) => ({ ...prev, chatHistory: msgs }))
+            }
+          />
+        );
+      case 'stats':
+        return <StatisticsView state={state} />;
+      case 'settings':
+        return (
+          <SettingsView
+            user={user}
+            state={state}
+            onUpdateSettings={(patch: Partial<AppSettings>) =>
+              mutate((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }))
+            }
+            onOpenCardStudio={() => {
+              setCardSeed(null);
+              setCardStudioOpen(true);
+            }}
+            onOpenAccountCentre={() => setAccountOpen(true)}
+            onOpenNotificationCentre={() => setNotificationCentreOpen(true)}
+            onRunNotificationCheck={() => runNotificationEvaluation({ manual: true })}
+            appUpdate={appUpdate}
+            onCheckAppUpdate={() => void checkForAppUpdate()}
+            onApplyAppUpdate={() => void applyAppUpdate(appUpdate)}
+            onExportAll={() => {
+              const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `levelup-backup-${todayISO()}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            onImportAll={(rawJson) => {
+              try {
+                const parsed = JSON.parse(rawJson) as Partial<LevelUpState>;
+                saveSnapshotToDb(state, 'Before JSON import').then(setSnapshots);
+                dirtySinceSyncRef.current = true;
+                setState(normalizeState(parsed));
+              } catch {
+                setToast({ title: 'Import failed', body: 'Selected file is not valid LEVEL UP JSON backup data.' });
+              }
+            }}
+            onLoadSampleWeek={handleLoadSampleWeek}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] flex flex-col">
+      <Header
+        user={user}
+        syncStatus={syncStatus}
+        unreadNotifications={(state.notificationHistory || []).filter((n) => !n.read && !n.dismissed).length}
+        aiActive={route === 'ai' && !workspace && !cardStudioOpen}
+        aiReplyReady={aiReplyReady && route !== 'ai'}
+        onOpenNotifications={() => setNotificationCentreOpen(true)}
+        onOpenAI={() => handleNavigate('ai')}
+        onGoHome={() => handleNavigate('home')}
+        onOpenAccount={() => setAccountOpen(true)}
+        onOpenSecretGate={() => setSecretGateOpen(true)}
+      />
+
+      <div className="flex flex-1 min-h-0">
+        <DesktopSidebar route={route} onNavigate={handleNavigate} />
+
+        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-4 sm:px-6 lg:px-8 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+          {renderMainContent()}
+        </main>
+      </div>
+
+      <MobileBottomNav route={route} onNavigate={handleNavigate} />
+
+      <AppUpdateBanner
+        update={appUpdate}
+        onApply={() => void applyAppUpdate(appUpdate)}
+        onDismiss={dismissAppUpdateBanner}
+      />
+
+      {/* Offline Status Notice */}
+      {!isOnline && (
+        <div className="fixed bottom-20 lg:bottom-5 left-4 z-40 rounded-xl bg-amber-500 text-slate-950 px-3.5 py-2 text-xs font-medium flex items-center gap-2 shadow-lg">
+          <WifiOff className="w-3.5 h-3.5" />
+          <span>Offline Mode — Local data active</span>
+        </div>
+      )}
+
+      {/* Achievement / Feedback Toast */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-20 lg:bottom-6 right-4 z-40 max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl flex items-start gap-3 animate-lu-rise"
+        >
+          <Award className="w-5 h-5 text-[var(--gold)] shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[var(--fg)]">{toast.title}</div>
+            <div className="text-xs text-[var(--muted)] mt-0.5">{toast.body}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Active Audible Alarm */}
+      {activeAlarm && (
+        <AlarmOverlay
+          alarm={activeAlarm}
+          onSnooze={() => {
+            const next = new Date(Date.now() + activeAlarm.snoozeMinutes * 60000);
+            const nextHHMM = `${String(next.getHours()).padStart(2, '0')}:${String(next.getMinutes()).padStart(2, '0')}`;
+            mutate((prev) => ({
+              ...prev,
+              alarms: prev.alarms.map((a) =>
+                a.id === activeAlarm.id ? { ...a, time: nextHHMM, lastTriggeredKey: undefined } : a
+              ),
+            }));
+            setActiveAlarm(null);
+          }}
+          onDismiss={() => setActiveAlarm(null)}
+        />
+      )}
+
+      {/* Shared Google Account Centre */}
+      {accountOpen && (
+        <AccountCentreModal
+          user={user}
+          state={state}
+          snapshots={snapshots}
+          syncStatus={syncStatus}
+          syncError={syncError}
+          storageEngine={storageEngine}
+          pendingConflict={pendingConflict}
+          onClearConflict={() => setPendingConflict(null)}
+          onClose={() => setAccountOpen(false)}
+          onReplaceState={(next, label) => {
+            saveSnapshotToDb(state, `Backup before: ${label}`).then(setSnapshots);
+            dirtySinceSyncRef.current = false;
+            setState(next);
+          }}
+          onSyncedTimestamp={(iso, ownerUid) => {
+            dirtySinceSyncRef.current = false;
+            setState((prev) => ({ ...prev, ownerUid, lastSyncedAt: iso }));
+          }}
+          onSetSyncStatus={(status, errMsg) => {
+            setSyncStatus(status);
+            setSyncError(errMsg || '');
+          }}
+        />
+      )}
+
+      {/* Universal Notification Centre */}
+      {notificationCentreOpen && (
+        <NotificationCentreModal
+          records={state.notificationHistory || []}
+          dismissStats={state.notificationDismissStats || {}}
+          onClose={() => setNotificationCentreOpen(false)}
+          onMarkRead={(id) =>
+            setState((prev) => ({
+              ...prev,
+              notificationHistory: (prev.notificationHistory || []).map((n) =>
+                n.id === id ? { ...n, read: true } : n
+              ),
+            }))
+          }
+          onMarkAllRead={() =>
+            setState((prev) => ({
+              ...prev,
+              notificationHistory: (prev.notificationHistory || []).map((n) => ({
+                ...n,
+                read: true,
+              })),
+            }))
+          }
+          onDismiss={(record) =>
+            mutate((prev) => ({
+              ...prev,
+              notificationHistory: (prev.notificationHistory || []).map((n) =>
+                n.id === record.id ? { ...n, read: true, dismissed: true } : n
+              ),
+              notificationDismissStats: recordCategoryDismissal(
+                prev.notificationDismissStats,
+                record.category
+              ),
+            }))
+          }
+          onAction={handleNotificationAction}
+          onClearHistory={() =>
+            mutate((prev) => ({
+              ...prev,
+              notificationHistory: [],
+            }))
+          }
+          onMuteCategory={(category: NotificationCategoryId) =>
+            mutate((prev) => {
+              const eff = getEffectiveNotificationSettings(prev.settings);
+              return {
+                ...prev,
+                notificationDismissStats: clearCategoryDismissalStat(
+                  prev.notificationDismissStats,
+                  category
+                ),
+                settings: {
+                  ...prev.settings,
+                  notificationSystem: {
+                    ...eff,
+                    mode: 'custom',
+                    categories: {
+                      ...eff.categories,
+                      [category]: { ...eff.categories[category], enabled: false },
+                    },
+                  },
+                },
+              };
+            })
+          }
+          onKeepCategory={(category: NotificationCategoryId) =>
+            mutate((prev) => ({
+              ...prev,
+              notificationDismissStats: clearCategoryDismissalStat(
+                prev.notificationDismissStats,
+                category
+              ),
+            }))
+          }
+        />
+      )}
+
+      {/* Discreet Hidden Secret Chamber Entrance */}
+      {secretGateOpen && (
+        <SecretChamber
+          user={user}
+          cloudConsent={state.settings.vaultBackupConsent}
+          onToggleCloudConsent={(val) =>
+            mutate((prev) => ({ ...prev, settings: { ...prev.settings, vaultBackupConsent: val } }))
+          }
+          onClose={() => setSecretGateOpen(false)}
+        />
+      )}
+      {/* Independent Free-Form Progress Logger */}
+      {progressLogOpen && (
+        <ProgressLogModal
+          state={state}
+          isOnline={isOnline}
+          onSaveEntry={(entry: ProgressLogEntry, newCustomCategory?: string) => {
+            mutate((prev) => {
+              const existing = prev.progressLogs || [];
+              const exists = existing.some((p) => p.id === entry.id);
+              const nextCats = newCustomCategory
+                ? Array.from(new Set([...(prev.customProgressCategories || []), newCustomCategory]))
+                : prev.customProgressCategories || [];
+              return {
+                ...prev,
+                progressLogs: exists
+                  ? existing.map((p) => (p.id === entry.id ? entry : p))
+                  : [entry, ...existing],
+                customProgressCategories: nextCats,
+              };
+            });
+          }}
+          onDeleteEntry={(id: string) => {
+            mutate((prev) => ({
+              ...prev,
+              progressLogs: (prev.progressLogs || []).filter((p) => p.id !== id),
+            }));
+          }}
+          onOpenCardStudio={(seedFromProgress) => {
+            setProgressLogOpen(false);
+            setCardSeed(seedFromProgress);
+            setCardStudioOpen(true);
+          }}
+          onClose={() => setProgressLogOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
