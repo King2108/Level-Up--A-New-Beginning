@@ -10,7 +10,9 @@ import android.database.Cursor;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
+import android.os.ParcelFileDescriptor;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.WindowManager;
@@ -123,7 +125,7 @@ public class LevelUpMediaPlugin extends Plugin {
         getBridge().execute(() -> {
             byte[] imageBytes;
             try {
-                imageBytes = decodeImageBytes(rawBase64);
+                imageBytes = decodeImageBytes(rawBase64, mimeType);
             } catch (IllegalArgumentException ex) {
                 call.reject(ex.getMessage());
                 return;
@@ -171,7 +173,7 @@ public class LevelUpMediaPlugin extends Plugin {
         getBridge().execute(() -> {
             byte[] imageBytes;
             try {
-                imageBytes = decodeImageBytes(rawBase64);
+                imageBytes = decodeImageBytes(rawBase64, mimeType);
             } catch (IllegalArgumentException ex) {
                 call.reject(ex.getMessage());
                 return;
@@ -220,6 +222,10 @@ public class LevelUpMediaPlugin extends Plugin {
                     }
                     sendIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
+                    if (getActivity() == null) {
+                        call.reject("App window is unavailable for sharing right now. Please try again.");
+                        return;
+                    }
                     Intent chooser = Intent.createChooser(sendIntent, title);
                     chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     getActivity().startActivity(chooser);
@@ -244,56 +250,103 @@ public class LevelUpMediaPlugin extends Plugin {
             String albumName
     ) throws IOException {
         ContentResolver resolver = ctx.getContentResolver();
-        String relativePath = Environment.DIRECTORY_PICTURES + File.separator + albumName;
-        String uniqueDisplayName = resolveUniqueMediaStoreName(resolver, relativePath, baseFileName, extension);
+        String relativePath = Environment.DIRECTORY_PICTURES + "/" + albumName + "/";
+        Uri collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+        String uniqueDisplayName = resolveUniqueMediaStoreName(resolver, collection, relativePath, baseFileName, extension);
 
+        long nowSec = System.currentTimeMillis() / 1000L;
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, uniqueDisplayName);
         values.put(MediaStore.Images.Media.MIME_TYPE, mimeType);
         values.put(MediaStore.Images.Media.RELATIVE_PATH, relativePath);
         values.put(MediaStore.Images.Media.IS_PENDING, 1);
-        values.put(MediaStore.Images.Media.DATE_ADDED, System.currentTimeMillis() / 1000L);
-        values.put(MediaStore.Images.Media.DATE_MODIFIED, System.currentTimeMillis() / 1000L);
+        values.put(MediaStore.Images.Media.DATE_ADDED, nowSec);
+        values.put(MediaStore.Images.Media.DATE_MODIFIED, nowSec);
 
-        Uri collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
         Uri insertedUri = resolver.insert(collection, values);
         if (insertedUri == null) {
             throw new IOException("MediaStore did not allocate a gallery entry.");
         }
 
-        boolean writeCompleted = false;
-        try (OutputStream out = resolver.openOutputStream(insertedUri)) {
-            if (out == null) {
-                throw new IOException("Unable to open gallery output stream.");
+        boolean published = false;
+        try {
+            try (OutputStream out = resolver.openOutputStream(insertedUri, "w")) {
+                if (out == null) {
+                    throw new IOException("Unable to open gallery output stream.");
+                }
+                out.write(imageBytes);
+                out.flush();
             }
-            out.write(imageBytes);
-            out.flush();
-            writeCompleted = true;
+
+            long writtenBytes = verifySavedDescriptorSize(resolver, insertedUri);
+            if (writtenBytes > 0 && writtenBytes < imageBytes.length) {
+                throw new IOException("Saved image file was incomplete (" + writtenBytes + " of " + imageBytes.length + " bytes).");
+            }
+
+            ContentValues publishValues = new ContentValues();
+            publishValues.put(MediaStore.Images.Media.IS_PENDING, 0);
+            publishValues.put(MediaStore.Images.Media.DATE_MODIFIED, System.currentTimeMillis() / 1000L);
+            int updatedRows = resolver.update(insertedUri, publishValues, null, null);
+            if (updatedRows <= 0) {
+                throw new IOException("Saved file could not be finalized in MediaStore.");
+            }
+            published = true;
         } finally {
-            if (!writeCompleted) {
+            if (!published) {
                 try {
                     resolver.delete(insertedUri, null, null);
                 } catch (Exception ignored) {
-                    // Best-effort cleanup of incomplete pending entry
+                    // Best-effort cleanup so interrupted saves never leave stuck pending entries
                 }
             }
         }
 
-        ContentValues publishValues = new ContentValues();
-        publishValues.put(MediaStore.Images.Media.IS_PENDING, 0);
-        int updatedRows = resolver.update(insertedUri, publishValues, null, null);
-        if (updatedRows <= 0) {
-            throw new IOException("Saved file could not be finalized in MediaStore.");
+        String actualDisplayName = uniqueDisplayName;
+        String actualRelativePath = relativePath;
+        long actualSizeBytes = imageBytes.length;
+
+        String[] verifyProjection = new String[] {
+                MediaStore.Images.Media.DISPLAY_NAME,
+                MediaStore.Images.Media.RELATIVE_PATH,
+                MediaStore.Images.Media.SIZE
+        };
+        try (Cursor cursor = resolver.query(insertedUri, verifyProjection, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int nameIdx = cursor.getColumnIndex(MediaStore.Images.Media.DISPLAY_NAME);
+                int pathIdx = cursor.getColumnIndex(MediaStore.Images.Media.RELATIVE_PATH);
+                int sizeIdx = cursor.getColumnIndex(MediaStore.Images.Media.SIZE);
+                if (nameIdx >= 0 && cursor.getString(nameIdx) != null && !cursor.getString(nameIdx).isEmpty()) {
+                    actualDisplayName = cursor.getString(nameIdx);
+                }
+                if (pathIdx >= 0 && cursor.getString(pathIdx) != null && !cursor.getString(pathIdx).isEmpty()) {
+                    actualRelativePath = cursor.getString(pathIdx);
+                }
+                if (sizeIdx >= 0 && cursor.getLong(sizeIdx) > 0L) {
+                    actualSizeBytes = cursor.getLong(sizeIdx);
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to known written metadata if read-back query is unavailable
         }
 
+        String normalizedRelPath = actualRelativePath.endsWith("/") ? actualRelativePath : actualRelativePath + "/";
         JSObject result = new JSObject();
         result.put("saved", true);
         result.put("uri", insertedUri.toString());
-        result.put("displayName", uniqueDisplayName);
+        result.put("displayName", actualDisplayName);
         result.put("albumName", albumName);
-        result.put("path", "Pictures/" + albumName + "/" + uniqueDisplayName);
-        result.put("sizeBytes", imageBytes.length);
+        result.put("path", normalizedRelPath + actualDisplayName);
+        result.put("sizeBytes", actualSizeBytes);
         return result;
+    }
+
+    private long verifySavedDescriptorSize(ContentResolver resolver, Uri uri) {
+        try (ParcelFileDescriptor pfd = resolver.openFileDescriptor(uri, "r")) {
+            if (pfd == null) return -1L;
+            return pfd.getStatSize();
+        } catch (Exception ignored) {
+            return -1L;
+        }
     }
 
     private JSObject saveViaLegacyPictures(
@@ -319,13 +372,27 @@ public class LevelUpMediaPlugin extends Plugin {
             counter++;
         }
 
-        try (FileOutputStream fos = new FileOutputStream(outFile)) {
-            fos.write(imageBytes);
-            fos.flush();
-        }
-
-        if (!outFile.exists() || outFile.length() == 0L) {
-            throw new IOException("Saved image file is empty.");
+        // Write to a hidden temp file first so interrupted saves never expose corrupted images to Gallery
+        File tempFile = new File(albumDir, "." + displayName + ".tmp");
+        boolean moved = false;
+        try {
+            try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+                fos.write(imageBytes);
+                fos.flush();
+                fos.getFD().sync();
+            }
+            if (!tempFile.exists() || tempFile.length() != imageBytes.length) {
+                throw new IOException("Saved image file was incomplete.");
+            }
+            if (!tempFile.renameTo(outFile)) {
+                throw new IOException("Could not finalize image file in Pictures/" + albumName + ".");
+            }
+            moved = true;
+        } finally {
+            if (!moved && tempFile.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                tempFile.delete();
+            }
         }
 
         MediaScannerConnection.scanFile(
@@ -341,19 +408,20 @@ public class LevelUpMediaPlugin extends Plugin {
         result.put("displayName", displayName);
         result.put("albumName", albumName);
         result.put("path", "Pictures/" + albumName + "/" + displayName);
-        result.put("sizeBytes", imageBytes.length);
+        result.put("sizeBytes", outFile.length());
         return result;
     }
 
     private String resolveUniqueMediaStoreName(
             ContentResolver resolver,
+            Uri collection,
             String relativePath,
             String baseFileName,
             String extension
     ) {
         String candidate = baseFileName + extension;
         int counter = 2;
-        while (mediaStoreDisplayNameExists(resolver, relativePath, candidate) && counter < 500) {
+        while (mediaStoreDisplayNameExists(resolver, collection, relativePath, candidate) && counter < 500) {
             candidate = baseFileName + "_" + counter + extension;
             counter++;
         }
@@ -362,6 +430,7 @@ public class LevelUpMediaPlugin extends Plugin {
 
     private boolean mediaStoreDisplayNameExists(
             ContentResolver resolver,
+            Uri collection,
             String relativePath,
             String displayName
     ) {
@@ -373,24 +442,40 @@ public class LevelUpMediaPlugin extends Plugin {
         String withoutSlash = relativePath.endsWith("/")
                 ? relativePath.substring(0, relativePath.length() - 1)
                 : relativePath;
+        String[] selectionArgs = new String[] { displayName, withSlash, withoutSlash };
 
-        try (Cursor cursor = resolver.query(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                projection,
-                selection,
-                new String[] { displayName, withSlash, withoutSlash },
-                null
-        )) {
+        Cursor cursor = null;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Bundle queryArgs = new Bundle();
+                queryArgs.putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection);
+                queryArgs.putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, selectionArgs);
+                queryArgs.putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE);
+                cursor = resolver.query(collection, projection, queryArgs, null);
+            } else {
+                cursor = resolver.query(collection, projection, selection, selectionArgs, null);
+            }
             return cursor != null && cursor.moveToFirst();
         } catch (Exception ignored) {
             return false;
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
         }
     }
 
-    private byte[] decodeImageBytes(String rawBase64) {
+    private byte[] decodeImageBytes(String rawBase64, String expectedMimeType) {
         String clean = rawBase64.trim();
         int commaIdx = clean.indexOf(',');
         if (clean.startsWith("data:") && commaIdx >= 0) {
+            String header = clean.substring(5, commaIdx).toLowerCase(Locale.US);
+            int semiIdx = header.indexOf(';');
+            String embeddedMime = semiIdx >= 0 ? header.substring(0, semiIdx).trim() : header.trim();
+            if ("image/jpg".equals(embeddedMime)) embeddedMime = "image/jpeg";
+            if (!embeddedMime.isEmpty() && !embeddedMime.equals(expectedMimeType)) {
+                throw new IllegalArgumentException("Image data format (" + embeddedMime + ") does not match requested format (" + expectedMimeType + ").");
+            }
             clean = clean.substring(commaIdx + 1);
         }
         byte[] decoded;
@@ -399,13 +484,39 @@ public class LevelUpMediaPlugin extends Plugin {
         } catch (IllegalArgumentException ex) {
             throw new IllegalArgumentException("Could not decode card image data.");
         }
-        if (decoded == null || decoded.length == 0) {
-            throw new IllegalArgumentException("Generated card image is empty.");
+        if (decoded == null || decoded.length < 32) {
+            throw new IllegalArgumentException("Generated card image is empty or incomplete.");
         }
         if (decoded.length > MAX_IMAGE_BYTES) {
             throw new IllegalArgumentException("Generated image exceeds maximum allowed size.");
         }
+        if (!hasValidImageSignature(decoded, expectedMimeType)) {
+            throw new IllegalArgumentException("Generated image bytes are invalid or corrupted for " + expectedMimeType + ".");
+        }
         return decoded;
+    }
+
+    private boolean hasValidImageSignature(byte[] bytes, String mimeType) {
+        if ("image/png".equals(mimeType)) {
+            // PNG magic header: 89 50 4E 47 0D 0A 1A 0A
+            return bytes.length >= 8
+                    && (bytes[0] & 0xFF) == 0x89
+                    && (bytes[1] & 0xFF) == 0x50
+                    && (bytes[2] & 0xFF) == 0x4E
+                    && (bytes[3] & 0xFF) == 0x47
+                    && (bytes[4] & 0xFF) == 0x0D
+                    && (bytes[5] & 0xFF) == 0x0A
+                    && (bytes[6] & 0xFF) == 0x1A
+                    && (bytes[7] & 0xFF) == 0x0A;
+        }
+        if ("image/jpeg".equals(mimeType)) {
+            // JPEG SOI + marker prefix: FF D8 FF
+            return bytes.length >= 3
+                    && (bytes[0] & 0xFF) == 0xFF
+                    && (bytes[1] & 0xFF) == 0xD8
+                    && (bytes[2] & 0xFF) == 0xFF;
+        }
+        return false;
     }
 
     private String normalizeMimeType(String rawMime) {

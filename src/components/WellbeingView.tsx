@@ -300,7 +300,6 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
       <SectionHeader
         kicker="Digital Equilibrium"
         title="Wellbeing & Personal Growth"
-        subtitle="Local-first digital wellbeing, real Android screen-time insights when you opt in, recovery habits, and calm, non-judgmental guidance."
         right={
           <button
             type="button"

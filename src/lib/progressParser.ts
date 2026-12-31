@@ -48,20 +48,22 @@ export function parseProgressLocally(rawInput: string): ParsedProgressResult {
   let achievementTitle = '';
   let note = '';
 
-  // Duration extraction (hours / minutes)
-  const hrMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:hr|hrs|hour|hours)\b/);
-  const minMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:min|mins|minute|minutes)\b/);
+  // Duration extraction (hours / minutes), rejecting negative or absurd values
+  const hrMatch = lower.match(/(?<![-\d])(\d+(?:\.\d+)?)\s*(?:hr|hrs|hour|hours)\b/);
+  const minMatch = lower.match(/(?<![-\d])(\d+(?:\.\d+)?)\s*(?:min|mins|minute|minutes)\b/);
   if (hrMatch) durationMin += Math.round(parseFloat(hrMatch[1]) * 60);
   if (minMatch) durationMin += Math.round(parseFloat(minMatch[1]));
+  if (!Number.isFinite(durationMin) || durationMin < 0) durationMin = 0;
+  if (durationMin > 1440) durationMin = 1440;
 
   // Sets extraction
-  const setsMatch = lower.match(/(\d+)\s*sets?\b/);
-  if (setsMatch) sets = parseInt(setsMatch[1], 10);
+  const setsMatch = lower.match(/(?<![-\d])(\d+)\s*sets?\b/);
+  if (setsMatch) sets = Math.min(200, Math.max(0, parseInt(setsMatch[1], 10)));
 
   // Reading / pages / book title
-  const pagesMatch = lower.match(/(\d+)\s*pages?\b/);
+  const pagesMatch = lower.match(/(?<![-\d])(\d+)\s*pages?\b/);
   if (pagesMatch) {
-    pages = parseInt(pagesMatch[1], 10);
+    pages = Math.min(10000, Math.max(0, parseInt(pagesMatch[1], 10)));
     quantity = pages;
     unit = 'pages';
   }
@@ -70,18 +72,21 @@ export function parseProgressLocally(rawInput: string): ParsedProgressResult {
     subjectOrBook = bookOfMatch[1].trim();
   }
 
-  // Distance extraction (km / mi / m)
-  const distMatch = lower.match(/(\d+(?:\.\d+)?)\s*(km|kilometers?|kilometres?|mi|miles?)\b/);
+  // Distance extraction (km / 5k / 10k / mi)
+  const distMatch = lower.match(/(?<![-\d])(\d+(?:\.\d+)?)\s*(k\b|km\b|kilometers?\b|kilometres?\b|mi\b|miles?\b)/);
   if (distMatch && !quantity) {
-    quantity = parseFloat(distMatch[1]);
-    unit = distMatch[2].startsWith('mi') ? 'mi' : 'km';
+    const parsedDist = parseFloat(distMatch[1]);
+    if (Number.isFinite(parsedDist) && parsedDist > 0 && parsedDist <= 500) {
+      quantity = parsedDist;
+      unit = distMatch[2].startsWith('mi') ? 'mi' : 'km';
+    }
   }
 
   // Rep / problem / generic numeric quantity extraction
   if (!quantity) {
-    const repMatch = lower.match(/(\d+)\s*(push[\s-]?ups?|pull[\s-]?ups?|squats?|sit[\s-]?ups?|burpees?|dips?|reps?|problems?|questions?|exercises?|chapters?|steps?|laps?)\b/);
+    const repMatch = lower.match(/(?<![-\d])(\d+)\s*(push[\s-]?ups?|pull[\s-]?ups?|squats?|sit[\s-]?ups?|burpees?|dips?|reps?|problems?|questions?|exercises?|chapters?|steps?|laps?)\b/);
     if (repMatch) {
-      quantity = parseInt(repMatch[1], 10);
+      quantity = Math.min(100000, Math.max(0, parseInt(repMatch[1], 10)));
       const rawUnit = repMatch[2];
       if (/push|pull|squat|sit|burpee|dip/.test(rawUnit)) {
         unit = 'reps';
@@ -113,8 +118,13 @@ export function parseProgressLocally(rawInput: string): ParsedProgressResult {
   } else if (/\b(?:gate)\b/.test(lower)) {
     activityName = 'GATE preparation';
     categorySuggestion = 'GATE';
-    const subj = text.match(/(?:for|on|in|studied|solved|revised)\s+([A-Z][A-Za-z0-9 &+\-]{2,40})/);
-    if (subj) subjectOrBook = subj[1].trim();
+    const subj = text.match(/\b(?:studied|solved|revised|practised|practiced|for|on|in)\s+([A-Za-z][A-Za-z0-9 &+\-]{1,40}?)(?=\s+for\s+(?:gate|\d)|\s*[.,;!?]|$)/i);
+    if (subj) {
+      const candidate = subj[1].trim();
+      if (!/^(?:gate|the|a|an|my|some|hour|hours|hr|hrs|min|mins|today|yesterday)$/i.test(candidate)) {
+        subjectOrBook = candidate;
+      }
+    }
   } else if (/\b(?:stud(?:y|ied|ying)|solved?|integrat(?:ion|ed)|math(?:ematics)?|assignment|lecture|revised|exam|coding|program(?:ming)?|algorithm)\b/.test(lower)) {
     const subjMatch = text.match(/\b(?:studied|studying|solved|revised|practised|practiced|learned)\s+(?:\d+\s+(?:difficult\s+)?)?(.+?)(?:\s+for\s+\d+|\s*[.,;!?]|$)/i);
     if (subjMatch) {
@@ -143,8 +153,12 @@ export function parseProgressLocally(rawInput: string): ParsedProgressResult {
     categorySuggestion = '';
   }
 
-  // Achievement cue detection (strictly user-phrased)
-  if (/\b(?:personal record|pr\b|pb\b|best|milestone|first time|completed a difficult|breakthrough|finished|achieved|new record)\b/i.test(text)) {
+  // Achievement cue detection (strictly user-phrased milestone wording; avoids ordinary "finished lunch" / "best guess")
+  if (
+    /\b(?:personal record|new record|\bpr\b|\bpb\b|personal best|milestone|first time|breakthrough|achieved|nailed|finally|mastered|completed (?:my |the |a )?(?:first|full|entire|marathon|book|exam|syllabus))\b/i.test(
+      text
+    )
+  ) {
     isAchievement = true;
     achievementTitle = activityName;
   }

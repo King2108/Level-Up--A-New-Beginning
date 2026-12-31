@@ -447,14 +447,6 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
 
   const handleSaveToGallery = async () => {
     if (!canvasRef.current || saveGalleryState === 'saving') return;
-    if (lastGallerySavedSig === currentCardSignature && saveGalleryState === 'saved') {
-      setShareNote(
-        isNativeMediaAvailable()
-          ? 'This card is already saved in Pictures/LEVEL UP.'
-          : 'This card was just downloaded as PNG.'
-      );
-      return;
-    }
     setSaveGalleryState('saving');
     setSaveGalleryError('');
     setShareNote('');
@@ -554,7 +546,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
 
   const currentCardSignature = useMemo(
     () =>
-      serializeCardStateSignature({
+      `${serializeCardStateSignature({
         title: activeData.title,
         subtitle: activeData.subtitle,
         dateLabel: effectiveDateLabel,
@@ -585,7 +577,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
         routeOffsetX,
         routeOffsetY,
         metricToggles,
-      }),
+      })}|photo:${customPhotoUrl || ''}`,
     [
       activeData.title,
       activeData.subtitle,
@@ -617,6 +609,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
       routeOffsetX,
       routeOffsetY,
       metricToggles,
+      customPhotoUrl,
     ]
   );
 

@@ -29,6 +29,8 @@ import type {
 } from '../types/levelup';
 import { BUNDLED_EXERCISE_LIBRARY } from '../data/exerciseLibrary';
 import { apiUrl, hasConfiguredApiBase } from '../lib/api';
+import { buildAIRequestHeaders } from '../lib/aiJobs';
+import { auth } from '../lib/firebase';
 import {
   analyzePostureFromLandmarks,
   comparePostureScans,
@@ -425,9 +427,10 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
     setOutfitError(null);
 
     try {
+      const headers = await buildAIRequestHeaders(auth.currentUser);
       const res = await fetch(apiUrl('/api/ai/outfit-scan'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           consentConfirmed: true,
           dataUrl: outfitPreviewUrl,
@@ -502,7 +505,6 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
       <SectionHeader
         kicker="On-Device Pose & Consent-Gated Style"
         title="Body, Posture & Outfit Scans"
-        subtitle="Offline biomechanical posture alignment awareness plus optional AI outfit feedback."
         right={
           <div className="flex flex-wrap items-center gap-1 lu-plate rounded-xl p-1 self-start">
             {(

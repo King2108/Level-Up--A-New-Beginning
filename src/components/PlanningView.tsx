@@ -178,7 +178,6 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
       <SectionHeader
         kicker="Time Architecture"
         title="Planning Centre"
-        subtitle="Three independent layers — weekly and monthly goals are never duplicated into daily tasks."
       />
 
       {/* Independent Level Switcher */}

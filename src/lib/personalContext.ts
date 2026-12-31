@@ -2,7 +2,13 @@ import type { LevelUpState } from '../types/levelup';
 import { addDaysToKey, computeStreakAnalytics, toLocalDateKey } from './streak';
 import { todayISO } from './storage';
 import { getWeekdayKeyForDate, isPlanDayCompletedOnDate, WEEKDAY_META } from './workoutPlans';
-import { buildConsentGatedUsageContextLine } from './wellbeingIntelligence';
+import { buildConsentGatedUsageContextLine, analyzeWellbeing } from './wellbeingIntelligence';
+import {
+  detectScheduleConflicts,
+  sanitizeUntrustedText,
+  validateRunRecordIntegrity,
+} from './intelligenceVerify';
+import { formatPersonalMemoryContext } from './personalMemory';
 
 /**
  * Builds a concise, honest, strictly permission-gated personal-development context snapshot
@@ -10,6 +16,7 @@ import { buildConsentGatedUsageContextLine } from './wellbeingIntelligence';
  *
  * SECURITY BOUNDARY:
  * - Respects aiShareSchedule, aiShareFitness, aiShareStudy settings strictly.
+ * - Sanitizes all user-authored titles/names before inserting into prompts.
  * - NEVER reads or includes Secret Chamber or Urge Control data (stored outside LevelUpState).
  * - NEVER fabricates or extrapolates missing records.
  */
@@ -29,7 +36,7 @@ export function buildPersonalDevelopmentContext(
   try {
     const streak = computeStreakAnalytics(state);
     sections.push(
-      `Consistency: current streak ${streak.currentStreak} day(s), best ${streak.bestStreak} day(s), active ${streak.weeklyActiveDays}/7 days this week, today ${streak.todayCompleted ? 'qualified' : 'not yet qualified'}.`
+      `[VERIFIED] Consistency: current streak ${streak.currentStreak} day(s), best ${streak.bestStreak} day(s), active ${streak.weeklyActiveDays}/7 days this week, today ${streak.todayCompleted ? 'qualified' : 'not yet qualified'}.`
     );
   } catch {
     // ignore
@@ -40,17 +47,32 @@ export function buildPersonalDevelopmentContext(
     const todayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === today);
     const completed = todayTasks.filter((t) => t.status === 'completed');
     const pending = todayTasks.filter((t) => t.status !== 'completed');
+    const overdue = state.tasks.filter((t) => {
+      const d = toLocalDateKey(t.scheduledDate);
+      return Boolean(d && d < today && t.status !== 'completed');
+    });
+    const conflicts = detectScheduleConflicts(state.tasks);
     const weeklyGoals = state.goals.filter((g) => g.scope === 'weekly' && !g.completed);
     const monthlyGoals = state.goals.filter((g) => g.scope === 'monthly' && !g.completed);
 
     const lines: string[] = [
       `Today tasks: ${completed.length}/${todayTasks.length} completed.`,
     ];
+    if (overdue.length > 0) {
+      lines.push(`Overdue unfinished tasks: ${overdue.length}.`);
+    }
+    if (conflicts.length > 0) {
+      const first = conflicts[0];
+      lines.push(
+        `Schedule overlaps detected: ${conflicts.length} (e.g. "${first.taskATitle}" & "${first.taskBTitle}" on ${first.date}, ${first.overlapMinutes} min).`
+      );
+    }
     if (!compact && completed.length > 0) {
       lines.push(
         `Already done today (do not re-suggest): ${completed
           .slice(0, 5)
-          .map((t) => t.title)
+          .map((t) => sanitizeUntrustedText(t.title, 60))
+          .filter(Boolean)
           .join(', ')}.`
       );
     }
@@ -58,7 +80,8 @@ export function buildPersonalDevelopmentContext(
       lines.push(
         `Pending today: ${pending
           .slice(0, 5)
-          .map((t) => t.title)
+          .map((t) => sanitizeUntrustedText(t.title, 60))
+          .filter(Boolean)
           .join(', ')}.`
       );
     }
@@ -68,7 +91,8 @@ export function buildPersonalDevelopmentContext(
           !compact && weeklyGoals.length > 0
             ? ` (e.g. ${weeklyGoals
                 .slice(0, 3)
-                .map((g) => g.title)
+                .map((g) => sanitizeUntrustedText(g.title, 60))
+                .filter(Boolean)
                 .join(', ')})`
             : ''
         }.`
@@ -93,16 +117,19 @@ export function buildPersonalDevelopmentContext(
         lines.push(`Morning routines logged (last 7d): ${recentRoutines.length}.`);
       }
     }
-    sections.push(`Schedule & Goals: ${lines.join(' ')}`);
+    sections.push(`[VERIFIED] Schedule & Goals: ${lines.join(' ')}`);
   }
 
   // Physical Development (if authorised)
   if (state.settings.aiShareFitness) {
-    const runs7 = state.runs.filter((r) => {
+    const validRuns = state.runs.filter((r) => validateRunRecordIntegrity(r).valid);
+    const invalidRunCount = state.runs.length - validRuns.length;
+
+    const runs7 = validRuns.filter((r) => {
       const d = toLocalDateKey(r.createdAt);
       return d && d >= sevenDaysAgo && d <= today;
     });
-    const runsPrev7 = state.runs.filter((r) => {
+    const runsPrev7 = validRuns.filter((r) => {
       const d = toLocalDateKey(r.createdAt);
       return d && d >= fourteenDaysAgo && d <= prevSevenEnd;
     });
@@ -117,37 +144,61 @@ export function buildPersonalDevelopmentContext(
     });
 
     const km7 = runs7.reduce((s, r) => s + (r.distanceM || 0), 0) / 1000;
-    const kmTotal = state.runs.reduce((s, r) => s + (r.distanceM || 0), 0) / 1000;
+    const kmTotal = validRuns.reduce((s, r) => s + (r.distanceM || 0), 0) / 1000;
     const fitParts: string[] = [];
     if (state.runs.length === 0 && state.gymSessions.length === 0 && state.calisthenicsLogs.length === 0) {
       fitParts.push('No workouts recorded yet.');
     } else {
       fitParts.push(
-        `Runs: ${runs7.length} (${km7.toFixed(1)} km) in last 7d vs ${runsPrev7.length} prior 7d; ${state.runs.length} total (${kmTotal.toFixed(1)} km).`
+        `Runs: ${runs7.length} (${km7.toFixed(1)} km) in last 7d vs ${runsPrev7.length} prior 7d; ${validRuns.length} valid total (${kmTotal.toFixed(1)} km).`
       );
+      if (invalidRunCount > 0) {
+        fitParts.push(`Excluded ${invalidRunCount} run record(s) with inconsistent GPS/pace telemetry.`);
+      }
       fitParts.push(`Gym: ${gym7.length} session(s) in last 7d (${state.gymSessions.length} total).`);
       if (cali7.length > 0) {
         fitParts.push(`Calisthenics: ${cali7.length} session(s) in last 7d.`);
       }
     }
+
+    // Compact non-sensitive Wake-Up Mission summary (counts only, no notes)
+    const recentWakeUps = (state.wakeUpHistory || []).filter((h) => {
+      const d = toLocalDateKey(h.completedAt || h.triggeredAt);
+      return d && d >= sevenDaysAgo && d <= today;
+    });
+    if (recentWakeUps.length > 0) {
+      const done = recentWakeUps.filter((h) => h.outcome === 'mission_completed').length;
+      const backup = recentWakeUps.filter((h) => h.outcome === 'backup_completed').length;
+      const emergency = recentWakeUps.filter((h) => h.outcome === 'emergency_dismissal').length;
+      fitParts.push(
+        `Wake-Up Missions (last 7d): ${done} completed, ${backup} backup, ${emergency} emergency dismissal(s).`
+      );
+    }
+
     if (state.weeklyWorkoutPlan) {
       const plan = state.weeklyWorkoutPlan;
       const todayKey = getWeekdayKeyForDate(today);
       const todayPlan = plan.days[todayKey];
       if (todayPlan) {
         const doneInfo = isPlanDayCompletedOnDate(today, state.gymSessions, state.tasks, todayPlan);
+        const safePlanName = sanitizeUntrustedText(plan.name, 60);
+        const safeLabel = sanitizeUntrustedText(todayPlan.label, 60);
         const exSummary =
           !compact && !todayPlan.isRestDay && todayPlan.exercises.length > 0
-            ? ` (${todayPlan.exercises.slice(0, 5).map((e) => e.name).join(', ')})`
+            ? ` (${todayPlan.exercises
+                .slice(0, 5)
+                .map((e) => sanitizeUntrustedText(e.name, 40))
+                .filter(Boolean)
+                .join(', ')})`
             : '';
         fitParts.push(
-          `Weekly workout plan "${plan.name}" — Today (${WEEKDAY_META[todayKey].label}): ${
-            todayPlan.isRestDay ? 'Rest & Recovery' : `${todayPlan.label}${exSummary}`
-          } [${doneInfo.completed ? 'Completed today' : 'Scheduled / Pending'}].`
+          `[PLANNED] Weekly workout plan "${safePlanName}" — Today (${WEEKDAY_META[todayKey].label}): ${
+            todayPlan.isRestDay ? 'Rest & Recovery' : `${safeLabel}${exSummary}`
+          } [${doneInfo.completed ? 'VERIFIED Completed today' : 'Scheduled / Pending'}].`
         );
       }
     }
-    sections.push(`Physical: ${fitParts.join(' ')}`);
+    sections.push(`[VERIFIED] Physical: ${fitParts.join(' ')}`);
   }
 
   // Academic & Reading Development — kept strictly separate! (if authorised)
@@ -189,13 +240,59 @@ export function buildPersonalDevelopmentContext(
         `Recreational reading (separate from academics): ${readingBooks} reading, ${finishedBooks} finished (${state.books.length} total).`
       );
     }
-    sections.push(`Academic & Reading: ${acadParts.join(' ')}`);
+    sections.push(`[VERIFIED] Academic & Reading: ${acadParts.join(' ')}`);
   }
 
   // Digital Wellbeing — STRICTLY gated by separate explicit consent (OFF by default)
   const usageLine = buildConsentGatedUsageContextLine(state);
   if (usageLine) {
-    sections.push(usageLine);
+    sections.push(`[VERIFIED] ${usageLine}`);
+  }
+
+  // Structured Personal Memory (user-controlled; explicit corrections take priority)
+  const memoryLine = formatPersonalMemoryContext(state.personalMemory, {
+    compact,
+    todayKey: today,
+  });
+  if (memoryLine) {
+    sections.push(memoryLine);
+  }
+
+  // Cross-Pillar Connections (strictly labeled [INFERRED] from verified signals)
+  if (!compact) {
+    const crossLinks: string[] = [];
+    const wb = analyzeWellbeing(state);
+    const hasLightSleep = wb.sleepLogDays7d >= 2 && wb.avgSleepHours7d !== null && wb.avgSleepHours7d < 6.5;
+    if (hasLightSleep && state.settings.aiShareFitness) {
+      crossLinks.push(
+        `Average sleep is ${wb.avgSleepHours7d!.toFixed(1)}h across ${wb.sleepLogDays7d} recent logs — consider moderate training intensity and earlier wind-down.`
+      );
+    }
+    if (hasLightSleep && state.settings.aiShareStudy) {
+      crossLinks.push(
+        'Light recent sleep can reduce study retention; shorter focused blocks with breaks may help.'
+      );
+    }
+    if (state.settings.aiShareSchedule && state.settings.aiShareFitness) {
+      const conflicts = detectScheduleConflicts(state.tasks);
+      if (conflicts.length > 0 && state.weeklyWorkoutPlan) {
+        crossLinks.push(
+          `${conflicts.length} schedule overlap(s) exist — protect a realistic window for planned training rather than stacking sessions.`
+        );
+      }
+    }
+    if (
+      state.wellbeing?.aiShareUsageData === true &&
+      wb.todayLateNightMs >= 30 * 60_000 &&
+      hasLightSleep
+    ) {
+      crossLinks.push(
+        'Late-night screen activity coincides with lighter logged sleep this week.'
+      );
+    }
+    if (crossLinks.length > 0) {
+      sections.push(`[INFERRED] Cross-pillar notes: ${crossLinks.join(' ')}`);
+    }
   }
 
   return sections.join('\n');

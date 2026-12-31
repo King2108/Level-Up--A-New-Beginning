@@ -33,6 +33,7 @@ export function computeProgressiveOverload(
   sessions: GymSession[],
   weightUnit: 'kg' | 'lb' = 'kg'
 ): OverloadSuggestion | null {
+  if (exercise.inputMode === 'timed_hold') return null;
   const targetName = exercise.name.trim().toLowerCase();
   if (!targetName || sessions.length === 0) return null;
 

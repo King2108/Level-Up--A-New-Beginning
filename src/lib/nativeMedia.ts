@@ -46,13 +46,17 @@ interface NativeMediaPlugin {
 
 const LevelUpMedia = registerPlugin<NativeMediaPlugin>('LevelUpMedia');
 
+export function isAndroidNativeApp(): boolean {
+  try {
+    return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+  } catch {
+    return false;
+  }
+}
+
 export function isNativeMediaAvailable(): boolean {
   try {
-    return (
-      Capacitor.isNativePlatform() &&
-      Capacitor.getPlatform() === 'android' &&
-      Capacitor.isPluginAvailable('LevelUpMedia')
-    );
+    return isAndroidNativeApp() && Capacitor.isPluginAvailable('LevelUpMedia');
   } catch {
     return false;
   }
@@ -83,23 +87,61 @@ export function acquireSecureScreen(): () => void {
   };
 }
 
+const dailyExportSeqMap = new Map<string, number>();
+
+function formatLocalDateYmd(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function buildCardFileName(
   title: string,
   template: string,
-  theme: string,
-  format: string,
-  ext: 'png' | 'jpg' = 'png'
+  _theme: string,
+  _format: string,
+  ext: 'png' | 'jpg' = 'png',
+  options?: { date?: Date; sequence?: number }
 ): string {
-  const slug = (title || template || 'activity')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 32);
-  const stamp = new Date()
-    .toISOString()
-    .replace(/[:T]/g, '-')
-    .slice(0, 16);
-  return `LEVEL-UP-${slug || template}-${theme}-${format}-${stamp}.${ext}`;
+  const safeExt = ext === 'jpg' ? 'jpg' : 'png';
+  const rawLabel = (title || template || 'Activity').trim();
+  const slug = rawLabel
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 28);
+  const label = slug || 'Activity';
+  const localDate = formatLocalDateYmd(options?.date || new Date());
+
+  let seqNum = options?.sequence;
+  if (typeof seqNum !== 'number' || !Number.isFinite(seqNum) || seqNum < 1) {
+    const key = `${label}_${localDate}_${safeExt}`;
+    seqNum = (dailyExportSeqMap.get(key) || 0) + 1;
+    dailyExportSeqMap.set(key, seqNum);
+  }
+  const seq = String(Math.floor(seqNum)).padStart(3, '0');
+  return `LEVEL_UP_${label}_${localDate}_${seq}.${safeExt}`;
+}
+
+export function validateImageDataUrl(
+  dataUrl: string,
+  expectedMime: 'image/png' | 'image/jpeg'
+): void {
+  if (!dataUrl || typeof dataUrl !== 'string') {
+    throw new Error('Could not export card image from canvas.');
+  }
+  const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s);
+  if (!match) {
+    throw new Error('Generated card image data is invalid or incomplete.');
+  }
+  const embeddedMime = match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase();
+  if (embeddedMime !== expectedMime) {
+    throw new Error(`Image format mismatch (${embeddedMime} vs ${expectedMime}).`);
+  }
+  const payload = match[2].replace(/\s+/g, '');
+  if (payload.length < 48) {
+    throw new Error('Generated card image is empty or incomplete.');
+  }
 }
 
 function canvasToDataUrl(
@@ -109,10 +151,16 @@ function canvasToDataUrl(
   if (!canvas.width || !canvas.height) {
     throw new Error('Activity card preview is empty. Please wait for rendering to finish.');
   }
-  const url = canvas.toDataURL(mimeType, mimeType === 'image/jpeg' ? 0.94 : undefined);
-  if (!url || !url.startsWith('data:image/')) {
-    throw new Error('Could not export card image from canvas.');
+  let url: string;
+  try {
+    url = canvas.toDataURL(mimeType, mimeType === 'image/jpeg' ? 0.94 : undefined);
+  } catch (err) {
+    if (err instanceof Error && err.name === 'SecurityError') {
+      throw new Error('Could not export this card because the background photo blocked canvas access. Please pick a local photo and try again.');
+    }
+    throw new Error('Could not encode card image from preview.');
   }
+  validateImageDataUrl(url, mimeType);
   return url;
 }
 
@@ -166,7 +214,10 @@ export async function saveCanvasToGallery(
   const mimeType = options.mimeType || 'image/png';
   const albumName = options.albumName || 'LEVEL UP';
 
-  if (isNativeMediaAvailable()) {
+  if (isAndroidNativeApp()) {
+    if (!isNativeMediaAvailable()) {
+      throw new Error('Native Android Gallery saving is unavailable in this app build. Please reinstall or update LEVEL UP.');
+    }
     const dataUrl = canvasToDataUrl(canvas, mimeType);
     const nativeRes = await LevelUpMedia.saveImageToGallery({
       base64Data: dataUrl,
@@ -174,7 +225,7 @@ export async function saveCanvasToGallery(
       mimeType,
       albumName,
     });
-    if (!nativeRes?.saved) {
+    if (!nativeRes?.saved || !nativeRes?.uri || !nativeRes?.displayName) {
       throw new Error('Android Gallery did not confirm saving this image.');
     }
     return {
@@ -182,7 +233,7 @@ export async function saveCanvasToGallery(
       saved: true,
       displayName: nativeRes.displayName,
       albumName: nativeRes.albumName,
-      path: nativeRes.path,
+      path: nativeRes.path || `Pictures/${albumName}/${nativeRes.displayName}`,
       uri: nativeRes.uri,
       sizeBytes: nativeRes.sizeBytes,
     };
@@ -213,7 +264,10 @@ export async function shareCanvasImage(
 ): Promise<ShareCardResult> {
   const mimeType = options.mimeType || 'image/png';
 
-  if (isNativeMediaAvailable()) {
+  if (isAndroidNativeApp()) {
+    if (!isNativeMediaAvailable()) {
+      throw new Error('Native Android sharing is unavailable in this app build.');
+    }
     const dataUrl = canvasToDataUrl(canvas, mimeType);
     const res = await LevelUpMedia.shareImage({
       base64Data: dataUrl,

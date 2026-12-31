@@ -18,6 +18,7 @@ firebase-debug.log*
 *.aab
 /version.json
 RELEASE_NOTES.md
+.aistudio/
 **/aistudio/
 **/assets/aistudio/
 applet_access_history*.json

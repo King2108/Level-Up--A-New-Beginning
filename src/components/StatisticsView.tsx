@@ -526,7 +526,6 @@ export const StatisticsView: React.FC<StatisticsViewProps> = ({ state, onOpenCar
       <SectionHeader
         kicker="Verified Telemetry"
         title="Statistics & Progress"
-        subtitle="Computed exclusively from real saved records — zero placeholder metrics."
         right={
           <div className="flex gap-1 p-1 rounded-xl lu-plate">
             {(['daily', 'weekly', 'monthly'] as const).map((p) => (

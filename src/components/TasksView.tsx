@@ -39,11 +39,14 @@ import {
 } from '../types/levelup';
 import { classifyLocally, type ClassificationResult } from '../lib/classifier';
 import { makeId, todayISO } from '../lib/storage';
-import { apiUrl } from '../lib/api';
+import { apiUrl, hasConfiguredApiBase } from '../lib/api';
+import { buildAIRequestHeaders } from '../lib/aiJobs';
+import { auth } from '../lib/firebase';
 import { hasActiveWorkspaceDraft, type WorkspaceDraftKey } from '../lib/workspaceDrafts';
 import { getWeekdayKeyForDate, isPlanDayCompletedOnDate } from '../lib/workoutPlans';
 import { useBackInterceptor } from '../lib/backNavigation';
 import { OptionSelect } from './OptionSelect';
+import { SectionHeader } from './BrandMark';
 
 interface TasksViewProps {
   state: LevelUpState;
@@ -171,16 +174,17 @@ export const TasksView: React.FC<TasksViewProps> = ({
   };
 
   const refineWithOnlineAiInBackground = async (trimmed: string) => {
-    if (!isOnline) return;
+    if (!isOnline || !hasConfiguredApiBase()) return;
     cancelPendingRefine();
     const controller = new AbortController();
     activeRefineAbortRef.current = controller;
     setClassifying(true);
     const timeoutId = window.setTimeout(() => controller.abort(), 2500);
     try {
+      const headers = await buildAIRequestHeaders(auth.currentUser);
       const res = await fetch(apiUrl('/api/ai/classify'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ text: trimmed }),
         signal: controller.signal,
       });
@@ -272,6 +276,11 @@ export const TasksView: React.FC<TasksViewProps> = ({
 
   return (
     <div className="space-y-3.5 animate-lu-rise">
+      <SectionHeader
+        kicker="Daily Execution"
+        title="Tasks Centre"
+      />
+
       {/* Tasks Filter Bar & List */}
       <section className="space-y-2.5">
 

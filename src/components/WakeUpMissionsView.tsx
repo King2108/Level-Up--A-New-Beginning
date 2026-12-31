@@ -29,6 +29,7 @@ import {
   computeNextAlarmTriggerMs,
   computeWakeUpStats,
   createWakeUpAlarm,
+  deriveWakeUpSelectionContext,
   formatTimeUntilAlarm,
   normalizeWakeUpSettings,
   selectRandomizedMission,
@@ -234,7 +235,15 @@ export const WakeUpMissionsView: React.FC<WakeUpMissionsViewProps> = ({
   };
 
   const startMissionPractice = (alarm: WakeUpAlarm) => {
-    const mission = selectRandomizedMission(alarm);
+    const mission = selectRandomizedMission(
+      alarm,
+      Math.random,
+      deriveWakeUpSelectionContext({
+        gymSessions: state.gymSessions,
+        calisthenicsLogs: state.calisthenicsLogs,
+        wakeUpHistory: state.wakeUpHistory,
+      })
+    );
     setPreviewMission({ alarm, mission });
   };
 
@@ -245,7 +254,6 @@ export const WakeUpMissionsView: React.FC<WakeUpMissionsViewProps> = ({
       <SectionHeader
         kicker="Independent Alarm System"
         title="Wake-Up Missions"
-        subtitle="Randomized bodyweight missions with offline pose verification and safe backup dismissal."
         right={
           <div className="flex items-center gap-1 lu-plate rounded-xl p-1 self-start">
             {(

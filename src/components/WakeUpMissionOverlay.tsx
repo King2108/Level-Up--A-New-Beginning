@@ -39,7 +39,11 @@ import {
   stopCameraStream,
 } from '../lib/poseDetector';
 import { playAlarmTone, playRestCompleteBeep, speakCue, vibratePattern } from '../lib/sound';
-import { nativeSetWakeUpAlarmState, nativeStopAlarmRinging } from '../lib/nativeAlarm';
+import {
+  isNativeAlarmAvailable,
+  nativeSetWakeUpAlarmState,
+  nativeStopAlarmRinging,
+} from '../lib/nativeAlarm';
 import { useBackInterceptor } from '../lib/backNavigation';
 import { makeId } from '../lib/storage';
 
@@ -99,7 +103,7 @@ export const WakeUpMissionOverlay: React.FC<WakeUpMissionOverlayProps> = ({
   onClosePreview,
 }) => {
   const [phase, setPhase] = useState<OverlayPhase>(isPreview ? 'mission_ready' : 'ringing');
-  const [snoozeCount, setSnoozeCount] = useState(0);
+  const [snoozeCount, setSnoozeCount] = useState<number>(isPreview ? 0 : alarm.snoozeCount ?? 0);
   const [warmupRemaining, setWarmupRemaining] = useState<number>(
     isPreview ? 0 : settings.gentleWarmupSec
   );
@@ -206,9 +210,10 @@ export const WakeUpMissionOverlay: React.FC<WakeUpMissionOverlayProps> = ({
     };
   }, [cleanupCamera]);
 
-  // Audible web ringing loop when phase === 'ringing' (Native ForegroundService handles Android stream cleanly too)
+  // Audible web ringing loop when phase === 'ringing' on web browsers only.
+  // On native Android, AlarmForegroundService already rings on USAGE_ALARM + VibrationAttributes.USAGE_ALARM.
   useEffect(() => {
-    if (isPreview || phase !== 'ringing') {
+    if (isPreview || phase !== 'ringing' || isNativeAlarmAvailable()) {
       if (soundLoopRef.current !== null) {
         window.clearInterval(soundLoopRef.current);
         soundLoopRef.current = null;
@@ -397,7 +402,7 @@ export const WakeUpMissionOverlay: React.FC<WakeUpMissionOverlayProps> = ({
               ctx?.clearRect(0, 0, canvas.width, canvas.height);
             }
             if (missionType === 'plank') {
-              const pl = plankRef.current.update([], Date.now());
+              const pl = plankRef.current.update([], nowMs);
               setPlankValidForm(false);
               setFeedback(pl.feedback);
               setAchievedValue(Math.floor(pl.activeHoldSec));
@@ -440,7 +445,7 @@ export const WakeUpMissionOverlay: React.FC<WakeUpMissionOverlayProps> = ({
                 return;
               }
             } else {
-              const res = plankRef.current.update(smoothed, Date.now());
+              const res = plankRef.current.update(smoothed, nowMs);
               const secs = Math.floor(res.activeHoldSec);
               setPlankValidForm(res.formValid);
               setAchievedValue(secs);
@@ -488,32 +493,43 @@ export const WakeUpMissionOverlay: React.FC<WakeUpMissionOverlayProps> = ({
     targetValue,
   ]);
 
-  // Breathing hold backup mission timer
+  // Breathing hold backup mission timer (pure transition without side effects inside state updaters)
   useEffect(() => {
     if (phase !== 'backup_in_progress' || alarm.backupMissionType !== 'breathing_hold') return;
-    const timer = window.setInterval(() => {
-      setBreathSecLeft((prev) => {
-        if (prev > 1) return prev - 1;
-        if (breathPhase === 'Inhale slowly') {
-          setBreathPhase('Hold steadily');
-          return 3;
-        }
-        if (breathPhase === 'Hold steadily') {
-          setBreathPhase('Exhale gently');
-          return 4;
-        }
-        // Completed cycle
-        if (breathCycle >= breathingTotal) {
-          void finishMissionSuccess('backup_completed', breathingTotal);
-          return 0;
-        }
-        setBreathCycle((c) => c + 1);
-        setBreathPhase('Inhale slowly');
-        return 4;
-      });
+    const timer = window.setTimeout(() => {
+      if (breathSecLeft > 1) {
+        setBreathSecLeft(breathSecLeft - 1);
+        return;
+      }
+      if (breathPhase === 'Inhale slowly') {
+        setBreathPhase('Hold steadily');
+        setBreathSecLeft(3);
+        return;
+      }
+      if (breathPhase === 'Hold steadily') {
+        setBreathPhase('Exhale gently');
+        setBreathSecLeft(4);
+        return;
+      }
+      if (breathCycle >= breathingTotal) {
+        setBreathSecLeft(0);
+        void finishMissionSuccess('backup_completed', breathingTotal);
+        return;
+      }
+      setBreathCycle((c) => c + 1);
+      setBreathPhase('Inhale slowly');
+      setBreathSecLeft(4);
     }, 1000);
-    return () => window.clearInterval(timer);
-  }, [alarm.backupMissionType, breathCycle, breathPhase, breathingTotal, finishMissionSuccess, phase]);
+    return () => window.clearTimeout(timer);
+  }, [
+    alarm.backupMissionType,
+    breathCycle,
+    breathPhase,
+    breathSecLeft,
+    breathingTotal,
+    finishMissionSuccess,
+    phase,
+  ]);
 
   const handleSnoozeClick = async () => {
     if (!alarm.snoozeEnabled || snoozeCount >= alarm.maxSnoozes) return;

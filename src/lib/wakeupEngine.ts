@@ -10,6 +10,11 @@ import type {
   WakeUpSettings,
 } from '../types/levelup';
 import { makeId, todayISO } from './storage';
+import {
+  selectContextAwareWakeUpMission,
+  type WakeUpSelectionContext,
+} from './intelligenceVerify';
+import type { CalisthenicsLog, GymSession } from '../types/levelup';
 
 export const WAKEUP_DIFFICULTY_META: Record<
   WakeUpDifficulty,
@@ -259,6 +264,14 @@ export function normalizeWakeUpAlarm(raw: Partial<WakeUpAlarm>): WakeUpAlarm | n
     lastMissionType: raw.lastMissionType,
     nextTriggerAtMs: typeof raw.nextTriggerAtMs === 'number' ? raw.nextTriggerAtMs : undefined,
     lastTriggeredKey: typeof raw.lastTriggeredKey === 'string' ? raw.lastTriggeredKey : undefined,
+    snoozeUntilMs:
+      typeof raw.snoozeUntilMs === 'number' && Number.isFinite(raw.snoozeUntilMs) && raw.snoozeUntilMs > 0
+        ? raw.snoozeUntilMs
+        : undefined,
+    snoozeCount:
+      typeof raw.snoozeCount === 'number' && Number.isInteger(raw.snoozeCount) && raw.snoozeCount >= 0
+        ? raw.snoozeCount
+        : 0,
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : new Date().toISOString(),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString(),
   };
@@ -313,25 +326,69 @@ export function getMissionTarget(alarm: WakeUpAlarm, mission: WakeUpMissionType)
 }
 
 /**
- * Selects a randomized eligible mission while avoiding repeating `alarm.lastMissionType`
- * whenever more than 1 exercise is eligible.
+ * Derives lightweight recovery hints from the last 24h of recorded Gym & Calisthenics sessions
+ * plus recent Wake-Up Mission outcomes so mission selection avoids overworking sore muscles.
+ */
+export function deriveWakeUpSelectionContext(params: {
+  gymSessions?: ReadonlyArray<GymSession>;
+  calisthenicsLogs?: ReadonlyArray<CalisthenicsLog>;
+  wakeUpHistory?: ReadonlyArray<WakeUpHistoryRecord>;
+  nowMs?: number;
+}): WakeUpSelectionContext {
+  const nowMs = params.nowMs ?? Date.now();
+  const cutoffMs = nowMs - 24 * 60 * 60 * 1000;
+
+  let trainedPushRecently = false;
+  let trainedLegsRecently = false;
+  let trainedCoreRecently = false;
+
+  for (const session of params.gymSessions || []) {
+    const ts = Date.parse(session.createdAt || '');
+    if (!Number.isFinite(ts) || ts < cutoffMs || ts > nowMs + 60_000) continue;
+    const labelText = [
+      session.routineName || '',
+      ...(session.exercises || []).map((e) => e.name || ''),
+    ]
+      .join(' ')
+      .toLowerCase();
+    if (/push[\s-]?up|bench|chest|tricep|shoulder\s*press|overhead\s*press|\bdips?\b|push\s*day/.test(labelText)) {
+      trainedPushRecently = true;
+    }
+    if (/squat|leg\s*day|deadlift|lunge|quad|hamstring|calf|leg\s*press|glute/.test(labelText)) {
+      trainedLegsRecently = true;
+    }
+    if (/plank|\babs?\b|\bcore\b|crunch|leg\s*raise|russian\s*twist/.test(labelText)) {
+      trainedCoreRecently = true;
+    }
+  }
+
+  for (const log of params.calisthenicsLogs || []) {
+    const ts = Date.parse(log.createdAt || log.date || '');
+    if (!Number.isFinite(ts) || ts < cutoffMs || ts > nowMs + 60_000) continue;
+    const totalReps = Array.isArray(log.sets) ? log.sets.reduce((s, v) => s + (v || 0), 0) : 0;
+    if (totalReps <= 0) continue;
+    if (log.exercise === 'pushup') trainedPushRecently = true;
+  }
+
+  return {
+    recentHistory: params.wakeUpHistory || [],
+    trainedPushRecently,
+    trainedLegsRecently,
+    trainedCoreRecently,
+  };
+}
+
+/**
+ * Selects a context-aware eligible mission while avoiding repeating `alarm.lastMissionType`,
+ * respecting recent 24h muscle recovery when alternatives exist, and de-prioritizing
+ * recently emergency-dismissed exercises.
  */
 export function selectRandomizedMission(
   alarm: WakeUpAlarm,
-  randomFn: () => number = Math.random
+  randomFn: () => number = Math.random,
+  context?: WakeUpSelectionContext
 ): WakeUpMissionType {
-  const pool: WakeUpMissionType[] =
-    alarm.eligibleExercises && alarm.eligibleExercises.length > 0
-      ? alarm.eligibleExercises
-      : ['pushup', 'squat', 'plank'];
-
-  const nonRepeating =
-    pool.length > 1 && alarm.lastMissionType
-      ? pool.filter((m) => m !== alarm.lastMissionType)
-      : pool;
-  const candidates = nonRepeating.length > 0 ? nonRepeating : pool;
-  const idx = Math.min(candidates.length - 1, Math.max(0, Math.floor(randomFn() * candidates.length)));
-  return candidates[idx];
+  return selectContextAwareWakeUpMission(alarm, context, randomFn).mission;
 }
 
 /**
@@ -339,17 +396,20 @@ export function selectRandomizedMission(
  * Returns null if disabled or invalid time.
  */
 export function computeNextAlarmTriggerMs(
-  alarm: Pick<WakeUpAlarm, 'enabled' | 'time' | 'repeatDays' | 'oneTimeDate'>,
+  alarm: Pick<WakeUpAlarm, 'enabled' | 'time' | 'repeatDays' | 'oneTimeDate' | 'snoozeUntilMs'>,
   now = new Date()
 ): number | null {
   if (!alarm.enabled) return null;
+  const nowMs = now.getTime();
+  if (typeof alarm.snoozeUntilMs === 'number' && alarm.snoozeUntilMs > nowMs) {
+    return alarm.snoozeUntilMs;
+  }
   const match = /^(\d{2}):(\d{2})$/.exec(alarm.time || '');
   if (!match) return null;
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
   if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
 
-  const nowMs = now.getTime();
   const repeat = Array.isArray(alarm.repeatDays) ? alarm.repeatDays : [];
 
   if (repeat.length === 0) {
@@ -466,6 +526,19 @@ export function validateAlarmBeforeEnable(
  */
 export function shouldTriggerAlarmNow(alarm: WakeUpAlarm, now = new Date()): string | null {
   if (!alarm.enabled) return null;
+  const nowMs = now.getTime();
+
+  // If a temporary snooze target is active, honor it without altering the alarm's normal schedule
+  if (typeof alarm.snoozeUntilMs === 'number' && alarm.snoozeUntilMs > 0) {
+    const snoozeKey = `snooze_${alarm.snoozeUntilMs}`;
+    if (nowMs >= alarm.snoozeUntilMs && nowMs - alarm.snoozeUntilMs <= 120_000) {
+      return alarm.lastTriggeredKey === snoozeKey ? null : snoozeKey;
+    }
+    if (nowMs < alarm.snoozeUntilMs) {
+      return null;
+    }
+  }
+
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
   if (alarm.time !== hhmm) return null;
 

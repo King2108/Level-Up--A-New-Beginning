@@ -20,7 +20,9 @@ import {
   type ParsedProgressResult,
 } from '../lib/progressParser';
 import { makeId, todayISO } from '../lib/storage';
-import { apiUrl } from '../lib/api';
+import { apiUrl, hasConfiguredApiBase } from '../lib/api';
+import { buildAIRequestHeaders } from '../lib/aiJobs';
+import { auth } from '../lib/firebase';
 import type { CardSeed } from './ActivityCardStudio';
 import { OptionSelect } from './OptionSelect';
 
@@ -227,7 +229,7 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
     // Apply local structured extraction instantly (0ms) so the form is editable right away
     applyParsedResult(parseProgressLocally(trimmed), 'Parsed instantly');
 
-    if (!isOnline) {
+    if (!isOnline || !hasConfiguredApiBase()) {
       setAnalyzing(false);
       return;
     }
@@ -236,9 +238,10 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 3000);
     try {
+      const headers = await buildAIRequestHeaders(auth.currentUser);
       const res = await fetch(apiUrl('/api/ai/parse-progress'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           text: trimmed,
           existingCategories: customCategories,

@@ -36,13 +36,15 @@ import {
   unlockWithBiometric,
 } from '../lib/biometric';
 import {
+  auth,
   deleteEncryptedVaultBackup,
   fetchEncryptedVaultBackup,
   pushEncryptedVaultBackup,
 } from '../lib/firebase';
 import { makeId, todayISO } from '../lib/storage';
 import { addDaysToKey, dateKeyToDayNumber } from '../lib/streak';
-import { apiUrl } from '../lib/api';
+import { apiUrl, hasConfiguredApiBase } from '../lib/api';
+import { buildAIRequestHeaders } from '../lib/aiJobs';
 import { acquireSecureScreen } from '../lib/nativeMedia';
 import { OptionSelect } from './OptionSelect';
 
@@ -400,12 +402,17 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
   const handleAskHealthAI = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!aiQuestion.trim()) return;
+    if (!hasConfiguredApiBase()) {
+      setAiAnswer('No AI server origin is configured for this native build. Set VITE_API_BASE_URL or consult a qualified healthcare professional.');
+      return;
+    }
     setAiLoading(true);
     setAiAnswer('');
     try {
+      const headers = await buildAIRequestHeaders(auth.currentUser);
       const res = await fetch(apiUrl('/api/ai/health'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           profileType: profile,
           question: aiQuestion.trim(),

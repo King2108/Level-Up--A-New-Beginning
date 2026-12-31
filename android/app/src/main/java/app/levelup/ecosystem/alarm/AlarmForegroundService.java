@@ -40,6 +40,7 @@ public class AlarmForegroundService extends Service {
     private Vibrator vibrator;
     private PowerManager.WakeLock wakeLock;
     private String currentAlarmId = "";
+    private volatile boolean serviceStopped = false;
 
     public static void startAlarmRinging(Context context, String alarmId) {
         Intent svc = new Intent(context.getApplicationContext(), AlarmForegroundService.class);
@@ -71,10 +72,12 @@ public class AlarmForegroundService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : ACTION_START_ALARM;
         if (ACTION_STOP_ALARM.equals(action)) {
+            serviceStopped = true;
             releaseAllMedia();
             stopSelf();
             return START_NOT_STICKY;
         }
+        serviceStopped = false;
 
         String alarmId = intent != null ? intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID) : "";
         String storedActiveId = AlarmStorage.getActiveAlarmId(this);
@@ -84,6 +87,7 @@ public class AlarmForegroundService extends Service {
         }
         // Prevent redelivered intents from ringing a ghost alarm after dismissal/completion
         if (alarmId == null || alarmId.isEmpty() || !alarmId.equals(storedActiveId) || !"ringing".equals(storedActiveState)) {
+            serviceStopped = true;
             releaseAllMedia();
             stopSelf();
             return START_NOT_STICKY;
@@ -123,6 +127,7 @@ public class AlarmForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        serviceStopped = true;
         releaseAllMedia();
         super.onDestroy();
     }
@@ -202,52 +207,69 @@ public class AlarmForegroundService extends Service {
 
     private void startAudioLoop(String customUriStr, float volume) {
         stopAudio();
+        Uri primaryUri = null;
         try {
-            Uri uri = null;
             if (customUriStr != null && !customUriStr.isEmpty()) {
-                uri = Uri.parse(customUriStr);
+                primaryUri = Uri.parse(customUriStr);
             }
-            if (uri == null) {
-                uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            }
-            if (uri == null) {
-                uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-            }
-            if (uri == null) return;
+        } catch (Exception ignored) {
+        }
+        Uri fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (fallbackUri == null) {
+            fallbackUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        }
+        Uri uriToPlay = primaryUri != null ? primaryUri : fallbackUri;
+        if (uriToPlay == null) return;
+        final Uri safeFallback = (primaryUri != null && fallbackUri != null && !primaryUri.equals(fallbackUri))
+                ? fallbackUri
+                : null;
+        prepareAndStartPlayer(uriToPlay, volume, safeFallback);
+    }
 
-            mediaPlayer = new MediaPlayer();
-            mediaPlayer.setDataSource(this, uri);
-            mediaPlayer.setAudioAttributes(
+    private void prepareAndStartPlayer(Uri uri, float volume, Uri fallbackUri) {
+        stopAudio();
+        if (serviceStopped || uri == null) return;
+        try {
+            final MediaPlayer mp = new MediaPlayer();
+            mediaPlayer = mp;
+            mp.setDataSource(this, uri);
+            mp.setAudioAttributes(
                     new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build()
             );
-            mediaPlayer.setLooping(true);
+            mp.setLooping(true);
             float clamped = Math.min(1.0f, Math.max(0.15f, volume));
-            mediaPlayer.setVolume(clamped, clamped);
-            mediaPlayer.prepare();
-            mediaPlayer.start();
-        } catch (Exception e) {
-            // Fallback to default system alarm tone if selected URI becomes inaccessible
-            try {
-                stopAudio();
-                Uri fallback = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                if (fallback != null) {
-                    mediaPlayer = new MediaPlayer();
-                    mediaPlayer.setDataSource(this, fallback);
-                    mediaPlayer.setAudioAttributes(
-                            new AudioAttributes.Builder()
-                                    .setUsage(AudioAttributes.USAGE_ALARM)
-                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                    .build()
-                    );
-                    mediaPlayer.setLooping(true);
-                    mediaPlayer.setVolume(0.85f, 0.85f);
-                    mediaPlayer.prepare();
-                    mediaPlayer.start();
+            mp.setVolume(clamped, clamped);
+            mp.setOnPreparedListener(player -> {
+                if (serviceStopped || mediaPlayer != player || !"ringing".equals(AlarmStorage.getActiveState(this))) {
+                    try {
+                        player.release();
+                    } catch (Exception ignored) {
+                    }
+                    if (mediaPlayer == player) mediaPlayer = null;
+                    return;
                 }
-            } catch (Exception ignored) {
+                try {
+                    player.start();
+                } catch (Exception ignored) {
+                }
+            });
+            mp.setOnErrorListener((player, what, extra) -> {
+                if (mediaPlayer == player) {
+                    stopAudio();
+                }
+                if (!serviceStopped && fallbackUri != null) {
+                    prepareAndStartPlayer(fallbackUri, 0.85f, null);
+                }
+                return true;
+            });
+            mp.prepareAsync();
+        } catch (Exception e) {
+            stopAudio();
+            if (!serviceStopped && fallbackUri != null) {
+                prepareAndStartPlayer(fallbackUri, 0.85f, null);
             }
         }
     }

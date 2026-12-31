@@ -153,13 +153,14 @@ export function analyzeWellbeing(
       if (assigned === 'unclassified' && app.totalForegroundMs > 0) {
         unclassifiedCount++;
       }
+      const appTodayMs = todaySnapshotDate === today ? app.todayForegroundMs : 0;
       const prev = catBuckets.get(assigned) || { todayMs: 0, rangeMs: 0, appCount: 0 };
       catBuckets.set(assigned, {
-        todayMs: prev.todayMs + app.todayForegroundMs,
+        todayMs: prev.todayMs + appTodayMs,
         rangeMs: prev.rangeMs + app.totalForegroundMs,
         appCount: prev.appCount + 1,
       });
-      totalAppTodayMs += app.todayForegroundMs;
+      totalAppTodayMs += appTodayMs;
 
       const goalMin = perAppGoals[app.packageName];
       if (typeof goalMin === 'number' && goalMin > 0 && todaySnapshotDate === today) {

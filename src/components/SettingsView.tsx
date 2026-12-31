@@ -7,10 +7,13 @@ import {
   Download,
   HeartPulse,
   Image as ImageIcon,
+  Lock,
+  Plus,
   RefreshCw,
   ScanLine,
   ShieldCheck,
   Smartphone,
+  Trash2,
   Upload,
   User as UserIcon,
   Volume2,
@@ -22,6 +25,8 @@ import type {
   ExerciseIllustrationStyle,
   FontScale,
   LevelUpState,
+  PersonalMemoryCategory,
+  PersonalMemoryEntry,
   SparkBackground,
   SparkIntensity,
   SparkSpeed,
@@ -38,6 +43,14 @@ import { getEffectiveNotificationSettings } from '../lib/notifications';
 import { PermissionsSettingsSection } from './PermissionsSettingsSection';
 import { PermissionDialog } from './PermissionDialog';
 import { OptionSelect, type OptionSelectItem } from './OptionSelect';
+import {
+  decryptLevelUpBackup,
+  encryptLevelUpBackup,
+  isEncryptedLevelUpBackup,
+  isLikelyLevelUpBackup,
+} from '../lib/backupCrypto';
+import { getActivePersonalMemory, upsertPersonalMemory } from '../lib/personalMemory';
+import { todayISO } from '../lib/storage';
 import {
   getPermissionDisplay,
   getPermissionsSnapshot,
@@ -128,8 +141,17 @@ interface SettingsViewProps {
   }) => void;
   onExportAll: () => void;
   onImportAll: (rawJson: string) => void;
+  onUpdatePersonalMemory?: (entries: PersonalMemoryEntry[]) => void;
   onLoadSampleWeek: () => void;
 }
+
+const MEMORY_CATEGORY_OPTIONS: OptionSelectItem<PersonalMemoryCategory>[] = [
+  { value: 'preference', label: 'Preference' },
+  { value: 'long_term_goal', label: 'Long-term goal' },
+  { value: 'constraint', label: 'Constraint' },
+  { value: 'correction', label: 'Correction (high priority)' },
+  { value: 'temporary', label: 'Temporary note' },
+];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   user,
@@ -152,6 +174,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdateAppPreferences,
   onExportAll,
   onImportAll,
+  onUpdatePersonalMemory,
   onLoadSampleWeek,
 }) => {
   const s = state.settings;
@@ -159,6 +182,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [permSnap, setPermSnap] = useState<PermissionSnapshot | null>(null);
   const [notifDialogOpen, setNotifDialogOpen] = useState(false);
   const [importMsg, setImportMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const [backupPassphrase, setBackupPassphrase] = useState('');
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [pendingEncryptedRaw, setPendingEncryptedRaw] = useState<string | null>(null);
+  const [memDraft, setMemDraft] = useState('');
+  const [memCategory, setMemCategory] = useState<PersonalMemoryCategory>('preference');
+  const activeMemories = getActivePersonalMemory(state.personalMemory);
   const [previewExerciseIdx, setPreviewExerciseIdx] = useState(0);
   const activeExStyle: ExerciseIllustrationStyle = s.exerciseIllustrationStyle || 'hybrid';
   const previewSamples = [
@@ -196,7 +225,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <SectionHeader
         kicker="System Configuration"
         title="Settings Centre"
-        subtitle="Customize appearance, Daily Spark, alarms, AI privacy, Activity Card Studio & cloud sync."
         right={
           !isInstalled && isInstallable ? (
             <button
@@ -649,6 +677,85 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <input type="checkbox" checked={s.aiShareStudy} onChange={(e) => onUpdateSettings({ aiShareStudy: e.target.checked })} className="accent-[var(--accent)]" />
             Share study, GATE & reading progress
           </label>
+          {onUpdatePersonalMemory && (
+            <div className="pt-2.5 mt-1 border-t border-[var(--border)] space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium text-[var(--fg)]">Personal Memory ({activeMemories.length})</span>
+                {activeMemories.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onUpdatePersonalMemory([])}
+                    className="text-[11px] text-[var(--muted)] hover:text-amber-400 cursor-pointer"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-[var(--muted)]">
+                Save preferences, long-term goals, constraints, or corrections for LEVEL UP AI. Corrections override older notes.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr_auto] gap-2">
+                <OptionSelect
+                  title="Memory Type"
+                  value={memCategory}
+                  options={MEMORY_CATEGORY_OPTIONS}
+                  onChange={(val) => setMemCategory(val)}
+                  triggerClassName="min-h-[34px] rounded-xl bg-[var(--surface-2)]/60"
+                />
+                <input
+                  type="text"
+                  value={memDraft}
+                  maxLength={220}
+                  onChange={(e) => setMemDraft(e.target.value)}
+                  placeholder="e.g. Prefer morning workouts before 8 AM"
+                  className="w-full min-h-[34px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+                />
+                <button
+                  type="button"
+                  disabled={!memDraft.trim()}
+                  onClick={() => {
+                    if (!memDraft.trim()) return;
+                    const next = upsertPersonalMemory(state.personalMemory, {
+                      category: memCategory,
+                      content: memDraft,
+                    });
+                    onUpdatePersonalMemory(next);
+                    setMemDraft('');
+                  }}
+                  className="min-h-[34px] px-3 rounded-xl bg-[var(--accent)] text-black font-medium flex items-center justify-center gap-1 disabled:opacity-40 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Save
+                </button>
+              </div>
+              {activeMemories.length > 0 && (
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                  {activeMemories.map((m) => (
+                    <div
+                      key={m.id}
+                      className="flex items-start justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 px-2.5 py-1.5"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] uppercase tracking-wide text-[var(--accent)] mr-1.5">
+                          {m.category.replace('_', ' ')}
+                        </span>
+                        <span className="text-[var(--fg)] break-words">{m.content}</span>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Remove memory"
+                        onClick={() =>
+                          onUpdatePersonalMemory((state.personalMemory || []).filter((item) => item.id !== m.id))
+                        }
+                        className="text-[var(--muted)] hover:text-amber-400 shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5 text-xs">
@@ -685,20 +792,105 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Data Backup & Recovery */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
-        <h3 className="font-display text-base font-semibold">Data Backup & Recovery</h3>
+        <div className="space-y-1">
+          <h3 className="font-display text-base font-semibold">Data Backup & Recovery</h3>
+          <p className="text-[11px] text-[var(--muted)]">
+            Backups stay local on your device (no automatic cloud backup unless you sign in and enable sync). A safety snapshot is saved automatically before restoring.
+          </p>
+        </div>
+
+        {/* Encrypted Local Backup (AES-256-GCM) */}
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-3 space-y-2">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[var(--fg)]">
+            <Lock className="w-3.5 h-3.5 text-[var(--emerald)]" /> Encrypted Local Backup (Recommended)
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="password"
+              value={backupPassphrase}
+              onChange={(e) => setBackupPassphrase(e.target.value)}
+              placeholder="Passphrase (min 6 characters)"
+              autoComplete="new-password"
+              className="min-h-[36px] flex-1 min-w-[180px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+            />
+            <button
+              type="button"
+              disabled={backupBusy || backupPassphrase.trim().length < 6}
+              onClick={async () => {
+                setBackupBusy(true);
+                setImportMsg(null);
+                try {
+                  const envelope = await encryptLevelUpBackup(state, backupPassphrase);
+                  const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `levelup-backup-${todayISO()}.enc.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                  setBackupPassphrase('');
+                  setImportMsg({ text: 'Encrypted backup downloaded. Keep your passphrase safe — it cannot be recovered.' });
+                } catch (err) {
+                  setImportMsg({
+                    text: err instanceof Error ? err.message : 'Could not create encrypted backup.',
+                    error: true,
+                  });
+                } finally {
+                  setBackupBusy(false);
+                }
+              }}
+              className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-black text-xs font-medium flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" /> Export Encrypted
+            </button>
+            {pendingEncryptedRaw && (
+              <button
+                type="button"
+                disabled={backupBusy || !backupPassphrase.trim()}
+                onClick={async () => {
+                  setBackupBusy(true);
+                  try {
+                    const parsed = JSON.parse(pendingEncryptedRaw);
+                    const decrypted = await decryptLevelUpBackup(parsed, backupPassphrase);
+                    onImportAll(JSON.stringify(decrypted));
+                    setPendingEncryptedRaw(null);
+                    setBackupPassphrase('');
+                    setImportMsg({ text: 'Encrypted backup decrypted and restored safely.' });
+                  } catch (err) {
+                    setImportMsg({
+                      text: err instanceof Error ? err.message : 'Incorrect passphrase or corrupted backup.',
+                      error: true,
+                    });
+                  } finally {
+                    setBackupBusy(false);
+                  }
+                }}
+                className="min-h-[36px] px-3.5 rounded-xl bg-[var(--emerald)] text-black text-xs font-medium flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" /> Unlock & Restore
+              </button>
+            )}
+          </div>
+          {pendingEncryptedRaw && (
+            <p className="text-[11px] text-amber-300">
+              Encrypted backup loaded. Enter its passphrase above and tap Unlock &amp; Restore.
+            </p>
+          )}
+        </div>
+
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={onExportAll}
             className="min-h-[40px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer"
           >
-            <Download className="w-4 h-4" /> Export JSON Backup
+            <Download className="w-4 h-4" /> Export Plain JSON
           </button>
           <label className="min-h-[40px] px-4 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer">
-            <Upload className="w-4 h-4" /> Import JSON Backup
+            <Upload className="w-4 h-4" /> Import Backup File
             <input
               type="file"
-              accept="application/json"
+              accept="application/json,.json,.enc.json"
               className="hidden"
               onChange={(e) => {
                 const input = e.target;
@@ -708,15 +900,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 reader.onload = () => {
                   const raw = String(reader.result || '');
                   try {
-                    const parsed = JSON.parse(raw);
-                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                      throw new Error('Invalid JSON structure');
+                    const parsed: unknown = JSON.parse(raw);
+                    if (isEncryptedLevelUpBackup(parsed)) {
+                      setPendingEncryptedRaw(raw);
+                      setImportMsg({ text: 'Encrypted backup detected. Enter its passphrase above to restore.' });
+                      return;
                     }
+                    if (!isLikelyLevelUpBackup(parsed)) {
+                      throw new Error('Invalid backup structure');
+                    }
+                    setPendingEncryptedRaw(null);
                     onImportAll(raw);
-                    setImportMsg({ text: 'Backup imported safely.' });
+                    setImportMsg({ text: 'Backup imported safely (previous snapshot saved).' });
                   } catch {
                     setImportMsg({
-                      text: 'Selected file is not a valid LEVEL UP JSON backup.',
+                      text: 'Selected file is not a valid LEVEL UP JSON or encrypted backup.',
                       error: true,
                     });
                   } finally {

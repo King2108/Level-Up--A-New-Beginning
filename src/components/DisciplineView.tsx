@@ -120,7 +120,6 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
       <SectionHeader
         kicker="Self-Control System"
         title="Discipline"
-        subtitle="Adaptive self-control, intentional screen use, flexible morning routines, and private recovery tools."
         backButton={
           tab !== 'overview' ? (
             <button

@@ -61,13 +61,31 @@ export function classifyLocally(rawText: string): ClassificationResult {
   if (hrMatch) targetMinutes += Math.round(parseFloat(hrMatch[1]) * 60);
   else if (wordHr) targetMinutes += wordHr * 60;
   if (minMatch) targetMinutes += parseInt(minMatch[1], 10);
+  if (!Number.isFinite(targetMinutes) || targetMinutes < 0) targetMinutes = 0;
+  if (targetMinutes > 720) targetMinutes = 720;
 
   // Extract distance (e.g., "5 km", "10k")
   let targetDistanceKm = 0;
   const kmMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:km|k\b|kilometers|kilometres)/);
-  if (kmMatch) targetDistanceKm = parseFloat(kmMatch[1]);
+  if (kmMatch) {
+    const parsedKm = parseFloat(kmMatch[1]);
+    targetDistanceKm = Number.isFinite(parsedKm) && parsedKm > 0 ? Math.min(200, parsedKm) : 0;
+  }
 
   const base = { suggestedDate, suggestedTime, offlineFallback: true };
+
+  // Exclude idiomatic / non-exercise uses of "run" and transit uses of "train"
+  const isNonExerciseRun =
+    /\b(?:run\s+(?:an?\s+)?errands?|run\s+into|run\s+out|run\s+late|run\s+laundry|run\s+(?:a\s+)?script|run\s+(?:a\s+)?test|run\s+dry|dry\s+run|run\s+down|run\s+away)\b/.test(
+      lower
+    );
+  const isTransitTrain =
+    /\b(?:train\s+ticket|catch\s+(?:the\s+)?train|by\s+train|train\s+station|metro\s+train|local\s+train|train\s+journey|miss\s+(?:the\s+)?train|board\s+(?:the\s+)?train|bullet\s+train|train\s+ride|express\s+train)\b/.test(
+      lower
+    );
+  const isPersonalBookWithoutExam =
+    /\b(?:atomic\s*habits|novel|audiobook|kindle|fiction|non[\s-]?fiction|self[\s-]?help\s+book)\b/.test(lower) &&
+    !/\b(?:gate|btech|b\.tech|exam|mock\s*test|pyq|syllabus|semester|assignment)\b/.test(lower);
 
   if (/sprint|interval|hiit\s*run|fartlek|speed\s*work|track\s*work/.test(lower)) {
     return {
@@ -83,7 +101,10 @@ export function classifyLocally(rawText: string): ClassificationResult {
       ...base,
     };
   }
-  if (/jog|endurance|tempo\s*run|easy\s*run|long\s*run|\brun\b|running|5k|10k|marathon|cardio\s*run/.test(lower)) {
+  if (
+    !isNonExerciseRun &&
+    /jog|endurance|tempo\s*run|easy\s*run|long\s*run|\brun\b|running|5k|10k|marathon|cardio\s*run/.test(lower)
+  ) {
     return {
       title: text,
       category: 'running_jog',
@@ -98,9 +119,10 @@ export function classifyLocally(rawText: string): ClassificationResult {
     };
   }
   if (
-    /gym|workout|push[\s-]?up|pull[\s-]?up|chin[\s-]?up|bicep|tricep|bench|squat|deadlift|strength|weights|calisthenic|chest\s*day|back\s*day|leg\s*day|push\s*day|pull\s*day|shoulder|forearm|\babs\b|\bcore\b|plank|dip|lunge|dumbbell|barbell|exercise|fitness|train/.test(
+    /gym|workout|push[\s-]?up|pull[\s-]?up|chin[\s-]?up|bicep|tricep|bench|squat|deadlift|strength|weights|calisthenic|chest\s*day|back\s*day|leg\s*day|push\s*day|pull\s*day|shoulder|forearm|\babs\b|\bcore\b|plank|dip|lunge|dumbbell|barbell|exercise|fitness/.test(
       lower
-    )
+    ) ||
+    (!isTransitTrain && /\btrain(?:ing)?\b/.test(lower))
   ) {
     return {
       title: text,
@@ -109,6 +131,20 @@ export function classifyLocally(rawText: string): ClassificationResult {
       confidence: 0.92,
       reason: 'Routed to Gym & Calisthenics workspace.',
       targetMinutes: targetMinutes || 60,
+      targetDistanceKm: 0,
+      runType: '',
+      clarificationQuestion: '',
+      ...base,
+    };
+  }
+  if (isPersonalBookWithoutExam) {
+    return {
+      title: text,
+      category: 'reading',
+      workspaceType: 'reading',
+      confidence: 0.91,
+      reason: 'Classified as personal reading.',
+      targetMinutes: targetMinutes || 30,
       targetDistanceKm: 0,
       runType: '',
       clarificationQuestion: '',

@@ -18,6 +18,7 @@ import {
   normalizeWakeUpAlarm,
   normalizeWakeUpSettings,
 } from './wakeupEngine';
+import { normalizePersonalMemory } from './personalMemory';
 
 export const CURRENT_SCHEMA_VERSION = 5;
 export const STORAGE_KEY = 'levelup_state_v1';
@@ -153,6 +154,7 @@ export function createInitialState(): LevelUpState {
     postureScans: [],
     outfitScans: [],
     bodyScanSettings: createDefaultBodyScanSettings(),
+    personalMemory: [],
     settings: { ...DEFAULT_SETTINGS },
     reviewNotes: {},
   };
@@ -233,6 +235,7 @@ export function normalizeState(raw: Partial<LevelUpState> | null | undefined): L
       Array.isArray(raw.outfitScans) ? (raw.outfitScans as OutfitScanRecord[]) : []
     ).slice(0, 120),
     bodyScanSettings: normalizeBodyScanSettings(raw.bodyScanSettings),
+    personalMemory: normalizePersonalMemory(raw.personalMemory),
     streakRecord: raw.streakRecord && typeof raw.streakRecord === 'object'
       ? {
           bestStreak:

@@ -165,6 +165,10 @@ public final class AlarmStorage {
      */
     public static long computeNextTriggerMs(JSONObject alarm, long nowMs) {
         if (alarm == null || !alarm.optBoolean("enabled", false)) return -1L;
+        long snoozeUntilMs = alarm.optLong("snoozeUntilMs", 0L);
+        if (snoozeUntilMs > nowMs) {
+            return snoozeUntilMs;
+        }
         String timeStr = alarm.optString("time", "");
         String[] parts = timeStr.split(":");
         if (parts.length != 2) return -1L;

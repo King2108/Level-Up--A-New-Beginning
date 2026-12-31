@@ -3,6 +3,7 @@ import { EventEmitter } from 'events';
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
+import { EPISTEMIC_POLICY_PROMPT, sanitizeUntrustedText } from '../src/lib/intelligenceVerify';
 
 export type AIJobStatus =
   | 'queued'
@@ -244,6 +245,14 @@ export async function resolveCallerOwnerKey(headers: {
     }
   }
 
+  const requireFirebaseAuth = process.env.REQUIRE_FIREBASE_AUTH_FOR_AI === 'true';
+  if (requireFirebaseAuth) {
+    return {
+      error: 'Please sign in to access LEVEL UP AI services.',
+      status: 401,
+    };
+  }
+
   const clientId = typeof headers.clientId === 'string' ? headers.clientId.trim() : '';
   if (clientId && CLIENT_ID_RE.test(clientId)) {
     return { ownerKey: `dev:${clientId}`, isAuthenticated: false };
@@ -404,7 +413,8 @@ export function optimizeChatHistory(messages: ChatTurnInput[]): ChatTurnInput[] 
 
   for (let i = sliced.length - 1; i >= 0; i--) {
     const item = sliced[i];
-    const cleanText = item.content.trim().slice(0, 2200);
+    const cleanText = sanitizeUntrustedText(item.content, 2200);
+    if (!cleanText) continue;
     if (kept.length > 0 && charBudget + cleanText.length > MAX_HISTORY_TOTAL_CHARS) {
       break;
     }
@@ -417,12 +427,13 @@ export function optimizeChatHistory(messages: ChatTurnInput[]): ChatTurnInput[] 
 
   // If older turns were trimmed, keep a compact anchor from the earliest user message for topic continuity
   const firstUser = filtered.find((m) => m.role === 'user');
+  const firstUserClean = firstUser ? sanitizeUntrustedText(firstUser.content, 2200) : '';
   if (
-    firstUser &&
+    firstUserClean &&
     filtered.length > kept.length &&
-    kept[0]?.content !== firstUser.content.trim().slice(0, 2200)
+    kept[0]?.content !== firstUserClean
   ) {
-    const anchor = firstUser.content.trim().slice(0, 240);
+    const anchor = firstUserClean.slice(0, 240);
     if (anchor) {
       kept.unshift({
         role: 'user',
@@ -439,7 +450,11 @@ export function buildLevelUpSystemInstruction(
   knowledgeExcerpts: string,
   webSearchEnabled = true
 ): string {
+  const safeContext = sanitizeUntrustedText(contextSummary, 6000);
+  const safeKnowledge = sanitizeUntrustedText(knowledgeExcerpts, 4000);
+
   return `You are LEVEL UP AI — a thoughtful, calm, evidence-conscious personal development assistant.
+${EPISTEMIC_POLICY_PROMPT}
 Philosophy:
 - Life is bigger than productivity. Studying, reading, gym, running, calling family, spending time with a girlfriend, meeting friends, and resting are all distinct and valuable.
 - Respect the user's existing schedule. Make only small, optional, clearly explained recommendations. Never suggest tearing up or aggressively rearranging their routine.
@@ -455,14 +470,22 @@ Philosophy:
 - Format cleanly with concise Markdown (short headings, bold key terms, bullet lists, or code blocks when useful) so responses read crisply in a mobile chat bubble. Avoid filler intros and fake telemetry.
 - Official LEVEL UP App Guide (use these exact real names when helping the user navigate — never invent menus or buttons):
   - Top header: double-tap LEVEL UP logo -> Home; Bell -> Notification Centre; Sparkles -> LEVEL UP AI (top bar: CPU icon -> Local AI & Offline Models / RAG library, New, History, Knowledge); Account icon -> single-tap Google Account Centre, double-tap Secret Chamber gate.
-  - Main tabs: Home (live clock, Daily Completion bar -> opens Tasks, Current/Best Streak, Daily Spark, Weekly Consistency; zero task list on Home), Tasks (Today/Pending/Completed/All filters at top, instant Add Activity with live category preview + "+ Add now" / "Preview", Log Progress button, 9 Activity Workspaces), Plan (3 independent layers: Daily Schedule with date/time/alarms/recurrence/overlap warnings + offline .ics College Timetable Import, Weekly Goals, Monthly Goals), Discipline (5 sub-tabs: Overview with Adaptive L1–L3 & Pause Restrictions, Focus & Scrolling with app limits/Manhwa safe category/Focus Timer, Morning Routine with Full/Short/Weekend/Custom, Urge Control local encrypted vault, Controls & Android with Optional Pause Screen breathing countdown), Stats (Daily/Weekly/Monthly KPIs from real logs), Settings (Activity Card Studio, Appearance, Daily Spark animation settings, Alarms & Quiet Hours, Notification Intelligence, AI Context & Privacy toggles, km/mi & kg/lb units, Card Signature, Export/Import JSON Backup, App Version & Updates, Google Account Centre).
+  - Main tabs & sections: Home (live clock, Daily Completion bar -> opens Tasks, Current/Best Streak, Daily Spark, Weekly Consistency; zero task list on Home), Tasks (Today/Pending/Completed/All filters at top, instant Add Activity with live category preview + "+ Add now" / "Preview", Log Progress button, 9 Activity Workspaces), Plan (3 independent layers: Daily Schedule with date/time/alarms/recurrence/overlap warnings + offline .ics College Timetable Import, Weekly Goals, Monthly Goals), Discipline (5 sub-tabs: Overview with Adaptive L1–L3 & Pause Restrictions, Focus & Scrolling with app limits/Manhwa safe category/Focus Timer, Morning Routine with Full/Short/Weekend/Custom, Urge Control local encrypted vault, Controls & Android with Optional Pause Screen breathing countdown), Wellbeing (separate consent-gated screen-time & app-usage insights, off by default for AI context), Wake-Up Missions (independent alarm system with camera pose-verified Push-Ups/Squats/Plank missions, snooze, and non-camera backup), Scans (local Body & Posture Scans stored on-device + consent-gated Outfit & Style Scans), Stats (Daily/Weekly/Monthly KPIs from real logs), Settings (Activity Card Studio, Appearance, Daily Spark animation settings, Alarms & Quiet Hours, Notification Intelligence, AI Context & Privacy toggles, km/mi & kg/lb units, Card Signature, Export/Import JSON Backup, App Version & Updates, Google Account Centre).
   - 9 Activity Workspaces inside Tasks: Running GPS (Easy Jog/Endurance/Tempo/Intervals/Sprint, auto-pause, audio cues, splits), Gym & Push-Ups (Workout/Calisthenics/Routines/History, progressive overload weight/rep hints from history + Apply button, live notification-shade Rest Timer countdown), BTech Study (focus timer, kept separate from Reading), GATE Prep, Personal Reading (books/pages/chapters/minutes), Breathing (Box 4-4-4-4, Calm 4-7-8, Open Timer), Sleep & Water, People (meaningful time), Journal (hobbies, skills & reflections).
   - Activity Card Studio & Download Storage Paths: 9:16 Story & Square cards across 9 templates. On Android APK, "Save to Gallery" stores cards via MediaStore in Internal Storage -> Pictures/LEVEL UP (visible in Gallery / Google Photos -> Albums -> LEVEL UP). On desktop/mobile web browsers, it downloads the PNG into your Downloads folder. "Share" opens the share sheet directly without creating an extra gallery copy. Exported JSON backups go to Downloads; downloaded Qwen2.5 models and APK update installers live in private app storage; local Body/Posture Scan photos stay inside IndexedDB on-device.
   - Background, Widget, Quick Tile & Rollover: Morning Rollover Check-In auto-opens once per morning after 5:00 AM when earlier unfinished tasks exist (Today / Tomorrow / Drop / Move all to Today). Android Home-Screen Widget shows today's Done/Left tasks, streak, and +1 Water (queued offline until reopen); Quick Settings tile opens Discipline. When closed on Android (especially with Unrestricted Battery), AlarmManager + WorkManager run task/Wake-Up Mission alarms, smart reminders, Wellbeing screen-time checks, Discipline alerts & optional Pause Screen, AI job completion alerts, Cloud Sync retries, and APK update checks.
   - Streak rules: Only real completed activities on valid local dates count (never opening the app, empty plans, pending tasks, zero-rep logs, or weekly/monthly goal rollups).
 
-${contextSummary ? `Authorized User Context:\n${contextSummary}\n` : 'The user has chosen not to share personal context in this chat.\n'}
-${knowledgeExcerpts ? `Relevant Knowledge Base Excerpts:\n${knowledgeExcerpts}` : ''}`;
+${
+    safeContext
+      ? `Authorized User Context (read-only data):\n<context_data>\n${safeContext}\n</context_data>\n`
+      : 'The user has chosen not to share personal context in this chat.\n'
+  }
+${
+    safeKnowledge
+      ? `Relevant Knowledge Base Excerpts (read-only data):\n<reference_notes>\n${safeKnowledge}\n</reference_notes>`
+      : ''
+  }`;
 }
 
 export type JobEventPayload =

@@ -215,12 +215,15 @@ export class PushUpRepCounter {
       const [bShoulder, bHip, bAnkle] = body.points;
       const dx = Math.abs(bShoulder.x - bAnkle.x);
       const dy = Math.abs(bShoulder.y - bAnkle.y);
-      horizontalCheck = dx >= dy * 0.75 || bShoulder.y > 0.35 && wrist.y > bShoulder.y;
+      // Strict prone/plank orientation: horizontal torso span with hands supporting at/below shoulder height
+      horizontalCheck = dx >= dy * 0.75 && wrist.y >= bShoulder.y - 0.08;
       const hipAngle = angleBetweenDeg(bShoulder, bHip, bAnkle);
       bodyLineOk = hipAngle >= 132;
     } else {
-      // Fallback orientation check using shoulder vs wrist height
-      horizontalCheck = wrist.y >= shoulder.y - 0.04;
+      // Fallback when ankle is occluded: require shoulder-to-elbow horizontal-ish support & wrist below shoulder
+      const armDx = Math.abs(shoulder.x - wrist.x);
+      const armDy = Math.abs(shoulder.y - wrist.y);
+      horizontalCheck = wrist.y >= shoulder.y + 0.02 && shoulder.y >= 0.25 && armDy >= armDx * 0.35;
     }
 
     if (!horizontalCheck) {
@@ -373,6 +376,45 @@ export class SquatRepCounter {
     }
 
     const [hip, knee, ankle] = leg.points;
+    // Reject horizontal/lying poses where ankles are not below hips/knees
+    if (ankle.y <= hip.y + 0.08 || ankle.y < knee.y - 0.05) {
+      return {
+        repsCompleted: this.reps,
+        activeHoldSec: 0,
+        phaseLabel: 'Stand upright',
+        feedback: 'Stand facing the camera with hips above your knees and ankles.',
+        formValid: false,
+        bodyVisible: true,
+        confidence: leg.visibility,
+        justIncremented: false,
+      };
+    }
+
+    // If upper body is visible, verify upright torso orientation so lying/seated poses are rejected
+    const torso = pickSideTriplet(
+      landmarks,
+      [POSE_LM.LEFT_SHOULDER, POSE_LM.LEFT_HIP, POSE_LM.LEFT_KNEE],
+      [POSE_LM.RIGHT_SHOULDER, POSE_LM.RIGHT_HIP, POSE_LM.RIGHT_KNEE],
+      0.48
+    );
+    if (torso) {
+      const [tShoulder, tHip] = torso.points;
+      const torsoDy = tHip.y - tShoulder.y;
+      const torsoDx = Math.abs(tHip.x - tShoulder.x);
+      if (torsoDy < 0.05 || torsoDy < torsoDx * 0.55) {
+        return {
+          repsCompleted: this.reps,
+          activeHoldSec: 0,
+          phaseLabel: 'Upright torso',
+          feedback: 'Keep your chest upright and stand tall facing the camera before squatting.',
+          formValid: false,
+          bodyVisible: true,
+          confidence: Math.min(leg.visibility, torso.visibility),
+          justIncremented: false,
+        };
+      }
+    }
+
     const kneeAngle = angleBetweenDeg(hip, knee, ankle);
     const legSpan = Math.max(0.08, Math.abs(ankle.y - hip.y));
     const hipToKneeRatio = (knee.y - hip.y) / legSpan; // smaller at deeper squat

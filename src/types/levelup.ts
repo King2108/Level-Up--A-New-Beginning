@@ -872,9 +872,26 @@ export interface LevelUpState {
   postureScans?: PostureScanRecord[];
   outfitScans?: OutfitScanRecord[];
   bodyScanSettings?: BodyScanSettings;
+  personalMemory?: PersonalMemoryEntry[];
   settings: AppSettings;
   reviewNotes: Record<string, string>;
   hasLoadedSample?: boolean;
+}
+
+export type PersonalMemoryCategory =
+  | 'correction'
+  | 'long_term_goal'
+  | 'preference'
+  | 'constraint'
+  | 'temporary';
+
+export interface PersonalMemoryEntry {
+  id: string;
+  category: PersonalMemoryCategory;
+  content: string;
+  expiresAt?: string; // Optional YYYY-MM-DD local date for temporary notes
+  createdAt: string;
+  updatedAt: string;
 }
 
 // --- Wellbeing & Real Android Screen-Time Intelligence ---
@@ -1235,6 +1252,8 @@ export interface WakeUpAlarm {
   lastMissionType?: WakeUpMissionType;
   nextTriggerAtMs?: number;
   lastTriggeredKey?: string; // YYYY-MM-DD_HH:mm
+  snoozeUntilMs?: number; // Temporary one-time snooze epoch ms without mutating alarm.time
+  snoozeCount?: number; // Persisted snooze attempts for the current ringing cycle
   createdAt: string;
   updatedAt: string;
 }

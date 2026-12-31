@@ -40,10 +40,12 @@ import {
   type WakeUpSettings,
   type WellbeingConfig,
   type WorkspaceType,
+  type PersonalMemoryEntry,
   WORKSPACE_LABELS,
 } from './types/levelup';
 import {
   createDefaultBodyScanSettings,
+  createSnapshot,
   getISOWeekKey,
   getMonthKey,
   loadState,
@@ -51,6 +53,7 @@ import {
   normalizeState,
   todayISO,
 } from './lib/storage';
+import { isLikelyLevelUpBackup } from './lib/backupCrypto';
 import {
   bootLoadDatabase,
   flushLocalMirrorNow,
@@ -120,10 +123,12 @@ import { BodyScansView } from './components/BodyScansView';
 import { ExerciseGuidelinesModal } from './components/workspaces/ExerciseGuidelinesModal';
 import {
   createDefaultWakeUpSettings,
+  deriveWakeUpSelectionContext,
   selectRandomizedMission,
   shouldTriggerAlarmNow,
 } from './lib/wakeupEngine';
 import {
+  isNativeAlarmAvailable,
   nativeDeleteWakeUpAlarm,
   nativeGetActiveTrigger,
   nativeSyncAllWakeUpAlarms,
@@ -777,7 +782,15 @@ export default function App() {
         if (prev && prev.alarm.id === found.id) return prev;
         return {
           alarm: found,
-          mission: selectRandomizedMission(found),
+          mission: selectRandomizedMission(
+            found,
+            Math.random,
+            deriveWakeUpSelectionContext({
+              gymSessions: current.gymSessions,
+              calisthenicsLogs: current.calisthenicsLogs,
+              wakeUpHistory: current.wakeUpHistory,
+            })
+          ),
           triggeredAtIso: new Date(triggeredAtMs || Date.now()).toISOString(),
         };
       });
@@ -1011,12 +1024,14 @@ export default function App() {
       const todayKey = todayISO();
       const dayOfWeek = now.getDay();
 
-      // Check Wake-Up Mission alarms first (web fallback / foreground execution)
-      if (!activeWakeUp) {
+      // Check Wake-Up Mission alarms in JS foreground scheduler ONLY on web/browsers.
+      // On native Android, AlarmManager + AlarmReceiver + AlarmForegroundService owns delivery.
+      if (!activeWakeUp && !isNativeAlarmAvailable()) {
         for (const wAlarm of state.wakeUpAlarms || []) {
           const triggerKey = shouldTriggerAlarmNow(wAlarm, now);
           if (!triggerKey) continue;
           const isOneTime = wAlarm.repeatDays.length === 0;
+          const wasSnoozed = triggerKey.startsWith('snooze_');
           setState((prev) => ({
             ...prev,
             wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
@@ -1024,6 +1039,8 @@ export default function App() {
                 ? {
                     ...a,
                     lastTriggeredKey: triggerKey,
+                    snoozeUntilMs: undefined,
+                    snoozeCount: wasSnoozed ? a.snoozeCount ?? 0 : 0,
                     enabled: isOneTime ? false : a.enabled,
                     state: 'ringing',
                     updatedAt: new Date().toISOString(),
@@ -1032,8 +1049,20 @@ export default function App() {
             ),
           }));
           setActiveWakeUp({
-            alarm: wAlarm,
-            mission: selectRandomizedMission(wAlarm),
+            alarm: {
+              ...wAlarm,
+              snoozeUntilMs: undefined,
+              snoozeCount: wasSnoozed ? wAlarm.snoozeCount ?? 0 : 0,
+            },
+            mission: selectRandomizedMission(
+              wAlarm,
+              Math.random,
+              deriveWakeUpSelectionContext({
+                gymSessions: state.gymSessions,
+                calisthenicsLogs: state.calisthenicsLogs,
+                wakeUpHistory: state.wakeUpHistory,
+              })
+            ),
             triggeredAtIso: now.toISOString(),
           });
           break;
@@ -2349,9 +2378,18 @@ export default function App() {
               });
             }}
             onTestAlarmTrigger={(alarm: WakeUpAlarm) => {
+              const current = stateRef.current;
               setActiveWakeUp({
                 alarm,
-                mission: selectRandomizedMission(alarm),
+                mission: selectRandomizedMission(
+                  alarm,
+                  Math.random,
+                  deriveWakeUpSelectionContext({
+                    gymSessions: current.gymSessions,
+                    calisthenicsLogs: current.calisthenicsLogs,
+                    wakeUpHistory: current.wakeUpHistory,
+                  })
+                ),
                 triggeredAtIso: new Date().toISOString(),
               });
             }}
@@ -2483,11 +2521,29 @@ export default function App() {
               a.click();
               URL.revokeObjectURL(url);
             }}
+            onUpdatePersonalMemory={(nextMemory: PersonalMemoryEntry[]) => {
+              mutate((prev) => ({
+                ...prev,
+                personalMemory: nextMemory,
+              }));
+            }}
             onImportAll={(rawJson) => {
               try {
-                const parsed = JSON.parse(rawJson) as Partial<LevelUpState>;
+                const parsed: unknown = JSON.parse(rawJson);
+                if (!isLikelyLevelUpBackup(parsed)) {
+                  setToast({
+                    title: 'Import rejected',
+                    body: 'Selected file does not look like a valid LEVEL UP backup. Existing data was not changed.',
+                  });
+                  return;
+                }
+                createSnapshot(stateRef.current, 'Pre-import safety snapshot');
                 dirtySinceSyncRef.current = true;
                 setState(normalizeState(parsed));
+                setToast({
+                  title: 'Backup restored',
+                  body: 'A safety snapshot of your previous data was saved locally before restoring.',
+                });
               } catch {
                 setToast({ title: 'Import failed', body: 'Selected file is not valid LEVEL UP JSON backup data.' });
               }
@@ -2727,6 +2783,8 @@ export default function App() {
                   ? {
                       ...a,
                       lastMissionType: record.missionType ?? a.lastMissionType,
+                      snoozeUntilMs: undefined,
+                      snoozeCount: 0,
                       state: a.enabled ? 'scheduled' : 'mission_completed',
                       updatedAt: new Date().toISOString(),
                     }
@@ -2734,10 +2792,11 @@ export default function App() {
               ),
             }));
           }}
-          onSnooze={(alarmId: string) => {
+          onSnooze={(alarmId: string, nextSnoozeCount: number) => {
             const target = (state.wakeUpAlarms || []).find((a) => a.id === alarmId);
             const mins = target?.snoozeMinutes ?? 5;
-            const snoozeAt = new Date(Date.now() + mins * 60000);
+            const snoozeUntilMs = Date.now() + mins * 60000;
+            const snoozeAt = new Date(snoozeUntilMs);
             const nextHHMM = `${String(snoozeAt.getHours()).padStart(2, '0')}:${String(snoozeAt.getMinutes()).padStart(2, '0')}`;
             mutate((prev) => ({
               ...prev,
@@ -2745,8 +2804,10 @@ export default function App() {
                 a.id === alarmId
                   ? {
                       ...a,
-                      time: nextHHMM,
                       enabled: true,
+                      snoozeUntilMs,
+                      snoozeCount: nextSnoozeCount,
+                      nextTriggerAtMs: snoozeUntilMs,
                       lastTriggeredKey: undefined,
                       state: 'scheduled',
                       updatedAt: new Date().toISOString(),
@@ -2757,7 +2818,7 @@ export default function App() {
             setActiveWakeUp(null);
             setToast({
               title: 'Wake-Up Alarm Snoozed',
-              body: `Alarm rescheduled for ${nextHHMM} (${mins} min).`,
+              body: `Alarm snoozed until ${nextHHMM} (${mins} min). Regular schedule preserved.`,
             });
           }}
           onEmergencyDismiss={(record: WakeUpHistoryRecord) => {
@@ -2768,6 +2829,8 @@ export default function App() {
                 a.id === record.alarmId
                   ? {
                       ...a,
+                      snoozeUntilMs: undefined,
+                      snoozeCount: 0,
                       state: a.enabled ? 'scheduled' : 'emergency_dismissal',
                       updatedAt: new Date().toISOString(),
                     }

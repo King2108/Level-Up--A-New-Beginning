@@ -34,6 +34,11 @@ public class AlarmReceiver extends BroadcastReceiver {
             long nowMs = System.currentTimeMillis();
             JSONObject alarm = AlarmStorage.findAlarmById(appCtx, alarmId);
             if (alarm != null) {
+                boolean wasSnoozed = alarm.optLong("snoozeUntilMs", 0L) > 0L;
+                if (wasSnoozed) {
+                    alarm.remove("snoozeUntilMs");
+                    AlarmStorage.upsertAlarm(appCtx, alarm);
+                }
                 // Re-schedule repeating alarms automatically for next weekday occurrence;
                 // disable one-time alarms after triggering so reboot won't refire them
                 JSONArray repeat = alarm.optJSONArray("repeatDays");
@@ -44,6 +49,9 @@ public class AlarmReceiver extends BroadcastReceiver {
                     try {
                         alarm.put("enabled", false);
                         alarm.put("state", "ringing");
+                        if (!wasSnoozed) {
+                            alarm.put("snoozeCount", 0);
+                        }
                         AlarmStorage.upsertAlarm(appCtx, alarm);
                     } catch (Exception ignored) {
                     }

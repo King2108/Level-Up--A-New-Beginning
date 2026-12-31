@@ -11,6 +11,11 @@ import type {
 } from '../types/levelup';
 import { makeId } from './storage';
 import { toLocalDateKey } from './streak';
+import { validateRunRecordIntegrity } from './intelligenceVerify';
+
+function sortByCreatedAtAsc<T extends { createdAt?: string }>(items: ReadonlyArray<T>): T[] {
+  return [...items].sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
+}
 
 export type GymGoalType =
   | 'Full Body'
@@ -72,8 +77,9 @@ function defaultSetsForMode(
 }
 
 function lastBestWeightKg(sessions: GymSession[], exerciseName: string): number {
-  for (let i = sessions.length - 1; i >= 0; i--) {
-    const match = sessions[i].exercises.find(
+  const ordered = sortByCreatedAtAsc(sessions);
+  for (let i = ordered.length - 1; i >= 0; i--) {
+    const match = ordered[i].exercises.find(
       (e) => e.name.toLowerCase() === exerciseName.toLowerCase()
     );
     if (match) {
@@ -179,8 +185,9 @@ export function buildOfflineGymRecommendation(
   const equipment = options.equipment || 'full_gym';
   const availableMin = Math.max(15, Math.min(90, options.availableMinutes || 45));
 
-  // Inspect last recorded workout to recommend balanced muscle groups when goal is automatic
-  const lastSession = state.gymSessions[state.gymSessions.length - 1];
+  // Sort chronologically so recovery guidance works even after sync/import/backfill
+  const orderedSessions = sortByCreatedAtAsc(state.gymSessions);
+  const lastSession = orderedSessions[orderedSessions.length - 1];
   const recentMuscles = new Set<string>();
   let daysSinceLast = 999;
   if (lastSession) {
@@ -241,13 +248,14 @@ export interface SecondaryTip {
 }
 
 export function getOfflineRunRecommendation(runs: RunRecord[]): SecondaryTip | null {
-  if (runs.length === 0) {
+  const validRuns = sortByCreatedAtAsc(runs.filter((r) => validateRunRecordIntegrity(r).valid));
+  if (validRuns.length === 0) {
     return {
       headline: 'Starter Aerobic Run',
       detail: 'Try a relaxed 15–20 min Easy Jog at a conversational pace to establish a GPS baseline.',
     };
   }
-  const recent = runs.slice(-3);
+  const recent = validRuns.slice(-3);
   const last = recent[recent.length - 1];
   if (last.runType === 'sprint' || last.runType === 'interval') {
     return {

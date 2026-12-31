@@ -153,6 +153,24 @@ export default defineConfig(() => {
               fs.rmSync(distAistudio, { recursive: true, force: true });
             }
           }
+          // Ensure required MediaPipe vision WASM binaries exist in dist/mediapipe/wasm
+          const mpSrcDir = path.resolve(import.meta.dirname, 'node_modules/@mediapipe/tasks-vision/wasm');
+          const mpDistDir = path.resolve(distDir, 'mediapipe/wasm');
+          if (fs.existsSync(distDir) && fs.existsSync(mpSrcDir)) {
+            fs.mkdirSync(mpDistDir, { recursive: true });
+            for (const name of [
+              'vision_wasm_internal.js',
+              'vision_wasm_internal.wasm',
+              'vision_wasm_module_internal.js',
+              'vision_wasm_module_internal.wasm',
+            ]) {
+              const s = path.join(mpSrcDir, name);
+              const d = path.join(mpDistDir, name);
+              if (fs.existsSync(s) && (!fs.existsSync(d) || fs.statSync(d).size !== fs.statSync(s).size)) {
+                fs.copyFileSync(s, d);
+              }
+            }
+          }
         },
       },
     ],
@@ -166,6 +184,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: true as const,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
