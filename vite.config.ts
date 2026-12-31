@@ -37,8 +37,8 @@ export default defineConfig(() => {
           short_name: 'LEVEL UP',
           description:
             'Personal development ecosystem for study, GATE prep, reading, running, gym, planning, AI coaching, and private health tracking.',
-          theme_color: '#070914',
-          background_color: '#070914',
+          theme_color: '#08090C',
+          background_color: '#08090C',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -64,15 +64,24 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
-          globIgnores: ['**/version.json'],
+          globIgnores: ['**/version.json', '**/mediapipe/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /\/version\.json$/],
           runtimeCaching: [
             {
               urlPattern: /\/version\.json(\?.*)?$/i,
               handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /\/mediapipe\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'mediapipe-pose-cache',
+                expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 180 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
             },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

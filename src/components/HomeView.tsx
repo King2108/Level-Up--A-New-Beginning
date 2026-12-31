@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Flame, Trophy } from 'lucide-react';
+import { AlarmClock, ArrowRight, Flame, ScanLine, Trophy } from 'lucide-react';
 import type { LevelUpState } from '../types/levelup';
 import { computeProgressMetrics } from '../lib/storage';
+import { computeNextAlarmTriggerMs, formatTimeUntilAlarm } from '../lib/wakeupEngine';
 import { DailySpark } from './DailySpark';
 
 interface HomeViewProps {
   state: LevelUpState;
   onGoToTasks: () => void;
+  onOpenWakeUp?: () => void;
+  onOpenScans?: () => void;
 }
 
 function getTimeGreeting(hour: number): string {
@@ -19,6 +22,8 @@ function getTimeGreeting(hour: number): string {
 export const HomeView: React.FC<HomeViewProps> = ({
   state,
   onGoToTasks,
+  onOpenWakeUp,
+  onOpenScans,
 }) => {
   const [now, setNow] = useState(() => new Date());
   const [quoteOffset, setQuoteOffset] = useState(0);
@@ -98,8 +103,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               }}
             />
           </span>
-          <span className="flex items-center justify-between gap-3">
-            <span className="block text-[11px] sm:text-xs text-[var(--muted)] min-w-0 truncate">
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span className="block text-[11px] sm:text-xs text-[var(--muted)] min-w-0 leading-snug">
               {metrics.totalToday === 0
                 ? 'No activities logged for today yet.'
                 : `${metrics.completedToday} of ${metrics.totalToday} completed today`}
@@ -116,14 +121,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="grid grid-cols-2 gap-2.5 sm:gap-3 items-stretch">
         <div className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
-            <span className="block text-[11px] sm:text-xs text-[var(--muted)] truncate">Current Streak</span>
+            <span className="block text-[11px] sm:text-xs text-[var(--muted)] leading-snug">Current Streak</span>
             <div className="font-mono-num text-2xl sm:text-3xl font-semibold leading-tight text-[var(--fg)]">
               {metrics.currentStreak}
               <span className="text-xs sm:text-sm font-normal text-[var(--muted)] ml-1">
                 {metrics.currentStreak === 1 ? 'day' : 'days'}
               </span>
             </div>
-            <p className="text-[10px] sm:text-[11px] text-[var(--muted)] leading-snug line-clamp-1">
+            <p className="text-[10.5px] sm:text-[11px] text-[var(--muted)] leading-snug">
               {metrics.todayCompleted
                 ? '100% complete — streak active'
                 : metrics.totalToday === 0
@@ -140,14 +145,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         <div className="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 sm:px-4 sm:py-3.5 flex items-center justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
-            <span className="block text-[11px] sm:text-xs text-[var(--muted)] truncate">Best Streak</span>
+            <span className="block text-[11px] sm:text-xs text-[var(--muted)] leading-snug">Best Streak</span>
             <div className="font-mono-num text-2xl sm:text-3xl font-semibold leading-tight text-[var(--fg)]">
               {metrics.bestStreak}
               <span className="text-xs sm:text-sm font-normal text-[var(--muted)] ml-1">
                 {metrics.bestStreak === 1 ? 'day' : 'days'}
               </span>
             </div>
-            <p className="text-[10px] sm:text-[11px] text-[var(--muted)] leading-snug line-clamp-1">
+            <p className="text-[10.5px] sm:text-[11px] text-[var(--muted)] leading-snug">
               {metrics.nextMilestone
                 ? `Next: ${metrics.nextMilestone} days`
                 : 'All milestones reached'}
@@ -196,6 +201,68 @@ export const HomeView: React.FC<HomeViewProps> = ({
           ))}
         </div>
       </section>
+
+      {/* Independent Quick Launchers: Wake-Up Missions & Body/Outfit Scans */}
+      {(onOpenWakeUp || onOpenScans) && (
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          {onOpenWakeUp && (() => {
+            const alarms = (state.wakeUpAlarms || []).filter((a) => a.enabled);
+            let bestMs: number | null = null;
+            let bestTime = '';
+            for (const a of alarms) {
+              const ms = computeNextAlarmTriggerMs(a, now);
+              if (ms && (!bestMs || ms < bestMs)) {
+                bestMs = ms;
+                bestTime = a.time;
+              }
+            }
+            return (
+              <button
+                type="button"
+                onClick={onOpenWakeUp}
+                className="min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-2)] flex items-center justify-center shrink-0">
+                    <AlarmClock className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[var(--fg)]">Wake-Up Missions</div>
+                    <div className="text-[11px] text-[var(--muted)] truncate">
+                      {bestMs ? `Next: ${bestTime} (${formatTimeUntilAlarm(bestMs, now.getTime())})` : 'Configure morning mission alarms'}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
+              </button>
+            );
+          })()}
+
+          {onOpenScans && (() => {
+            const count = (state.postureScans?.length || 0) + (state.outfitScans?.length || 0);
+            return (
+              <button
+                type="button"
+                onClick={onOpenScans}
+                className="min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                    <ScanLine className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-[var(--fg)]">Body, Posture &amp; Outfit Scans</div>
+                    <div className="text-[11px] text-[var(--muted)] truncate">
+                      {count > 0 ? `${count} saved scan${count === 1 ? '' : 's'} on device` : 'Posture checks & outfit feedback'}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
+              </button>
+            );
+          })()}
+        </section>
+      )}
     </div>
   );
 };

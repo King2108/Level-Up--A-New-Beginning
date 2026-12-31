@@ -6,6 +6,7 @@ import { Award, WifiOff } from 'lucide-react';
 import {
   type AlarmEntry,
   type AppSettings,
+  type BodyScanSettings,
   type BookRecord,
   type CalisthenicsLog,
   type ChatMessage,
@@ -21,6 +22,8 @@ import {
   type LevelUpState,
   type MainRoute,
   type MeditationSession,
+  type OutfitScanRecord,
+  type PostureScanRecord,
   type ProgressLogEntry,
   type RecoverySnapshot,
   type RelationshipLog,
@@ -31,13 +34,18 @@ import {
   type SyncStatus,
   type TaskItem,
   type TaskStatus,
+  type WakeUpAlarm,
+  type WakeUpHistoryRecord,
+  type WakeUpMissionType,
+  type WakeUpSettings,
+  type WellbeingConfig,
   type WorkspaceType,
   WORKSPACE_LABELS,
 } from './types/levelup';
 import {
+  createDefaultBodyScanSettings,
   getISOWeekKey,
   getMonthKey,
-  loadSnapshots,
   loadState,
   makeId,
   normalizeState,
@@ -45,7 +53,6 @@ import {
 } from './lib/storage';
 import {
   bootLoadDatabase,
-  saveSnapshotToDb,
   saveStateToDb,
 } from './lib/localDb';
 import { countStateRecords } from './lib/syncEngine';
@@ -79,6 +86,7 @@ import { HomeView } from './components/HomeView';
 import { TasksView } from './components/TasksView';
 import { PlanningView } from './components/PlanningView';
 import { DisciplineView } from './components/DisciplineView';
+import { WellbeingView } from './components/WellbeingView';
 import { AICompanionView } from './components/AICompanionView';
 import { StatisticsView } from './components/StatisticsView';
 import { SettingsView } from './components/SettingsView';
@@ -101,6 +109,22 @@ import { AccountCentreModal } from './components/AccountCentreModal';
 import { AlarmOverlay } from './components/AlarmOverlay';
 import { SecretChamber } from './components/SecretChamber';
 import { NotificationCentreModal } from './components/NotificationCentreModal';
+import { WakeUpMissionsView } from './components/WakeUpMissionsView';
+import { WakeUpMissionOverlay } from './components/WakeUpMissionOverlay';
+import { BodyScansView } from './components/BodyScansView';
+import { ExerciseGuidelinesModal } from './components/workspaces/ExerciseGuidelinesModal';
+import {
+  createDefaultWakeUpSettings,
+  selectRandomizedMission,
+  shouldTriggerAlarmNow,
+} from './lib/wakeupEngine';
+import {
+  nativeDeleteWakeUpAlarm,
+  nativeGetActiveTrigger,
+  nativeSyncAllWakeUpAlarms,
+  subscribeNativeWakeUpTrigger,
+} from './lib/nativeAlarm';
+import { deleteScanPhoto, saveScanPhoto } from './lib/scanMediaDb';
 import { AppUpdateBanner } from './components/AppUpdateBanner';
 import { ReleaseNotesModal, type ReleaseNotesModalMode } from './components/ReleaseNotesModal';
 import {
@@ -148,7 +172,6 @@ interface ActiveWorkspace {
 
 export default function App() {
   const [state, setState] = useState<LevelUpState>(() => loadState());
-  const [snapshots, setSnapshots] = useState<RecoverySnapshot[]>(() => loadSnapshots());
   const [route, setRoute] = useState<MainRoute>('home');
   const [routeHistory, setRouteHistory] = useState<MainRoute[]>(['home']);
   const [workspace, setWorkspace] = useState<ActiveWorkspace | null>(null);
@@ -166,6 +189,12 @@ export default function App() {
   const [secretGateOpen, setSecretGateOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [activeAlarm, setActiveAlarm] = useState<AlarmEntry | null>(null);
+  const [activeWakeUp, setActiveWakeUp] = useState<{
+    alarm: WakeUpAlarm;
+    mission: WakeUpMissionType;
+    triggeredAtIso: string;
+  } | null>(null);
+  const [guidelinesExercise, setGuidelinesExercise] = useState<ExerciseDefinition | null>(null);
   const [toast, setToast] = useState<{ title: string; body: string } | null>(null);
   const [dbHydrated, setDbHydrated] = useState(false);
   const [storageEngine, setStorageEngine] = useState<'indexeddb' | 'localstorage-fallback'>('indexeddb');
@@ -345,7 +374,6 @@ export default function App() {
             }
           : res.state;
         setState(initialState);
-        setSnapshots(res.snapshots);
         setStorageEngine(res.storageEngine);
         setDbHydrated(true);
         if (res.recoveryWarning) {
@@ -536,8 +564,6 @@ export default function App() {
 
         // If local device is empty/fresh and cloud has user data -> auto-restore immediately!
         if (localCount === 0 && remoteCount > 0) {
-          const snaps = await saveSnapshotToDb(current, 'Before automatic Google cloud restore');
-          setSnapshots(snaps);
           const iso = new Date().toISOString();
           setState({ ...remoteState, lastSyncedAt: iso });
           setSyncStatus('synced');
@@ -561,8 +587,6 @@ export default function App() {
 
         if (remoteTs > localTs && localTs <= lastSyncTs) {
           // Local has no unsynced changes and cloud is newer -> safe seamless fast-forward
-          const snaps = await saveSnapshotToDb(current, `Before cloud update (v${remote.version})`);
-          setSnapshots(snaps);
           const iso = new Date().toISOString();
           setState({ ...remoteState, lastSyncedAt: iso });
           setSyncStatus('synced');
@@ -604,6 +628,10 @@ export default function App() {
     html.setAttribute('data-accent', state.settings.accent);
     html.setAttribute('data-scale', state.settings.fontScale);
     html.setAttribute('data-reduce-motion', String(state.settings.reduceMotion));
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', state.settings.theme === 'dark' ? '#090A0F' : '#F8FAFC');
+    }
   }, [state.settings.theme, state.settings.accent, state.settings.fontScale, state.settings.reduceMotion]);
 
   // Persist local-first state into IndexedDB (and mirror) on every change after hydration
@@ -671,15 +699,106 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  // Functional Alarm Scheduler (fires Web Audio + vibration + notification while open)
+  // Sync independent Wake-Up Missions alarms into native Android AlarmManager whenever list changes
+  useEffect(() => {
+    if (!dbHydrated) return;
+    void nativeSyncAllWakeUpAlarms(state.wakeUpAlarms || []);
+  }, [dbHydrated, state.wakeUpAlarms]);
+
+  // Listen for native Android Wake-Up alarm launch intents/events + check pending trigger on resume
+  useEffect(() => {
+    if (!dbHydrated) return;
+
+    const activateNativeTrigger = (alarmId: string, triggeredAtMs?: number) => {
+      const current = stateRef.current;
+      const found = (current.wakeUpAlarms || []).find((a) => a.id === alarmId);
+      if (!found) return;
+      setActiveWakeUp((prev) => {
+        if (prev && prev.alarm.id === found.id) return prev;
+        return {
+          alarm: found,
+          mission: selectRandomizedMission(found),
+          triggeredAtIso: new Date(triggeredAtMs || Date.now()).toISOString(),
+        };
+      });
+    };
+
+    const checkPending = async () => {
+      const pending = await nativeGetActiveTrigger();
+      if (pending?.alarmId) {
+        activateNativeTrigger(pending.alarmId, pending.triggeredAtMs);
+      }
+    };
+
+    void checkPending();
+    let unsubNative: (() => void) | undefined;
+    void subscribeNativeWakeUpTrigger((payload) => {
+      if (payload?.alarmId) activateNativeTrigger(payload.alarmId, payload.triggeredAtMs);
+    }).then((u) => {
+      unsubNative = u;
+    });
+
+    const onVis = () => {
+      if (document.visibilityState === 'visible') void checkPending();
+    };
+    document.addEventListener('visibilitychange', onVis);
+
+    let capRemove: (() => void) | undefined;
+    if (isNativeApp()) {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) void checkPending();
+      }).then((h) => {
+        capRemove = () => {
+          void h.remove();
+        };
+      });
+    }
+
+    return () => {
+      unsubNative?.();
+      document.removeEventListener('visibilitychange', onVis);
+      capRemove?.();
+    };
+  }, [dbHydrated]);
+
+  // Functional Alarm Scheduler (Task alarms + Web/Foreground Wake-Up Mission alarms)
   useEffect(() => {
     const checkAlarms = () => {
-      if (activeAlarm) return;
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const todayKey = todayISO();
       const dayOfWeek = now.getDay();
 
+      // Check Wake-Up Mission alarms first (web fallback / foreground execution)
+      if (!activeWakeUp) {
+        for (const wAlarm of state.wakeUpAlarms || []) {
+          const triggerKey = shouldTriggerAlarmNow(wAlarm, now);
+          if (!triggerKey) continue;
+          const isOneTime = wAlarm.repeatDays.length === 0;
+          setState((prev) => ({
+            ...prev,
+            wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
+              a.id === wAlarm.id
+                ? {
+                    ...a,
+                    lastTriggeredKey: triggerKey,
+                    enabled: isOneTime ? false : a.enabled,
+                    state: 'ringing',
+                    updatedAt: new Date().toISOString(),
+                  }
+                : a
+            ),
+          }));
+          setActiveWakeUp({
+            alarm: wAlarm,
+            mission: selectRandomizedMission(wAlarm),
+            triggeredAtIso: now.toISOString(),
+          });
+          break;
+        }
+      }
+
+      if (activeAlarm) return;
       for (const alarm of state.alarms) {
         if (!alarm.enabled || alarm.time !== hhmm) continue;
         const triggerKey = `${todayKey}_${hhmm}`;
@@ -712,7 +831,7 @@ export default function App() {
 
     const id = window.setInterval(checkAlarms, 10000);
     return () => window.clearInterval(id);
-  }, [state.alarms, activeAlarm]);
+  }, [state.alarms, state.wakeUpAlarms, activeAlarm, activeWakeUp]);
 
   const runNotificationEvaluation = (opts?: { manual?: boolean; syncErr?: string }) => {
     const current = stateRef.current;
@@ -788,7 +907,6 @@ export default function App() {
             handleToggleComplete(t.id);
           }
         }
-        setNotificationCentreOpen(false);
         break;
       case 'open_planning':
       case 'review_report':
@@ -837,9 +955,9 @@ export default function App() {
       case 'open_wellbeing':
         setNotificationCentreOpen(false);
         setCardStudioOpen(false);
-        setRouteHistory((prev) => pushRouteHistory(prev, 'tasks'));
-        setRoute('tasks');
-        setWorkspace({ type: 'meditation' });
+        setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'wellbeing'));
+        setRoute('wellbeing');
         break;
       case 'open_ai':
         setNotificationCentreOpen(false);
@@ -1052,6 +1170,8 @@ export default function App() {
     const paceStr = pace > 0 ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')}` : '--:--';
     setCardSeed({
       template: run.runType === 'sprint' || run.runType === 'interval' ? 'sprinting' : 'running',
+      sourceKind: 'run',
+      sourceId: run.id,
       title: run.title,
       subtitle: `${run.runType.toUpperCase()} · Real GPS Recorded`,
       routePoints: run.points,
@@ -1066,7 +1186,6 @@ export default function App() {
   };
 
   const handleLoadSampleWeek = () => {
-    saveSnapshotToDb(state, 'Before loading sample data').then(setSnapshots);
     const today = todayISO();
     const nowIso = new Date().toISOString();
     const sampleTasks: TaskItem[] = [
@@ -1100,6 +1219,7 @@ export default function App() {
     setWorkspace(null);
     setCardStudioOpen(false);
     setCardStudioReturnTarget(null);
+    setCardSeed(null);
     if (nextRoute === 'ai') {
       setAiReplyReady(false);
     }
@@ -1166,6 +1286,7 @@ export default function App() {
             returnRouteLabel={returnRouteLabel}
             onSaveRun={(run, taskId) =>
               mutate((prev) => {
+                if (prev.runs.some((r) => r.id === run.id)) return prev;
                 const cleaned = removeTaskAutoStubs(prev, taskId);
                 return {
                   ...prev,
@@ -1205,11 +1326,19 @@ export default function App() {
             routines={state.gymRoutines}
             sessions={state.gymSessions}
             weeklyPlan={state.weeklyWorkoutPlan}
+            activeProgram={state.activeWorkoutProgram}
             tasks={state.tasks}
             calisthenicsLogs={state.calisthenicsLogs}
             customExercises={state.customExercises || []}
             weightUnit={state.settings.weightUnit}
             weekStart={state.settings.weekStart}
+            illustrationStyle={state.settings.exerciseIllustrationStyle || 'hybrid'}
+            onUpdateIllustrationStyle={(nextStyle) =>
+              mutate((prev) => ({
+                ...prev,
+                settings: { ...prev.settings, exerciseIllustrationStyle: nextStyle },
+              }))
+            }
             linkedTask={linkedTask}
             returnRouteLabel={returnRouteLabel}
             onSaveWeeklyPlan={(plan) =>
@@ -1217,6 +1346,12 @@ export default function App() {
                 ...prev,
                 weeklyWorkoutPlan: plan,
                 tasks: syncWeeklyPlanToTasks({ ...prev, weeklyWorkoutPlan: plan }, plan),
+              }))
+            }
+            onUpdateActiveProgram={(next) =>
+              mutate((prev) => ({
+                ...prev,
+                activeWorkoutProgram: next,
               }))
             }
             onSaveRoutine={(rt: GymRoutine) =>
@@ -1232,6 +1367,7 @@ export default function App() {
             }
             onSaveSession={(sess: GymSession, explicitTaskId?: string) =>
               mutate((prev) => {
+                if (prev.gymSessions.some((s) => s.id === sess.id)) return prev;
                 const sessDate =
                   sess.scheduledDate || toLocalDateKey(sess.createdAt) || todayISO();
                 const targetTaskId =
@@ -1245,8 +1381,15 @@ export default function App() {
                       t.scheduledDate === sessDate &&
                       t.status !== 'completed'
                   )?.id;
-                const sessToSave: GymSession =
-                  targetTaskId && !sess.taskId ? { ...sess, taskId: targetTaskId } : sess;
+                const activeProgramId =
+                  !sess.programId && prev.activeWorkoutProgram?.status === 'active'
+                    ? prev.activeWorkoutProgram.programId
+                    : sess.programId;
+                const sessToSave: GymSession = {
+                  ...sess,
+                  ...(targetTaskId && !sess.taskId ? { taskId: targetTaskId } : {}),
+                  ...(activeProgramId ? { programId: activeProgramId } : {}),
+                };
 
                 const cleaned = removeTaskAutoStubs(prev, targetTaskId);
                 const updatedTasks = markLinkedTaskDone(prev, targetTaskId);
@@ -1416,6 +1559,8 @@ export default function App() {
                 const unitMult = state.settings.weightUnit === 'lb' ? 2.20462 : 1;
                 setCardSeed({
                   template: 'gym',
+                  sourceKind: 'gym',
+                  sourceId: s.id,
                   title: s.routineName,
                   subtitle: `${s.exercises.length} exercises completed`,
                   metrics: [
@@ -1479,6 +1624,8 @@ export default function App() {
             onOpenCardStudio={(rec) => {
               setCardSeed({
                 template: 'study',
+                sourceKind: 'study',
+                sourceId: rec.id,
                 title: rec.subject,
                 subtitle: rec.topic,
                 metrics: [
@@ -1590,6 +1737,8 @@ export default function App() {
             onOpenCardStudio={(b) => {
               setCardSeed({
                 template: 'reading',
+                sourceKind: 'reading',
+                sourceId: b.id,
                 title: b.title,
                 subtitle: `by ${b.author}`,
                 metrics: [
@@ -1636,6 +1785,8 @@ export default function App() {
             onOpenCardStudio={(s) => {
               setCardSeed({
                 template: 'progress',
+                sourceKind: 'custom',
+                sourceId: s.id,
                 title: 'Meditation & Calm',
                 subtitle: `${s.mode.toUpperCase()} Breathing · ${new Date(s.createdAt).toLocaleDateString()}`,
                 metrics: [
@@ -1753,6 +1904,8 @@ export default function App() {
           <HomeView
             state={state}
             onGoToTasks={() => handleNavigate('tasks')}
+            onOpenWakeUp={() => handleNavigate('wakeup')}
+            onOpenScans={() => handleNavigate('scans')}
           />
         );
       case 'tasks':
@@ -1778,6 +1931,7 @@ export default function App() {
             }
             onOpenWorkspace={(type, taskId, runType) => setWorkspace({ type, taskId, runType })}
             onOpenProgressLog={() => setProgressLogOpen(true)}
+            onNavigate={handleNavigate}
           />
         );
       case 'planning':
@@ -1821,6 +1975,201 @@ export default function App() {
               mutate((prev) => ({ ...prev, discipline: next }))
             }
             onOpenWorkspace={(type) => setWorkspace({ type })}
+            onOpenWellbeing={() => handleNavigate('wellbeing')}
+          />
+        );
+      case 'wellbeing':
+        return (
+          <WellbeingView
+            state={state}
+            onUpdateWellbeing={(next: WellbeingConfig) =>
+              mutate((prev) => ({ ...prev, wellbeing: next }))
+            }
+            onOpenWorkspace={(type) => setWorkspace({ type })}
+            onOpenDiscipline={() => handleNavigate('discipline')}
+          />
+        );
+      case 'wakeup':
+        return (
+          <WakeUpMissionsView
+            state={state}
+            onSaveAlarm={(alarm: WakeUpAlarm) =>
+              mutate((prev) => {
+                const list = prev.wakeUpAlarms || [];
+                const exists = list.some((a) => a.id === alarm.id);
+                return {
+                  ...prev,
+                  wakeUpAlarms: exists
+                    ? list.map((a) => (a.id === alarm.id ? alarm : a))
+                    : [...list, alarm],
+                };
+              })
+            }
+            onToggleAlarm={(alarmId: string, enabled: boolean) =>
+              mutate((prev) => ({
+                ...prev,
+                wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
+                  a.id === alarmId
+                    ? {
+                        ...a,
+                        enabled,
+                        state: enabled ? 'scheduled' : 'cancelled',
+                        updatedAt: new Date().toISOString(),
+                      }
+                    : a
+                ),
+              }))
+            }
+            onDeleteAlarm={(alarmId: string) => {
+              void nativeDeleteWakeUpAlarm(alarmId);
+              mutate((prev) => ({
+                ...prev,
+                wakeUpAlarms: (prev.wakeUpAlarms || []).filter((a) => a.id !== alarmId),
+              }));
+            }}
+            onUpdateSettings={(next: WakeUpSettings) =>
+              mutate((prev) => ({ ...prev, wakeUpSettings: next }))
+            }
+            onClearHistory={() =>
+              mutate((prev) => ({ ...prev, wakeUpHistory: [] }))
+            }
+            onLogHistoryToGym={(rec: WakeUpHistoryRecord) => {
+              if (rec.loggedToGym || !rec.missionType || !rec.achievedValue) return;
+              const todayKey = todayISO();
+              const nowIso = new Date().toISOString();
+              mutate((prev) => {
+                const nextHistory = (prev.wakeUpHistory || []).map((h) =>
+                  h.id === rec.id ? { ...h, loggedToGym: true } : h
+                );
+                if (rec.missionType === 'pushup') {
+                  const cali: CalisthenicsLog = {
+                    id: makeId('cali'),
+                    exercise: 'pushup',
+                    variation: 'Standard Push-Up (Wake-Up Mission)',
+                    loadType: 'bodyweight',
+                    loadKg: 0,
+                    sets: [rec.achievedValue || 0],
+                    date: todayKey,
+                    createdAt: nowIso,
+                  };
+                  return {
+                    ...prev,
+                    wakeUpHistory: nextHistory,
+                    calisthenicsLogs: [...prev.calisthenicsLogs, cali],
+                  };
+                }
+                const session: GymSession = {
+                  id: makeId('gym'),
+                  routineName: `Wake-Up Mission (${rec.missionType === 'squat' ? 'Squats' : 'Plank'})`,
+                  durationSec: rec.durationSec,
+                  totalVolumeKg: 0,
+                  exercises: [
+                    {
+                      id: makeId('wex'),
+                      name: rec.missionType === 'squat' ? 'Bodyweight Squat' : 'Plank',
+                      muscleGroup: rec.missionType === 'squat' ? 'Legs' : 'Core',
+                      equipment: 'Bodyweight',
+                      restSeconds: 60,
+                      sets: [
+                        {
+                          id: makeId('wset'),
+                          type: 'working',
+                          weightKg: 0,
+                          reps: rec.missionType === 'squat' ? rec.achievedValue || 0 : 1,
+                          durationSec: rec.missionType === 'plank' ? rec.achievedValue : undefined,
+                          completed: true,
+                        },
+                      ],
+                    },
+                  ],
+                  notes: 'Opted in from Wake-Up Mission completion',
+                  createdAt: nowIso,
+                };
+                return {
+                  ...prev,
+                  wakeUpHistory: nextHistory,
+                  gymSessions: [...prev.gymSessions, session],
+                };
+              });
+              setToast({
+                title: 'Logged to Gym',
+                body: `Added ${rec.achievedValue} ${rec.unit} from your Wake-Up Mission to Gym logs.`,
+              });
+            }}
+            onTestAlarmTrigger={(alarm: WakeUpAlarm) => {
+              setActiveWakeUp({
+                alarm,
+                mission: selectRandomizedMission(alarm),
+                triggeredAtIso: new Date().toISOString(),
+              });
+            }}
+          />
+        );
+      case 'scans':
+        return (
+          <BodyScansView
+            state={state}
+            onSavePostureScan={(scan: PostureScanRecord, photoDataUrl?: string) => {
+              if (photoDataUrl) {
+                void saveScanPhoto({
+                  id: scan.id,
+                  kind: 'posture',
+                  dataUrl: photoDataUrl,
+                  createdAt: scan.createdAt,
+                });
+              }
+              mutate((prev) => ({
+                ...prev,
+                postureScans: [scan, ...(prev.postureScans || [])].slice(0, 120),
+              }));
+            }}
+            onSaveOutfitScan={(scan: OutfitScanRecord, photoDataUrl?: string) => {
+              if (photoDataUrl) {
+                void saveScanPhoto({
+                  id: scan.id,
+                  kind: 'outfit',
+                  dataUrl: photoDataUrl,
+                  createdAt: scan.createdAt,
+                });
+              }
+              mutate((prev) => ({
+                ...prev,
+                outfitScans: [scan, ...(prev.outfitScans || [])].slice(0, 120),
+              }));
+            }}
+            onDeletePostureScan={(scanId: string) => {
+              void deleteScanPhoto(scanId);
+              mutate((prev) => ({
+                ...prev,
+                postureScans: (prev.postureScans || []).filter((s) => s.id !== scanId),
+              }));
+            }}
+            onDeleteOutfitScan={(scanId: string) => {
+              void deleteScanPhoto(scanId);
+              mutate((prev) => ({
+                ...prev,
+                outfitScans: (prev.outfitScans || []).filter((s) => s.id !== scanId),
+              }));
+            }}
+            onClearStoredPhotosOnly={() => {
+              mutate((prev) => ({
+                ...prev,
+                postureScans: (prev.postureScans || []).map((s) => ({ ...s, hasStoredPhoto: false })),
+                outfitScans: (prev.outfitScans || []).map((s) => ({ ...s, hasStoredPhoto: false })),
+              }));
+            }}
+            onClearAllScans={() => {
+              mutate((prev) => ({
+                ...prev,
+                postureScans: [],
+                outfitScans: [],
+                bodyScanSettings: prev.bodyScanSettings || createDefaultBodyScanSettings(),
+              }));
+            }}
+            onUpdateSettings={(next: BodyScanSettings) =>
+              mutate((prev) => ({ ...prev, bodyScanSettings: next }))
+            }
+            onOpenExercise={(ex: ExerciseDefinition) => setGuidelinesExercise(ex)}
           />
         );
       case 'ai':
@@ -1859,6 +2208,9 @@ export default function App() {
             onOpenAccountCentre={() => setAccountOpen(true)}
             onOpenNotificationCentre={() => setNotificationCentreOpen(true)}
             onRunNotificationCheck={() => runNotificationEvaluation({ manual: true })}
+            onOpenWellbeing={() => handleNavigate('wellbeing')}
+            onOpenWakeUp={() => handleNavigate('wakeup')}
+            onOpenBodyScans={() => handleNavigate('scans')}
             appUpdate={appUpdate}
             onCheckAppUpdate={() => void checkForAppUpdate()}
             onApplyAppUpdate={() => void applyAppUpdate(appUpdate)}
@@ -1882,7 +2234,6 @@ export default function App() {
             onImportAll={(rawJson) => {
               try {
                 const parsed = JSON.parse(rawJson) as Partial<LevelUpState>;
-                saveSnapshotToDb(state, 'Before JSON import').then(setSnapshots);
                 dirtySinceSyncRef.current = true;
                 setState(normalizeState(parsed));
               } catch {
@@ -1913,7 +2264,7 @@ export default function App() {
       <div className="flex flex-1 min-h-0">
         <DesktopSidebar route={route} onNavigate={handleNavigate} />
 
-        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-4 sm:px-6 lg:px-8 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-10">
+        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-3.5 sm:px-5 lg:px-7 py-3.5 sm:py-5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
           {renderMainContent()}
         </main>
       </div>
@@ -2015,7 +2366,7 @@ export default function App() {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-40 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-xl flex items-start gap-3 animate-lu-rise"
+          className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-6 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-40 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-xl flex items-start gap-3 animate-lu-rise"
         >
           <Award className="w-5 h-5 text-[var(--gold)] shrink-0 mt-0.5" />
           <div className="min-w-0">
@@ -2044,12 +2395,152 @@ export default function App() {
         />
       )}
 
+      {/* Active Wake-Up Mission Overlay (Independent Module 1) */}
+      {activeWakeUp && (
+        <WakeUpMissionOverlay
+          alarm={activeWakeUp.alarm}
+          missionType={activeWakeUp.mission}
+          settings={state.wakeUpSettings || createDefaultWakeUpSettings()}
+          triggeredAtIso={activeWakeUp.triggeredAtIso}
+          onComplete={(record: WakeUpHistoryRecord) => {
+            mutate((prev) => ({
+              ...prev,
+              wakeUpHistory: [record, ...(prev.wakeUpHistory || [])].slice(0, 200),
+              wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
+                a.id === record.alarmId
+                  ? {
+                      ...a,
+                      lastMissionType: record.missionType ?? a.lastMissionType,
+                      state: a.enabled ? 'scheduled' : 'mission_completed',
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : a
+              ),
+            }));
+          }}
+          onSnooze={(alarmId: string) => {
+            const target = (state.wakeUpAlarms || []).find((a) => a.id === alarmId);
+            const mins = target?.snoozeMinutes ?? 5;
+            const snoozeAt = new Date(Date.now() + mins * 60000);
+            const nextHHMM = `${String(snoozeAt.getHours()).padStart(2, '0')}:${String(snoozeAt.getMinutes()).padStart(2, '0')}`;
+            mutate((prev) => ({
+              ...prev,
+              wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
+                a.id === alarmId
+                  ? {
+                      ...a,
+                      time: nextHHMM,
+                      enabled: true,
+                      lastTriggeredKey: undefined,
+                      state: 'scheduled',
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : a
+              ),
+            }));
+            setActiveWakeUp(null);
+            setToast({
+              title: 'Wake-Up Alarm Snoozed',
+              body: `Alarm rescheduled for ${nextHHMM} (${mins} min).`,
+            });
+          }}
+          onEmergencyDismiss={(record: WakeUpHistoryRecord) => {
+            mutate((prev) => ({
+              ...prev,
+              wakeUpHistory: [record, ...(prev.wakeUpHistory || [])].slice(0, 200),
+              wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
+                a.id === record.alarmId
+                  ? {
+                      ...a,
+                      state: a.enabled ? 'scheduled' : 'emergency_dismissal',
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : a
+              ),
+            }));
+            setActiveWakeUp(null);
+          }}
+          onLogToGym={(rec: WakeUpHistoryRecord) => {
+            if (!rec.missionType || !rec.achievedValue) return;
+            const todayKey = todayISO();
+            const nowIso = new Date().toISOString();
+            mutate((prev) => {
+              const nextHistory = (prev.wakeUpHistory || []).map((h) =>
+                h.id === rec.id ? { ...h, loggedToGym: true } : h
+              );
+              if (rec.missionType === 'pushup') {
+                const cali: CalisthenicsLog = {
+                  id: makeId('cali'),
+                  exercise: 'pushup',
+                  variation: 'Standard Push-Up (Wake-Up Mission)',
+                  loadType: 'bodyweight',
+                  loadKg: 0,
+                  sets: [rec.achievedValue || 0],
+                  date: todayKey,
+                  createdAt: nowIso,
+                };
+                return {
+                  ...prev,
+                  wakeUpHistory: nextHistory,
+                  calisthenicsLogs: [...prev.calisthenicsLogs, cali],
+                };
+              }
+              const session: GymSession = {
+                id: makeId('gym'),
+                routineName: `Wake-Up Mission (${rec.missionType === 'squat' ? 'Squats' : 'Plank'})`,
+                durationSec: rec.durationSec,
+                totalVolumeKg: 0,
+                exercises: [
+                  {
+                    id: makeId('wex'),
+                    name: rec.missionType === 'squat' ? 'Bodyweight Squat' : 'Plank',
+                    muscleGroup: rec.missionType === 'squat' ? 'Legs' : 'Core',
+                    equipment: 'Bodyweight',
+                    restSeconds: 60,
+                    sets: [
+                      {
+                        id: makeId('wset'),
+                        type: 'working',
+                        weightKg: 0,
+                        reps: rec.missionType === 'squat' ? rec.achievedValue || 0 : 1,
+                        durationSec: rec.missionType === 'plank' ? rec.achievedValue : undefined,
+                        completed: true,
+                      },
+                    ],
+                  },
+                ],
+                notes: 'Opted in from Wake-Up Mission completion',
+                createdAt: nowIso,
+              };
+              return {
+                ...prev,
+                wakeUpHistory: nextHistory,
+                gymSessions: [...prev.gymSessions, session],
+              };
+            });
+          }}
+          onDone={() => setActiveWakeUp(null)}
+        />
+      )}
+
+      {/* Exercise Guidelines Modal (opened from Posture Scan exercise links) */}
+      <ExerciseGuidelinesModal
+        exercise={guidelinesExercise}
+        globalStyle={state.settings.exerciseIllustrationStyle || 'hybrid'}
+        onChangeGlobalStyle={(style) =>
+          mutate((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, exerciseIllustrationStyle: style },
+          }))
+        }
+        onClose={() => setGuidelinesExercise(null)}
+      />
+
       {/* Shared Google Account Centre */}
       {accountOpen && (
         <AccountCentreModal
           user={user}
           state={state}
-          snapshots={snapshots}
           syncStatus={syncStatus}
           syncError={syncError}
           storageEngine={storageEngine}
@@ -2057,7 +2548,6 @@ export default function App() {
           onClearConflict={() => setPendingConflict(null)}
           onClose={() => setAccountOpen(false)}
           onReplaceState={(next, label) => {
-            saveSnapshotToDb(state, `Backup before: ${label}`).then(setSnapshots);
             dirtySinceSyncRef.current = false;
             setState(next);
           }}

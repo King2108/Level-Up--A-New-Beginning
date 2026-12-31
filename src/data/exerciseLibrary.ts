@@ -1,6 +1,8 @@
 import type { ExerciseDefinition, ExerciseInputMode } from '../types/levelup';
+import { enrichExerciseWithGuidelines } from './exerciseGuidelines';
+import { RESTORED_AND_EXPANDED_EXERCISES } from './exerciseLibraryExpanded';
 
-export const BUNDLED_EXERCISE_LIBRARY: ExerciseDefinition[] = [
+const BASE_EXERCISES: ExerciseDefinition[] = [
   // Chest
   {
     id: 'ex_bench_press',
@@ -493,6 +495,26 @@ export const BUNDLED_EXERCISE_LIBRARY: ExerciseDefinition[] = [
   },
 ];
 
+const LEGACY_EXERCISE_ALIASES: Record<string, string> = {
+  'overhead barbell press': 'ex_ohp',
+  'lateral raises': 'ex_lateral_raise',
+  'tricep rope pushdowns': 'ex_tricep_pushdown',
+  'lat pulldowns': 'ex_lat_pulldown',
+  'calf raises': 'ex_calf_raise',
+  'hanging leg raises': 'ex_hanging_leg_raise',
+  'kettlebell swing': 'ex_kb_swing',
+  'ab wheel rollout': 'ex_ab_wheel',
+  'pull ups': 'ex_pullups',
+  'pull-ups': 'ex_pullups',
+  'push ups': 'ex_pushups',
+  'push-ups': 'ex_pushups',
+};
+
+export const BUNDLED_EXERCISE_LIBRARY: ExerciseDefinition[] = [
+  ...BASE_EXERCISES,
+  ...RESTORED_AND_EXPANDED_EXERCISES,
+].map(enrichExerciseWithGuidelines);
+
 export function inferExerciseDefinition(
   name: string,
   customExercises: ExerciseDefinition[] = []
@@ -501,6 +523,11 @@ export function inferExerciseDefinition(
   const all = [...customExercises, ...BUNDLED_EXERCISE_LIBRARY];
   const exact = all.find((e) => e.name.toLowerCase() === lower);
   if (exact) return exact;
+  const aliasId = LEGACY_EXERCISE_ALIASES[lower];
+  if (aliasId) {
+    const aliased = BUNDLED_EXERCISE_LIBRARY.find((e) => e.id === aliasId);
+    if (aliased) return aliased;
+  }
 
   // Smart heuristic inference for user-created or historical exercises
   let inputMode: ExerciseInputMode = 'weight_reps';

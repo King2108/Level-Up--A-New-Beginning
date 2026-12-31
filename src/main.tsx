@@ -15,7 +15,7 @@ if (typeof window !== 'undefined') {
   if (isNativeApp()) {
     // Configure native Android chrome and smoothly dismiss splash screen
     void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-    void StatusBar.setBackgroundColor({ color: '#070914' }).catch(() => {});
+    void StatusBar.setBackgroundColor({ color: '#08090C' }).catch(() => {});
     void SplashScreen.hide().catch(() => {});
   } else {
     const updateSW = registerSW({

@@ -180,7 +180,7 @@ export const BUNDLED_MODEL_CATALOG_INFO: LocalModelSpec[] = [
     quantization: 'Q8 (8-bit)',
     tier: 'recommended',
     description:
-      'Best balance for POCO F7. Strong offline reasoning for BTech math, CS, study help, planning, and general knowledge with a 4,096-token context window.',
+      'Recommended balance for modern devices. Strong offline reasoning for studies, workout planning, and general knowledge with a 4,096-token context window.',
     version: '2.5-q8-ekv4096',
     recommended: true,
     installed: false,
@@ -458,7 +458,7 @@ export const LEVEL_UP_APP_DOCS = [
   LEVEL_UP_APP_DOCS_COMPACT,
   'Workspaces detail: Running GPS has Easy Jog/Endurance/Tempo/Intervals/Sprint, auto-pause, audio cues & splits. Gym & Push-Ups has Workout/Calisthenics/Routines/History tabs & rest timer. Breathing has Box 4-4-4-4, Calm 4-7-8 & Open Timer. Activity Card Studio (Settings or Share button) exports 9:16 Story/Square cards for 9 templates.',
   'Updates & backups: Settings -> App Version & Updates has Check for Updates, What’s New & History, Auto-check, Wi-Fi-only download, Update Now / Tonight at 12:00 AM / Later (native WorkManager download + verification). Account Centre manages Google Sign-In, cloud merge sync & local Recovery Snapshots.',
-  'Local AI: Android APK downloads Qwen2.5 1.5B (recommended for POCO F7) or 0.5B (compact) via MediaPipe Tasks GenAI (Apache 2.0) from the CPU icon inside LEVEL UP AI; supports GPU/CPU backend, Fast/Balanced/Quality profile, Wi-Fi-only & Local Knowledge Library (RAG) Domains A–H.',
+  'Local AI: Android app downloads Qwen2.5 1.5B (balanced) or 0.5B (compact) for offline chat from the CPU icon inside LEVEL UP AI; supports GPU/CPU backend, performance profiles & Local Knowledge Library.',
 ].join(' ');
 
 /**

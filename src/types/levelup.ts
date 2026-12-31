@@ -1,4 +1,14 @@
-export type MainRoute = 'home' | 'tasks' | 'planning' | 'discipline' | 'ai' | 'stats' | 'settings';
+export type MainRoute =
+  | 'home'
+  | 'tasks'
+  | 'planning'
+  | 'discipline'
+  | 'wellbeing'
+  | 'wakeup'
+  | 'scans'
+  | 'ai'
+  | 'stats'
+  | 'settings';
 
 export type TaskCategory =
   | 'btech_study'
@@ -42,7 +52,7 @@ export type SparkIntensity = 'subtle' | 'balanced' | 'vivid';
 export type SparkSpeed = 'slow' | 'normal' | 'dynamic';
 export type SparkBackground = 'adaptive' | 'midnight' | 'aurora' | 'minimal';
 
-export type AccentTheme = 'purple' | 'cyan' | 'gold' | 'emerald';
+export type AccentTheme = 'orange' | 'gold' | 'graphite' | 'cyan' | 'emerald' | 'purple';
 
 export type FontScale = 'compact' | 'comfortable' | 'large';
 
@@ -132,7 +142,67 @@ export type ExerciseEquipment =
   | 'Bodyweight'
   | 'Cable'
   | 'Machine'
-  | 'Kettlebell';
+  | 'Kettlebell'
+  | 'Resistance Band'
+  | 'Pull-Up Bar'
+  | 'Cardio Machine'
+  | 'Mat / Floor'
+  | 'Wall'
+  | 'None';
+
+export type ExerciseIllustrationStyle =
+  | 'stickman'
+  | 'muscle_anatomy'
+  | 'vector_2d'
+  | 'model_3d'
+  | 'biomechanics'
+  | 'muscle_map'
+  | 'hybrid';
+
+export type ExerciseCategory =
+  | 'strength'
+  | 'calisthenics'
+  | 'cardio'
+  | 'mobility'
+  | 'flexibility'
+  | 'plyometrics'
+  | 'balance'
+  | 'yoga'
+  | 'pelvic_floor'
+  | 'rehab_education';
+
+export type ExerciseDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export type ExerciseClassification =
+  | 'general_fitness'
+  | 'mobility'
+  | 'flexibility'
+  | 'rehab_education';
+
+export type ExerciseGoalId =
+  | 'v_taper'
+  | 'six_pack_abs'
+  | 'hypertrophy'
+  | 'strength'
+  | 'fat_loss_support'
+  | 'chest'
+  | 'broad_shoulders'
+  | 'back'
+  | 'arms'
+  | 'legs'
+  | 'glutes'
+  | 'athletic_performance'
+  | 'calisthenics_skills'
+  | 'flexibility_mobility'
+  | 'movement_posture'
+  | 'general_fitness';
+
+export interface ExerciseReference {
+  org: string;
+  title: string;
+  url: string;
+  checkedDate: string;
+}
 
 export interface ExerciseDefinition {
   id: string;
@@ -145,6 +215,26 @@ export interface ExerciseDefinition {
   instructions?: string[];
   variations?: string[];
   isCustom?: boolean;
+  // Extended guideline & classification fields (all optional for backward compatibility)
+  category?: ExerciseCategory;
+  difficulty?: ExerciseDifficulty;
+  classification?: ExerciseClassification;
+  purpose?: string;
+  startingPosition?: string;
+  movementDirection?: string;
+  rangeOfMotion?: string;
+  breathing?: string;
+  recommendedPrescription?: string;
+  commonMistakes?: string[];
+  safetyNotes?: string[];
+  beginnerModification?: string;
+  progressions?: string[];
+  references?: ExerciseReference[];
+  supportsBilateral?: boolean;
+  frameLabels?: [string, string, string];
+  illustrationId?: string;
+  disclaimerNote?: string;
+  goals?: ExerciseGoalId[];
 }
 
 export interface ExerciseSet {
@@ -194,6 +284,7 @@ export interface GymRoutine {
   id: string;
   name: string;
   notes?: string;
+  programId?: string;
   exercises: WorkoutExercise[];
   updatedAt: string;
 }
@@ -202,6 +293,7 @@ export interface GymSession {
   id: string;
   taskId?: string;
   routineId?: string;
+  programId?: string;
   plannedDay?: WeekdayKey;
   scheduledDate?: string; // YYYY-MM-DD local date fulfilled
   fromWeeklyPlan?: boolean;
@@ -212,6 +304,27 @@ export interface GymSession {
   personalRecords?: string[];
   notes?: string;
   createdAt: string;
+}
+
+export interface ActiveProgramHistoryEntry {
+  programId: string;
+  programName: string;
+  adoptedAt: string;
+  endedAt: string;
+  completedSessionsCount: number;
+  status: 'paused' | 'completed' | 'switched' | 'discontinued';
+}
+
+export interface ActiveWorkoutProgramState {
+  programId: string;
+  programName: string;
+  adoptedAt: string;
+  status: 'active' | 'paused';
+  adoptionMode: 'replaced_weekly' | 'added_to_routines';
+  targetSessionsPerWeek: number;
+  baselineSessionCount: number;
+  history: ActiveProgramHistoryEntry[];
+  updatedAt: string;
 }
 
 export interface CalisthenicsLog {
@@ -509,6 +622,7 @@ export interface AppSettings {
   hideGpsOnCardsByDefault: boolean;
   showHealthCategoriesInStats: boolean;
   vaultBackupConsent: boolean;
+  exerciseIllustrationStyle?: ExerciseIllustrationStyle;
   notificationSystem?: NotificationSystemSettings;
 }
 
@@ -715,6 +829,7 @@ export interface LevelUpState {
   gymRoutines: GymRoutine[];
   gymSessions: GymSession[];
   weeklyWorkoutPlan?: WeeklyWorkoutPlan;
+  activeWorkoutProgram?: ActiveWorkoutProgramState;
   calisthenicsLogs: CalisthenicsLog[];
   customExercises?: ExerciseDefinition[];
   studyRecords: StudyRecord[];
@@ -736,9 +851,86 @@ export interface LevelUpState {
   notificationDismissStats?: Record<string, NotificationDismissalStat>;
   notificationSentKeys?: string[];
   discipline?: DisciplineState;
+  wellbeing?: WellbeingConfig;
+  wakeUpAlarms?: WakeUpAlarm[];
+  wakeUpHistory?: WakeUpHistoryRecord[];
+  wakeUpSettings?: WakeUpSettings;
+  postureScans?: PostureScanRecord[];
+  outfitScans?: OutfitScanRecord[];
+  bodyScanSettings?: BodyScanSettings;
   settings: AppSettings;
   reviewNotes: Record<string, string>;
   hasLoadedSample?: boolean;
+}
+
+// --- Wellbeing & Real Android Screen-Time Intelligence ---
+
+export type WellbeingAppCategory =
+  | 'unclassified'
+  | 'productive'
+  | 'educational'
+  | 'communication'
+  | 'entertainment'
+  | 'social'
+  | 'system';
+
+export interface WellbeingAppUsage {
+  packageName: string;
+  label: string;
+  totalForegroundMs: number;
+  todayForegroundMs: number;
+  launchCount: number;
+  todayLaunchCount: number;
+  lastTimeUsed: number;
+  isSelf?: boolean;
+}
+
+export interface WellbeingDailyTotal {
+  date: string; // YYYY-MM-DD local
+  totalForegroundMs: number;
+  launchCount: number;
+}
+
+export interface WellbeingUsageSnapshot {
+  collectedAt: number;
+  rangeDays: number;
+  dataSource: 'events' | 'daily_buckets';
+  launchCountSource: 'events' | 'unavailable';
+  screenOnTimeExact: false;
+  todayTotalForegroundMs: number;
+  todayLaunchCount: number;
+  todaySwitchCount: number;
+  todayLateNightMs: number;
+  dailyTotals: WellbeingDailyTotal[];
+  hourlyTodayMs: number[];
+  apps: WellbeingAppUsage[];
+  disclaimer: string;
+}
+
+export interface WellbeingConfig {
+  /** Whether the user has opted into local UsageStatsManager collection inside LEVEL UP */
+  trackingEnabled: boolean;
+  /** Separate explicit consent to include summarised screen-time metrics in AI prompts (OFF by default) */
+  aiShareUsageData: boolean;
+  /** Daily accumulated foreground time goal in minutes (0 = unset) */
+  dailyTargetMin: number;
+  /** Per-app daily foreground goals in minutes, keyed by Android packageName */
+  perAppGoalsMin: Record<string, number>;
+  /** User-assigned app categories — never auto-guessed purely from package name */
+  appCategories: Record<string, WellbeingAppCategory>;
+  /** Gentle break reminder interval in minutes while using LEVEL UP (0 = off) */
+  breakReminderMin: number;
+  /** Preferred start of evening digital wind-down window (HH:mm) */
+  eveningWindDownStart: string;
+  /** Whether user acknowledged the Usage Access permission explainer */
+  consentAcknowledgedAt?: string;
+  /** Last timestamp the permission explainer was dismissed */
+  dismissedPermissionAt?: string;
+  /** Latest real snapshot read from Android UsageStatsManager */
+  lastSnapshot?: WellbeingUsageSnapshot;
+  /** Compact local history keyed by YYYY-MM-DD (only populated from genuine Android readings) */
+  dailyHistory: Record<string, WellbeingDailyTotal>;
+  updatedAt: string;
 }
 
 // --- Discipline Module ---
@@ -977,3 +1169,187 @@ export const WORKSPACE_LABELS: Record<WorkspaceType, string> = {
   social: 'Family, Partner & Friends',
   general: 'Tasks & Journaling',
 };
+
+// ============================================================================
+// Module 1: Wake-Up Missions (Independent Native Android + Web Alarm Engine)
+// ============================================================================
+
+export type WakeUpMissionType = 'pushup' | 'squat' | 'plank';
+export type WakeUpDifficulty = 'gentle' | 'moderate' | 'challenging';
+export type WakeUpAlarmSound = 'alarm_default' | 'bell' | 'pulse' | 'rise';
+export type WakeUpDayNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0=Sun..6=Sat
+export type WakeUpBackupMissionType = 'breathing_hold' | 'tap_sequence';
+
+export type WakeUpAlarmState =
+  | 'scheduled'
+  | 'triggered'
+  | 'ringing'
+  | 'mission_ready'
+  | 'mission_in_progress'
+  | 'mission_completed'
+  | 'emergency_dismissal'
+  | 'cancelled'
+  | 'failed';
+
+export interface WakeUpAlarm {
+  id: string;
+  label: string;
+  time: string; // HH:mm
+  enabled: boolean;
+  repeatDays: WakeUpDayNumber[]; // Empty => one-time alarm
+  oneTimeDate?: string; // YYYY-MM-DD local date when repeatDays is empty
+  sound: WakeUpAlarmSound;
+  soundUri?: string;
+  soundTitle?: string;
+  volumePct: number; // 10..100
+  vibrate: boolean;
+  difficulty: WakeUpDifficulty;
+  eligibleExercises: WakeUpMissionType[];
+  repTargets?: Partial<Record<'pushup' | 'squat', number>>;
+  plankSeconds?: number;
+  backupMissionType: WakeUpBackupMissionType;
+  snoozeEnabled: boolean;
+  snoozeMinutes: number;
+  maxSnoozes: number;
+  state: WakeUpAlarmState;
+  lastMissionType?: WakeUpMissionType;
+  nextTriggerAtMs?: number;
+  lastTriggeredKey?: string; // YYYY-MM-DD_HH:mm
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WakeUpHistoryRecord {
+  id: string;
+  alarmId: string;
+  alarmLabel: string;
+  scheduledTime: string;
+  triggeredAt: string;
+  completedAt: string;
+  durationSec: number;
+  outcome: 'mission_completed' | 'backup_completed' | 'emergency_dismissal' | 'failed';
+  missionType?: WakeUpMissionType;
+  difficulty: WakeUpDifficulty;
+  targetValue?: number;
+  achievedValue?: number;
+  unit?: 'reps' | 'seconds';
+  snoozeCount: number;
+  loggedToGym?: boolean;
+  emergencyReason?: string;
+  notes?: string;
+}
+
+export interface WakeUpSettings {
+  defaultDifficulty: WakeUpDifficulty;
+  defaultVolumePct: number;
+  defaultSound: WakeUpAlarmSound;
+  defaultVibrate: boolean;
+  defaultEligibleExercises: WakeUpMissionType[];
+  defaultBackupMission: WakeUpBackupMissionType;
+  allowSnoozeByDefault: boolean;
+  defaultSnoozeMinutes: number;
+  defaultMaxSnoozes: number;
+  gentleWarmupSec: number;
+  voiceCuesEnabled: boolean;
+  showLivePoseSkeleton: boolean;
+  requireExplicitEmergencyConfirm: boolean;
+  updatedAt: string;
+}
+
+// ============================================================================
+// Module 2: Body, Posture & Outfit Scans (Camera Pose + Consent-Gated AI)
+// ============================================================================
+
+export type PostureViewMode = 'front' | 'side';
+export type PostureConfidenceLevel = 'high' | 'moderate' | 'low';
+export type PostureIndicatorStatus = 'balanced' | 'slight_variation' | 'notable_variation' | 'unavailable';
+
+export interface PostureLandmarkSnapshot {
+  id: number;
+  name: string;
+  x: number;
+  y: number;
+  visibility: number;
+}
+
+export type PostureIndicatorKey =
+  | 'head_position'
+  | 'shoulder_alignment'
+  | 'hip_alignment'
+  | 'trunk_alignment'
+  | 'knee_alignment'
+  | 'ankle_alignment'
+  | 'overall_posture';
+
+export interface PostureIndicator {
+  key: PostureIndicatorKey;
+  label: string;
+  status: PostureIndicatorStatus;
+  metricLabel: string;
+  observation: string;
+  confidence: number;
+  recommendedExerciseIds: string[];
+}
+
+export interface PostureScanRecord {
+  id: string;
+  viewMode: PostureViewMode;
+  createdAt: string;
+  overallConfidence: number;
+  confidenceLevel: PostureConfidenceLevel;
+  visibilitySummary: string;
+  missingLandmarks: string[];
+  warnings: string[];
+  landmarks: PostureLandmarkSnapshot[];
+  metrics: {
+    shoulderTiltDeg?: number;
+    hipTiltDeg?: number;
+    trunkLeanDeg?: number;
+    forwardHeadOffsetRatio?: number;
+    kneeSymmetryDeltaPct?: number;
+    ankleSymmetryDeltaPct?: number;
+  };
+  indicators: PostureIndicator[];
+  summary: string;
+  recommendedExerciseIds: string[];
+  hasStoredPhoto?: boolean;
+  notes?: string;
+}
+
+export type OutfitOccasion =
+  | 'casual'
+  | 'smart_casual'
+  | 'formal'
+  | 'gym_activewear'
+  | 'streetwear'
+  | 'everyday'
+  | 'special_occasion';
+
+export interface OutfitScanRecord {
+  id: string;
+  createdAt: string;
+  occasion: OutfitOccasion;
+  source: 'camera' | 'gallery';
+  visibleItems: string[];
+  colorAnalysis: string;
+  fitAndProportions: string;
+  layeringAndAccessories: string;
+  whatWorksWell: string[];
+  improvements: string[];
+  alternativeIdeas: string[];
+  imageQualityNote?: string;
+  processedVia: 'server_ai';
+  hasStoredPhoto?: boolean;
+  notes?: string;
+}
+
+export interface BodyScanSettings {
+  storePhotosLocally: boolean;
+  externalOutfitAiConsent: boolean;
+  externalAiConsentTimestamp?: string;
+  showPoseLandmarksOverlay: boolean;
+  preferredPostureView: PostureViewMode;
+  excludeScansFromCloudSync: boolean;
+  updatedAt: string;
+}
+

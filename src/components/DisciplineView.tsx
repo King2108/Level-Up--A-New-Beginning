@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Activity,
   ArrowLeft,
+  HeartPulse,
   Lock,
   PauseCircle,
   PlayCircle,
@@ -10,6 +11,7 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
+import { SectionHeader } from './BrandMark';
 import type {
   DayContextType,
   DisciplineInterventionMode,
@@ -34,11 +36,13 @@ import {
 import { DoomscrollingPanel } from './discipline/DoomscrollingPanel';
 import { MorningRoutinePanel } from './discipline/MorningRoutinePanel';
 import { PrivateUrgeControl } from './discipline/PrivateUrgeControl';
+import { OptionSelect } from './OptionSelect';
 
 interface DisciplineViewProps {
   state: LevelUpState;
   onUpdateDiscipline: (next: DisciplineState) => void;
   onOpenWorkspace: (ws: WorkspaceType) => void;
+  onOpenWellbeing?: () => void;
 }
 
 type DisciplineTab = 'overview' | 'focus' | 'routine' | 'urge' | 'settings';
@@ -47,6 +51,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
   state,
   onUpdateDiscipline,
   onOpenWorkspace,
+  onOpenWellbeing,
 }) => {
   const [tab, setTab] = useState<DisciplineTab>('overview');
   const [tabHistory, setTabHistory] = useState<DisciplineTab[]>(['overview']);
@@ -90,49 +95,57 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            {tab !== 'overview' && (
+    <div className="space-y-3.5 animate-lu-rise">
+      <SectionHeader
+        kicker="Self-Control System"
+        title="Discipline"
+        subtitle="Adaptive self-control, intentional screen use, flexible morning routines, and private recovery tools."
+        backButton={
+          tab !== 'overview' ? (
+            <button
+              type="button"
+              onClick={() => handleDisciplineBack()}
+              aria-label="Back in Discipline"
+              className="min-w-[34px] min-h-[34px] rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          ) : undefined
+        }
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenWellbeing && (
               <button
                 type="button"
-                onClick={() => handleDisciplineBack()}
-                aria-label="Back in Discipline"
-                className="min-w-[34px] min-h-[34px] rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer"
+                onClick={onOpenWellbeing}
+                className="min-h-[38px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <HeartPulse className="w-4 h-4 text-[var(--accent-text)]" />
+                <span>Wellbeing Hub</span>
               </button>
             )}
-            <ShieldCheck className="w-5 h-5 text-[var(--accent)]" />
-            <h1 className="font-display text-2xl font-bold text-[var(--fg)]">Discipline</h1>
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateDiscipline({
+                  ...discipline,
+                  interventionMode: paused ? 'adaptive' : 'paused',
+                  pausedUntil: undefined,
+                  updatedAt: new Date().toISOString(),
+                })
+              }
+              className={`min-h-[38px] px-3.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+                paused
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
+              }`}
+            >
+              {paused ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
+              <span>{paused ? 'Resume Guidance' : 'Pause Restrictions'}</span>
+            </button>
           </div>
-          <p className="text-xs text-[var(--muted)] mt-1">
-            Adaptive self-control, intentional screen use, flexible morning routines, and private recovery tools.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() =>
-            onUpdateDiscipline({
-              ...discipline,
-              interventionMode: paused ? 'adaptive' : 'paused',
-              pausedUntil: undefined,
-              updatedAt: new Date().toISOString(),
-            })
-          }
-          className={`min-h-[40px] px-3.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
-            paused
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
-          }`}
-        >
-          {paused ? <PlayCircle className="w-4 h-4" /> : <PauseCircle className="w-4 h-4" />}
-          <span>{paused ? 'Resume Guidance' : 'Pause Restrictions'}</span>
-        </button>
-      </div>
+        }
+      />
 
       {/* Sub-Navigation Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -141,7 +154,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
           ['focus', 'Focus & Scrolling', Activity],
           ['routine', 'Morning Routine', Sun],
           ['urge', 'Urge Control', Lock],
-          ['settings', 'Controls & Android', Settings2],
+          ['settings', 'Preferences', Settings2],
         ] as const).map(([id, label, Icon]) => {
           const active = tab === id;
           return (
@@ -149,7 +162,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
               key={id}
               type="button"
               onClick={() => navigateTab(id)}
-              className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition-colors ${
+              className={`min-h-[36px] px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition-colors ${
                 active
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--fg)]'
                   : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]'
@@ -164,9 +177,9 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
 
       {/* TAB 1: Overview & Adaptive Intelligence */}
       {tab === 'overview' && (
-        <div className="space-y-5">
+        <div className="space-y-3.5">
           {/* Adaptive Level Card */}
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-[var(--muted)] font-medium">
@@ -200,7 +213,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
             </div>
 
             {rec.shouldPromptChange && (
-              <div className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-3 flex flex-wrap items-center justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-semibold text-[var(--fg)]">
                     Adaptive Suggestion: Level {rec.recommendedLevel} ({LEVEL_META[rec.recommendedLevel].name})
@@ -214,7 +227,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setMode('adaptive', rec.recommendedLevel)}
-                    className="min-h-[36px] px-3 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                    className="min-h-[36px] px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium cursor-pointer"
                   >
                     Apply L{rec.recommendedLevel}
                   </button>
@@ -251,7 +264,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
           </div>
 
           {/* Intelligent Daily Guidance + Context Selector */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-[var(--fg)]">{guidance.headline}</h3>
@@ -267,64 +280,89 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
                   });
                   navigateTab('routine');
                 }}
-                className="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+                className="min-h-[34px] px-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
               >
                 Use {guidance.suggestedVariant} routine
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[var(--border)]">
-              <select
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border)]">
+              <OptionSelect<DayContextType>
+                fitContent
+                title="Day Type"
                 value={discipline.dayContext.dayType}
-                onChange={(e) =>
+                options={[
+                  { value: 'college', label: 'College Schedule' },
+                  { value: 'weekend', label: 'Weekend' },
+                  { value: 'holiday', label: 'Holiday' },
+                  { value: 'exam', label: 'Exam Day' },
+                  { value: 'busy', label: 'Busy / Unexpected' },
+                  { value: 'recovery', label: 'Rest & Recovery' },
+                ]}
+                onChange={(val) =>
                   onUpdateDiscipline({
                     ...discipline,
-                    dayContext: { ...discipline.dayContext, dayType: e.target.value as DayContextType },
+                    dayContext: { ...discipline.dayContext, dayType: val },
                     updatedAt: new Date().toISOString(),
                   })
                 }
-                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
-              >
-                <option value="college">College Schedule</option>
-                <option value="weekend">Weekend</option>
-                <option value="holiday">Holiday</option>
-                <option value="exam">Exam Day</option>
-                <option value="busy">Busy / Unexpected</option>
-                <option value="recovery">Rest &amp; Recovery</option>
-              </select>
-              <select
+                triggerClassName="min-h-[34px] rounded-xl bg-[var(--surface-2)] text-xs"
+              />
+              <OptionSelect<EnergyLevel>
+                fitContent
+                title="Energy Level"
                 value={discipline.dayContext.energyLevel}
-                onChange={(e) =>
+                options={[
+                  { value: 'high', label: 'High Energy' },
+                  { value: 'medium', label: 'Medium Energy' },
+                  { value: 'low', label: 'Low Energy' },
+                ]}
+                onChange={(val) =>
                   onUpdateDiscipline({
                     ...discipline,
-                    dayContext: { ...discipline.dayContext, energyLevel: e.target.value as EnergyLevel },
+                    dayContext: { ...discipline.dayContext, energyLevel: val },
                     updatedAt: new Date().toISOString(),
                   })
                 }
-                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
-              >
-                <option value="high">High Energy</option>
-                <option value="medium">Medium Energy</option>
-                <option value="low">Low Energy</option>
-              </select>
-              <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 min-h-[38px]">
+                triggerClassName="min-h-[34px] rounded-xl bg-[var(--surface-2)] text-xs"
+              />
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2.5 min-h-[34px]">
                 <span className="text-[11px] text-[var(--muted)] shrink-0">Morning min:</span>
                 <input
                   type="number"
                   min={10}
                   max={240}
                   value={discipline.dayContext.availableMorningMin}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const raw = Number(e.target.value);
+                    if (!Number.isFinite(raw)) return;
+                    const clamped = Math.min(240, Math.max(10, Math.round(raw)));
                     onUpdateDiscipline({
                       ...discipline,
                       dayContext: {
                         ...discipline.dayContext,
-                        availableMorningMin: Math.max(10, Number(e.target.value)),
+                        availableMorningMin: clamped,
                       },
                       updatedAt: new Date().toISOString(),
-                    })
-                  }
-                  className="w-full bg-transparent text-xs text-[var(--fg)] focus:outline-none"
+                    });
+                  }}
+                  onBlur={(e) => {
+                    const raw = Number(e.target.value);
+                    const clamped = Number.isFinite(raw)
+                      ? Math.min(240, Math.max(10, Math.round(raw)))
+                      : 30;
+                    if (clamped !== discipline.dayContext.availableMorningMin) {
+                      onUpdateDiscipline({
+                        ...discipline,
+                        dayContext: {
+                          ...discipline.dayContext,
+                          availableMorningMin: clamped,
+                        },
+                        updatedAt: new Date().toISOString(),
+                      });
+                    }
+                  }}
+                  className="w-12 text-center font-mono-num bg-transparent text-xs text-[var(--fg)] focus:outline-none"
                 />
               </div>
             </div>
@@ -362,9 +400,9 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
 
       {/* TAB 5: Controls, Notifications & Native Android Permissions */}
       {tab === 'settings' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Intervention Mode Controls */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
             <h3 className="text-sm font-semibold text-[var(--fg)]">Adaptive Strictness &amp; Mode</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {([
@@ -475,7 +513,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
           </div>
 
           {/* Notification Toggles */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2">
             <h3 className="text-sm font-semibold text-[var(--fg)]">Discipline Notification Triggers</h3>
             <p className="text-[11px] text-[var(--muted)]">
               Integrated with Settings → Notifications → Notification Intelligence (respects quiet hours, DND &amp; daily caps).
@@ -511,7 +549,7 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
           </div>
 
           {/* Clear Device Controls & Privacy Summary */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2.5 text-xs text-[var(--muted)] leading-relaxed">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
             <h3 className="text-sm font-semibold text-[var(--fg)]">How Discipline Controls Work</h3>
             <p>
               All routine tools, focus timers, check-ins, and urge-control features work directly

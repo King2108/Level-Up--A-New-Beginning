@@ -19,7 +19,7 @@
       "Fixed stale updater schedule clearing, \"vthis release\" banner typo, and singular \"1 day\" streak label on Home."
     ],
     "technicalChanges": [
-      "Added com.google.mediapipe:tasks-genai:0.10.35 (mobile ABI filters arm64-v8a, armeabi-v7a) and registered LevelUpLocalAiPlugin with WorkManager-backed resumable downloads and onTrimMemory idle RAM release."
+      "High-efficiency on-device AI runtime with resumable background downloads and automatic memory release when idle."
     ]
   },
   "history": [

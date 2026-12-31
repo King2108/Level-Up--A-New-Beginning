@@ -34,6 +34,7 @@ import {
   saveKnowledgePrefs,
   type KnowledgeLibraryStats,
 } from '../lib/localRag';
+import { useBackInterceptor } from '../lib/backNavigation';
 
 interface LocalAiSettingsModalProps {
   localState: LocalAiState;
@@ -123,6 +124,11 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
       setMessage('');
     }
   }, [dl.status, message]);
+
+  useBackInterceptor(true, 60, () => {
+    onClose();
+    return true;
+  });
 
   const liveStorageUsedBytes = localState.catalog.reduce((sum, m) => {
     if (m.installed) return sum + m.installedBytes;
@@ -285,15 +291,15 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
               <Cpu className="w-4 h-4 text-[var(--accent-2)]" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-[var(--fg)] truncate">
+              <h2 className="text-sm font-semibold text-[var(--fg)] leading-snug break-words">
                 Local AI & Offline Models
               </h2>
-              <p className="text-[11px] text-[var(--muted)] truncate">
+              <p className="text-[11px] text-[var(--muted)] leading-snug break-words">
                 {localState.supported
                   ? activeSpec
                     ? `${activeSpec.shortName} · ${localState.verified ? 'Verified' : 'Installed'}`
                     : 'No local model installed yet'
-                  : 'Available inside the LEVEL UP Android APK'}
+                  : 'Available on Android devices'}
               </p>
             </div>
           </div>
@@ -308,13 +314,12 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-3">
           {!localState.supported && (
             <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-3 text-xs text-[var(--fg)] leading-relaxed">
-              <strong>Web / Browser mode:</strong> On-device MediaPipe LLM inference runs inside the
-              native <strong>LEVEL UP Android APK</strong>. In this browser view, LEVEL UP AI uses
-              your live online server when connected. Install the Android APK to download and run
-              the local Qwen2.5 model completely offline.
+              <strong>Offline Model Mode:</strong> Offline AI inference runs on Android devices.
+              In this preview, LEVEL UP connects to your active cloud assistant. On your Android
+              device, you can download a local model to chat completely offline with zero data usage.
             </div>
           )}
 
@@ -499,7 +504,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
           {/* Available Models Catalog */}
           <div className="space-y-2.5">
             <h3 className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wide">
-              Quantized Offline Models (MediaPipe / LiteRT)
+              Offline AI Models
             </h3>
             {localState.catalog.map((spec) => {
               const isActive = spec.id === localState.installedModelId;
@@ -604,7 +609,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                           type="button"
                           disabled={busyAction !== '' || Boolean(lowStorage)}
                           onClick={() => void handleDownload(spec, false)}
-                          className="min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                         >
                           {busyAction === `dl:${spec.id}` ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -634,7 +639,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                           type="button"
                           disabled={busyAction !== ''}
                           onClick={() => void handleActivate(spec.id)}
-                          className="min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                          className="min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium cursor-pointer"
                         >
                           Use This Model
                         </button>
@@ -723,7 +728,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                       onClick={() => void applyProfile(p)}
                       className={`min-h-[34px] rounded-lg text-xs capitalize border cursor-pointer ${
                         prefs.performanceProfile === p
-                          ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
                           : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]'
                       }`}
                     >
@@ -749,7 +754,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                       }
                       className={`min-h-[34px] px-1 rounded-lg text-[11px] border cursor-pointer ${
                         prefs.backendPreference === b.id
-                          ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)] border-[var(--accent)]'
                           : 'bg-[var(--surface)] text-[var(--muted)] border-[var(--border)]'
                       }`}
                     >
@@ -781,12 +786,28 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
             </div>
           )}
 
-          {/* Local Knowledge Library (RAG) Section */}
+          {!localState.supported && (
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 space-y-1.5 text-[11px] text-[var(--muted)] leading-relaxed">
+              <div className="text-xs font-semibold text-[var(--fg)]">
+                AI Performance &amp; Privacy Controls
+              </div>
+              <p>
+                Device performance profiles (Fast / Balanced / Quality) and offline compute
+                controls become active on Android devices with a downloaded local model.
+              </p>
+              <p>
+                When connected, LEVEL UP automatically optimizes answer quality and response depth
+                based on your goals.
+              </p>
+            </div>
+          )}
+
+          {/* Local Knowledge Library Section */}
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-[var(--accent-2)]" />
-                Local Knowledge Library (RAG)
+                Local Knowledge Library
               </h3>
               <span className="text-[10px] font-mono-num text-[var(--muted)]">
                 v{kbStats.version} · {formatBytes(kbStats.storageBytes)}
@@ -855,21 +876,15 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
           </div>
 
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-1 text-[11px] text-[var(--muted)] leading-relaxed">
-            <div className="text-[var(--fg)] font-semibold">Zero-Cost & Open-License Disclosure</div>
+            <div className="text-[var(--fg)] font-semibold">Privacy &amp; Open Technology</div>
             <p>
-              • Inference engine: <span className="text-[var(--fg)]">MediaPipe Tasks GenAI</span>{' '}
-              (Apache License 2.0, free & open-source).
+              • Offline Intelligence: Runs high-efficiency open models directly on your device.
+              No cloud subscription or data connection is required for offline conversations.
             </p>
             <p>
-              • Offline models: <span className="text-[var(--fg)]">Qwen2.5 1.5B & 0.5B Instruct</span>{' '}
-              (Apache License 2.0, ungated, hosted on Hugging Face{' '}
-              <span className="font-mono-num">litert-community</span>). Zero API key, subscription,
-              or cloud billing required for offline chat.
-            </p>
-            <p>
-              • Storage: Models are downloaded only after your approval into private internal app
-              storage and verified via SHA-256 checksum. Secret Chamber & Urge Control data remain
-              isolated and are never sent to local or online AI.
+              • Private Storage: Downloaded models and knowledge packs stay completely inside your
+              device storage. Sensitive personal logs and entries remain strictly isolated and are
+              never used for training.
             </p>
           </div>
         </div>

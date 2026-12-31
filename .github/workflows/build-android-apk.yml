@@ -125,8 +125,12 @@ jobs:
         shell: bash
         run: |
           if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps --no-audit --no-fund || npm install --legacy-peer-deps --no-audit --no-fund
+            npm ci --legacy-peer-deps --no-audit --no-fund || {
+              echo "::warning::npm ci failed; falling back to npm install to match package.json"
+              npm install --legacy-peer-deps --no-audit --no-fund
+            }
           else
+            echo "::warning::package-lock.json not found; using npm install"
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
@@ -154,7 +158,7 @@ jobs:
           sed -i -E "s/versionName \"[^\"]+\"/versionName \"${{ steps.ver.outputs.name }}\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
-      - name: Build web app & sync Capacitor Android project
+      - name: Type-check, build web app & sync Capacitor Android project
         shell: bash
         env:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
@@ -164,6 +168,7 @@ jobs:
           VITE_UPDATE_MANIFEST_URL: ${{ steps.ver.outputs.manifest_url }}
           VITE_APK_DOWNLOAD_URL: ${{ steps.ver.outputs.apk_url }}
         run: |
+          npm run lint
           npm run build
           npx cap sync android
 
@@ -207,14 +212,20 @@ jobs:
             ./gradlew assembleDebug --no-daemon --stacktrace
           fi
 
-      - name: Package APK & enrich version.json with SHA-256 and structured release notes
+      - name: Package & verify APK, enrich version.json with SHA-256 and release notes
         shell: bash
         run: |
+          set -euo pipefail
           if [ "${{ steps.sign.outputs.mode }}" = "release" ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk LEVEL-UP-android.apk
+            APK_SRC="android/app/build/outputs/apk/release/app-release.apk"
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk LEVEL-UP-android.apk
+            APK_SRC="android/app/build/outputs/apk/debug/app-debug.apk"
           fi
+          if [ ! -s "$APK_SRC" ]; then
+            echo "::error::Expected APK not found or empty at $APK_SRC"
+            exit 1
+          fi
+          cp "$APK_SRC" LEVEL-UP-android.apk
           SHA256=$(sha256sum LEVEL-UP-android.apk | awk '{print $1}')
           SIZE_BYTES=$(stat -c%s LEVEL-UP-android.apk)
           LAST_COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null || echo "")
@@ -222,6 +233,7 @@ jobs:
           SIGNING_CERT_SHA256=""
           APKSIGNER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/apksigner"
           if [ -x "$APKSIGNER" ]; then
+            "$APKSIGNER" verify LEVEL-UP-android.apk
             SIGNING_CERT_SHA256=$("$APKSIGNER" verify --print-certs LEVEL-UP-android.apk 2>/dev/null | grep -m1 'SHA-256 digest:' | awk '{print $NF}' | tr '[:upper:]' '[:lower:]' || true)
           fi
           node -e '

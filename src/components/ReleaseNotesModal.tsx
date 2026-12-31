@@ -78,11 +78,16 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -113,20 +118,6 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
         return item.version !== notes.version;
       });
 
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, onClose]);
-
   return createPortal(
     <div
       role="dialog"
@@ -140,7 +131,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 pt-5 pb-4 border-b border-[var(--border)] flex items-start justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-start justify-between gap-2.5 shrink-0">
           <div className="flex items-start gap-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
               {isPostInstall ? (
@@ -184,10 +175,10 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+        <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5">
           {!isHistory && (
             <>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {notes?.title && (
                   <h3 className="text-sm font-semibold text-[var(--fg)]">{notes.title}</h3>
                 )}
@@ -198,7 +189,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
               </div>
 
               {hasStructuredItems && notes ? (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <NotesSection
                     title="New Features"
                     items={notes.newFeatures}
@@ -219,7 +210,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
                   />
                   {notes.technicalChanges && notes.technicalChanges.length > 0 && (
                     <NotesSection
-                      title="Technical Changes"
+                      title="System & Performance"
                       items={notes.technicalChanges}
                       icon={<Cpu className="w-3.5 h-3.5" />}
                       toneClass="text-[var(--muted)]"
@@ -338,7 +329,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
         </div>
 
         {/* Footer actions */}
-        <div className="px-5 py-3.5 border-t border-[var(--border)] bg-[var(--surface)] shrink-0 space-y-2">
+        <div className="px-4 py-3 border-t border-[var(--border)] bg-[var(--surface)] shrink-0 space-y-2">
           {isUpdate && onApply ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
@@ -346,7 +337,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
                   type="button"
                   disabled={busy}
                   onClick={onApply}
-                  className="flex-1 min-w-[130px] min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="flex-1 min-w-[130px] min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   {busy ? (
                     <RefreshCw className="w-4 h-4 animate-spin" />
@@ -370,7 +361,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={onScheduleMidnight}
-                    className="min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    className="min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                   >
                     <Clock className="w-3.5 h-3.5 text-[var(--accent)]" />
                     <span>Tonight at 12:00 AM</span>
@@ -380,7 +371,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
               <button
                 type="button"
                 onClick={onRemindLater || onClose}
-                className="w-full min-h-[36px] rounded-xl text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]/60 transition-colors cursor-pointer"
+                className="w-full min-h-[34px] rounded-xl text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]/60 transition-colors cursor-pointer"
               >
                 Remind Me Later
               </button>
@@ -389,7 +380,7 @@ export const ReleaseNotesModal: React.FC<ReleaseNotesModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full min-h-[42px] rounded-xl bg-[var(--accent)] text-white text-sm font-semibold cursor-pointer"
+              className="w-full min-h-[38px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold cursor-pointer"
             >
               {isPostInstall ? 'Got It' : 'Close'}
             </button>

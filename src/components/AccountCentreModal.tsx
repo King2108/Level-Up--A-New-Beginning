@@ -28,7 +28,6 @@ import { mergeLevelUpStates } from '../lib/syncEngine';
 interface AccountCentreModalProps {
   user: User | null;
   state: LevelUpState;
-  snapshots: RecoverySnapshot[];
   syncStatus: SyncStatus;
   syncError: string;
   storageEngine: 'indexeddb' | 'localstorage-fallback';
@@ -79,7 +78,6 @@ const STATUS_META: Record<
 export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
   user,
   state,
-  snapshots,
   syncStatus,
   syncError,
   storageEngine,
@@ -115,6 +113,7 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
     setBusy(true);
     try {
       await signOutGoogle();
+      setLocalConflict(null);
       setStatus('Signed out. Local data remains safe on this device.');
       onSetSyncStatus('local_only', '');
     } finally {
@@ -258,28 +257,28 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5"
+        className="w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] overflow-y-auto overscroll-contain rounded-xl lu-plate-elevated p-4 sm:p-5 space-y-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="font-display text-xl font-semibold">Google Account Centre</h2>
+            <h2 className="font-display text-lg sm:text-xl font-semibold">Google Account Centre</h2>
             <p className="text-xs text-[var(--muted)]">
-              Cloud backup &amp; sync · On-device storage v{state.schemaVersion || CURRENT_SCHEMA_VERSION}
+              Secure cloud backup &amp; device sync
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer"
+            className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Clear Sync State Summary */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-4 flex items-start gap-3">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3.5 flex items-start gap-2.5">
           {syncStatus === 'syncing' ? (
             <Loader2 className="w-4 h-4 mt-0.5 text-[var(--accent-2)] animate-spin shrink-0" />
           ) : syncStatus === 'synced' ? (
@@ -297,25 +296,25 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
         </div>
 
         {!user ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-5 space-y-4">
-            <p className="text-sm text-[var(--fg)]">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3.5 sm:p-4 space-y-3">
+            <p className="text-xs sm:text-sm text-[var(--fg)]">
               Sign in with Google to automatically back up and restore your tasks, study logs, runs, gym sessions, reading history, and preferences across devices and updates.
             </p>
             <button
               type="button"
               disabled={busy}
               onClick={handleSignIn}
-              className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[40px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <LogIn className="w-4 h-4" /> Sign in with Google
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-4">
-              <div className="flex items-center gap-3 min-w-0">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/60 p-3.5">
+              <div className="flex items-center gap-2.5 min-w-0">
                 {user.photoURL && (
-                  <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover" />
+                  <img src={user.photoURL} alt="" referrerPolicy="no-referrer" className="w-9 h-9 rounded-full object-cover" />
                 )}
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{user.displayName || 'Google User'}</div>
@@ -326,7 +325,7 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
                 type="button"
                 onClick={handleSignOut}
                 disabled={busy}
-                className="min-h-[38px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--fg)] flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[34px] px-3 rounded-lg border border-[var(--border)] text-xs text-[var(--muted)] hover:text-[var(--fg)] flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" /> Sign Out
               </button>
@@ -347,12 +346,12 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => handlePush(false)}
-                className="min-h-[44px] rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="min-h-[38px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <CloudUpload className="w-4 h-4" /> Back Up Now
               </button>
@@ -360,7 +359,7 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
                 type="button"
                 disabled={busy}
                 onClick={handlePull}
-                className="min-h-[44px] rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="min-h-[38px] rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <CloudDownload className="w-4 h-4" /> Restore from Cloud
               </button>
@@ -385,7 +384,7 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={() => handlePush(true)}
-                    className="min-h-[38px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                    className="min-h-[38px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
                   >
                     Overwrite Cloud
                   </button>
@@ -430,41 +429,6 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
 
         {status && <p className="text-xs text-[var(--emerald)]">{status}</p>}
         {error && <p className="text-xs text-[var(--danger)] break-words">{error}</p>}
-
-        {snapshots.length > 0 && (
-          <div className="pt-3 border-t border-[var(--border)] space-y-2">
-            <h3 className="text-xs font-semibold text-[var(--muted)]">
-              Local Recovery Snapshots ({snapshots.length})
-            </h3>
-            <div className="divide-y divide-[var(--border)]">
-              {snapshots.slice(0, 6).map((snap) => (
-                <div key={snap.id} className="py-2 flex items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0">
-                    <div className="text-[var(--fg)] truncate">{snap.label}</div>
-                    <div className="text-[var(--muted)] font-mono-num">
-                      v{snap.version} · {snap.taskCount} tasks · {new Date(snap.createdAt).toLocaleString()}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      try {
-                        const parsed = normalizeState(JSON.parse(snap.payload));
-                        onReplaceState(parsed, `Restored snapshot v${snap.version}`);
-                        setStatus('Recovery snapshot restored safely.');
-                      } catch {
-                        setError('Could not read snapshot payload.');
-                      }
-                    }}
-                    className="min-h-[32px] px-2.5 rounded-lg bg-[var(--surface-2)] text-[var(--accent-2)] cursor-pointer shrink-0"
-                  >
-                    Restore
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>,
     document.body

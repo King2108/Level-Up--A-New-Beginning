@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Bell,
   ChevronDown,
@@ -85,6 +85,62 @@ const WEEKDAY_OPTIONS: OptionSelectItem<string>[] = WEEKDAYS.map((d, idx) => ({
   label: d,
 }));
 
+function DraftNumberInput({
+  value,
+  min,
+  max,
+  onCommit,
+  className,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onCommit: (next: number) => void;
+  className: string;
+}) {
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const commitValue = (raw: string) => {
+    const trimmed = raw.trim();
+    if (trimmed === '') {
+      setDraft(String(value));
+      return;
+    }
+    const parsed = Math.round(Number(trimmed));
+    if (!Number.isFinite(parsed)) {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.min(max, Math.max(min, parsed));
+    setDraft(String(clamped));
+    if (clamped !== value) onCommit(clamped);
+  };
+
+  return (
+    <input
+      type="number"
+      min={min}
+      max={max}
+      value={draft}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setDraft(raw);
+        if (raw.trim() === '') return;
+        const parsed = Math.round(Number(raw));
+        if (Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+          onCommit(parsed);
+        }
+      }}
+      onBlur={() => commitValue(draft)}
+      className={className}
+    />
+  );
+}
+
 export const NotificationIntelligenceSettings: React.FC<NotificationIntelligenceSettingsProps> = ({
   settings,
   unreadCount,
@@ -121,6 +177,7 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
     const preset = buildPresetNotificationSettings(mode);
     commit({
       ...preset,
+      deliveryMode: cfg.deliveryMode,
       weeklyReportDay: cfg.weeklyReportDay,
       weeklyReportTime: cfg.weeklyReportTime,
       monthlyReportDay: cfg.monthlyReportDay,
@@ -159,9 +216,9 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
   const native = isNativeApp();
 
   return (
-    <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
+    <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-2.5">
+        <div className="space-y-0.5">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[var(--accent)]" />
             <h3 className="font-display text-base font-semibold">Notification Intelligence</h3>
@@ -174,18 +231,18 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
           <button
             type="button"
             onClick={onRunEvaluationNow}
-            className="min-h-[36px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[34px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
           >
             <Bell className="w-3.5 h-3.5" /> Check Now
           </button>
           <button
             type="button"
             onClick={onOpenCentre}
-            className="min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <Inbox className="w-3.5 h-3.5" /> Centre
             {unreadCount > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-mono-num">
+              <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-black/15 text-[10px] font-mono-num">
                 {unreadCount}
               </span>
             )}
@@ -194,7 +251,7 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
       </div>
 
       {/* Mode Selector: Essential / Balanced / Proactive / Custom */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         {(['essential', 'balanced', 'proactive', 'custom'] as NotificationIntelligenceMode[]).map(
           (mode) => {
             const active = cfg.mode === mode;
@@ -204,7 +261,7 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                 key={mode}
                 type="button"
                 onClick={() => selectMode(mode)}
-                className={`text-left rounded-xl border p-3.5 transition-colors cursor-pointer space-y-1 ${
+                className={`text-left rounded-xl border p-3 transition-colors cursor-pointer space-y-0.5 ${
                   active
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                     : 'border-[var(--border)] bg-[var(--surface-2)]/40 hover:bg-[var(--surface-2)]/80'
@@ -219,40 +276,37 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
       </div>
 
       {/* Global Controls */}
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-4 space-y-4">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-3.5 space-y-3">
         <div className="text-xs font-semibold text-[var(--fg)]">Global Limits, Timing & Privacy</div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div className="flex flex-wrap items-end gap-3 text-xs">
           <label className="space-y-1">
-            <span className="text-[var(--muted)]">Max ordinary / day</span>
-            <input
-              type="number"
+            <span className="text-[var(--muted)] block">Max ordinary / day (1–30)</span>
+            <DraftNumberInput
               min={1}
               max={30}
               value={cfg.maxDailyOrdinary}
-              onChange={(e) => commit({ ...cfg, maxDailyOrdinary: Math.max(1, Number(e.target.value) || 1) })}
-              className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+              onCommit={(val) => commit({ ...cfg, maxDailyOrdinary: val })}
+              className="w-20 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-[var(--fg)]"
             />
           </label>
           <label className="space-y-1">
-            <span className="text-[var(--muted)]">Max AI insights / day</span>
-            <input
-              type="number"
+            <span className="text-[var(--muted)] block">Max AI insights / day (0–10)</span>
+            <DraftNumberInput
               min={0}
               max={10}
               value={cfg.maxDailyAI}
-              onChange={(e) => commit({ ...cfg, maxDailyAI: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+              onCommit={(val) => commit({ ...cfg, maxDailyAI: val })}
+              className="w-20 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-[var(--fg)]"
             />
           </label>
           <label className="space-y-1">
-            <span className="text-[var(--muted)]">Min cooldown (min)</span>
-            <input
-              type="number"
+            <span className="text-[var(--muted)] block">Min cooldown (5–360m)</span>
+            <DraftNumberInput
               min={5}
               max={360}
               value={cfg.minCooldownMinutes}
-              onChange={(e) => commit({ ...cfg, minCooldownMinutes: Math.max(5, Number(e.target.value) || 15) })}
-              className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+              onCommit={(val) => commit({ ...cfg, minCooldownMinutes: val })}
+              className="w-20 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-[var(--fg)]"
             />
           </label>
           <OptionSelect
@@ -261,16 +315,18 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
             value={cfg.previewPrivacy}
             options={PRIVACY_OPTIONS}
             onChange={(val) => commit({ ...cfg, previewPrivacy: val })}
+            fitContent
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div className="flex flex-wrap items-end gap-3 text-xs">
           <OptionSelect
             label="Delivery style"
             title="Delivery Style"
             value={cfg.deliveryMode}
             options={DELIVERY_OPTIONS}
             onChange={(val) => commit({ ...cfg, deliveryMode: val })}
+            fitContent
           />
           <OptionSelect
             label="Weekly report day"
@@ -278,25 +334,25 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
             value={String(cfg.weeklyReportDay)}
             options={WEEKDAY_OPTIONS}
             onChange={(val) => commit({ ...cfg, weeklyReportDay: Number(val) })}
+            fitContent
           />
           <label className="space-y-1">
-            <span className="text-[var(--muted)]">Weekly report time</span>
+            <span className="text-[var(--muted)] block">Weekly report time</span>
             <input
               type="time"
               value={cfg.weeklyReportTime}
               onChange={(e) => commit({ ...cfg, weeklyReportTime: e.target.value })}
-              className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+              className="w-32 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
             />
           </label>
           <label className="space-y-1">
-            <span className="text-[var(--muted)]">Monthly report day</span>
-            <input
-              type="number"
+            <span className="text-[var(--muted)] block">Monthly day (1–28)</span>
+            <DraftNumberInput
               min={1}
               max={28}
               value={cfg.monthlyReportDay}
-              onChange={(e) => commit({ ...cfg, monthlyReportDay: Math.min(28, Math.max(1, Number(e.target.value) || 1)) })}
-              className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+              onCommit={(val) => commit({ ...cfg, monthlyReportDay: val })}
+              className="w-20 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-[var(--fg)]"
             />
           </label>
         </div>
@@ -356,13 +412,22 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                       <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[var(--fg)] truncate">{meta.label}</div>
-                      <div className="text-[11px] text-[var(--muted)] truncate">{meta.description}</div>
+                      <div className="text-xs font-semibold text-[var(--fg)] leading-snug break-words">{meta.label}</div>
+                      <div className="text-[11px] text-[var(--muted)] leading-snug break-words mt-0.5">{meta.description}</div>
+                      {id === 'wellbeing' && (
+                        <div className="text-[10.5px] text-[var(--accent-2)] mt-0.5">
+                          Optional alerts only — Wellbeing &amp; Personal Growth tools are always accessible regardless of this toggle.
+                        </div>
+                      )}
                     </div>
                   </button>
                   <label className="flex items-center gap-2 text-[11px] shrink-0 cursor-pointer">
                     <span className="hidden sm:inline text-[var(--muted)] font-mono-num">
-                      {cat.enabled ? cat.frequency : 'off'}
+                      {cat.enabled
+                        ? meta.supportsIntelligence
+                          ? `${cat.frequency} · AI ${cat.intelligence}`
+                          : cat.frequency
+                        : 'off'}
                     </span>
                     <input
                       type="checkbox"
@@ -374,7 +439,7 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                 </div>
 
                 {isOpen && (
-                  <div className="px-4 pb-3.5 pt-1 border-t border-[var(--border)]/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs bg-[var(--surface)]/50">
+                  <div className="px-3.5 pb-3 pt-1.5 border-t border-[var(--border)]/60 flex flex-wrap items-end gap-3 text-xs bg-[var(--surface)]/50">
                     {meta.supportsIntelligence && (
                       <OptionSelect
                         label="Intelligence"
@@ -382,6 +447,7 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                         value={cat.intelligence}
                         options={INTELLIGENCE_OPTIONS}
                         onChange={(val) => updateCategory(id, { intelligence: val })}
+                        fitContent
                         triggerClassName="min-h-[34px] bg-[var(--surface-2)]/60"
                       />
                     )}
@@ -392,16 +458,17 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                       value={cat.frequency}
                       options={FREQUENCY_OPTIONS}
                       onChange={(val) => updateCategory(id, { frequency: val })}
+                      fitContent
                       triggerClassName="min-h-[34px] bg-[var(--surface-2)]/60"
                     />
 
                     <label className="space-y-1">
-                      <span className="text-[var(--muted)]">Preferred time</span>
+                      <span className="text-[var(--muted)] block">Preferred time</span>
                       <input
                         type="time"
                         value={cat.preferredTime}
                         onChange={(e) => updateCategory(id, { preferredTime: e.target.value })}
-                        className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+                        className="w-32 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
                       />
                     </label>
 
@@ -411,22 +478,21 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                       value={cat.priority}
                       options={PRIORITY_OPTIONS}
                       onChange={(val) => updateCategory(id, { priority: val })}
+                      fitContent
                       triggerClassName="min-h-[34px] bg-[var(--surface-2)]/60"
                     />
 
                     {meta.thresholdLabel && (
                       <label className="space-y-1">
-                        <span className="text-[var(--muted)]">
+                        <span className="text-[var(--muted)] block">
                           {meta.thresholdLabel} ({meta.thresholdUnit})
                         </span>
-                        <input
-                          type="number"
+                        <DraftNumberInput
                           min={1}
+                          max={365}
                           value={cat.minThreshold ?? 1}
-                          onChange={(e) =>
-                            updateCategory(id, { minThreshold: Math.max(1, Number(e.target.value) || 1) })
-                          }
-                          className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+                          onCommit={(val) => updateCategory(id, { minThreshold: val })}
+                          className="w-20 min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-center text-[var(--fg)]"
                         />
                       </label>
                     )}
@@ -441,14 +507,19 @@ export const NotificationIntelligenceSettings: React.FC<NotificationIntelligence
                       Quiet hours
                     </label>
 
-                    <label className="flex items-center gap-2 cursor-pointer pt-4">
-                      <input
-                        type="checkbox"
-                        checked={cat.groupInSummary}
-                        onChange={(e) => updateCategory(id, { groupInSummary: e.target.checked })}
-                        className="accent-[var(--accent)]"
-                      />
-                      Group in summary
+                    <label className="flex flex-col justify-center gap-0.5 cursor-pointer pt-2">
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={cat.groupInSummary}
+                          onChange={(e) => updateCategory(id, { groupInSummary: e.target.checked })}
+                          className="accent-[var(--accent)]"
+                        />
+                        Group in summary
+                      </span>
+                      <span className="text-[10px] text-[var(--muted)] pl-5">
+                        Used with Grouped / Scheduled delivery
+                      </span>
                     </label>
                   </div>
                 )}

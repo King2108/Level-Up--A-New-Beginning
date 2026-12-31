@@ -9,6 +9,7 @@ import {
 } from '../types/levelup';
 import { getISOWeekKey, getMonthKey, makeId, todayISO } from '../lib/storage';
 import { OptionSelect } from './OptionSelect';
+import { SectionHeader } from './BrandMark';
 
 interface PlanningViewProps {
   state: LevelUpState;
@@ -123,19 +124,18 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 animate-lu-rise min-w-0 max-w-full overflow-x-clip">
-      <div className="space-y-1">
-        <h2 className="font-display text-2xl font-semibold">Planning Centre</h2>
-        <p className="text-xs text-[var(--muted)]">
-          Three independent layers — weekly and monthly goals are never duplicated into daily tasks.
-        </p>
-      </div>
+    <div className="space-y-3.5 animate-lu-rise min-w-0 max-w-full overflow-x-clip">
+      <SectionHeader
+        kicker="Time Architecture"
+        title="Planning Centre"
+        subtitle="Three independent layers — weekly and monthly goals are never duplicated into daily tasks."
+      />
 
       {/* Independent Level Switcher */}
       <div
         role="tablist"
         aria-label="Planning layers"
-        className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] w-full max-w-full overflow-hidden sm:w-fit sm:inline-grid"
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl lu-plate w-full max-w-full overflow-hidden sm:w-fit sm:inline-grid"
       >
         {([
           { id: 'daily', title: 'Daily Schedule', sub: '' },
@@ -149,14 +149,14 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             aria-selected={level === t.id}
             onClick={() => setLevel(t.id)}
             className={`min-w-0 min-h-[44px] h-full px-1.5 sm:px-4 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium leading-tight text-center flex flex-col items-center justify-center cursor-pointer transition-colors break-words ${
-              level === t.id ? 'bg-[var(--accent)] text-white' : 'text-[var(--muted)] hover:text-[var(--fg)]'
+              level === t.id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--fg)]'
             }`}
           >
             <span className="max-w-full">{t.title}</span>
             {t.sub && (
               <span
                 className={`text-[9.5px] sm:text-[10px] font-mono-num leading-tight mt-0.5 max-w-full truncate ${
-                  level === t.id ? 'text-white/85' : 'text-[var(--muted)]/80'
+                  level === t.id ? 'opacity-80' : 'text-[var(--muted)]/80'
                 }`}
               >
                 {t.sub}
@@ -167,8 +167,8 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
       </div>
 
       {level === 'daily' && (
-        <div className="space-y-4">
-          <form onSubmit={handleAddDaily} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <div className="space-y-3">
+          <form onSubmit={handleAddDaily} className="rounded-xl lu-plate p-3.5 sm:p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold">Schedule Task for Date & Time</h3>
               <input
@@ -178,13 +178,13 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 className="min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               <input
                 type="text"
                 value={dTitle}
                 onChange={(e) => setDTitle(e.target.value)}
                 placeholder="Scheduled activity..."
-                className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                className="sm:col-span-2 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
               />
               <OptionSelect<TaskCategory>
                 value={dCat}
@@ -194,17 +194,17 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                   value: c,
                   label: CATEGORY_META[c].label,
                 }))}
-                triggerClassName="min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
+                triggerClassName="min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
               />
               <input
                 type="time"
                 value={dTime}
                 onChange={(e) => setDTime(e.target.value)}
-                className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+                className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
                 <label className="flex items-center gap-1.5 text-[var(--muted)]">
                   <span>Min</span>
                   <input
@@ -212,10 +212,11 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                     min="5"
                     value={dDur}
                     onChange={(e) => setDDur(e.target.value)}
-                    className="w-16 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
+                    className="w-16 min-h-[34px] px-2 text-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-[var(--fg)]"
                   />
                 </label>
                 <OptionSelect<NonNullable<TaskItem['recurrence']>>
+                  fitContent
                   value={dRecur || 'none'}
                   title="Recurrence"
                   onChange={setDRecur}
@@ -239,7 +240,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
               </div>
               <button
                 type="submit"
-                className="min-h-[40px] px-5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                className="min-h-[40px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium cursor-pointer"
               >
                 Add to Schedule
               </button>
@@ -266,7 +267,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
               dailyTasks.map((t) => {
                 const isDone = t.status === 'completed';
                 return (
-                  <div key={t.id} className="p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div key={t.id} className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
                     <div className="min-w-0">
                       <div className={`text-sm font-medium ${isDone ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}`}>
                         {t.title}
@@ -303,8 +304,8 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
         const list = level === 'weekly' ? weeklyGoals : monthlyGoals;
         const periodKey = level === 'weekly' ? currentWeek : currentMonth;
         return (
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
               <h3 className="text-sm font-semibold">
                 {level === 'weekly' ? 'New Flexible Weekly Goal' : 'New Monthly Milestone'}
               </h3>
@@ -313,32 +314,36 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                   ? 'Complete anytime during this week — e.g., “Complete 3 gym sessions” or “Study Engineering Math 8 hours”.'
                   : 'Longer-term milestone for this month — e.g., “Finish Atomic Habits” or “Run 40 km total”.'}
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={gTitle}
                   onChange={(e) => setGTitle(e.target.value)}
                   placeholder="Goal description..."
-                  className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                  className="flex-1 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
                 />
-                <input
-                  type="number"
-                  min="1"
-                  value={gTarget}
-                  onChange={(e) => setGTarget(e.target.value)}
-                  placeholder="Target"
-                  className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
-                />
-                <input
-                  type="text"
-                  value={gUnit}
-                  onChange={(e) => setGUnit(e.target.value)}
-                  placeholder="Unit (sessions, hrs, km)"
-                  className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
-                />
+                <div className="flex items-center gap-2 shrink-0">
+                  <input
+                    type="number"
+                    min="1"
+                    value={gTarget}
+                    onChange={(e) => setGTarget(e.target.value)}
+                    placeholder="Target"
+                    aria-label="Target value"
+                    className="w-20 min-h-[38px] px-2.5 text-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+                  />
+                  <input
+                    type="text"
+                    value={gUnit}
+                    onChange={(e) => setGUnit(e.target.value)}
+                    placeholder="Unit (hrs, km)"
+                    className="flex-1 sm:w-32 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                  />
+                </div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <OptionSelect<TaskCategory>
+                  fitContent
                   value={gCat}
                   title="Goal Category"
                   onChange={setGCat}
@@ -346,12 +351,12 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                     value: c,
                     label: CATEGORY_META[c].label,
                   }))}
-                  triggerClassName="min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
+                  triggerClassName="min-h-[36px] px-2.5 rounded-xl bg-[var(--surface-2)]/60 text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => handleAddGoal(level)}
-                  className="min-h-[40px] px-5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add {level === 'weekly' ? 'Weekly' : 'Monthly'} Goal
                 </button>
@@ -359,15 +364,15 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             </div>
 
             {list.length === 0 ? (
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center text-sm text-[var(--muted)]">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center text-sm text-[var(--muted)]">
                 No {level} goals for {periodKey} yet.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {list.map((g) => {
                   const pct = Math.min(100, Math.round((g.currentValue / Math.max(1, g.targetValue)) * 100));
                   return (
-                    <div key={g.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+                    <div key={g.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-[var(--fg)] flex items-center gap-2">
@@ -437,7 +442,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             )}
 
             {/* Period Review */}
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2">
               <h3 className="text-sm font-semibold">
                 {level === 'weekly' ? 'End-of-Week Review' : 'Monthly Reflection'} ({periodKey})
               </h3>

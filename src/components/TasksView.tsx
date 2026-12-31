@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  AlarmClock,
   ArrowLeft,
   Bell,
   BookOpen,
@@ -18,15 +19,18 @@ import {
   NotebookPen,
   PlusCircle,
   RotateCcw,
+  ScanLine,
   Send,
   Target,
   Trash2,
   Wind,
   X,
 } from 'lucide-react';
+import { SectionHeader } from './BrandMark';
 import {
   CATEGORY_META,
   type LevelUpState,
+  type MainRoute,
   type RunType,
   type TaskCategory,
   type TaskItem,
@@ -52,6 +56,7 @@ interface TasksViewProps {
   onDeleteTask: (taskId: string) => void;
   onOpenWorkspace: (ws: WorkspaceType, taskId?: string, runType?: RunType) => void;
   onOpenProgressLog?: () => void;
+  onNavigate?: (route: MainRoute) => void;
 }
 
 const WORKSPACE_APPS: {
@@ -83,6 +88,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
   onDeleteTask,
   onOpenWorkspace,
   onOpenProgressLog,
+  onNavigate,
 }) => {
   const [inputText, setInputText] = useState('');
   const [classifying, setClassifying] = useState(false);
@@ -182,12 +188,31 @@ export const TasksView: React.FC<TasksViewProps> = ({
       });
   }, [state.tasks, filter, today]);
 
+  const todaySummary = useMemo(() => {
+    const todays = state.tasks.filter((t) => t.scheduledDate === today);
+    const completed = todays.filter((t) => t.status === 'completed').length;
+    const remaining = todays.length - completed;
+    return { total: todays.length, completed, remaining };
+  }, [state.tasks, today]);
+
   return (
-    <div className="space-y-6 animate-lu-rise">
+    <div className="space-y-3.5 animate-lu-rise">
+      <SectionHeader
+        kicker="Daily Operations"
+        title="Tasks & Execution"
+        subtitle="Capture activities naturally or launch dedicated workspaces directly."
+        right={
+          <div className="text-xs font-mono-num text-[var(--muted)]">
+            <span className="text-[var(--emerald)] font-semibold">{todaySummary.completed}</span>
+            <span> / {todaySummary.total} today</span>
+          </div>
+        }
+      />
+
       {/* Natural-Language Intelligent Task Input */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-        <div className="space-y-1">
-          <h2 className="font-display text-base font-semibold">Add Activity</h2>
+      <section className="rounded-xl lu-plate-elevated p-3.5 sm:p-4 space-y-3">
+        <div className="space-y-0.5">
+          <h2 className="font-display text-base font-bold">Add Activity</h2>
           <p className="text-xs text-[var(--muted)]">
             Describe it naturally — e.g. “Read Atomic Habits for 30 minutes”, “5 km sprint workout”, “Call my mother”, or “Study Engineering Mathematics”.
           </p>
@@ -199,12 +224,12 @@ export const TasksView: React.FC<TasksViewProps> = ({
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             placeholder="What would you like to do?"
-            className="flex-1 min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            className="flex-1 min-h-[40px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/70 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
           />
           <button
             type="submit"
             disabled={classifying || !inputText.trim()}
-            className="min-h-[46px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
+            className="min-h-[40px] px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
           >
             {classifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             <span className="hidden sm:inline">Interpret</span>
@@ -214,7 +239,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
         {classifyError && <p className="text-xs text-[var(--gold)]">{classifyError}</p>}
 
         {draft && (
-          <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface-2)]/60 p-4 space-y-3">
+          <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface-2)]/60 p-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[var(--muted)]">
                 Proposed classification {draft.offlineFallback ? '· offline parser' : '· online AI'}
@@ -293,7 +318,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                 <button
                   type="button"
                   onClick={handleConfirmDraft}
-                  className="min-h-[40px] px-5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                  className="min-h-[40px] px-5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
                 >
                   Save Task
                 </button>
@@ -303,10 +328,30 @@ export const TasksView: React.FC<TasksViewProps> = ({
         )}
       </section>
 
-      {/* Filter & Task List */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-1 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+      {/* Today's Tasks Visibility, Filters & Task List */}
+      <section className="space-y-2.5">
+        <div className="rounded-xl lu-plate px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-sm font-bold text-[var(--fg)]">Today&apos;s Tasks</h2>
+            <p className="text-xs text-[var(--muted)] font-mono-num">
+              {todaySummary.total === 0
+                ? 'No tasks scheduled for today yet'
+                : `${todaySummary.completed} completed · ${todaySummary.remaining} remaining`}
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 text-xs font-mono-num">
+            <span className="text-[var(--emerald)] font-medium">
+              {todaySummary.completed} Done
+            </span>
+            <span className="text-[var(--border)]">|</span>
+            <span className="text-[var(--fg)] font-medium">
+              {todaySummary.remaining} Left
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-1 p-1 rounded-xl lu-plate">
             {([
               { id: 'today', label: 'Today' },
               { id: 'pending', label: 'Pending' },
@@ -317,8 +362,8 @@ export const TasksView: React.FC<TasksViewProps> = ({
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
-                className={`min-h-[36px] px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  filter === f.id ? 'bg-[var(--accent-soft)] text-[var(--fg)]' : 'text-[var(--muted)] hover:text-[var(--fg)]'
+                className={`min-h-[34px] px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                  filter === f.id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--fg)]'
                 }`}
               >
                 {f.label}
@@ -331,25 +376,25 @@ export const TasksView: React.FC<TasksViewProps> = ({
         </div>
 
         {filteredTasks.length === 0 ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center space-y-2">
+          <div className="rounded-xl lu-plate p-6 text-center space-y-1.5">
             <p className="text-sm font-medium text-[var(--fg)]">No activities in this view</p>
             <p className="text-xs text-[var(--muted)]">
               Add an activity above to get started — Home updates immediately whenever you complete a task.
             </p>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+          <div className="rounded-xl lu-plate divide-y divide-[var(--border)]">
             {filteredTasks.map((t) => {
               const meta = CATEGORY_META[t.category] || CATEGORY_META.general;
               const isDone = t.status === 'completed';
               return (
-                <div key={t.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-                  <div className="flex items-start gap-3 min-w-0">
+                <div key={t.id} className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                  <div className="flex items-start gap-2.5 min-w-0">
                     <button
                       type="button"
                       onClick={() => (isDone ? onUndoComplete(t.id) : onToggleComplete(t.id))}
                       aria-label={isDone ? 'Undo completion' : 'Mark as complete'}
-                      className="min-w-[44px] min-h-[44px] -ml-2 -my-1 flex items-center justify-center rounded-xl hover:bg-[var(--surface-2)] cursor-pointer shrink-0"
+                      className="min-w-[38px] min-h-[38px] -ml-1.5 -my-0.5 flex items-center justify-center rounded-xl hover:bg-[var(--surface-2)] cursor-pointer shrink-0"
                     >
                       {isDone ? (
                         <CheckCircle2 className="w-5 h-5 text-[var(--emerald)]" />
@@ -360,7 +405,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setDetailTaskId(t.id)}
-                      className="min-w-0 space-y-1 text-left cursor-pointer group"
+                      className="min-w-0 space-y-0.5 text-left cursor-pointer group"
                     >
                       <div className={`text-sm font-medium leading-snug group-hover:text-[var(--accent)] transition-colors ${isDone ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}`}>
                         {t.title}
@@ -393,7 +438,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenWorkspace(t.workspaceType, t.id, t.runType)}
-                        className="min-h-[38px] px-3 rounded-lg bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] hover:bg-[var(--accent-soft)] flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[34px] px-2.5 rounded-lg bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] hover:bg-[var(--accent-soft)] flex items-center gap-1.5 cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Open</span>
@@ -403,13 +448,14 @@ export const TasksView: React.FC<TasksViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onUndoComplete(t.id)}
-                        className="min-h-[38px] px-3 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1 cursor-pointer"
+                        className="min-h-[34px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1 cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Undo</span>
                       </button>
                     ) : (
                       <OptionSelect<TaskStatus>
+                        fitContent
                         value={t.status}
                         title="Task Status"
                         onChange={(val) => onSetStatus(t.id, val)}
@@ -418,14 +464,14 @@ export const TasksView: React.FC<TasksViewProps> = ({
                           { value: 'in_progress', label: 'In Progress' },
                           { value: 'missed', label: 'Missed' },
                         ]}
-                        triggerClassName="min-h-[38px] px-2.5 text-xs text-[var(--muted)]"
+                        triggerClassName="min-h-[34px] px-2.5 text-xs text-[var(--muted)]"
                       />
                     )}
                     <button
                       type="button"
                       onClick={() => onDeleteTask(t.id)}
                       aria-label="Delete task"
-                      className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--danger)] hover:bg-[var(--surface-2)] cursor-pointer"
+                      className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--danger)] hover:bg-[var(--surface-2)] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -450,7 +496,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
             <button
               type="button"
               onClick={onOpenProgressLog}
-              className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>
@@ -490,17 +536,17 @@ export const TasksView: React.FC<TasksViewProps> = ({
                 key={item.ws}
                 type="button"
                 onClick={() => onOpenWorkspace(item.ws)}
-                className="group min-h-[68px] p-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-2)]/70 text-left flex items-center gap-3 cursor-pointer transition-colors"
+                className="group min-h-[56px] p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-2)]/70 text-left flex items-center gap-2.5 cursor-pointer transition-colors"
               >
                 <div
-                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                  className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
                   style={{ backgroundColor: `${item.color}1a`, color: item.color }}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-[var(--fg)] truncate">{item.label}</div>
-                  <div className="text-[11px] text-[var(--muted)] truncate">
+                  <div className="text-xs font-semibold text-[var(--fg)] leading-snug break-words">{item.label}</div>
+                  <div className="text-[11px] text-[var(--muted)] leading-snug break-words mt-0.5">
                     {hasDraft ? (
                       <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-2)]">
                         <Activity className="w-3 h-3" /> Resume active
@@ -515,6 +561,42 @@ export const TasksView: React.FC<TasksViewProps> = ({
               </button>
             );
           })}
+
+          {onNavigate && (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate('wakeup')}
+                className="group min-h-[56px] p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-2)]/70 text-left flex items-center gap-2.5 cursor-pointer transition-colors"
+              >
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-amber-500/15 text-amber-400">
+                  <AlarmClock className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-[var(--fg)] leading-snug break-words">Wake-Up Missions</div>
+                  <div className="text-[11px] text-[var(--muted)] leading-snug break-words mt-0.5">
+                    Alarms &amp; pose missions
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('scans')}
+                className="group min-h-[56px] p-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-2)]/70 text-left flex items-center gap-2.5 cursor-pointer transition-colors"
+              >
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-sky-500/15 text-sky-400">
+                  <ScanLine className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-[var(--fg)] leading-snug break-words">Body &amp; Scans</div>
+                  <div className="text-[11px] text-[var(--muted)] leading-snug break-words mt-0.5">
+                    Posture &amp; outfit check
+                  </div>
+                </div>
+              </button>
+            </>
+          )}
         </div>
       </section>
 
@@ -529,7 +611,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
             onClick={() => setDetailTaskId(null)}
           >
             <div
-              className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl"
+              className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3 shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-2">
@@ -602,7 +684,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                       setDetailTaskId(null);
                       onOpenWorkspace(target.workspaceType, target.id, target.runType);
                     }}
-                    className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Open Workspace
@@ -628,6 +710,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                 </button>
                 {!isDone && (
                   <OptionSelect<TaskStatus>
+                    fitContent
                     value={detailTask.status}
                     title="Task Status"
                     onChange={(val) => onSetStatus(detailTask.id, val)}
@@ -636,7 +719,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                       { value: 'in_progress', label: 'In Progress' },
                       { value: 'missed', label: 'Missed' },
                     ]}
-                    triggerClassName="min-h-[40px] px-2.5 text-xs"
+                    triggerClassName="min-h-[36px] px-2.5 text-xs"
                   />
                 )}
                 <button

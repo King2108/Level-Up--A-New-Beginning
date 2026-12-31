@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import {
+  AlarmClock,
   Bell,
+  Check,
   Clock,
   Download,
+  HeartPulse,
   Image as ImageIcon,
   RefreshCw,
+  ScanLine,
   ShieldCheck,
   Smartphone,
   Upload,
@@ -15,6 +19,7 @@ import type { User } from 'firebase/auth';
 import type {
   AccentTheme,
   AppSettings,
+  ExerciseIllustrationStyle,
   FontScale,
   LevelUpState,
   SparkBackground,
@@ -23,10 +28,13 @@ import type {
   SparkStyle,
 } from '../types/levelup';
 import { KNOWLEDGE_BASE_VERSION } from '../data/knowledgeBase';
+import { EXERCISE_STYLE_META } from '../data/exerciseVisuals';
+import { ExerciseDiagram } from './workspaces/ExerciseDiagram';
 import { SPARK_STYLE_META } from '../lib/sparkContext';
 import { playAlarmTone } from '../lib/sound';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { NotificationIntelligenceSettings } from './NotificationIntelligenceSettings';
+import { getEffectiveNotificationSettings } from '../lib/notifications';
 import { PermissionsSettingsSection } from './PermissionsSettingsSection';
 import { PermissionDialog } from './PermissionDialog';
 import { OptionSelect, type OptionSelectItem } from './OptionSelect';
@@ -39,17 +47,19 @@ import {
 } from '../lib/permissions';
 import { getCurrentBuild, type AppUpdateState } from '../lib/appUpdater';
 import { isNativeApp } from '../lib/api';
+import { SectionHeader } from './BrandMark';
 
-const THEME_OPTIONS: OptionSelectItem<'dark' | 'light'>[] = [
-  { value: 'dark', label: 'Midnight Dark', description: 'Deep dark theme built for focus and OLED screens.' },
-  { value: 'light', label: 'Clean Light', description: 'Bright high-contrast surface for daylight reading.' },
+const THEME_OPTIONS: OptionSelectItem<'light' | 'dark'>[] = [
+  { value: 'light', label: 'Warm Mineral (Signature)', description: 'Porcelain & stone surfaces with graphite typography for natural daytime clarity.' },
+  { value: 'dark', label: 'Graphite Night', description: 'Deep graphite & warm charcoal neutrals for night and low-light environments.' },
 ];
 
 const ACCENT_OPTIONS: OptionSelectItem<AccentTheme>[] = [
-  { value: 'purple', label: 'Electric Purple' },
-  { value: 'cyan', label: 'Cyan Aura' },
-  { value: 'gold', label: 'Achievement Gold' },
-  { value: 'emerald', label: 'Nature Emerald' },
+  { value: 'orange', label: 'Signal Orange (Signature)' },
+  { value: 'graphite', label: 'Graphite Steel' },
+  { value: 'emerald', label: 'Athletic Green' },
+  { value: 'gold', label: 'Amber Ochre' },
+  { value: 'cyan', label: 'Glacier Steel' },
 ];
 
 const FONT_SCALE_OPTIONS: OptionSelectItem<FontScale>[] = [
@@ -72,8 +82,8 @@ const SPARK_SPEED_OPTIONS: OptionSelectItem<SparkSpeed>[] = [
 
 const SPARK_BG_OPTIONS: OptionSelectItem<SparkBackground>[] = [
   { value: 'adaptive', label: 'Adaptive (Matches Scene)' },
-  { value: 'midnight', label: 'Midnight Navy' },
-  { value: 'aurora', label: 'Aurora Glow' },
+  { value: 'midnight', label: 'Obsidian Depth' },
+  { value: 'aurora', label: 'Atmospheric Glow' },
   { value: 'minimal', label: 'Minimal Surface' },
 ];
 
@@ -101,6 +111,9 @@ interface SettingsViewProps {
   onOpenAccountCentre: () => void;
   onOpenNotificationCentre?: () => void;
   onRunNotificationCheck?: () => void;
+  onOpenWellbeing?: () => void;
+  onOpenWakeUp?: () => void;
+  onOpenBodyScans?: () => void;
   appUpdate?: AppUpdateState;
   onCheckAppUpdate?: () => void;
   onApplyAppUpdate?: () => void;
@@ -126,6 +139,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenAccountCentre,
   onOpenNotificationCentre,
   onRunNotificationCheck,
+  onOpenWellbeing,
+  onOpenWakeUp,
+  onOpenBodyScans,
   appUpdate,
   onCheckAppUpdate,
   onApplyAppUpdate,
@@ -143,6 +159,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [permSnap, setPermSnap] = useState<PermissionSnapshot | null>(null);
   const [notifDialogOpen, setNotifDialogOpen] = useState(false);
   const [importMsg, setImportMsg] = useState<{ text: string; error?: boolean } | null>(null);
+  const [previewExerciseIdx, setPreviewExerciseIdx] = useState(0);
+  const activeExStyle: ExerciseIllustrationStyle = s.exerciseIllustrationStyle || 'hybrid';
+  const previewSamples = [
+    { id: 'ex_pushups', name: 'Push-Ups', muscleGroup: 'Chest' },
+    { id: 'ex_back_squat', name: 'Back Squat', muscleGroup: 'Legs' },
+    { id: 'ex_wall_angels', name: 'Wall Angels', muscleGroup: 'Shoulders' },
+  ];
+  const currentSample = previewSamples[previewExerciseIdx] || previewSamples[0];
 
   const notifLabel = permSnap
     ? getPermissionDisplay(permSnap.notifications).label
@@ -168,27 +192,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="space-y-5 animate-lu-rise">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl font-semibold">Settings Centre</h2>
-          <p className="text-xs text-[var(--muted)]">
-            Customize appearance, Daily Spark, alarms, AI privacy, Activity Card Studio & cloud sync.
-          </p>
-        </div>
-        {!isInstalled && isInstallable && (
-          <button
-            type="button"
-            onClick={install}
-            className="min-h-[42px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-2 cursor-pointer"
-          >
-            <Smartphone className="w-4 h-4" /> Install App
-          </button>
-        )}
-      </div>
+    <div className="space-y-3.5 animate-lu-rise">
+      <SectionHeader
+        kicker="System Configuration"
+        title="Settings Centre"
+        subtitle="Customize appearance, Daily Spark, alarms, AI privacy, Activity Card Studio & cloud sync."
+        right={
+          !isInstalled && isInstallable ? (
+            <button
+              type="button"
+              onClick={install}
+              className="min-h-[38px] px-3.5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-2 cursor-pointer"
+            >
+              <Smartphone className="w-4 h-4" /> Install App
+            </button>
+          ) : undefined
+        }
+      />
 
       {isIOS && !isInstalled && (
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-xs text-[var(--muted)]">
+        <div className="rounded-xl lu-plate p-3 text-xs text-[var(--muted)]">
           To install on iPhone/iPad: tap Share → Add to Home Screen.
         </div>
       )}
@@ -197,33 +220,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <button
         type="button"
         onClick={onOpenCardStudio}
-        className="w-full rounded-2xl border border-[var(--accent)]/40 bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-5 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+        className="w-full rounded-xl lu-plate-elevated lu-tactile hover:border-[var(--accent)]/50 p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer"
       >
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent)]">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center text-[var(--accent-text)] shrink-0">
             <ImageIcon className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-display text-base font-semibold text-[var(--fg)]">Activity Card Studio</div>
+            <div className="font-display text-base font-bold text-[var(--fg)]">Activity Card Studio</div>
             <div className="text-xs text-[var(--muted)]">
-              Create 9:16 Story & Square share cards from your real runs, workouts, reading, and study sessions.
+              Create 9:16 Story &amp; Square share cards from your real runs, workouts, reading, and study sessions.
             </div>
           </div>
         </div>
-        <span className="text-xs font-medium text-[var(--accent)] shrink-0">Open →</span>
+        <span className="text-xs font-semibold text-[var(--accent-text)] shrink-0">Open →</span>
       </button>
 
       {/* Appearance */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-        <h3 className="font-display text-base font-semibold">Appearance</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <section className="rounded-xl lu-plate p-3.5 sm:p-4 space-y-3">
+        <h3 className="font-display text-base font-bold">Appearance</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <OptionSelect
             label="Theme"
             title="Choose Theme"
             value={s.theme}
             options={THEME_OPTIONS}
             onChange={(val) => onUpdateSettings({ theme: val })}
-            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+            triggerClassName="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)]/60"
           />
           <OptionSelect
             label="Accent Color"
@@ -231,7 +254,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={s.accent}
             options={ACCENT_OPTIONS}
             onChange={(val) => onUpdateSettings({ accent: val })}
-            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+            triggerClassName="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)]/60"
           />
           <OptionSelect
             label="Typography Scale"
@@ -239,13 +262,109 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={s.fontScale}
             options={FONT_SCALE_OPTIONS}
             onChange={(val) => onUpdateSettings({ fontScale: val })}
-            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+            triggerClassName="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)]/60"
           />
         </div>
       </section>
 
+      {/* Exercise Visualisation Style Selector (7 Styles) */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="font-display text-base font-semibold">Exercise Visualisation</h3>
+            <p className="text-xs text-[var(--muted)] mt-0.5">
+              Choose how exercise illustrations appear across the Exercise Library and Show Guidelines. Switching styles never affects your workouts or history.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {previewSamples.map((sample, idx) => (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => setPreviewExerciseIdx(idx)}
+                className={`min-h-[32px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer transition-colors ${
+                  previewExerciseIdx === idx
+                    ? 'bg-orange-500 text-white'
+                    : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
+                }`}
+              >
+                {sample.name.split(' ')[0]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Live Preview Banner */}
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 flex flex-col sm:flex-row items-center gap-4">
+          <ExerciseDiagram
+            id={currentSample.id}
+            name={currentSample.name}
+            muscleGroup={currentSample.muscleGroup}
+            style={activeExStyle}
+            animated
+            showFrameLabel
+            className="w-28 h-28"
+          />
+          <div className="flex-1 text-center sm:text-left space-y-1">
+            <div className="text-xs text-[var(--muted)]">
+              Active Style · Live 3-frame preview ({currentSample.name})
+            </div>
+            <div className="font-display text-base font-semibold text-[var(--fg)]">
+              {EXERCISE_STYLE_META.find((m) => m.id === activeExStyle)?.name}
+            </div>
+            <p className="text-xs text-[var(--muted)] leading-relaxed">
+              {EXERCISE_STYLE_META.find((m) => m.id === activeExStyle)?.description}
+            </p>
+            {EXERCISE_STYLE_META.find((m) => m.id === activeExStyle)?.techNote && (
+              <p className="text-[11px] text-[var(--muted)] opacity-80">
+                {EXERCISE_STYLE_META.find((m) => m.id === activeExStyle)?.techNote}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* 7 Selectable Style Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {EXERCISE_STYLE_META.map((opt) => {
+            const selected = activeExStyle === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => onUpdateSettings({ exerciseIllustrationStyle: opt.id })}
+                className={`rounded-xl border p-3 text-left flex items-start gap-3 transition-colors cursor-pointer ${
+                  selected
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]/35'
+                    : 'border-[var(--border)] bg-[var(--surface-2)]/30 hover:bg-[var(--surface-2)]/65'
+                }`}
+              >
+                <ExerciseDiagram
+                  id={currentSample.id}
+                  name={currentSample.name}
+                  muscleGroup={currentSample.muscleGroup}
+                  style={opt.id}
+                  frame={1}
+                  className="w-12 h-12"
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span className="text-xs font-semibold text-[var(--fg)] leading-snug break-words">
+                      {opt.name}
+                    </span>
+                    {selected && <Check className="w-3.5 h-3.5 text-[var(--accent)] shrink-0 mt-0.5" />}
+                  </div>
+                  <p className="text-[11px] text-[var(--muted)] leading-snug mt-0.5">
+                    {opt.bestFor}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Daily Spark Animation & Appearance Settings */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <div>
           <h3 className="font-display text-base font-semibold">Daily Spark — Animation &amp; Appearance</h3>
           <p className="text-xs text-[var(--muted)] mt-0.5">
@@ -264,9 +383,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => onUpdateSettings({ sparkStyle: opt.id })}
-                  className={`min-h-[36px] px-3.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[34px] px-3 rounded-xl text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-[var(--accent)] text-white'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
                       : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
                   }`}
                 >
@@ -280,14 +399,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <OptionSelect
             label="Animation Intensity"
             title="Animation Intensity"
             value={s.sparkIntensity}
             options={SPARK_INTENSITY_OPTIONS}
             onChange={(val) => onUpdateSettings({ sparkIntensity: val })}
-            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+            triggerClassName="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)]/60"
           />
           <OptionSelect
             label="Animation Speed"
@@ -295,7 +414,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={s.sparkSpeed}
             options={SPARK_SPEED_OPTIONS}
             onChange={(val) => onUpdateSettings({ sparkSpeed: val })}
-            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+            triggerClassName="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)]/60"
           />
           <OptionSelect
             label="Background Style"
@@ -303,10 +422,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={s.sparkBackground}
             options={SPARK_BG_OPTIONS}
             onChange={(val) => onUpdateSettings({ sparkBackground: val })}
-            triggerClassName="min-h-[40px] px-3 rounded-xl bg-[var(--surface-2)]/60"
+            triggerClassName="min-h-[36px] px-3 rounded-xl bg-[var(--surface-2)]/60"
           />
         </div>
-        <div className="flex flex-wrap gap-5 text-xs">
+        <div className="flex flex-wrap gap-4 text-xs">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -329,7 +448,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Alarms & Notifications */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-base font-semibold">Alarms & Notifications</h3>
           {notifLabel === 'Granted' ? (
@@ -387,25 +506,121 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             />
           </label>
         </div>
-        <div className="flex flex-wrap gap-5 text-xs">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={s.alarmVibrate} onChange={(e) => onUpdateSettings({ alarmVibrate: e.target.checked })} className="accent-[var(--accent)]" />
-            Vibrate on alarm
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={s.achievementNotifications} onChange={(e) => onUpdateSettings({ achievementNotifications: e.target.checked })} className="accent-[var(--accent)]" />
-            Achievement recognition alerts
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={s.aiCompletionNotifications !== false} onChange={(e) => onUpdateSettings({ aiCompletionNotifications: e.target.checked })} className="accent-[var(--accent)]" />
-            LEVEL UP AI reply alerts
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" checked={s.quietHoursEnabled} onChange={(e) => onUpdateSettings({ quietHoursEnabled: e.target.checked })} className="accent-[var(--accent)]" />
-            Respect quiet hours
-          </label>
-        </div>
+        {(() => {
+          const effNotif = getEffectiveNotificationSettings(s);
+          return (
+            <div className="flex flex-wrap gap-5 text-xs">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={s.alarmVibrate}
+                  onChange={(e) => onUpdateSettings({ alarmVibrate: e.target.checked })}
+                  className="accent-[var(--accent)]"
+                />
+                Vibrate on alarm
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={effNotif.categories.achievements.enabled}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    onUpdateSettings({
+                      achievementNotifications: checked,
+                      ...(s.notificationSystem
+                        ? {
+                            notificationSystem: {
+                              ...effNotif,
+                              mode: 'custom',
+                              categories: {
+                                ...effNotif.categories,
+                                achievements: { ...effNotif.categories.achievements, enabled: checked },
+                              },
+                            },
+                          }
+                        : {}),
+                    });
+                  }}
+                  className="accent-[var(--accent)]"
+                />
+                Achievement recognition alerts
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={effNotif.categories.ai.enabled}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    onUpdateSettings({
+                      aiCompletionNotifications: checked,
+                      ...(s.notificationSystem
+                        ? {
+                            notificationSystem: {
+                              ...effNotif,
+                              mode: 'custom',
+                              categories: {
+                                ...effNotif.categories,
+                                ai: { ...effNotif.categories.ai, enabled: checked },
+                              },
+                            },
+                          }
+                        : {}),
+                    });
+                  }}
+                  className="accent-[var(--accent)]"
+                />
+                LEVEL UP AI reply alerts
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={effNotif.respectQuietHours}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    onUpdateSettings({
+                      quietHoursEnabled: checked,
+                      ...(s.notificationSystem
+                        ? {
+                            notificationSystem: {
+                              ...effNotif,
+                              respectQuietHours: checked,
+                            },
+                          }
+                        : {}),
+                    });
+                  }}
+                  className="accent-[var(--accent)]"
+                />
+                Respect quiet hours
+              </label>
+            </div>
+          );
+        })()}
       </section>
+
+      {onOpenWellbeing && (
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <HeartPulse className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="text-sm font-semibold text-[var(--fg)]">
+                Wellbeing &amp; Digital Habits Hub
+              </div>
+              <p className="text-xs text-[var(--muted)]">
+                Real Android screen-time insights, sleep &amp; calm tools, goals, and OS parental-control shortcuts.
+                Always accessible even if Wellbeing alerts are turned off.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenWellbeing}
+            className="min-h-[38px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium cursor-pointer shrink-0"
+          >
+            Open Wellbeing
+          </button>
+        </section>
+      )}
 
       <NotificationIntelligenceSettings
         settings={s}
@@ -416,8 +631,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       />
 
       {/* AI Privacy, Units & Planning */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5 text-xs">
           <h3 className="font-display text-base font-semibold">AI Context & Privacy</h3>
           <p className="text-[var(--muted)]">
             Curated Knowledge Base v{KNOWLEDGE_BASE_VERSION}. Choose what LEVEL UP AI may read:
@@ -436,16 +651,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </label>
         </section>
 
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 text-xs">
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5 text-xs">
           <h3 className="font-display text-base font-semibold">Fitness, Planning & Cards</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
             <OptionSelect
               label="Distance Unit"
               title="Distance Unit"
               value={s.distanceUnit}
               options={DISTANCE_UNIT_OPTIONS}
               onChange={(val) => onUpdateSettings({ distanceUnit: val })}
-              triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
+              triggerClassName="min-h-[36px] rounded-xl bg-[var(--surface-2)]/60"
             />
             <OptionSelect
               label="Weight Unit"
@@ -453,7 +668,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               value={s.weightUnit}
               options={WEIGHT_UNIT_OPTIONS}
               onChange={(val) => onUpdateSettings({ weightUnit: val })}
-              triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface-2)]/60"
+              triggerClassName="min-h-[36px] rounded-xl bg-[var(--surface-2)]/60"
             />
           </div>
           <label className="block space-y-1">
@@ -462,14 +677,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="text"
               value={s.personalSignature}
               onChange={(e) => onUpdateSettings({ personalSignature: e.target.value })}
-              className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
+              className="w-full min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[var(--fg)]"
             />
           </label>
         </section>
       </div>
 
-      {/* Data Integrity & POCO F7 Notes */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      {/* Data Backup & Recovery */}
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <h3 className="font-display text-base font-semibold">Data Backup & Recovery</h3>
         <div className="flex flex-wrap gap-2.5">
           <button
@@ -533,10 +748,55 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </section>
 
+      {(onOpenWakeUp || onOpenBodyScans) && (
+        <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {onOpenWakeUp && (
+            <button
+              type="button"
+              onClick={onOpenWakeUp}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-4 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                  <AlarmClock className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-[var(--fg)]">Wake-Up Missions</div>
+                  <div className="text-xs text-[var(--muted)]">
+                    Configure alarm sounds, difficulty &amp; backup missions
+                  </div>
+                </div>
+              </div>
+              <span className="text-xs font-medium text-[var(--accent)] shrink-0">Open →</span>
+            </button>
+          )}
+          {onOpenBodyScans && (
+            <button
+              type="button"
+              onClick={onOpenBodyScans}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-4 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                  <ScanLine className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-[var(--fg)]">Body, Posture &amp; Outfit Scans</div>
+                  <div className="text-xs text-[var(--muted)]">
+                    Manage photo storage, AI consent &amp; scan deletion
+                  </div>
+                </div>
+              </div>
+              <span className="text-xs font-medium text-[var(--accent)] shrink-0">Open →</span>
+            </button>
+          )}
+        </section>
+      )}
+
       <PermissionsSettingsSection onStatusChange={setPermSnap} />
 
       {/* App Version & Native In-App Update System */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3.5">
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
@@ -545,12 +805,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <p className="text-xs text-[var(--muted)] font-mono-num mt-0.5 truncate">
               v{appUpdate?.installedVersionName || getCurrentBuild().version} · build{' '}
               {appUpdate?.installedVersionCode || getCurrentBuild().versionCode} ·{' '}
-              {isNativeApp() ? 'Android APK' : 'Web / PWA'}
+              {isNativeApp() ? 'Android' : 'Web preview'}
             </p>
             {appUpdate?.packageName && isNativeApp() && (
               <p className="text-[11px] text-[var(--muted)] font-mono-num mt-0.5 truncate">
                 {appUpdate.packageName}
-                {appUpdate.signingCertShort ? ` · key ${appUpdate.signingCertShort}…` : ''}
               </p>
             )}
           </div>
@@ -694,7 +953,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     onClick={onOpenInstallPermissionSettings}
-                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
+                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-medium cursor-pointer"
                   >
                     Allow Install Permission
                   </button>
@@ -716,7 +975,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <button
                       type="button"
                       onClick={onApplyAppUpdate}
-                      className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white font-medium cursor-pointer"
+                      className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-medium cursor-pointer"
                     >
                       {appUpdate.kind === 'apk'
                         ? appUpdate.status === 'error'
@@ -764,7 +1023,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       <button
         type="button"
         onClick={onOpenAccountCentre}
-        className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-5 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+        className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-3.5 sm:p-4 flex items-center justify-between gap-3 text-left cursor-pointer transition-colors"
       >
         <div className="flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-full bg-[var(--surface-2)] flex items-center justify-center text-[var(--fg)]">

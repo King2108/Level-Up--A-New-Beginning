@@ -16,7 +16,6 @@ import {
   History,
   Info,
   Layers,
-  Minus,
   Pause,
   Pencil,
   Play,
@@ -32,9 +31,13 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  ActiveWorkoutProgramState,
   CalisthenicsLog,
+  ExerciseCategory,
   ExerciseDefinition,
   ExerciseEquipment,
+  ExerciseGoalId,
+  ExerciseIllustrationStyle,
   ExerciseInputMode,
   ExerciseSet,
   GymRoutine,
@@ -47,6 +50,26 @@ import type {
   WorkoutExercise,
 } from '../../types/levelup';
 import { BUNDLED_EXERCISE_LIBRARY, inferExerciseDefinition } from '../../data/exerciseLibrary';
+import { CATEGORY_LABELS } from '../../data/exerciseGuidelines';
+import {
+  EXERCISE_GOAL_LIST,
+  EXERCISE_GOAL_META,
+  getCalisthenicsTrackerKind,
+  getExerciseGoals,
+  resolveCalisthenicsVariation,
+} from '../../data/exerciseGoals';
+import {
+  WORKOUT_PROGRAMS,
+  buildRoutinesFromProgram,
+  buildWeeklyPlanFromProgram,
+  type WorkoutProgramDefinition,
+} from '../../data/workoutPrograms';
+import {
+  CURATED_ROUTINES,
+  curatedToSavedRoutine,
+  instantiateCuratedExercises,
+  type CuratedRoutineGroup,
+} from '../../data/curatedRoutines';
 import {
   buildOfflineGymRecommendation,
   GYM_GOAL_TYPES,
@@ -80,19 +103,26 @@ import { playRestCompleteBeep, vibratePattern } from '../../lib/sound';
 import { OptionSelect } from '../OptionSelect';
 import { WorkspaceShell } from './WorkspaceShell';
 import { ExerciseDiagram } from './ExerciseDiagram';
+import { ExerciseGuidelinesModal } from './ExerciseGuidelinesModal';
+import { CalisthenicsRepTrackerPanel } from './CalisthenicsRepTrackerPanel';
+import { DiscoverProgramsSection } from './DiscoverProgramsSection';
 import { WeeklyPlanManager, WorkoutPlanEditor } from './WorkoutPlanBuilder';
 
 interface GymWorkspaceProps {
   routines: GymRoutine[];
   sessions: GymSession[];
   weeklyPlan?: WeeklyWorkoutPlan;
+  activeProgram?: ActiveWorkoutProgramState;
   tasks?: TaskItem[];
   calisthenicsLogs: CalisthenicsLog[];
   customExercises?: ExerciseDefinition[];
   weightUnit: 'kg' | 'lb';
   weekStart?: 'monday' | 'sunday';
+  illustrationStyle?: ExerciseIllustrationStyle;
+  onUpdateIllustrationStyle?: (style: ExerciseIllustrationStyle) => void;
   linkedTask?: TaskItem;
   onSaveWeeklyPlan?: (plan: WeeklyWorkoutPlan) => void;
+  onUpdateActiveProgram?: (next: ActiveWorkoutProgramState | undefined) => void;
   onSaveRoutine: (routine: GymRoutine) => void;
   onDeleteRoutine: (id: string) => void;
   onSaveSession: (session: GymSession, markTaskId?: string) => void;
@@ -114,17 +144,40 @@ type GymViewTab =
   | 'dashboard'
   | 'weekly'
   | 'active'
-  | 'calisthenics'
   | 'library'
   | 'routines'
   | 'history'
   | 'summary';
 
-const PUSHUP_VARIATIONS = ['Standard', 'Diamond', 'Decline', 'Wide-Grip', 'Archer', 'Incline'];
-const PULLUP_VARIATIONS = ['Standard Overhand', 'Chin-Up', 'Neutral Grip', 'Wide-Grip', 'Commando'];
-
 const MUSCLE_FILTER_GROUPS = ['All', 'Chest', 'Back', 'Shoulders', 'Legs', 'Arms', 'Core', 'Full Body'];
-const EQUIPMENT_LIST: ExerciseEquipment[] = ['Barbell', 'Dumbbell', 'Bodyweight', 'Cable', 'Machine', 'Kettlebell'];
+const EQUIPMENT_LIST: ExerciseEquipment[] = [
+  'Barbell',
+  'Dumbbell',
+  'Bodyweight',
+  'Cable',
+  'Machine',
+  'Kettlebell',
+  'Resistance Band',
+  'Pull-Up Bar',
+  'Cardio Machine',
+  'Mat / Floor',
+  'Wall',
+  'None',
+];
+const CATEGORY_FILTER_OPTIONS: { value: string; label: string }[] = [
+  { value: 'All', label: 'All Categories' },
+  { value: 'strength', label: 'Strength' },
+  { value: 'calisthenics', label: 'Calisthenics' },
+  { value: 'cardio', label: 'Cardio' },
+  { value: 'shoulder_mobility', label: 'Shoulder Mobility' },
+  { value: 'mobility', label: 'Mobility' },
+  { value: 'flexibility', label: 'Flexibility' },
+  { value: 'plyometrics', label: 'Plyometrics' },
+  { value: 'balance', label: 'Balance' },
+  { value: 'yoga', label: 'Yoga' },
+  { value: 'pelvic_floor', label: 'Pelvic Floor' },
+  { value: 'rehab_education', label: 'Rehab Ed' },
+];
 
 function formatClock(sec: number): string {
   const h = Math.floor(sec / 3600);
@@ -175,13 +228,17 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
   routines,
   sessions,
   weeklyPlan,
+  activeProgram,
   tasks = [],
   calisthenicsLogs,
   customExercises = [],
   weightUnit,
   weekStart = 'monday',
+  illustrationStyle = 'hybrid',
+  onUpdateIllustrationStyle,
   linkedTask,
   onSaveWeeklyPlan,
+  onUpdateActiveProgram,
   onSaveRoutine,
   onDeleteRoutine,
   onSaveSession,
@@ -264,7 +321,12 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
   const [libSearch, setLibSearch] = useState('');
   const [libMuscle, setLibMuscle] = useState('All');
   const [libEquip, setLibEquip] = useState('All');
-  const [expandedLibId, setExpandedLibId] = useState<string | null>(null);
+  const [libCategory, setLibCategory] = useState('All');
+  const [libDifficulty, setLibDifficulty] = useState('All');
+  const [libGoal, setLibGoal] = useState<'All' | ExerciseGoalId>('All');
+  const [plansSubTab, setPlansSubTab] = useState<'my_plans' | 'discover'>('my_plans');
+  const [curatedFilter, setCuratedFilter] = useState<'all' | CuratedRoutineGroup>('all');
+  const [guidelineExercise, setGuidelineExercise] = useState<ExerciseDefinition | null>(null);
   const [customFormOpen, setCustomFormOpen] = useState(false);
   const [customName, setCustomName] = useState('');
   const [customMuscle, setCustomMuscle] = useState('Chest');
@@ -273,14 +335,10 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
   const [customRest, setCustomRest] = useState('75');
   const [customGuide, setCustomGuide] = useState('');
 
-  // Calisthenics live counter + input
+  // Integrated Push-Up / Pull-Up rep tracker inside Exercises tab
+  const [calTrackerOpen, setCalTrackerOpen] = useState(false);
   const [calEx, setCalEx] = useState<'pushup' | 'pullup'>('pushup');
   const [calVar, setCalVar] = useState('Standard');
-  const [calLoadType, setCalLoadType] = useState<'bodyweight' | 'weighted' | 'assisted'>('bodyweight');
-  const [calLoadInput, setCalLoadInput] = useState('');
-  const [calLiveCount, setCalLiveCount] = useState(0);
-  const [calQueuedSets, setCalQueuedSets] = useState<number[]>([]);
-  const [calRepsInput, setCalRepsInput] = useState('20, 20, 15');
 
   // Baseline signature of loaded routine/plan to detect meaningful edits (Scenario D)
   const [originalPlanSignature, setOriginalPlanSignature] = useState<string>(() =>
@@ -301,6 +359,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     completedSets: number;
     sourceRoutineId?: string;
     fromWeeklyPlan?: boolean;
+    plannedDay?: WeekdayKey;
+    scheduledDate?: string;
     modifiedFromOriginal: boolean;
     fullModifiedExercises: WorkoutExercise[];
     routineSignature: string;
@@ -308,6 +368,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
   const [summaryRoutineSaved, setSummaryRoutineSaved] = useState(false);
   const [summaryRoutineUpdated, setSummaryRoutineUpdated] = useState(false);
   const [summaryUpdateConfirmOpen, setSummaryUpdateConfirmOpen] = useState(false);
+  const [summaryWeeklyUpdated, setSummaryWeeklyUpdated] = useState(false);
+  const [summaryWeeklyUpdateConfirmOpen, setSummaryWeeklyUpdateConfirmOpen] = useState(false);
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [editRoutineName, setEditRoutineName] = useState('');
   const [editSessionNotes, setEditSessionNotes] = useState('');
@@ -492,6 +554,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     setSummaryRoutineSaved(false);
     setSummaryRoutineUpdated(false);
     setSummaryUpdateConfirmOpen(false);
+    setSummaryWeeklyUpdated(false);
+    setSummaryWeeklyUpdateConfirmOpen(false);
     setSessionSec(0);
     setSessionNotes('');
     setSessionActive(false);
@@ -758,6 +822,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     );
     const sourceRoutineIdForSummary = sessionMeta.routineId;
     const fromWeeklyPlanForSummary = Boolean(sessionMeta.fromWeeklyPlan);
+    const plannedDayForSummary = sessionMeta.plannedDay;
+    const scheduledDateForSummary = sessionMeta.scheduledDate;
     const fullModifiedForRoutine = cleanExercisesForRoutine(exercises);
 
     onSaveSession(savedSession, linkedTask?.id);
@@ -773,6 +839,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     setSummaryRoutineSaved(false);
     setSummaryRoutineUpdated(false);
     setSummaryUpdateConfirmOpen(false);
+    setSummaryWeeklyUpdated(false);
+    setSummaryWeeklyUpdateConfirmOpen(false);
     setCompletedSummary({
       session: savedSession,
       prs: achievedPrs,
@@ -780,6 +848,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
       completedSets: completedSetsTotal,
       sourceRoutineId: sourceRoutineIdForSummary,
       fromWeeklyPlan: fromWeeklyPlanForSummary,
+      plannedDay: plannedDayForSummary,
+      scheduledDate: scheduledDateForSummary,
       modifiedFromOriginal,
       fullModifiedExercises: fullModifiedForRoutine,
       routineSignature: sigNow,
@@ -790,23 +860,47 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     );
   };
 
-  // Filtered Offline Library
+  // Filtered Offline Library (deduplicated + goal-aware)
   const filteredLibrary = useMemo(() => {
     const q = libSearch.trim().toLowerCase();
+    const seen = new Set<string>();
     return allLibraryExercises.filter((ex) => {
+      if (seen.has(ex.id)) return false;
       if (libMuscle !== 'All' && ex.muscleGroup !== libMuscle) return false;
       if (libEquip !== 'All' && ex.equipment !== libEquip) return false;
+      if (libDifficulty !== 'All' && (ex.difficulty || 'beginner') !== libDifficulty) return false;
+      if (libCategory !== 'All') {
+        if (libCategory === 'shoulder_mobility') {
+          const isShoulderMob =
+            (ex.muscleGroup === 'Shoulders' || /shoulder|scapular|doorway|cross-body|thread|thoracic/i.test(ex.name)) &&
+            (ex.category === 'mobility' || ex.category === 'flexibility' || ex.category === 'rehab_education');
+          if (!isShoulderMob) return false;
+        } else if (ex.category !== libCategory) {
+          return false;
+        }
+      }
+      const exGoals = getExerciseGoals(ex);
+      if (libGoal !== 'All' && !exGoals.includes(libGoal)) return false;
       if (
         q &&
         !ex.name.toLowerCase().includes(q) &&
         !ex.muscleGroup.toLowerCase().includes(q) &&
-        !ex.equipment.toLowerCase().includes(q)
+        !ex.equipment.toLowerCase().includes(q) &&
+        !(ex.category || '').toLowerCase().includes(q) &&
+        !(ex.secondaryMuscles || []).some((sm) => sm.toLowerCase().includes(q)) &&
+        !exGoals.some((gid) => {
+          const meta = EXERCISE_GOAL_META[gid];
+          return (
+            meta.label.toLowerCase().includes(q) || meta.shortLabel.toLowerCase().includes(q)
+          );
+        })
       ) {
         return false;
       }
+      seen.add(ex.id);
       return true;
     });
-  }, [allLibraryExercises, libSearch, libMuscle, libEquip]);
+  }, [allLibraryExercises, libSearch, libMuscle, libEquip, libCategory, libDifficulty, libGoal]);
 
   const handleSaveCustomExercise = () => {
     if (!customName.trim()) return;
@@ -849,35 +943,120 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     .filter((l) => l.exercise === 'pullup')
     .reduce((m, l) => Math.max(m, ...l.sets, 0), 0);
 
-  const logCalisthenics = (setsOverride?: number[]) => {
-    const sets =
-      setsOverride ||
-      calRepsInput
-        .split(/[,\s]+/)
-        .map((n) => parseInt(n.trim(), 10))
-        .filter((n) => Number.isFinite(n) && n > 0 && n <= 500);
+  const logCalisthenics = (
+    sets: number[],
+    loadType: 'bodyweight' | 'weighted' | 'assisted',
+    rawLoad: number
+  ) => {
     if (sets.length === 0) return;
-    const rawLoad = parseFloat(calLoadInput) || 0;
     onSaveCalisthenics(
       {
         id: makeId('cal'),
         taskId: linkedTask?.id,
         exercise: calEx,
         variation: calVar,
-        loadType: calLoadType,
-        loadKg: calLoadType === 'bodyweight' ? 0 : Math.round((rawLoad / unitMult) * 10) / 10,
+        loadType,
+        loadKg: loadType === 'bodyweight' ? 0 : Math.round((rawLoad / unitMult) * 10) / 10,
         sets,
         date: today,
         createdAt: new Date().toISOString(),
       },
       linkedTask?.id
     );
-    setCalQueuedSets([]);
-    setCalLiveCount(0);
     setFeedbackBanner(
-      `Logged ${sets.reduce((a, b) => a + b, 0)} ${calEx === 'pushup' ? 'push-ups' : 'pull-ups'}!`
+      `Logged ${sets.reduce((a, b) => a + b, 0)} ${calEx === 'pushup' ? 'push-ups' : 'pull-ups'} (${calVar})!`
     );
     window.setTimeout(() => setFeedbackBanner(''), 2500);
+  };
+
+  const openCalisthenicsTrackerFor = (ex: ExerciseDefinition) => {
+    const kind = getCalisthenicsTrackerKind(ex);
+    if (!kind) return;
+    setCalEx(kind);
+    setCalVar(resolveCalisthenicsVariation(ex));
+    setCalTrackerOpen(true);
+    setGuidelineExercise(null);
+    if (tab !== 'library') {
+      navigateTab('library');
+    }
+    window.setTimeout(() => {
+      document.getElementById('calisthenics-inline-tracker')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 60);
+  };
+
+  const handleAdoptProgram = (
+    program: WorkoutProgramDefinition,
+    mode: 'added_to_routines' | 'replaced_weekly'
+  ) => {
+    const nowIso = new Date().toISOString();
+    const prevHistory = activeProgram?.history || [];
+    const prevCompletedCount = activeProgram
+      ? sessions.filter(
+          (s) => s.programId === activeProgram.programId || s.createdAt >= activeProgram.adoptedAt
+        ).length
+      : 0;
+    const closedHistory =
+      activeProgram && activeProgram.programId !== program.id
+        ? [
+            {
+              programId: activeProgram.programId,
+              programName: activeProgram.programName,
+              adoptedAt: activeProgram.adoptedAt,
+              endedAt: nowIso,
+              completedSessionsCount: prevCompletedCount,
+              status: 'switched' as const,
+            },
+            ...prevHistory,
+          ].slice(0, 12)
+        : prevHistory;
+
+    if (mode === 'added_to_routines') {
+      const generated = buildRoutinesFromProgram(program);
+      for (const rt of generated) {
+        onSaveRoutine(rt);
+      }
+      onUpdateActiveProgram?.({
+        programId: program.id,
+        programName: program.name,
+        adoptedAt: nowIso,
+        status: 'active',
+        adoptionMode: 'added_to_routines',
+        targetSessionsPerWeek: program.weeklyFrequency,
+        baselineSessionCount: sessions.length,
+        history: closedHistory,
+        updatedAt: nowIso,
+      });
+      setPlansSubTab('my_plans');
+      setFeedbackBanner(
+        `Added ${generated.length} workout days from "${program.name}" to My Plans without overwriting existing routines.`
+      );
+      window.setTimeout(() => setFeedbackBanner(''), 3500);
+      return;
+    }
+
+    if (onSaveWeeklyPlan) {
+      const nextWeekly = buildWeeklyPlanFromProgram(program, true);
+      onSaveWeeklyPlan(nextWeekly);
+    }
+    onUpdateActiveProgram?.({
+      programId: program.id,
+      programName: program.name,
+      adoptedAt: nowIso,
+      status: 'active',
+      adoptionMode: 'replaced_weekly',
+      targetSessionsPerWeek: program.weeklyFrequency,
+      baselineSessionCount: sessions.length,
+      history: closedHistory,
+      updatedAt: nowIso,
+    });
+    setFeedbackBanner(
+      `Applied "${program.name}" to your Weekly Schedule. Your custom plans and history remain intact.`
+    );
+    window.setTimeout(() => setFeedbackBanner(''), 3500);
+    navigateTab('weekly');
   };
 
   const todayWeekdayKey = getWeekdayKeyForDate(today);
@@ -893,9 +1072,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     dashboard: 'Dashboard',
     weekly: 'Weekly Plan',
     active: 'Workout',
-    calisthenics: 'Push / Pull-Ups',
     library: 'Exercises',
-    routines: 'My Plans',
+    routines: 'Plans',
     history: 'History',
     summary: 'Summary',
   };
@@ -904,16 +1082,16 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     summaryReturnTab === 'weekly'
       ? 'Weekly Plan'
       : summaryReturnTab === 'routines'
-      ? 'My Plans'
+      ? 'Plans'
       : 'Dashboard';
 
   const handleGymBack = (): boolean => {
-    if (tab === 'library' && expandedLibId) {
-      setExpandedLibId(null);
-      return true;
-    }
     if (tab === 'library' && customFormOpen) {
       setCustomFormOpen(false);
+      return true;
+    }
+    if (tab === 'library' && calTrackerOpen) {
+      setCalTrackerOpen(false);
       return true;
     }
     if (tab === 'active' && expandedInfoId) {
@@ -952,7 +1130,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
   useBackInterceptor(true, 25, handleGymBack);
 
   const hasInternalSubView =
-    (tab === 'library' && (Boolean(expandedLibId) || customFormOpen)) ||
+    (tab === 'library' && (customFormOpen || calTrackerOpen)) ||
     (tab === 'active' && (Boolean(expandedInfoId) || Boolean(expandedNotesId))) ||
     (tab === 'history' && Boolean(editingSessionId)) ||
     (tab === 'routines' && routineBuilderOpen);
@@ -960,10 +1138,10 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
   const canGoBackInternally = tab !== 'dashboard' || hasInternalSubView;
 
   const shellBackLabel = (() => {
-    if (tab === 'library' && (expandedLibId || customFormOpen)) return 'Exercises';
+    if (tab === 'library' && (customFormOpen || calTrackerOpen)) return 'Exercises';
     if (tab === 'active' && (expandedInfoId || expandedNotesId)) return 'Workout';
     if (tab === 'history' && editingSessionId) return 'History';
-    if (tab === 'routines' && routineBuilderOpen) return 'My Plans';
+    if (tab === 'routines' && routineBuilderOpen) return 'Plans';
     if (tab === 'summary') return summaryReturnLabel;
     if (tabHistory.length > 1) return GYM_TAB_LABELS[tabHistory[tabHistory.length - 2]];
     if (tab !== 'dashboard') return 'Dashboard';
@@ -1011,9 +1189,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
               ? `Workout (${completedSetsTotal}/${totalSetsCount})`
               : 'Workout',
           },
-          { id: 'routines', label: `My Plans (${routines.length})` },
+          { id: 'routines', label: `Plans (${routines.length})` },
           { id: 'library', label: 'Exercises' },
-          { id: 'calisthenics', label: 'Push / Pull-Ups' },
           { id: 'history', label: `History (${sessions.length})` },
         ] as { id: GymViewTab; label: string }[]).map((t) => (
           <button
@@ -1052,7 +1229,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                 <div className="text-xs font-semibold text-orange-400">
                   {sessionStarted ? 'Session Active' : 'Workout Prepared (Timer Not Started)'}
                 </div>
-                <div className="font-display text-base font-semibold text-[var(--fg)] truncate">
+                <div className="font-display text-base font-semibold text-[var(--fg)] leading-snug break-words">
                   {routineName}
                 </div>
                 <div className="text-xs text-[var(--muted)] font-mono-num">
@@ -1189,8 +1366,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   {todayPlanDay.exercises.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-2 border-t border-[var(--border)] text-xs">
                       {todayPlanDay.exercises.slice(0, 6).map((ex, i) => (
-                        <div key={ex.id} className="flex items-center justify-between gap-2 py-1 text-[var(--fg)]">
-                          <span className="truncate">
+                        <div key={ex.id} className="flex items-start justify-between gap-2 py-1 text-[var(--fg)]">
+                          <span className="min-w-0 leading-snug break-words">
                             {i + 1}. {ex.name}
                           </span>
                           <span className="font-mono-num text-[11px] text-[var(--muted)] shrink-0">
@@ -1351,25 +1528,47 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                 {volumeStats.last7Count} sessions · Prior 7d: {Math.round(volumeStats.prev7Kg * unitMult).toLocaleString()} {weightUnit}
               </div>
             </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
+            <button
+              type="button"
+              onClick={() => {
+                setCalEx('pushup');
+                setCalVar('Standard');
+                setCalTrackerOpen(true);
+                navigateTab('library');
+              }}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/40 transition-colors p-4 space-y-1 text-left cursor-pointer"
+            >
               <div className="text-xs text-[var(--muted)]">Push-Ups Today</div>
               <div className="font-mono-num text-2xl font-semibold text-[var(--accent-2)]">
                 {pushupTodayTotal} reps
               </div>
-              <div className="text-xs text-[var(--muted)] font-mono-num">All-time best set: {pushupBestSet} reps</div>
-            </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
+              <div className="text-xs text-[var(--muted)] font-mono-num">
+                Best set: {pushupBestSet} · Log in Exercises
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCalEx('pullup');
+                setCalVar('Standard Overhand');
+                setCalTrackerOpen(true);
+                navigateTab('library');
+              }}
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/40 transition-colors p-4 space-y-1 text-left cursor-pointer"
+            >
               <div className="text-xs text-[var(--muted)]">Pull-Ups Today</div>
               <div className="font-mono-num text-2xl font-semibold text-[var(--gold)]">
                 {pullupTodayTotal} reps
               </div>
-              <div className="text-xs text-[var(--muted)] font-mono-num">All-time best set: {pullupBestSet} reps</div>
-            </div>
+              <div className="text-xs text-[var(--muted)] font-mono-num">
+                Best set: {pullupBestSet} · Log in Exercises
+              </div>
+            </button>
           </div>
 
           {/* Personal Records Showcase */}
           {liftRecords.size > 0 && (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-display text-base font-semibold flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-[var(--gold)]" />
@@ -1377,14 +1576,14 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                 </h2>
                 <span className="text-xs text-[var(--muted)]">{liftRecords.size} movements tracked</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {Array.from(liftRecords.entries())
                   .filter(([, rec]) => rec.bestWeightKg > 0 || rec.bestReps > 0 || rec.bestHoldSec > 0)
                   .slice(0, 6)
                   .map(([key, rec]) => (
                     <div
                       key={key}
-                      className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3 flex items-center justify-between gap-2"
+                      className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 px-3 py-2 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-[var(--fg)] capitalize truncate">{key}</div>
@@ -1554,7 +1753,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
 
           {/* Recent Workouts Preview */}
           {sessions.length > 0 && (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-base font-semibold">Recent Workouts</h2>
                 <button
@@ -1570,9 +1769,9 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   .reverse()
                   .slice(0, 3)
                   .map((s) => (
-                    <div key={s.id} className="py-2.5 flex items-center justify-between gap-3">
+                    <div key={s.id} className="py-2 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-[var(--fg)] truncate">{s.routineName}</div>
+                        <div className="text-sm font-medium text-[var(--fg)] leading-snug break-words">{s.routineName}</div>
                         <div className="text-xs text-[var(--muted)] font-mono-num">
                           {new Date(s.createdAt).toLocaleDateString()} · {s.exercises.length} exercises ·{' '}
                           {Math.round(s.totalVolumeKg * unitMult)} {weightUnit} · {Math.round(s.durationSec / 60)}m
@@ -1581,7 +1780,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenCardStudio('gym', s)}
-                        className="min-h-[36px] px-3 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 cursor-pointer shrink-0"
+                        className="min-h-[32px] px-2.5 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 cursor-pointer shrink-0"
                       >
                         Card
                       </button>
@@ -1657,8 +1856,8 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
           )}
 
           {/* Workout Header Controls */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="min-w-0 flex-1 space-y-0.5">
                 {sessionMeta.fromWeeklyPlan && sessionMeta.plannedDay && (
                   <div className="text-[11px] font-medium text-orange-400">
@@ -1674,12 +1873,12 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   className="w-full font-display text-lg font-semibold bg-transparent border-b border-transparent focus:border-orange-500 focus:outline-none text-[var(--fg)] min-w-0"
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {!sessionStarted ? (
                   <button
                     type="button"
                     onClick={startSessionClock}
-                    className="min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] px-3.5 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
                     {sessionMeta.scheduledDate === today || sessionMeta.fromWeeklyPlan
@@ -1690,7 +1889,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={() => setSessionActive((a) => !a)}
-                    className="min-h-[42px] px-3.5 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
                   >
                     {sessionActive ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     {sessionActive ? 'Pause Clock' : 'Resume Clock'}
@@ -1715,7 +1914,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                         setFeedbackBanner(`Saved "${routineName.trim() || 'Saved Plan'}" to My Plans`);
                         window.setTimeout(() => setFeedbackBanner(''), 2500);
                       }}
-                      className="min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+                      className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
                     >
                       Save Plan
                     </button>
@@ -1727,7 +1926,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     <button
                       type="button"
                       onClick={() => setActiveUpdateConfirmOpen((v) => !v)}
-                      className="min-h-[42px] px-3.5 rounded-xl border border-orange-500/45 bg-orange-500/10 text-xs font-medium text-orange-300 cursor-pointer"
+                      className="min-h-[38px] px-3 rounded-xl border border-orange-500/45 bg-orange-500/10 text-xs font-medium text-orange-300 cursor-pointer"
                     >
                       Update Routine
                     </button>
@@ -1735,7 +1934,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={finishWorkout}
-                  className="min-h-[42px] px-4 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold cursor-pointer"
+                  className="min-h-[38px] px-3.5 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold cursor-pointer"
                 >
                   {sessionMeta.scheduledDate === today || sessionMeta.fromWeeklyPlan
                     ? `Complete Today (${completedSetsTotal}/${totalSetsCount})`
@@ -1831,38 +2030,38 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
               return (
                 <div
                   key={ex.id}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3"
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-4 space-y-2.5"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <ExerciseDiagram name={ex.name} muscleGroup={ex.muscleGroup} className="w-12 h-12" />
-                      <div className="min-w-0">
-                        <h3 className="font-display text-base font-semibold text-[var(--fg)] truncate">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <ExerciseDiagram id={def.id} name={ex.name} muscleGroup={ex.muscleGroup} style={illustrationStyle} className="w-11 h-11 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-display text-[15px] font-semibold text-[var(--fg)] leading-snug break-words">
                           {ex.name}
                         </h3>
-                        <p className="text-xs text-[var(--muted)]">
+                        <p className="text-[11px] text-[var(--muted)] leading-snug mt-0.5 break-words">
                           {ex.muscleGroup} · Rest {ex.restSeconds}s
                           {prevRec?.lastText ? ` · Prev ${prevRec.lastText}` : ''}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center justify-end gap-0.5 shrink-0 ml-auto">
                       <button
                         type="button"
                         onClick={() => setExpandedInfoId(infoOpen ? null : ex.id)}
                         aria-label="Form instructions"
-                        className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg cursor-pointer ${
+                        className={`min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg cursor-pointer ${
                           infoOpen ? 'bg-orange-500/20 text-orange-400' : 'hover:bg-[var(--surface-2)] text-[var(--muted)]'
                         }`}
                       >
-                        <Info className="w-4 h-4" />
+                        <Info className="w-3.5 h-3.5" />
                       </button>
                       <button
                         type="button"
                         onClick={() => setExpandedNotesId(notesOpen ? null : ex.id)}
                         aria-label="Exercise note"
-                        className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg cursor-pointer ${
+                        className={`min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg cursor-pointer ${
                           notesOpen || ex.notes
                             ? 'bg-orange-500/15 text-orange-400'
                             : 'hover:bg-[var(--surface-2)] text-[var(--muted)]'
@@ -1874,7 +2073,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                         type="button"
                         onClick={() => moveExercise(exIdx, -1)}
                         aria-label="Move up"
-                        className="min-w-[34px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer"
+                        className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -1882,7 +2081,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                         type="button"
                         onClick={() => moveExercise(exIdx, 1)}
                         aria-label="Move down"
-                        className="min-w-[34px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer"
+                        className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] cursor-pointer"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -1890,7 +2089,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                         type="button"
                         onClick={() => setExercises((prev) => prev.filter((item) => item.id !== ex.id))}
                         aria-label="Remove exercise"
-                        className="min-w-[34px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer"
+                        className="min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1899,13 +2098,13 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
 
                   {/* Expandable Form Cues & Rest Customization */}
                   {infoOpen && (
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5 space-y-2.5 text-xs">
+                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3 space-y-2 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-[var(--fg)]">
                           {def.equipment} · {def.secondaryMuscles?.length ? `Secondary: ${def.secondaryMuscles.join(', ')}` : def.muscleGroup}
                         </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[var(--muted)]">Rest timer:</span>
+                        <div className="flex items-center gap-1">
+                          <span className="text-[var(--muted)]">Rest:</span>
                           {[45, 60, 90, 120, 150].map((sec) => (
                             <button
                               key={sec}
@@ -1915,7 +2114,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                                   prev.map((item) => (item.id === ex.id ? { ...item, restSeconds: sec } : item))
                                 )
                               }
-                              className={`px-2 py-1 rounded-md font-mono-num cursor-pointer ${
+                              className={`px-2 py-0.5 rounded-md font-mono-num cursor-pointer ${
                                 ex.restSeconds === sec
                                   ? 'bg-orange-500 text-white'
                                   : 'bg-[var(--surface)] text-[var(--muted)]'
@@ -1933,6 +2132,13 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                           ))}
                         </ul>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => setGuidelineExercise(def)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-400 hover:underline cursor-pointer pt-0.5"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" /> Show Full Guidelines &amp; Visuals
+                      </button>
                     </div>
                   )}
 
@@ -1947,12 +2153,12 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                         )
                       }
                       placeholder="Set pin height, bench angle, tempo cues..."
-                      className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+                      className="w-full min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
                     />
                   )}
 
-                  {/* Adaptive Set Rows */}
-                  <div className="space-y-2">
+                  {/* Compact Adaptive Set Rows */}
+                  <div className="space-y-1.5">
                     {ex.sets.map((s, sIdx) => {
                       const isWeightPr =
                         mode === 'weight_reps' &&
@@ -1963,38 +2169,38 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                       return (
                         <div
                           key={s.id}
-                          className={`rounded-xl p-2 border transition-colors ${
+                          className={`rounded-xl px-2 py-1.5 border transition-colors ${
                             s.completed
                               ? 'border-[var(--emerald)]/35 bg-[var(--emerald)]/8'
                               : 'border-transparent bg-[var(--surface-2)]/35'
                           }`}
                         >
-                          <div className="grid grid-cols-12 items-center gap-1.5 sm:gap-2 text-xs">
-                            <span className="col-span-1 font-mono-num text-[var(--muted)] text-center">
-                              {sIdx + 1}
-                            </span>
+                          <div className="flex flex-wrap sm:flex-nowrap items-end sm:items-center justify-between gap-x-1.5 gap-y-1.5 text-xs">
+                            {/* Set number + content-fitted selector */}
+                            <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+                              <span className="w-5 font-mono-num text-[11px] font-semibold text-[var(--muted)] text-center shrink-0">
+                                #{sIdx + 1}
+                              </span>
 
-                            {/* Column 2..4: Mode-appropriate modifier */}
-                            {mode === 'weight_reps' && (
-                              <div className="col-span-3">
+                              {mode === 'weight_reps' && (
                                 <OptionSelect<SetType>
+                                  fitContent
                                   value={s.type}
                                   title="Set Type"
                                   onChange={(val) => updateSet(ex.id, s.id, { type: val })}
                                   options={[
-                                    { value: 'warmup', label: 'Warm' },
-                                    { value: 'working', label: 'Work' },
-                                    { value: 'drop', label: 'Drop' },
-                                    { value: 'superset', label: 'Super' },
+                                    { value: 'warmup', label: 'Warm-up', description: 'Light preparation set' },
+                                    { value: 'working', label: 'Working', description: 'Main target effort set' },
+                                    { value: 'drop', label: 'Drop Set', description: 'Immediate reduced-weight set' },
+                                    { value: 'superset', label: 'Superset', description: 'Paired with another exercise' },
                                   ]}
-                                  triggerClassName="min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+                                  triggerClassName="min-w-[84px] max-w-[130px] text-xs bg-[var(--surface)] font-medium"
                                 />
-                              </div>
-                            )}
+                              )}
 
-                            {mode === 'bodyweight_reps' && (
-                              <div className="col-span-5">
+                              {mode === 'bodyweight_reps' && (
                                 <OptionSelect
+                                  fitContent
                                   value={s.variation || def.variations?.[0] || 'Standard'}
                                   title="Variation"
                                   onChange={(val) => updateSet(ex.id, s.id, { variation: val })}
@@ -2002,14 +2208,13 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                                     value: v,
                                     label: v,
                                   }))}
-                                  triggerClassName="min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+                                  triggerClassName="min-w-[84px] max-w-[146px] text-xs bg-[var(--surface)] font-medium"
                                 />
-                              </div>
-                            )}
+                              )}
 
-                            {mode === 'weighted_or_assisted' && (
-                              <div className="col-span-4">
+                              {mode === 'weighted_or_assisted' && (
                                 <OptionSelect
+                                  fitContent
                                   value={s.assisted ? 'assisted' : s.weightKg > 0 ? 'weighted' : 'bw'}
                                   title="Load Mode"
                                   onChange={(val) => {
@@ -2023,14 +2228,13 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                                     { value: 'weighted', label: '+ Weighted' },
                                     { value: 'assisted', label: '- Assisted' },
                                   ]}
-                                  triggerClassName="min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+                                  triggerClassName="min-w-[88px] max-w-[136px] text-xs bg-[var(--surface)] font-medium"
                                 />
-                              </div>
-                            )}
+                              )}
 
-                            {mode === 'timed_hold' && (
-                              <div className="col-span-4">
+                              {mode === 'timed_hold' && (
                                 <OptionSelect
+                                  fitContent
                                   value={s.variation || def.variations?.[0] || 'Standard'}
                                   title="Hold Variation"
                                   onChange={(val) => updateSet(ex.id, s.id, { variation: val })}
@@ -2038,185 +2242,212 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                                     value: v,
                                     label: v,
                                   }))}
-                                  triggerClassName="min-h-[38px] px-2 text-xs bg-[var(--surface)]"
+                                  triggerClassName="min-w-[84px] max-w-[140px] text-xs bg-[var(--surface)] font-medium"
                                 />
-                              </div>
-                            )}
+                              )}
+                            </div>
 
-                            {/* Metric inputs according to inputMode */}
-                            {mode === 'weight_reps' && (
-                              <>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="0.5"
-                                  value={s.weightKg === 0 ? '' : toDisplayWeight(s.weightKg)}
-                                  onChange={(e) => {
-                                    const raw = e.target.value;
-                                    updateSet(ex.id, s.id, {
-                                      weightKg: raw === '' ? 0 : Math.max(0, parseFloat(raw) || 0) / unitMult,
-                                    });
-                                  }}
-                                  aria-label={`Weight (${weightUnit})`}
-                                  placeholder={weightUnit}
-                                  className="col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                                />
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={s.reps === 0 ? '' : s.reps}
-                                  onChange={(e) =>
-                                    updateSet(ex.id, s.id, {
-                                      reps: e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
-                                    })
-                                  }
-                                  aria-label="Reps"
-                                  placeholder="reps"
-                                  className="col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                                />
-                              </>
-                            )}
+                            {/* Compact numeric metric boxes + complete & delete controls */}
+                            <div className="flex items-end gap-1.5 ml-auto shrink-0">
+                              {mode === 'weight_reps' && (
+                                <>
+                                  <label className="flex flex-col items-center gap-0.5">
+                                    <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                      {weightUnit}
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      step="0.5"
+                                      value={s.weightKg === 0 ? '' : toDisplayWeight(s.weightKg)}
+                                      onChange={(e) => {
+                                        const raw = e.target.value;
+                                        updateSet(ex.id, s.id, {
+                                          weightKg: raw === '' ? 0 : Math.max(0, parseFloat(raw) || 0) / unitMult,
+                                        });
+                                      }}
+                                      aria-label={`Weight (${weightUnit})`}
+                                      placeholder={weightUnit}
+                                      className="w-[56px] sm:w-[64px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                                    />
+                                  </label>
+                                  <label className="flex flex-col items-center gap-0.5">
+                                    <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                      reps
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      value={s.reps === 0 ? '' : s.reps}
+                                      onChange={(e) =>
+                                        updateSet(ex.id, s.id, {
+                                          reps: e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                        })
+                                      }
+                                      aria-label="Reps"
+                                      placeholder="0"
+                                      className="w-[48px] sm:w-[54px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                                    />
+                                  </label>
+                                </>
+                              )}
 
-                            {mode === 'bodyweight_reps' && (
-                              <input
-                                type="number"
-                                min="0"
-                                value={s.reps === 0 ? '' : s.reps}
-                                onChange={(e) =>
-                                  updateSet(ex.id, s.id, {
-                                    reps: e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
-                                  })
-                                }
-                                aria-label="Reps"
-                                placeholder="reps"
-                                className="col-span-4 min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                              />
-                            )}
-
-                            {mode === 'weighted_or_assisted' && (
-                              <>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  step="0.5"
-                                  disabled={!s.assisted && s.weightKg === 0}
-                                  value={s.weightKg === 0 ? '' : toDisplayWeight(s.weightKg)}
-                                  onChange={(e) =>
-                                    updateSet(ex.id, s.id, {
-                                      weightKg:
-                                        e.target.value === ''
-                                          ? 0
-                                          : Math.max(0, parseFloat(e.target.value) || 0) / unitMult,
-                                    })
-                                  }
-                                  aria-label={`Load (${weightUnit})`}
-                                  placeholder={s.assisted ? `-${weightUnit}` : `+${weightUnit}`}
-                                  className="col-span-2 min-h-[38px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center disabled:opacity-40"
-                                />
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={s.reps === 0 ? '' : s.reps}
-                                  onChange={(e) =>
-                                    updateSet(ex.id, s.id, {
-                                      reps: e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
-                                    })
-                                  }
-                                  aria-label="Reps"
-                                  placeholder="reps"
-                                  className="col-span-3 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                                />
-                              </>
-                            )}
-
-                            {mode === 'timed_hold' && (
-                              <div className="col-span-5 flex items-center gap-1">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={
-                                    activeHoldSetId === s.id
-                                      ? holdSecLive
-                                      : (s.durationSec ?? 0) === 0
-                                      ? ''
-                                      : s.durationSec
-                                  }
-                                  onChange={(e) =>
-                                    updateSet(ex.id, s.id, {
-                                      durationSec:
-                                        e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
-                                    })
-                                  }
-                                  aria-label="Hold seconds"
-                                  placeholder="sec"
-                                  className="flex-1 min-w-0 min-h-[38px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (activeHoldSetId === s.id) {
-                                      updateSet(ex.id, s.id, { durationSec: holdSecLive, completed: true });
-                                      setActiveHoldSetId(null);
-                                      setRestRemaining(ex.restSeconds);
-                                      setRestTarget(ex.restSeconds);
-                                      setRestPaused(false);
-                                    } else {
-                                      setHoldSecLive(0);
-                                      setActiveHoldSetId(s.id);
-                                    }
-                                  }}
-                                  className={`min-h-[38px] px-2.5 rounded-lg text-[11px] font-medium cursor-pointer shrink-0 ${
-                                    activeHoldSetId === s.id
-                                      ? 'bg-orange-500 text-white'
-                                      : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)]'
-                                  }`}
-                                >
-                                  {activeHoldSetId === s.id ? 'Stop' : 'Time'}
-                                </button>
-                              </div>
-                            )}
-
-                            {/* Complete Set Check Button (never auto-starts timer) */}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const nextDone = !s.completed;
-                                updateSet(ex.id, s.id, { completed: nextDone });
-                                if (nextDone && sessionStarted) {
-                                  setRestRemaining(ex.restSeconds);
-                                  setRestTarget(ex.restSeconds);
-                                  setRestPaused(false);
-                                }
-                              }}
-                              aria-label="Toggle set completed"
-                              className={`col-span-2 min-h-[38px] rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors ${
-                                s.completed
-                                  ? 'bg-[var(--emerald)] text-white'
-                                  : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]'
-                              }`}
-                            >
-                              <Check className="w-4 h-4" />
-                            </button>
-                          </div>
-
-                          {(isWeightPr || ex.sets.length > 1) && (
-                            <div className="flex items-center justify-between pt-1 px-1 text-[10px]">
-                              <span>
-                                {isWeightPr && (
-                                  <span className="text-[var(--gold)] font-semibold">
-                                    ★ New Max Weight PR
+                              {mode === 'bodyweight_reps' && (
+                                <label className="flex flex-col items-center gap-0.5">
+                                  <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                    reps
                                   </span>
-                                )}
-                              </span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    value={s.reps === 0 ? '' : s.reps}
+                                    onChange={(e) =>
+                                      updateSet(ex.id, s.id, {
+                                        reps: e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                      })
+                                    }
+                                    aria-label="Reps"
+                                    placeholder="0"
+                                    className="w-[52px] sm:w-[56px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                                  />
+                                </label>
+                              )}
+
+                              {mode === 'weighted_or_assisted' && (
+                                <>
+                                  <label className="flex flex-col items-center gap-0.5">
+                                    <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                      {s.assisted ? `-${weightUnit}` : `+${weightUnit}`}
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      step="0.5"
+                                      disabled={!s.assisted && s.weightKg === 0}
+                                      value={s.weightKg === 0 ? '' : toDisplayWeight(s.weightKg)}
+                                      onChange={(e) =>
+                                        updateSet(ex.id, s.id, {
+                                          weightKg:
+                                            e.target.value === ''
+                                              ? 0
+                                              : Math.max(0, parseFloat(e.target.value) || 0) / unitMult,
+                                        })
+                                      }
+                                      aria-label={`Load (${weightUnit})`}
+                                      placeholder={s.assisted ? `-${weightUnit}` : `+${weightUnit}`}
+                                      className="w-[56px] sm:w-[62px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center disabled:opacity-40"
+                                    />
+                                  </label>
+                                  <label className="flex flex-col items-center gap-0.5">
+                                    <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                      reps
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      value={s.reps === 0 ? '' : s.reps}
+                                      onChange={(e) =>
+                                        updateSet(ex.id, s.id, {
+                                          reps: e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                        })
+                                      }
+                                      aria-label="Reps"
+                                      placeholder="0"
+                                      className="w-[48px] sm:w-[54px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                                    />
+                                  </label>
+                                </>
+                              )}
+
+                              {mode === 'timed_hold' && (
+                                <div className="flex items-end gap-1">
+                                  <label className="flex flex-col items-center gap-0.5">
+                                    <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                      sec
+                                    </span>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      value={
+                                        activeHoldSetId === s.id
+                                          ? holdSecLive
+                                          : (s.durationSec ?? 0) === 0
+                                          ? ''
+                                          : s.durationSec
+                                      }
+                                      onChange={(e) =>
+                                        updateSet(ex.id, s.id, {
+                                          durationSec:
+                                            e.target.value === '' ? 0 : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                        })
+                                      }
+                                      aria-label="Hold seconds"
+                                      placeholder="0"
+                                      className="w-[54px] sm:w-[60px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (activeHoldSetId === s.id) {
+                                        updateSet(ex.id, s.id, { durationSec: holdSecLive, completed: true });
+                                        setActiveHoldSetId(null);
+                                        setRestRemaining(ex.restSeconds);
+                                        setRestTarget(ex.restSeconds);
+                                        setRestPaused(false);
+                                      } else {
+                                        setHoldSecLive(0);
+                                        setActiveHoldSetId(s.id);
+                                      }
+                                    }}
+                                    className={`h-[34px] px-2.5 self-end rounded-lg text-xs font-medium cursor-pointer shrink-0 ${
+                                      activeHoldSetId === s.id
+                                        ? 'bg-orange-500 text-white'
+                                        : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--fg)]'
+                                    }`}
+                                  >
+                                    {activeHoldSetId === s.id ? 'Stop' : 'Time'}
+                                  </button>
+                                </div>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nextDone = !s.completed;
+                                  updateSet(ex.id, s.id, { completed: nextDone });
+                                  if (nextDone && sessionStarted) {
+                                    setRestRemaining(ex.restSeconds);
+                                    setRestTarget(ex.restSeconds);
+                                    setRestPaused(false);
+                                  }
+                                }}
+                                aria-label={s.completed ? 'Mark set incomplete' : 'Mark set completed'}
+                                className={`w-[34px] h-[34px] self-end rounded-lg flex items-center justify-center cursor-pointer transition-colors shrink-0 ${
+                                  s.completed
+                                    ? 'bg-[var(--emerald)] text-white'
+                                    : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]'
+                                }`}
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+
                               {ex.sets.length > 1 && (
                                 <button
                                   type="button"
                                   onClick={() => removeSet(ex.id, s.id)}
-                                  className="text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer"
+                                  aria-label="Remove set"
+                                  className="w-[28px] h-[34px] self-end rounded-lg text-[var(--muted)] hover:text-[var(--danger)] hover:bg-[var(--surface)] flex items-center justify-center cursor-pointer shrink-0"
                                 >
-                                  Remove set
+                                  <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                               )}
+                            </div>
+                          </div>
+
+                          {isWeightPr && (
+                            <div className="mt-1 px-0.5 text-[10.5px] text-[var(--gold)] font-semibold">
+                              ★ New Max Weight PR
                             </div>
                           )}
                         </div>
@@ -2224,11 +2455,11 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     })}
                   </div>
 
-                  <div className="flex flex-wrap gap-2 pt-1">
+                  <div className="flex flex-wrap gap-1.5 pt-0.5">
                     <button
                       type="button"
                       onClick={() => addSet(ex.id, 'working')}
-                      className="min-h-[36px] px-3 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 flex items-center gap-1 cursor-pointer"
+                      className="min-h-[32px] px-2.5 rounded-lg text-xs text-orange-400 hover:bg-orange-500/10 flex items-center gap-1 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Add Set
                     </button>
@@ -2237,14 +2468,14 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                         <button
                           type="button"
                           onClick={() => addSet(ex.id, 'drop')}
-                          className="min-h-[36px] px-3 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer"
+                          className="min-h-[32px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer"
                         >
                           + Drop Set
                         </button>
                         <button
                           type="button"
                           onClick={() => addSet(ex.id, 'superset')}
-                          className="min-h-[36px] px-3 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer"
+                          className="min-h-[32px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:bg-[var(--surface-2)] cursor-pointer"
                         >
                           + Superset
                         </button>
@@ -2258,7 +2489,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
 
           {/* Session Notes + Quick Exercise Add Strip */}
           {exercises.length > 0 && (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-[var(--fg)]">Quick Add Exercise</span>
                 <button
@@ -2330,6 +2561,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
           allLibraryExercises={allLibraryExercises}
           weekStart={weekStart}
           weightUnit={weightUnit}
+          illustrationStyle={illustrationStyle}
           onSaveWeeklyPlan={(nextPlan) => {
             onSaveWeeklyPlan?.(nextPlan);
             setFeedbackBanner(`Saved weekly plan "${nextPlan.name}"`);
@@ -2346,273 +2578,31 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
         />
       )}
 
-      {/* 3. CALISTHENICS COUNTER & TRACKER */}
-      {tab === 'calisthenics' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-1">
-              <div className="text-xs text-[var(--muted)]">Push-Ups Today</div>
-              <div className="font-mono-num text-3xl font-semibold text-[var(--accent-2)]">
-                {pushupTodayTotal}
-              </div>
-              <div className="text-xs text-[var(--muted)]">Best set: {pushupBestSet} reps</div>
-            </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-1">
-              <div className="text-xs text-[var(--muted)]">Pull-Ups Today</div>
-              <div className="font-mono-num text-3xl font-semibold text-[var(--gold)]">
-                {pullupTodayTotal}
-              </div>
-              <div className="text-xs text-[var(--muted)]">Best set: {pullupBestSet} reps</div>
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setCalEx('pushup');
-                  setCalVar('Standard');
-                }}
-                className={`min-h-[42px] px-4 rounded-xl text-sm font-medium cursor-pointer ${
-                  calEx === 'pushup' ? 'bg-orange-500 text-white' : 'bg-[var(--surface-2)] text-[var(--muted)]'
-                }`}
-              >
-                Push-Ups
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCalEx('pullup');
-                  setCalVar('Standard Overhand');
-                }}
-                className={`min-h-[42px] px-4 rounded-xl text-sm font-medium cursor-pointer ${
-                  calEx === 'pullup' ? 'bg-orange-500 text-white' : 'bg-[var(--surface-2)] text-[var(--muted)]'
-                }`}
-              >
-                Pull-Ups
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <OptionSelect
-                label="Variation"
-                value={calVar}
-                onChange={setCalVar}
-                options={(calEx === 'pushup' ? PUSHUP_VARIATIONS : PULLUP_VARIATIONS).map((v) => ({
-                  value: v,
-                  label: v,
-                }))}
-                triggerClassName="min-h-[42px]"
-              />
-              <OptionSelect<'bodyweight' | 'weighted' | 'assisted'>
-                label="Load"
-                value={calLoadType}
-                onChange={setCalLoadType}
-                options={[
-                  { value: 'bodyweight', label: 'Bodyweight' },
-                  { value: 'weighted', label: 'Weighted (+)' },
-                  { value: 'assisted', label: 'Assisted (-)' },
-                ]}
-                triggerClassName="min-h-[42px]"
-              />
-              {calLoadType !== 'bodyweight' && (
-                <div className="space-y-1">
-                  <span className="text-[var(--muted)] block text-xs">Extra Load ({weightUnit})</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={calLoadInput}
-                    onChange={(e) => setCalLoadInput(e.target.value)}
-                    placeholder={`Load (${weightUnit})`}
-                    className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)]"
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* Interactive Live Rep Counter */}
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[var(--fg)]">Quick Set Rep Counter</span>
-                {calQueuedSets.length > 0 && (
-                  <span className="text-xs font-mono-num text-orange-400">
-                    Queued sets: {calQueuedSets.join(' · ')} ({calQueuedSets.reduce((a, b) => a + b, 0)} reps)
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCalLiveCount((c) => Math.max(0, c - 1))}
-                  aria-label="Subtract 1 rep"
-                  className="min-w-[44px] min-h-[44px] rounded-xl bg-[var(--surface)] border border-[var(--border)] flex items-center justify-center cursor-pointer"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <div className="min-w-[70px] text-center font-mono-num text-2xl font-semibold text-[var(--fg)]">
-                  {calLiveCount}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setCalLiveCount((c) => c + 1)}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-mono-num font-semibold cursor-pointer"
-                >
-                  +1
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCalLiveCount((c) => c + 5)}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-mono-num font-semibold cursor-pointer"
-                >
-                  +5
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCalLiveCount((c) => c + 10)}
-                  className="min-h-[44px] px-3.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs font-mono-num font-semibold cursor-pointer"
-                >
-                  +10
-                </button>
-                <button
-                  type="button"
-                  disabled={calLiveCount <= 0}
-                  onClick={() => {
-                    if (calLiveCount <= 0) return;
-                    setCalQueuedSets((q) => [...q, calLiveCount]);
-                    setCalLiveCount(0);
-                  }}
-                  className="min-h-[44px] px-4 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-semibold cursor-pointer disabled:opacity-40 ml-auto"
-                >
-                  Queue Set
-                </button>
-              </div>
-
-              {calQueuedSets.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => logCalisthenics(calQueuedSets)}
-                    className="min-h-[42px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer"
-                  >
-                    Save Queued Sets ({calQueuedSets.reduce((a, b) => a + b, 0)} reps)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setCalQueuedSets([])}
-                    className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer"
-                  >
-                    Clear Queue
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Direct Multi-Set Text Entry */}
-            <div className="space-y-1.5">
-              <label className="text-xs text-[var(--muted)]">
-                Or enter sets directly (comma-separated, e.g. 25, 25, 20)
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={calRepsInput}
-                  onChange={(e) => setCalRepsInput(e.target.value)}
-                  className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => logCalisthenics()}
-                  className="min-h-[44px] px-5 rounded-xl bg-orange-500 text-white text-sm font-medium cursor-pointer shrink-0"
-                >
-                  Log Sets
-                </button>
-              </div>
-            </div>
-
-            {(pushupTodayTotal > 0 || pullupTodayTotal > 0) && (
-              <button
-                type="button"
-                onClick={() =>
-                  onOpenCardStudio(calEx === 'pushup' ? 'pushups' : 'pullups', {
-                    total: calEx === 'pushup' ? pushupTodayTotal : pullupTodayTotal,
-                    bestSet: calEx === 'pushup' ? pushupBestSet : pullupBestSet,
-                  })
-                }
-                className="min-h-[42px] px-4 rounded-xl bg-[var(--accent-soft)] text-xs font-medium text-[var(--fg)] flex items-center gap-2 cursor-pointer"
-              >
-                <Share2 className="w-4 h-4 text-[var(--accent)]" />
-                Generate {calEx === 'pushup' ? 'Push-Up' : 'Pull-Up'} Card
-              </button>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
-            <h3 className="text-sm font-semibold">Recent Calisthenics Logs</h3>
-            {calisthenicsLogs.length === 0 ? (
-              <p className="text-sm text-[var(--muted)]">No push-up or pull-up sets logged yet.</p>
-            ) : (
-              <div className="divide-y divide-[var(--border)]">
-                {[...calisthenicsLogs]
-                  .reverse()
-                  .slice(0, 15)
-                  .map((l) => (
-                    <div key={l.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                      <div className="min-w-0">
-                        <span className="font-medium text-[var(--fg)] capitalize">{l.exercise}s</span>
-                        <span className="text-[var(--muted)]">
-                          {' '}
-                          · {l.variation} · {l.loadType}
-                          {l.loadKg > 0 ? ` (${toDisplayWeight(l.loadKg)}${weightUnit})` : ''} · {l.date}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono-num text-[var(--fg)]">
-                          {l.sets.join(' + ')} = {l.sets.reduce((a, b) => a + b, 0)}
-                        </span>
-                        {onDeleteCalisthenics && (
-                          <button
-                            type="button"
-                            onClick={() => onDeleteCalisthenics(l.id)}
-                            aria-label="Delete log"
-                            className="min-w-[32px] min-h-[32px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* 4. OFFLINE EXERCISE LIBRARY & CUSTOM CREATOR */}
+      {/* 3. OFFLINE EXERCISE LIBRARY, INTEGRATED PUSH/PULL-UP TRACKER & GOAL DISCOVERY */}
       {tab === 'library' && (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
+        <div className="space-y-3.5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-base font-semibold">Offline Exercise Library</h2>
+                <h2 className="font-display text-base font-semibold">
+                  Offline Exercise Library ({allLibraryExercises.length})
+                </h2>
                 <p className="text-xs text-[var(--muted)]">
-                  Search movements, view form cues, or create custom exercises.
+                  Strength, push-ups &amp; pull-ups, cardio, mobility, flexibility, balance, yoga &amp; pelvic floor education — all 100% offline.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCustomFormOpen((o) => !o)}
-                className="min-h-[40px] px-3.5 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5" />
                 Create Custom Exercise
               </button>
             </div>
 
             {customFormOpen && (
-              <div className="rounded-xl border border-orange-500/40 bg-[var(--surface-2)]/50 p-4 space-y-3">
+              <div className="rounded-xl border border-orange-500/40 bg-[var(--surface-2)]/50 p-3.5 space-y-2.5">
                 <div className="text-xs font-semibold text-[var(--fg)]">New Custom Exercise</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                   <input
@@ -2620,7 +2610,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder="Exercise name (e.g., Landmine Press)"
-                    className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
+                    className="sm:col-span-2 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
                   />
                   <OptionSelect
                     label="Muscle Group"
@@ -2630,14 +2620,14 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                       value: g,
                       label: g,
                     }))}
-                    triggerClassName="min-h-[40px]"
+                    triggerClassName="min-h-[36px]"
                   />
                   <OptionSelect<ExerciseEquipment>
                     label="Equipment"
                     value={customEquip}
                     onChange={setCustomEquip}
                     options={EQUIPMENT_LIST.map((eq) => ({ value: eq, label: eq }))}
-                    triggerClassName="min-h-[40px]"
+                    triggerClassName="min-h-[36px]"
                   />
                   <OptionSelect<ExerciseInputMode>
                     label="Logging Mode"
@@ -2649,7 +2639,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                       { value: 'weighted_or_assisted', label: 'Weighted / Assisted' },
                       { value: 'timed_hold', label: 'Timed Hold (sec)' },
                     ]}
-                    triggerClassName="min-h-[40px]"
+                    triggerClassName="min-h-[36px]"
                   />
                   <div className="space-y-1">
                     <span className="text-[var(--muted)] block">Default Rest (sec)</span>
@@ -2658,7 +2648,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                       min="15"
                       value={customRest}
                       onChange={(e) => setCustomRest(e.target.value)}
-                      className="w-full min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)]"
+                      className="w-24 min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
                     />
                   </div>
                 </div>
@@ -2667,20 +2657,20 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   value={customGuide}
                   onChange={(e) => setCustomGuide(e.target.value)}
                   placeholder="Optional form cues (one step per line)..."
-                  className="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                  className="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
                 />
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={handleSaveCustomExercise}
-                    className="min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer"
+                    className="min-h-[36px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer"
                   >
                     Save Exercise
                   </button>
                   <button
                     type="button"
                     onClick={() => setCustomFormOpen(false)}
-                    className="min-h-[40px] px-4 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer"
+                    className="min-h-[36px] px-3.5 rounded-xl border border-[var(--border)] text-xs text-[var(--muted)] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -2689,67 +2679,218 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
             )}
 
             {/* Search & Filters */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="space-y-2">
               <div className="relative">
                 <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={libSearch}
                   onChange={(e) => setLibSearch(e.target.value)}
-                  placeholder="Search exercises..."
-                  className="w-full min-h-[42px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                  placeholder="Search exercises, goals, muscles, push-ups, pull-ups..."
+                  className="w-full min-h-[38px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs sm:text-sm text-[var(--fg)]"
                 />
               </div>
-              <OptionSelect
-                value={libMuscle}
-                title="Filter by Muscle Group"
-                onChange={setLibMuscle}
-                options={MUSCLE_FILTER_GROUPS.map((m) => ({ value: m, label: m === 'All' ? 'All Muscles' : m }))}
-                triggerClassName="min-h-[42px]"
-              />
-              <OptionSelect
-                value={libEquip}
-                title="Filter by Equipment"
-                onChange={setLibEquip}
-                options={['All', ...EQUIPMENT_LIST].map((eq) => ({
-                  value: eq,
-                  label: eq === 'All' ? 'All Equipment' : eq,
-                }))}
-                triggerClassName="min-h-[42px]"
-              />
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                <OptionSelect
+                  value={libCategory}
+                  title="Filter by Category"
+                  onChange={setLibCategory}
+                  options={CATEGORY_FILTER_OPTIONS}
+                  triggerClassName="min-h-[36px] text-xs"
+                />
+                <OptionSelect
+                  value={libMuscle}
+                  title="Filter by Muscle Group"
+                  onChange={setLibMuscle}
+                  options={MUSCLE_FILTER_GROUPS.map((m) => ({ value: m, label: m === 'All' ? 'All Muscles' : m }))}
+                  triggerClassName="min-h-[36px] text-xs"
+                />
+                <OptionSelect
+                  value={libEquip}
+                  title="Filter by Equipment"
+                  onChange={setLibEquip}
+                  options={['All', ...EQUIPMENT_LIST].map((eq) => ({
+                    value: eq,
+                    label: eq === 'All' ? 'All Equipment' : eq,
+                  }))}
+                  triggerClassName="min-h-[36px] text-xs"
+                />
+                <OptionSelect
+                  value={libDifficulty}
+                  title="Filter by Difficulty"
+                  onChange={setLibDifficulty}
+                  options={[
+                    { value: 'All', label: 'All Levels' },
+                    { value: 'beginner', label: 'Beginner' },
+                    { value: 'intermediate', label: 'Intermediate' },
+                    { value: 'advanced', label: 'Advanced' },
+                  ]}
+                  triggerClassName="min-h-[36px] text-xs"
+                />
+                <OptionSelect<'All' | ExerciseGoalId>
+                  value={libGoal}
+                  title="Filter by Goal"
+                  onChange={setLibGoal}
+                  options={[
+                    { value: 'All', label: 'Goals' },
+                    ...EXERCISE_GOAL_LIST.map((g) => ({
+                      value: g.id,
+                      label: g.label,
+                      hint: g.shortLabel,
+                    })),
+                  ]}
+                  triggerClassName="min-h-[36px] text-xs"
+                />
+              </div>
+
+              {libGoal !== 'All' && (
+                <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 flex items-start gap-2.5 text-xs">
+                  <Info className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <div className="font-semibold text-[var(--fg)]">
+                      Goal: {EXERCISE_GOAL_META[libGoal].label}
+                    </div>
+                    <p className="text-[var(--muted)] leading-relaxed">
+                      {EXERCISE_GOAL_META[libGoal].scienceNote}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
+                <span>
+                  Showing <strong className="text-[var(--fg)] font-mono-num">{filteredLibrary.length}</strong> of{' '}
+                  <span className="font-mono-num">{allLibraryExercises.length}</span> exercises
+                </span>
+                {(libCategory !== 'All' ||
+                  libMuscle !== 'All' ||
+                  libEquip !== 'All' ||
+                  libDifficulty !== 'All' ||
+                  libGoal !== 'All' ||
+                  libSearch) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLibCategory('All');
+                      setLibMuscle('All');
+                      setLibEquip('All');
+                      setLibDifficulty('All');
+                      setLibGoal('All');
+                      setLibSearch('');
+                    }}
+                    className="text-orange-400 hover:underline cursor-pointer"
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Integrated Push-Ups / Pull-Ups / Chin-Ups Quick Rep Tracker */}
+          <div id="calisthenics-inline-tracker" className="space-y-2.5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <span className="font-semibold text-[var(--fg)]">Push-Up &amp; Pull-Up Rep Tracker</span>
+                <span className="font-mono-num text-[var(--muted)]">
+                  Push-ups today: <strong className="text-[var(--accent-2)]">{pushupTodayTotal}</strong>
+                </span>
+                <span className="font-mono-num text-[var(--muted)]">
+                  Pull-ups today: <strong className="text-[var(--gold)]">{pullupTodayTotal}</strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCalTrackerOpen((o) => !o)}
+                className={`min-h-[34px] px-3 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                  calTrackerOpen
+                    ? 'bg-[var(--surface-2)] text-[var(--fg)] border border-[var(--border)]'
+                    : 'bg-orange-500/15 border border-orange-500/40 text-orange-400'
+                }`}
+              >
+                {calTrackerOpen ? 'Hide Rep Tracker' : 'Log Push-Ups / Pull-Ups'}
+              </button>
+            </div>
+            {calTrackerOpen && (
+              <CalisthenicsRepTrackerPanel
+                calEx={calEx}
+                calVar={calVar}
+                calisthenicsLogs={calisthenicsLogs}
+                pushupTodayTotal={pushupTodayTotal}
+                pullupTodayTotal={pullupTodayTotal}
+                pushupBestSet={pushupBestSet}
+                pullupBestSet={pullupBestSet}
+                weightUnit={weightUnit}
+                toDisplayWeight={toDisplayWeight}
+                onChangeEx={setCalEx}
+                onChangeVar={setCalVar}
+                onLogSets={logCalisthenics}
+                onDeleteLog={onDeleteCalisthenics}
+                onOpenCardStudio={onOpenCardStudio}
+                onClose={() => setCalTrackerOpen(false)}
+              />
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {filteredLibrary.map((ex) => {
-              const expanded = expandedLibId === ex.id;
+              const catLabel = ex.category ? CATEGORY_LABELS[ex.category as ExerciseCategory] : undefined;
+              const diffLabel = ex.difficulty ? ex.difficulty[0].toUpperCase() + ex.difficulty.slice(1) : undefined;
+              const exGoals = getExerciseGoals(ex);
+              const calTrackerKind = getCalisthenicsTrackerKind(ex);
               return (
                 <div
                   key={ex.id}
-                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5"
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 sm:p-3.5 space-y-2"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <ExerciseDiagram name={ex.name} muscleGroup={ex.muscleGroup} className="w-12 h-12" />
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[var(--fg)] truncate">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => setGuidelineExercise(ex)}
+                        className="cursor-pointer shrink-0"
+                        aria-label={`View illustration and guidelines for ${ex.name}`}
+                      >
+                        <ExerciseDiagram
+                          id={ex.id}
+                          name={ex.name}
+                          muscleGroup={ex.muscleGroup}
+                          style={illustrationStyle}
+                          className="w-12 h-12"
+                        />
+                      </button>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold text-[var(--fg)] leading-snug break-words">
                           {ex.name}
                         </div>
-                        <div className="text-xs text-[var(--muted)]">
-                          {ex.muscleGroup} · {ex.equipment} · {ex.restSeconds}s rest
+                        <div className="text-xs text-[var(--muted)] mt-0.5 leading-snug">
+                          {ex.muscleGroup} · {ex.equipment} · {ex.restSeconds}s
                           {ex.isCustom ? ' · Custom' : ''}
                         </div>
+                        {(catLabel || diffLabel) && (
+                          <div className="text-[11px] text-[var(--muted)]/85 mt-0.5 leading-snug">
+                            {[catLabel, diffLabel].filter(Boolean).join(' · ')}
+                          </div>
+                        )}
+                        {exGoals.length > 0 && (
+                          <div className="text-[10.5px] text-orange-400/90 mt-0.5 leading-snug break-words">
+                            {exGoals
+                              .slice(0, 3)
+                              .map((gid) => EXERCISE_GOAL_META[gid].shortLabel)
+                              .join(' · ')}
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
                           addExerciseToWorkout(ex);
                           navigateTab('active');
                         }}
-                        className="min-h-[38px] px-3 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer"
+                        className="min-h-[34px] px-2.5 rounded-xl bg-orange-500 text-white text-xs font-semibold cursor-pointer"
                       >
                         + Add
                       </button>
@@ -2758,7 +2899,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                           type="button"
                           onClick={() => onDeleteCustomExercise(ex.id)}
                           aria-label="Delete custom exercise"
-                          className="min-w-[34px] min-h-[38px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
+                          className="min-w-[32px] min-h-[34px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2766,24 +2907,33 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     </div>
                   </div>
 
-                  {ex.instructions && ex.instructions.length > 0 && (
-                    <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]/60">
+                    <div className="flex items-center gap-3">
                       <button
                         type="button"
-                        onClick={() => setExpandedLibId(expanded ? null : ex.id)}
-                        className="text-[11px] text-orange-400 hover:underline cursor-pointer"
+                        onClick={() => setGuidelineExercise(ex)}
+                        className="min-h-[28px] text-xs font-medium text-orange-400 hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        {expanded ? 'Hide form guide' : 'Show form guide'}
+                        <BookOpen className="w-3.5 h-3.5" />
+                        Show Guidelines
                       </button>
-                      {expanded && (
-                        <ul className="mt-2 space-y-1 text-xs text-[var(--muted)] list-disc list-inside">
-                          {ex.instructions.map((step, i) => (
-                            <li key={i}>{step}</li>
-                          ))}
-                        </ul>
+                      {calTrackerKind && (
+                        <button
+                          type="button"
+                          onClick={() => openCalisthenicsTrackerFor(ex)}
+                          className="min-h-[28px] text-xs font-semibold text-[var(--accent-2)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          Log Reps
+                        </button>
                       )}
                     </div>
-                  )}
+                    {ex.category === 'pelvic_floor' && (
+                      <span className="text-[10px] text-[var(--muted)]">Educational · Discreet</span>
+                    )}
+                    {ex.category === 'rehab_education' && (
+                      <span className="text-[10px] text-[var(--muted)]">Gentle Rehab Ed</span>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -2791,38 +2941,74 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
         </div>
       )}
 
-      {/* 5. CUSTOM WORKOUT PLANS / ROUTINES */}
+      {/* 5. PLANS: A. MY PLANS & B. DISCOVER PROGRAMS */}
       {tab === 'routines' && (
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="font-display text-base font-semibold">Custom Workout Plans &amp; Splits</h3>
-              <p className="text-xs text-[var(--muted)]">
-                Create your own exercise routines, assign them to days of the week, or open one ready to train.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => navigateTab('weekly')}
-                className="min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
-              >
-                <Calendar className="w-4 h-4 text-orange-400" />
-                Weekly Schedule
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingRoutineTarget(null);
-                  setRoutineBuilderOpen(true);
-                }}
-                className="min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Create Workout Plan
-              </button>
-            </div>
+        <div className="space-y-3.5">
+          <div className="flex gap-1.5 p-1 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+            <button
+              type="button"
+              onClick={() => setPlansSubTab('my_plans')}
+              className={`flex-1 min-h-[36px] px-3.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                plansSubTab === 'my_plans'
+                  ? 'bg-orange-500 text-white'
+                  : 'text-[var(--muted)] hover:text-[var(--fg)]'
+              }`}
+            >
+              My Plans ({routines.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlansSubTab('discover')}
+              className={`flex-1 min-h-[36px] px-3.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                plansSubTab === 'discover'
+                  ? 'bg-orange-500 text-white'
+                  : 'text-[var(--muted)] hover:text-[var(--fg)]'
+              }`}
+            >
+              Discover Programs ({WORKOUT_PROGRAMS.length})
+            </button>
           </div>
+
+          {plansSubTab === 'discover' ? (
+            <DiscoverProgramsSection
+              sessions={sessions}
+              weeklyPlan={weeklyPlan}
+              activeProgram={activeProgram}
+              illustrationStyle={illustrationStyle}
+              onAdoptProgram={handleAdoptProgram}
+              onUpdateActiveProgram={(next) => onUpdateActiveProgram?.(next)}
+            />
+          ) : (
+            <div className="space-y-3.5">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+                <div>
+                  <h3 className="font-display text-base font-semibold">Custom Workout Plans &amp; Splits</h3>
+                  <p className="text-xs text-[var(--muted)]">
+                    Create your own exercise routines, assign them to days of the week, or open one ready to train.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigateTab('weekly')}
+                    className="min-h-[36px] px-3 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5 text-orange-400" />
+                    Weekly Schedule
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingRoutineTarget(null);
+                      setRoutineBuilderOpen(true);
+                    }}
+                    className="min-h-[36px] px-3.5 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Create Workout Plan
+                  </button>
+                </div>
+              </div>
 
           {routineBuilderOpen && (
             <WorkoutPlanEditor
@@ -2834,6 +3020,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
               customExercises={customExercises}
               sessions={sessions}
               weightUnit={weightUnit}
+              illustrationStyle={illustrationStyle}
               weekOrder={weekOrder}
               initialAssignedDays={
                 editingRoutineTarget && weeklyPlan
@@ -2892,9 +3079,9 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
             />
           )}
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
             {routines.length === 0 ? (
-              <div className="py-6 text-center space-y-3">
+              <div className="py-5 text-center space-y-2.5">
                 <Layers className="w-7 h-7 text-[var(--muted)] mx-auto" />
                 <p className="text-sm text-[var(--muted)]">
                   No custom workout plans yet. Tap &ldquo;Create Workout Plan&rdquo; above to build your first split.
@@ -2903,16 +3090,16 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
             ) : (
               <div className="divide-y divide-[var(--border)]">
                 {routines.map((rt) => (
-                  <div key={rt.id} className="py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div key={rt.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2.5">
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-[var(--fg)] truncate">{rt.name}</div>
+                      <div className="text-sm font-medium text-[var(--fg)] leading-snug break-words">{rt.name}</div>
                       <div className="text-xs text-[var(--muted)]">
                         {rt.exercises.length} exercises · {rt.exercises.map((e) => e.name).slice(0, 3).join(', ')}
                         {rt.exercises.length > 3 ? '…' : ''}
                       </div>
                       {rt.notes && <div className="text-[11px] text-[var(--muted)] mt-0.5">{rt.notes}</div>}
                     </div>
-                    <div className="flex flex-wrap gap-2 shrink-0">
+                    <div className="flex flex-wrap gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -2922,7 +3109,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                             { routineId: rt.id }
                           );
                         }}
-                        className="min-h-[40px] px-4 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[34px] px-3 rounded-xl bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5" />
                         Open Workout
@@ -2933,14 +3120,14 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                           setEditingRoutineTarget(rt);
                           setRoutineBuilderOpen(true);
                         }}
-                        className="min-h-[40px] px-3 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+                        className="min-h-[34px] px-2.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => onDeleteRoutine(rt.id)}
-                        className="min-h-[40px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer"
+                        className="min-h-[34px] px-2.5 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer"
                       >
                         Delete
                       </button>
@@ -2950,12 +3137,96 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
               </div>
             )}
           </div>
+
+          {/* Ready-Made Strength, Mobility & Short Timed Collections */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-base font-semibold text-[var(--fg)]">
+                  Ready-Made Collections &amp; Mobility Flows
+                </h3>
+                <p className="text-xs text-[var(--muted)]">
+                  Start immediately or save a copy to your custom plans — your existing routines are never overwritten.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {([
+                  { id: 'all', label: 'All (19)' },
+                  { id: 'strength', label: 'Strength' },
+                  { id: 'mobility', label: 'Mobility & Recovery' },
+                  { id: 'timed', label: 'Quick Timed' },
+                ] as const).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setCuratedFilter(f.id)}
+                    className={`min-h-[34px] px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
+                      curatedFilter === f.id
+                        ? 'bg-orange-500 text-white'
+                        : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {CURATED_ROUTINES.filter(
+                (r) => curatedFilter === 'all' || r.group === curatedFilter
+              ).map((cr) => (
+                <div
+                  key={cr.id}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-3.5 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-sm font-semibold text-[var(--fg)]">{cr.name}</div>
+                      <span className="text-[11px] font-mono-num text-[var(--muted)] shrink-0">
+                        {cr.estimatedMinutes} min
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[var(--muted)]">
+                      {cr.difficulty} · {cr.items.length} exercises · {cr.focus}
+                    </div>
+                    <p className="text-xs text-[var(--muted)] leading-relaxed">{cr.description}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        prepareWorkoutSession(cr.name, instantiateCuratedExercises(cr));
+                      }}
+                      className="min-h-[36px] px-3.5 rounded-lg bg-orange-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5" /> Open
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const saved = curatedToSavedRoutine(cr);
+                        onSaveRoutine(saved);
+                        setFeedbackBanner(`Saved copy "${saved.name}" to My Plans`);
+                        window.setTimeout(() => setFeedbackBanner(''), 2500);
+                      }}
+                      className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--fg)] hover:bg-[var(--surface-2)] cursor-pointer"
+                    >
+                      Save Copy
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+            </div>
+          )}
         </div>
       )}
 
       {/* 6. WORKOUT COMPLETION SUMMARY */}
       {tab === 'summary' && completedSummary && (
-        <div className="rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-5 sm:p-6 space-y-5">
+        <div className="rounded-2xl border border-[var(--emerald)]/40 bg-[var(--surface)] p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1">
               <div className="text-xs font-semibold text-[var(--emerald)] flex items-center gap-1.5">
@@ -2971,26 +3242,26 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3">
               <div className="text-xs text-[var(--muted)]">Duration</div>
               <div className="font-mono-num text-xl font-semibold mt-0.5">
                 {formatClock(completedSummary.session.durationSec)}
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3">
               <div className="text-xs text-[var(--muted)]">Total Volume</div>
               <div className="font-mono-num text-xl font-semibold mt-0.5">
                 {Math.round(completedSummary.session.totalVolumeKg * unitMult)} {weightUnit}
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3">
               <div className="text-xs text-[var(--muted)]">Completed Sets</div>
               <div className="font-mono-num text-xl font-semibold mt-0.5">
                 {completedSummary.completedSets}
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3">
               <div className="text-xs text-[var(--muted)]">Total Reps</div>
               <div className="font-mono-num text-xl font-semibold mt-0.5">
                 {completedSummary.totalReps}
@@ -3020,20 +3291,34 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
               (r) =>
                 serializePlanSignature(r.name, r.exercises) === completedSummary.routineSignature
             );
-            // Scenario A (unmodified saved routine) & Scenario B (weekly schedule workout): never show Save as Routine.
-            // Scenario C (custom brand-new workout): show Save as Routine once until saved.
+            const plannedDayKey = completedSummary.plannedDay;
+            const plannedDayConfig =
+              completedSummary.fromWeeklyPlan && plannedDayKey && weeklyPlan
+                ? weeklyPlan.days[plannedDayKey]
+                : undefined;
+
+            // Case B (new custom workout): show Save as Routine once until saved.
+            // Case A (existing saved routine) & Case C (weekly scheduled workout): never show Save as Routine.
             const canSaveNewRoutine =
               !completedSummary.fromWeeklyPlan &&
               !summarySourceRoutine &&
               !summaryMatchesExistingRoutine &&
               !summaryRoutineSaved &&
               completedSummary.fullModifiedExercises.length > 0;
-            // Scenario D (existing saved routine meaningfully modified during workout): require explicit confirmation.
+            // Case A (existing saved routine meaningfully modified during workout): require explicit confirmation.
             const canUpdateExistingRoutine =
               !completedSummary.fromWeeklyPlan &&
               Boolean(summarySourceRoutine) &&
               completedSummary.modifiedFromOriginal &&
               !summaryRoutineUpdated &&
+              completedSummary.fullModifiedExercises.length > 0;
+            // Case C (scheduled weekly plan workout meaningfully modified): optional explicit confirmation to update that day.
+            const canUpdateWeeklyDay =
+              Boolean(completedSummary.fromWeeklyPlan) &&
+              Boolean(plannedDayConfig) &&
+              Boolean(onSaveWeeklyPlan) &&
+              completedSummary.modifiedFromOriginal &&
+              !summaryWeeklyUpdated &&
               completedSummary.fullModifiedExercises.length > 0;
 
             return (
@@ -3090,6 +3375,23 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     <span className="min-h-[44px] px-4 rounded-xl border border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-xs font-medium text-[var(--emerald)] inline-flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
                       Routine Updated
+                    </span>
+                  )}
+
+                  {canUpdateWeeklyDay && plannedDayKey && (
+                    <button
+                      type="button"
+                      onClick={() => setSummaryWeeklyUpdateConfirmOpen((v) => !v)}
+                      className="min-h-[44px] px-4 rounded-xl border border-orange-500/45 bg-orange-500/10 text-xs font-medium text-orange-300 cursor-pointer"
+                    >
+                      Update {WEEKDAY_META[plannedDayKey].label} Plan
+                    </button>
+                  )}
+
+                  {summaryWeeklyUpdated && plannedDayKey && (
+                    <span className="min-h-[44px] px-4 rounded-xl border border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-xs font-medium text-[var(--emerald)] inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                      {WEEKDAY_META[plannedDayKey].label} Plan Updated
                     </span>
                   )}
 
@@ -3154,6 +3456,49 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     </div>
                   </div>
                 )}
+
+                {summaryWeeklyUpdateConfirmOpen && plannedDayKey && plannedDayConfig && weeklyPlan && onSaveWeeklyPlan && !summaryWeeklyUpdated && (
+                  <div className="rounded-xl border border-orange-500/40 bg-orange-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                    <span className="text-[var(--fg)]">
+                      Update {WEEKDAY_META[plannedDayKey].label}&apos;s scheduled plan (&ldquo;{plannedDayConfig.label}&rdquo;) with your edits while keeping its link to the weekly schedule?
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updatedDay: WeeklyWorkoutDay = {
+                            ...plannedDayConfig,
+                            label: completedSummary.session.routineName || plannedDayConfig.label,
+                            exercises: cleanExercisesForRoutine(
+                              completedSummary.fullModifiedExercises
+                            ),
+                          };
+                          onSaveWeeklyPlan({
+                            ...weeklyPlan,
+                            days: {
+                              ...weeklyPlan.days,
+                              [plannedDayKey]: updatedDay,
+                            },
+                            updatedAt: new Date().toISOString(),
+                          });
+                          setSummaryWeeklyUpdated(true);
+                          setSummaryWeeklyUpdateConfirmOpen(false);
+                          setFeedbackBanner(`Updated ${WEEKDAY_META[plannedDayKey].label}'s scheduled workout`);
+                        }}
+                        className="min-h-[36px] px-3.5 rounded-lg bg-orange-500 text-white font-semibold cursor-pointer"
+                      >
+                        Update {WEEKDAY_META[plannedDayKey].label} Plan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSummaryWeeklyUpdateConfirmOpen(false)}
+                        className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] text-[var(--muted)] cursor-pointer"
+                      >
+                        Keep Original
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })()}
@@ -3162,13 +3507,13 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
 
       {/* 7. HISTORY */}
       {tab === 'history' && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
           <h3 className="font-display text-base font-semibold flex items-center gap-2">
             <History className="w-4 h-4 text-orange-400" />
             Workout History
           </h3>
           {sessions.length === 0 ? (
-            <div className="py-8 text-center space-y-2">
+            <div className="py-6 text-center space-y-2">
               <Dumbbell className="w-6 h-6 text-[var(--muted)] mx-auto" />
               <p className="text-sm text-[var(--muted)]">Complete a workout session to track volume and PRs.</p>
             </div>
@@ -3177,7 +3522,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
               {[...sessions].reverse().map((s) => {
                 const isEditing = editingSessionId === s.id;
                 return (
-                  <div key={s.id} className="py-3.5 space-y-2">
+                  <div key={s.id} className="py-2.5 space-y-2">
                     {isEditing ? (
                       <div className="space-y-2">
                         <input
@@ -3220,7 +3565,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     ) : (
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-0.5">
-                          <div className="text-sm font-medium text-[var(--fg)] truncate">{s.routineName}</div>
+                          <div className="text-sm font-medium text-[var(--fg)] leading-snug break-words">{s.routineName}</div>
                           <div className="text-xs text-[var(--muted)] font-mono-num">
                             {new Date(s.createdAt).toLocaleDateString()} · {s.exercises.length} exercises ·{' '}
                             {Math.round(s.totalVolumeKg * unitMult)} {weightUnit} · {Math.round(s.durationSec / 60)} min
@@ -3269,6 +3614,18 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
           )}
         </div>
       )}
+
+      <ExerciseGuidelinesModal
+        exercise={guidelineExercise}
+        globalStyle={illustrationStyle}
+        onChangeGlobalStyle={onUpdateIllustrationStyle}
+        onAddToWorkout={(ex) => {
+          addExerciseToWorkout(ex);
+          navigateTab('active');
+        }}
+        onLogReps={(ex) => openCalisthenicsTrackerFor(ex)}
+        onClose={() => setGuidelineExercise(null)}
+      />
     </WorkspaceShell>
   );
 };

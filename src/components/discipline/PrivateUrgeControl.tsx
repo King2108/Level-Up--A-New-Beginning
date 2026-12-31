@@ -327,7 +327,7 @@ export const PrivateUrgeControl: React.FC = () => {
 
   if (!unlockedPin || !vault) {
     return (
-      <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 max-w-lg mx-auto">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-6 max-w-lg mx-auto">
         <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center mb-4">
           <Lock className="w-5 h-5" />
         </div>
@@ -363,7 +363,7 @@ export const PrivateUrgeControl: React.FC = () => {
               type="button"
               onClick={handleBiometricUnlock}
               disabled={bioBusy || lockoutSec > 0}
-              className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[var(--accent)]/20 disabled:opacity-50"
+              className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-[var(--accent)]/20 disabled:opacity-50"
             >
               <Fingerprint className="w-4 h-4" />
               <span>{bioBusy ? 'Verifying…' : 'Unlock with Fingerprint'}</span>
@@ -475,7 +475,7 @@ export const PrivateUrgeControl: React.FC = () => {
             <button
               type="submit"
               disabled={lockoutSec > 0 || bioBusy}
-              className="w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-white text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Unlock className="w-4 h-4" />
               <span>{pinConfigured ? (enableBioOnUnlock && bioSupported ? 'Unlock & Link Fingerprint' : 'Unlock Private Section') : (enableBioOnSetup && bioSupported ? 'Set PIN & Enable Fingerprint' : 'Protect & Set Up Vault')}</span>
@@ -491,9 +491,9 @@ export const PrivateUrgeControl: React.FC = () => {
   const delaySec = String(delayLeftSec % 60).padStart(2, '0');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {/* Privacy Header */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
           <div>
@@ -520,8 +520,8 @@ export const PrivateUrgeControl: React.FC = () => {
       )}
 
       {/* Delay Challenge + Practical Alternatives */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--fg)]">
             <Clock className="w-4 h-4 text-[var(--accent)]" />
             <span>Delay Challenge</span>
@@ -560,7 +560,7 @@ export const PrivateUrgeControl: React.FC = () => {
             <button
               type="button"
               onClick={() => setDelayActive((a) => !a)}
-              className="flex-1 min-h-[42px] rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 min-h-[42px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5" />
               <span>{delayActive ? 'Pause' : 'Start Delay'}</span>
@@ -579,7 +579,7 @@ export const PrivateUrgeControl: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
           <h4 className="text-sm font-semibold text-[var(--fg)]">Healthy Redirects</h4>
           <p className="text-xs text-[var(--muted)] mt-1">
             Focus is managing compulsive patterns without shame. Pick one practical step:
@@ -610,7 +610,7 @@ export const PrivateUrgeControl: React.FC = () => {
       {/* Private Log Form */}
       <form
         onSubmit={handleSaveEntry}
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
+        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3"
       >
         <h4 className="text-sm font-semibold text-[var(--fg)]">Private Check-In Log</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -702,14 +702,14 @@ export const PrivateUrgeControl: React.FC = () => {
 
         <button
           type="submit"
-          className="min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+          className="min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium cursor-pointer"
         >
           Save Encrypted Entry
         </button>
       </form>
 
       {/* Private Patterns & History */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h4 className="text-sm font-semibold text-[var(--fg)]">Private History &amp; Patterns</h4>

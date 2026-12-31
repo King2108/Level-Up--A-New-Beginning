@@ -14,6 +14,8 @@ export type PermissionValue =
 export type PermissionSettingsTarget =
   | 'location'
   | 'notifications'
+  | 'camera'
+  | 'exact_alarm'
   | 'battery'
   | 'install_packages'
   | 'usage_access'
@@ -29,6 +31,8 @@ export interface PermissionSnapshot {
   location: PermissionValue;
   locationServicesEnabled: boolean;
   notifications: PermissionValue;
+  camera: PermissionValue;
+  exactAlarm: PermissionValue;
   batteryOptimization: PermissionValue;
   installPackages: PermissionValue;
   usageAccess: PermissionValue;
@@ -45,6 +49,7 @@ interface LevelUpPermissionsNativePlugin {
   getStatus(): Promise<Partial<PermissionSnapshot>>;
   requestLocation(): Promise<Partial<PermissionSnapshot>>;
   requestNotifications(): Promise<Partial<PermissionSnapshot>>;
+  requestCamera(): Promise<Partial<PermissionSnapshot>>;
   openSettings(options: { target: PermissionSettingsTarget }): Promise<{ opened: boolean; target: string }>;
 }
 
@@ -71,6 +76,8 @@ export function normalizeSnapshot(raw?: Partial<PermissionSnapshot>): Permission
     location: raw?.location || 'not_granted',
     locationServicesEnabled: raw?.locationServicesEnabled !== false,
     notifications: raw?.notifications || 'not_granted',
+    camera: raw?.camera || 'not_granted',
+    exactAlarm: raw?.exactAlarm || 'not_required',
     batteryOptimization: raw?.batteryOptimization || 'not_required',
     installPackages: raw?.installPackages || 'not_required',
     usageAccess: raw?.usageAccess || 'not_required',
@@ -115,6 +122,20 @@ export async function getPermissionsSnapshot(): Promise<PermissionSnapshot> {
     else notifications = 'not_granted';
   }
 
+  let camera: PermissionValue = 'not_granted';
+  if (typeof navigator === 'undefined' || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    camera = 'unsupported';
+  } else if ('permissions' in navigator && typeof navigator.permissions.query === 'function') {
+    try {
+      const res = await navigator.permissions.query({ name: 'camera' as PermissionName });
+      if (res.state === 'granted') camera = 'granted';
+      else if (res.state === 'denied') camera = 'permanently_denied';
+      else camera = 'not_granted';
+    } catch {
+      camera = 'not_granted';
+    }
+  }
+
   const biometrics: PermissionValue =
     typeof window !== 'undefined' && 'PublicKeyCredential' in window
       ? 'available'
@@ -125,6 +146,8 @@ export async function getPermissionsSnapshot(): Promise<PermissionSnapshot> {
     location,
     locationServicesEnabled: true,
     notifications,
+    camera,
+    exactAlarm: 'not_required',
     batteryOptimization: 'not_required',
     installPackages: 'not_required',
     usageAccess: 'not_required',
@@ -162,6 +185,27 @@ export async function requestNotificationPermission(): Promise<PermissionSnapsho
       await Notification.requestPermission();
     } catch {
       // Ignore user cancellation/browser restriction
+    }
+  }
+  return getPermissionsSnapshot();
+}
+
+export async function requestCameraPermission(): Promise<PermissionSnapshot> {
+  if (isNativePermissionsAvailable()) {
+    try {
+      const raw = await LevelUpPermissionsNative.requestCamera();
+      return normalizeSnapshot({ ...raw, platform: 'android' });
+    } catch {
+      return getPermissionsSnapshot();
+    }
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      stream.getTracks().forEach((t) => t.stop());
+    } catch {
+      // Denied or unavailable; snapshot below will reflect browser state
     }
   }
   return getPermissionsSnapshot();

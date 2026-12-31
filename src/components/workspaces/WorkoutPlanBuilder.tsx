@@ -15,6 +15,7 @@ import {
 import type {
   ExerciseDefinition,
   ExerciseEquipment,
+  ExerciseIllustrationStyle,
   ExerciseInputMode,
   ExerciseSet,
   GymRoutine,
@@ -61,6 +62,12 @@ const EQUIPMENT_LIST: ExerciseEquipment[] = [
   'Cable',
   'Machine',
   'Kettlebell',
+  'Resistance Band',
+  'Pull-Up Bar',
+  'Cardio Machine',
+  'Mat / Floor',
+  'Wall',
+  'None',
 ];
 
 // ============================================================================
@@ -77,6 +84,7 @@ interface WorkoutPlanEditorProps {
   customExercises: ExerciseDefinition[];
   sessions: GymSession[];
   weightUnit: 'kg' | 'lb';
+  illustrationStyle?: ExerciseIllustrationStyle;
   weekOrder: WeekdayKey[];
   initialAssignedDays?: WeekdayKey[];
   onSave: (payload: {
@@ -101,6 +109,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
   customExercises,
   sessions,
   weightUnit,
+  illustrationStyle = 'hybrid',
   weekOrder,
   initialAssignedDays = [],
   onSave,
@@ -284,14 +293,14 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-orange-500/40 bg-[var(--surface)] p-4 sm:p-5 space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-start gap-2.5 min-w-0">
+    <div className="rounded-2xl border border-orange-500/40 bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-2 min-w-0">
           <button
             type="button"
             onClick={requestClose}
             aria-label={mode === 'weekday' ? 'Back to weekly schedule' : 'Back to saved plans'}
-            className="min-w-[36px] min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer shrink-0 mt-0.5"
+            className="min-w-[34px] min-h-[34px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center cursor-pointer shrink-0 mt-0.5"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -312,14 +321,14 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
           type="button"
           onClick={requestClose}
           aria-label="Close plan editor"
-          className="min-w-[40px] min-h-[40px] rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0"
+          className="min-w-[36px] min-h-[36px] rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer shrink-0"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       {/* Plan Title, Time & Notes */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <label className="sm:col-span-2 block space-y-1 text-xs">
           <span className="text-[var(--muted)]">Plan / Split Name</span>
           <input
@@ -327,7 +336,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g., Push Day, Upper Strength, Full Body"
-            className="w-full min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+            className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
           />
         </label>
         {mode === 'weekday' ? (
@@ -337,7 +346,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
               type="time"
               value={scheduledTime}
               onChange={(e) => setScheduledTime(e.target.value)}
-              className="w-full min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+              className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
             />
           </label>
         ) : (
@@ -348,7 +357,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g., Progressive overload focus"
-              className="w-full min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+              className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
             />
           </label>
         )}
@@ -360,7 +369,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Optional workout notes (warm-up focus, tempo, target RPE)..."
-          className="w-full min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+          className="w-full min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
         />
       )}
 
@@ -378,7 +387,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
                   key={dKey}
                   type="button"
                   onClick={() => toggleAssignDay(dKey)}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium cursor-pointer border transition-colors ${
+                  className={`min-h-[34px] px-2.5 rounded-xl text-xs font-medium cursor-pointer border transition-colors ${
                     selected
                       ? 'bg-orange-500 text-white border-orange-500'
                       : 'bg-[var(--surface-2)]/60 text-[var(--muted)] border-[var(--border)] hover:text-[var(--fg)]'
@@ -393,7 +402,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
       )}
 
       {/* Planned Exercises */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-[var(--fg)]">
             Planned Exercises ({exercises.length})
@@ -401,19 +410,19 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
           <button
             type="button"
             onClick={() => setPickerOpen((o) => !o)}
-            className="min-h-[38px] px-3.5 rounded-xl bg-orange-500/15 border border-orange-500/40 text-orange-400 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[34px] px-3 rounded-xl bg-orange-500/15 border border-orange-500/40 text-orange-400 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             {pickerOpen ? 'Hide Exercise Picker' : 'Add Exercises'}
           </button>
         </div>
 
         {exercises.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--muted)]">
+          <div className="rounded-xl border border-dashed border-[var(--border)] p-4 text-center text-xs text-[var(--muted)]">
             No exercises added yet. Pick exercises below to build your plan.
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {exercises.map((ex, idx) => {
               const def = inferExerciseDefinition(ex.name, customExercises);
               const exMode: ExerciseInputMode = ex.inputMode || def.inputMode;
@@ -422,16 +431,16 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
               return (
                 <div
                   key={ex.id}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3.5 space-y-2.5"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <ExerciseDiagram name={ex.name} muscleGroup={ex.muscleGroup} className="w-10 h-10" />
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[var(--fg)] truncate">
+                    <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <ExerciseDiagram id={def.id} name={ex.name} muscleGroup={ex.muscleGroup} style={illustrationStyle} className="w-10 h-10 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold text-[var(--fg)] leading-snug break-words">
                           {idx + 1}. {ex.name}
                         </div>
-                        <div className="text-[11px] text-[var(--muted)] font-mono-num">
+                        <div className="text-[11px] text-[var(--muted)] font-mono-num leading-snug mt-0.5 break-words">
                           {ex.muscleGroup} · Rest {ex.restSeconds}s
                           {lastPerf
                             ? ` · Last: ${lastPerf.bestWeightKg > 0 ? `${toDisplayWeight(lastPerf.bestWeightKg)}${weightUnit} × ` : ''}${lastPerf.bestReps}r`
@@ -440,12 +449,12 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center justify-end gap-0.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => moveExercise(idx, -1)}
                         aria-label="Move up"
-                        className="min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
+                        className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
                       </button>
@@ -453,7 +462,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
                         type="button"
                         onClick={() => moveExercise(idx, 1)}
                         aria-label="Move down"
-                        className="min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
+                        className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
                       </button>
@@ -463,7 +472,7 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
                           setExercises((prev) => prev.filter((item) => item.id !== ex.id))
                         }
                         aria-label="Remove exercise"
-                        className="min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
+                        className="min-w-[30px] min-h-[30px] rounded-lg hover:bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -495,92 +504,108 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
                     ))}
                   </div>
 
-                  {/* Target Set Rows */}
+                  {/* Compact Target Set Rows */}
                   <div className="space-y-1.5">
                     {ex.sets.map((s, sIdx) => (
-                      <div key={s.id} className="grid grid-cols-12 items-center gap-1.5 text-xs">
-                        <span className="col-span-1 text-center font-mono-num text-[var(--muted)]">
-                          {sIdx + 1}
-                        </span>
-                        <div className="col-span-3">
+                      <div
+                        key={s.id}
+                        className="rounded-lg bg-[var(--surface)]/55 border border-[var(--border)]/60 px-2 py-1.5 flex flex-wrap sm:flex-nowrap items-end sm:items-center justify-between gap-x-1.5 gap-y-1.5 text-xs"
+                      >
+                        <div className="flex items-center gap-1.5 min-w-0 shrink-0">
+                          <span className="w-5 text-center font-mono-num text-[11px] font-semibold text-[var(--muted)] shrink-0">
+                            #{sIdx + 1}
+                          </span>
                           <OptionSelect<SetType>
+                            fitContent
                             value={s.type}
                             title="Set Type"
                             onChange={(val) => updateSet(ex.id, s.id, { type: val })}
                             options={[
-                              { value: 'warmup', label: 'Warm' },
-                              { value: 'working', label: 'Work' },
-                              { value: 'drop', label: 'Drop' },
-                              { value: 'superset', label: 'Super' },
+                              { value: 'warmup', label: 'Warm-up' },
+                              { value: 'working', label: 'Working' },
+                              { value: 'drop', label: 'Drop Set' },
+                              { value: 'superset', label: 'Superset' },
                             ]}
-                            triggerClassName="min-h-[36px] px-2 text-xs bg-[var(--surface)]"
+                            triggerClassName="min-w-[84px] max-w-[130px] text-xs bg-[var(--surface)] font-medium"
                           />
                         </div>
-                        {exMode === 'weight_reps' || exMode === 'weighted_or_assisted' ? (
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.5"
-                            value={s.weightKg === 0 ? '' : toDisplayWeight(s.weightKg)}
-                            onChange={(e) =>
-                              updateSet(ex.id, s.id, {
-                                weightKg:
-                                  e.target.value === ''
-                                    ? 0
-                                    : Math.max(0, parseFloat(e.target.value) || 0) / unitMult,
-                              })
-                            }
-                            placeholder={weightUnit}
-                            aria-label={`Target weight (${weightUnit})`}
-                            className="col-span-3 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                          />
-                        ) : (
-                          <div className="col-span-3 text-center text-[11px] text-[var(--muted)]">
-                            {exMode === 'timed_hold' ? 'Hold' : 'Bodywt'}
-                          </div>
-                        )}
-                        {exMode === 'timed_hold' ? (
-                          <input
-                            type="number"
-                            min="0"
-                            value={(s.durationSec ?? 0) === 0 ? '' : s.durationSec}
-                            onChange={(e) =>
-                              updateSet(ex.id, s.id, {
-                                durationSec:
-                                  e.target.value === ''
-                                    ? 0
-                                    : Math.max(0, parseInt(e.target.value, 10) || 0),
-                              })
-                            }
-                            placeholder="sec"
-                            aria-label="Target seconds"
-                            className="col-span-3 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                          />
-                        ) : (
-                          <input
-                            type="number"
-                            min="0"
-                            value={s.reps === 0 ? '' : s.reps}
-                            onChange={(e) =>
-                              updateSet(ex.id, s.id, {
-                                reps:
-                                  e.target.value === ''
-                                    ? 0
-                                    : Math.max(0, parseInt(e.target.value, 10) || 0),
-                              })
-                            }
-                            placeholder="reps"
-                            aria-label="Target reps"
-                            className="col-span-3 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-[var(--fg)] text-center"
-                          />
-                        )}
-                        <div className="col-span-2 flex justify-end">
+
+                        <div className="flex items-end gap-1.5 ml-auto shrink-0">
+                          {(exMode === 'weight_reps' || exMode === 'weighted_or_assisted') && (
+                            <label className="flex flex-col items-center gap-0.5">
+                              <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                {weightUnit}
+                              </span>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.5"
+                                value={s.weightKg === 0 ? '' : toDisplayWeight(s.weightKg)}
+                                onChange={(e) =>
+                                  updateSet(ex.id, s.id, {
+                                    weightKg:
+                                      e.target.value === ''
+                                        ? 0
+                                        : Math.max(0, parseFloat(e.target.value) || 0) / unitMult,
+                                  })
+                                }
+                                placeholder={weightUnit}
+                                aria-label={`Target weight (${weightUnit})`}
+                                className="w-[56px] sm:w-[64px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                              />
+                            </label>
+                          )}
+                          {exMode === 'timed_hold' ? (
+                            <label className="flex flex-col items-center gap-0.5">
+                              <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                sec
+                              </span>
+                              <input
+                                type="number"
+                                min="0"
+                                value={(s.durationSec ?? 0) === 0 ? '' : s.durationSec}
+                                onChange={(e) =>
+                                  updateSet(ex.id, s.id, {
+                                    durationSec:
+                                      e.target.value === ''
+                                        ? 0
+                                        : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                  })
+                                }
+                                placeholder="0"
+                                aria-label="Target seconds"
+                                className="w-[54px] sm:w-[60px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                              />
+                            </label>
+                          ) : (
+                            <label className="flex flex-col items-center gap-0.5">
+                              <span className="text-[9.5px] leading-none text-[var(--muted)]">
+                                reps
+                              </span>
+                              <input
+                                type="number"
+                                min="0"
+                                value={s.reps === 0 ? '' : s.reps}
+                                onChange={(e) =>
+                                  updateSet(ex.id, s.id, {
+                                    reps:
+                                      e.target.value === ''
+                                        ? 0
+                                        : Math.max(0, parseInt(e.target.value, 10) || 0),
+                                  })
+                                }
+                                placeholder="0"
+                                aria-label="Target reps"
+                                className="w-[48px] sm:w-[54px] h-[34px] px-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-xs text-[var(--fg)] text-center"
+                              />
+                            </label>
+                          )}
                           {ex.sets.length > 1 && (
                             <button
                               type="button"
                               onClick={() => removeSet(ex.id, s.id)}
                               aria-label="Remove target set"
-                              className="min-w-[32px] min-h-[34px] rounded-lg text-[var(--muted)] hover:text-[var(--danger)] flex items-center justify-center cursor-pointer"
+                              className="w-[30px] h-[34px] self-end rounded-lg text-[var(--muted)] hover:text-[var(--danger)] hover:bg-[var(--surface-2)] flex items-center justify-center cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -652,9 +677,9 @@ export const WorkoutPlanEditor: React.FC<WorkoutPlanEditorProps> = ({
                   onClick={() => addExercise(lib)}
                   className="min-h-[54px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-orange-500/45 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
                 >
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[var(--fg)] truncate">{lib.name}</div>
-                    <div className="text-[11px] text-[var(--muted)] truncate">
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-[var(--fg)] leading-snug break-words">{lib.name}</div>
+                    <div className="text-[11px] text-[var(--muted)] leading-snug">
                       {lib.muscleGroup} · {lib.equipment}
                     </div>
                   </div>
@@ -757,6 +782,7 @@ interface WeeklyPlanManagerProps {
   allLibraryExercises: ExerciseDefinition[];
   weekStart: 'monday' | 'sunday';
   weightUnit: 'kg' | 'lb';
+  illustrationStyle?: ExerciseIllustrationStyle;
   onSaveWeeklyPlan: (plan: WeeklyWorkoutPlan) => void;
   onSaveRoutine: (routine: GymRoutine) => void;
   onPrepareDayWorkout: (dayPlan: WeeklyWorkoutDay, dateKey: string) => void;
@@ -771,6 +797,7 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
   allLibraryExercises,
   weekStart,
   weightUnit,
+  illustrationStyle = 'hybrid',
   onSaveWeeklyPlan,
   onSaveRoutine,
   onPrepareDayWorkout,
@@ -832,9 +859,9 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
   const editingDay = editingDayKey ? activePlan.days[editingDayKey] : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       {/* Weekly Plan Controls Header */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-4">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex-1 min-w-[220px] space-y-1">
             <label className="text-xs text-[var(--muted)] block">Weekly Plan Name</label>
@@ -926,6 +953,7 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
           customExercises={customExercises}
           sessions={sessions}
           weightUnit={weightUnit}
+          illustrationStyle={illustrationStyle}
           weekOrder={weekOrder}
           onSave={(payload) => {
             const nextDay: WeeklyWorkoutDay = {
@@ -954,7 +982,7 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
       )}
 
       {/* 7-Day Weekly Planner Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {weekOrder.map((dKey) => {
           const day = activePlan.days[dKey] || makeDefaultWeeklyDay(dKey, dKey === 'sun');
           const dateKey = weekDates[dKey];
@@ -965,7 +993,7 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
           return (
             <div
               key={dKey}
-              className={`rounded-2xl border p-4 space-y-3 transition-colors ${
+              className={`rounded-2xl border p-3.5 space-y-2.5 transition-colors ${
                 isToday
                   ? 'border-orange-500/60 bg-[var(--surface)]'
                   : 'border-[var(--border)] bg-[var(--surface)]'
@@ -994,7 +1022,7 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
                       </>
                     )}
                   </div>
-                  <h4 className="font-display text-base font-semibold text-[var(--fg)] truncate mt-0.5">
+                  <h4 className="font-display text-base font-semibold text-[var(--fg)] leading-snug break-words mt-0.5">
                     {day.isRestDay ? 'Rest & Active Recovery' : day.label}
                   </h4>
                   {!day.isRestDay && (
@@ -1030,8 +1058,8 @@ export const WeeklyPlanManager: React.FC<WeeklyPlanManagerProps> = ({
                   {day.exercises.length > 0 ? (
                     <div className="text-xs text-[var(--muted)] space-y-0.5">
                       {day.exercises.slice(0, 4).map((ex, i) => (
-                        <div key={ex.id} className="flex items-center justify-between gap-2">
-                          <span className="truncate text-[var(--fg)]">
+                        <div key={ex.id} className="flex items-start justify-between gap-2">
+                          <span className="min-w-0 leading-snug break-words text-[var(--fg)]">
                             {i + 1}. {ex.name}
                           </span>
                           <span className="font-mono-num text-[11px] shrink-0">

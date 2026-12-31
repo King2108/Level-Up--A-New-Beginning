@@ -63,6 +63,10 @@ export function countStateRecords(state: LevelUpState): number {
     state.chatHistory.length +
     (state.progressLogs?.length || 0) +
     (state.savedCards?.length || 0) +
+    (state.wakeUpAlarms?.length || 0) +
+    (state.wakeUpHistory?.length || 0) +
+    (state.postureScans?.length || 0) +
+    (state.outfitScans?.length || 0) +
     (state.discipline?.appUsageLogs?.length || 0) +
     (state.discipline?.focusSessions?.length || 0) +
     (state.discipline?.routineLogs?.length || 0)
@@ -225,6 +229,36 @@ export function mergeLevelUpStates(
       new Set([...(remote.notificationSentKeys || []), ...(local.notificationSentKeys || [])])
     ).slice(-600),
     discipline: mergeDisciplineStates(local.discipline, remote.discipline),
+    wakeUpAlarms: mergeById(local.wakeUpAlarms || [], remote.wakeUpAlarms || []),
+    wakeUpHistory: mergeById(local.wakeUpHistory || [], remote.wakeUpHistory || [])
+      .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''))
+      .slice(0, 200),
+    wakeUpSettings: (() => {
+      const lTs = new Date(local.wakeUpSettings?.updatedAt || 0).getTime() || 0;
+      const rTs = new Date(remote.wakeUpSettings?.updatedAt || 0).getTime() || 0;
+      return lTs >= rTs
+        ? local.wakeUpSettings || remote.wakeUpSettings
+        : remote.wakeUpSettings || local.wakeUpSettings;
+    })(),
+    bodyScanSettings: (() => {
+      const lTs = new Date(local.bodyScanSettings?.updatedAt || 0).getTime() || 0;
+      const rTs = new Date(remote.bodyScanSettings?.updatedAt || 0).getTime() || 0;
+      return lTs >= rTs
+        ? local.bodyScanSettings || remote.bodyScanSettings
+        : remote.bodyScanSettings || local.bodyScanSettings;
+    })(),
+    postureScans:
+      local.bodyScanSettings?.excludeScansFromCloudSync === false
+        ? mergeById(local.postureScans || [], remote.postureScans || [])
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+            .slice(0, 120)
+        : local.postureScans || [],
+    outfitScans:
+      local.bodyScanSettings?.excludeScansFromCloudSync === false
+        ? mergeById(local.outfitScans || [], remote.outfitScans || [])
+            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+            .slice(0, 120)
+        : local.outfitScans || [],
     streakRecord: {
       bestStreak: Math.max(local.streakRecord?.bestStreak || 0, remote.streakRecord?.bestStreak || 0),
       qualifiedDays: Array.from(

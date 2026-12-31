@@ -62,7 +62,7 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-2xl space-y-4"
+        className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl space-y-3"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -100,11 +100,11 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
           <p className="text-xs text-[var(--muted)] leading-relaxed">{deniedNote}</p>
         )}
 
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5">
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[40px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer"
+            className="min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer"
           >
             {secondaryLabel}
           </button>
@@ -112,7 +112,7 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>{settingsLabel}</span>
@@ -121,7 +121,7 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
             <button
               type="button"
               onClick={onConfirm}
-              className="min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium cursor-pointer"
             >
               {primaryLabel}
             </button>

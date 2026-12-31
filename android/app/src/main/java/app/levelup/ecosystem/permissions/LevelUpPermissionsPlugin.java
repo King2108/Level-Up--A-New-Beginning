@@ -2,6 +2,7 @@ package app.levelup.ecosystem.permissions;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlarmManager;
 import android.app.AppOpsManager;
 import android.content.Context;
 import android.content.Intent;
@@ -48,6 +49,12 @@ import com.getcapacitor.annotation.PermissionCallback;
                         strings = {
                                 Manifest.permission.POST_NOTIFICATIONS
                         }
+                ),
+                @Permission(
+                        alias = "camera",
+                        strings = {
+                                Manifest.permission.CAMERA
+                        }
                 )
         }
 )
@@ -55,6 +62,7 @@ public class LevelUpPermissionsPlugin extends Plugin {
     private static final String PREFS_NAME = "levelup_permissions";
     private static final String KEY_ASKED_LOCATION = "asked_location";
     private static final String KEY_ASKED_NOTIFICATIONS = "asked_notifications";
+    private static final String KEY_ASKED_CAMERA = "asked_camera";
 
     @PluginMethod
     public void getStatus(PluginCall call) {
@@ -95,6 +103,22 @@ public class LevelUpPermissionsPlugin extends Plugin {
 
     @PermissionCallback
     private void notificationsPermissionCallback(PluginCall call) {
+        call.resolve(buildStatusSnapshot());
+    }
+
+    @PluginMethod
+    public void requestCamera(PluginCall call) {
+        Context ctx = getContext();
+        if (hasPermission(ctx, Manifest.permission.CAMERA)) {
+            call.resolve(buildStatusSnapshot());
+            return;
+        }
+        prefs(ctx).edit().putBoolean(KEY_ASKED_CAMERA, true).apply();
+        requestPermissionForAlias("camera", call, "cameraPermissionCallback");
+    }
+
+    @PermissionCallback
+    private void cameraPermissionCallback(PluginCall call) {
         call.resolve(buildStatusSnapshot());
     }
 
@@ -147,6 +171,17 @@ public class LevelUpPermissionsPlugin extends Plugin {
             case "accessibility":
                 intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
                 break;
+            case "exact_alarm":
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    intent = new Intent(
+                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:" + pkg)
+                    );
+                } else {
+                    intent = appDetailsIntent(pkg);
+                }
+                break;
+            case "camera":
             case "app":
             default:
                 intent = appDetailsIntent(pkg);
@@ -234,8 +269,8 @@ public class LevelUpPermissionsPlugin extends Plugin {
                     : "not_granted";
         }
 
-        // Special cross-app permissions — inspected honestly; not actively required by this build
-        String usageAccessStatus = isUsageAccessGranted(ctx) ? "granted" : "not_required";
+        // Special cross-app permissions — Usage Access is genuinely supported when user opts in; Overlay & Accessibility remain unused
+        String usageAccessStatus = isUsageAccessGranted(ctx) ? "granted" : "not_granted";
         String overlayStatus = isOverlayGranted(ctx) ? "granted" : "not_required";
         String accessibilityStatus = isAccessibilityEnabledForPackage(ctx) ? "granted" : "not_required";
 
@@ -244,6 +279,30 @@ public class LevelUpPermissionsPlugin extends Plugin {
         boolean hasBiometricHardware = pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm.hasSystemFeature(PackageManager.FEATURE_FACE))
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm.hasSystemFeature(PackageManager.FEATURE_IRIS));
+
+        // Camera (Wake-Up Missions & Body/Outfit Scans)
+        boolean cameraGranted = hasPermission(ctx, Manifest.permission.CAMERA);
+        boolean askedCamera = sp.getBoolean(KEY_ASKED_CAMERA, false);
+        String cameraStatus;
+        if (!pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)) {
+            cameraStatus = "unsupported";
+        } else if (cameraGranted) {
+            cameraStatus = "granted";
+        } else if (askedCamera && activity != null
+                && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)) {
+            cameraStatus = "permanently_denied";
+        } else if (askedCamera) {
+            cameraStatus = "denied";
+        } else {
+            cameraStatus = "not_granted";
+        }
+
+        // Exact alarm scheduling readiness (Android 12+)
+        String exactAlarmStatus = "granted";
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            exactAlarmStatus = (am != null && am.canScheduleExactAlarms()) ? "granted" : "not_granted";
+        }
 
         // Capacitor internal alias state (kept for diagnostic accuracy)
         PermissionState capLoc = getPermissionState("location");
@@ -261,12 +320,14 @@ public class LevelUpPermissionsPlugin extends Plugin {
 
         out.put("notifications", notificationStatus);
         out.put("notificationsAliasState", capNotif != null ? capNotif.toString() : "PROMPT");
+        out.put("camera", cameraStatus);
+        out.put("exactAlarm", exactAlarmStatus);
 
         out.put("batteryOptimization", batteryStatus);
         out.put("installPackages", installPackagesStatus);
 
         out.put("usageAccess", usageAccessStatus);
-        out.put("usageAccessSupportedByBuild", false);
+        out.put("usageAccessSupportedByBuild", true);
 
         out.put("overlay", overlayStatus);
         out.put("overlaySupportedByBuild", false);

@@ -4,13 +4,13 @@ const config: CapacitorConfig = {
   appId: 'app.levelup.ecosystem',
   appName: 'LEVEL UP',
   webDir: 'dist',
-  backgroundColor: '#070914',
+  backgroundColor: '#08090C',
   server: {
     androidScheme: 'https',
     cleartext: false,
   },
   android: {
-    backgroundColor: '#070914',
+    backgroundColor: '#08090C',
     allowMixedContent: false,
     webContentsDebuggingEnabled: false,
   },
@@ -19,7 +19,7 @@ const config: CapacitorConfig = {
       launchShowDuration: 1500,
       launchAutoHide: true,
       launchFadeOutDuration: 250,
-      backgroundColor: '#070914',
+      backgroundColor: '#08090C',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
@@ -28,7 +28,7 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#070914',
+      backgroundColor: '#08090C',
       overlaysWebView: false,
     },
   },

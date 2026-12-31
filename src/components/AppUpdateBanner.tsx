@@ -228,7 +228,7 @@ export const AppUpdateBanner: React.FC<AppUpdateBannerProps> = ({
               <button
                 type="button"
                 onClick={onOpenInstallSettings}
-                className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium flex items-center gap-1.5 cursor-pointer"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Allow Install</span>
@@ -249,7 +249,7 @@ export const AppUpdateBanner: React.FC<AppUpdateBannerProps> = ({
                 type="button"
                 disabled={isInstalling}
                 onClick={onApply}
-                className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {isInstalling ? (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />

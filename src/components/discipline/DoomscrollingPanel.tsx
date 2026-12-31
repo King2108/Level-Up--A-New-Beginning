@@ -22,6 +22,8 @@ import type {
 } from '../../types/levelup';
 import { addDaysToKey } from '../../lib/streak';
 import { makeId, todayISO } from '../../lib/storage';
+import { useBackInterceptor } from '../../lib/backNavigation';
+import { OptionSelect } from '../OptionSelect';
 
 interface DoomscrollingPanelProps {
   discipline: DisciplineState;
@@ -64,36 +66,51 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
   const [focusLeftSec, setFocusLeftSec] = useState(25 * 60);
   const [focusStartedAt, setFocusStartedAt] = useState<string | null>(null);
 
+  useBackInterceptor(Boolean(promptApp), 58, () => {
+    setPromptApp(null);
+    return true;
+  });
+
+  useEffect(() => {
+    if (discipline.trackedApps.length === 0) {
+      if (logAppId !== '') setLogAppId('');
+      return;
+    }
+    if (!discipline.trackedApps.some((a) => a.id === logAppId)) {
+      setLogAppId(discipline.trackedApps[0].id);
+    }
+  }, [discipline.trackedApps, logAppId]);
+
   useEffect(() => {
     if (!focusRunning) return;
     const id = window.setInterval(() => {
-      setFocusLeftSec((prev) => {
-        if (prev <= 1) {
-          setFocusRunning(false);
-          const rec: FocusSessionRecord = {
-            id: makeId('foc'),
-            label: focusLabel.trim() || 'Focus Session',
-            targetMinutes: focusTargetMin,
-            actualMinutes: focusTargetMin,
-            completed: true,
-            energyLevel: focusEnergy,
-            distractionsAvoided: 0,
-            startedAt: focusStartedAt || new Date().toISOString(),
-            endedAt: new Date().toISOString(),
-          };
-          onUpdate({
-            ...discipline,
-            focusSessions: [rec, ...discipline.focusSessions],
-            updatedAt: new Date().toISOString(),
-          });
-          setFocusStartedAt(null);
-          return focusTargetMin * 60;
-        }
-        return prev - 1;
-      });
+      setFocusLeftSec((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [focusRunning, focusLabel, focusTargetMin, focusEnergy, focusStartedAt, discipline, onUpdate]);
+  }, [focusRunning]);
+
+  useEffect(() => {
+    if (!focusRunning || focusLeftSec !== 0) return;
+    setFocusRunning(false);
+    const rec: FocusSessionRecord = {
+      id: makeId('foc'),
+      label: focusLabel.trim() || 'Focus Session',
+      targetMinutes: focusTargetMin,
+      actualMinutes: focusTargetMin,
+      completed: true,
+      energyLevel: focusEnergy,
+      distractionsAvoided: 0,
+      startedAt: focusStartedAt || new Date().toISOString(),
+      endedAt: new Date().toISOString(),
+    };
+    onUpdate({
+      ...discipline,
+      focusSessions: [rec, ...discipline.focusSessions],
+      updatedAt: new Date().toISOString(),
+    });
+    setFocusStartedAt(null);
+    setFocusLeftSec(focusTargetMin * 60);
+  }, [focusRunning, focusLeftSec, focusLabel, focusTargetMin, focusEnergy, focusStartedAt, discipline, onUpdate]);
 
   const weekTrend = useMemo(() => {
     const appMap = new Map(discipline.trackedApps.map((a) => [a.id, a]));
@@ -262,9 +279,9 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
   const ss = String(focusLeftSec % 60).padStart(2, '0');
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {/* Live Focus Session Timer */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-base font-semibold text-[var(--fg)]">Focus Session</h3>
@@ -272,30 +289,34 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
               Run a calm, intentional focus block suited to your current energy.
             </p>
           </div>
-          <div className="font-mono-num text-3xl font-bold text-[var(--fg)]">
+          <div className="font-mono-num text-2xl sm:text-3xl font-bold text-[var(--fg)]">
             {mm}:{ss}
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="mt-3 flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={focusLabel}
             onChange={(e) => setFocusLabel(e.target.value)}
             disabled={focusRunning}
             placeholder="Focus objective"
-            className="sm:col-span-2 min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+            className="flex-1 min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
           />
-          <select
-            value={focusEnergy}
-            onChange={(e) => setFocusEnergy(e.target.value as EnergyLevel)}
-            disabled={focusRunning}
-            className="min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
-          >
-            <option value="low">Low Energy</option>
-            <option value="medium">Medium Energy</option>
-            <option value="high">High Energy</option>
-          </select>
+          <div className={focusRunning ? 'pointer-events-none opacity-60 shrink-0' : 'shrink-0'}>
+            <OptionSelect<EnergyLevel>
+              fitContent
+              title="Focus Energy Level"
+              value={focusEnergy}
+              options={[
+                { value: 'low', label: 'Low Energy' },
+                { value: 'medium', label: 'Medium Energy' },
+                { value: 'high', label: 'High Energy' },
+              ]}
+              onChange={(val) => setFocusEnergy(val)}
+              triggerClassName="min-h-[36px] rounded-xl bg-[var(--surface-2)] text-xs"
+            />
+          </div>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -325,7 +346,7 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
               }
               setFocusRunning((r) => !r);
             }}
-            className="ml-auto min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+            className="ml-auto min-h-[40px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
           >
             {focusRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{focusRunning ? 'Pause' : 'Start Focus'}</span>
@@ -346,7 +367,7 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
       </div>
 
       {/* 7-Day Scrolling vs Safe Entertainment Trend */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-semibold text-[var(--fg)]">7-Day Distraction Trend</h3>
@@ -380,8 +401,8 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
       </div>
 
       {/* Tracked Apps + Usage Logger */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
           <h3 className="text-sm font-semibold text-[var(--fg)]">Tracked Apps &amp; Limits</h3>
           <div className="space-y-2">
             {discipline.trackedApps.map((app) => {
@@ -394,7 +415,7 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
               return (
                 <div
                   key={app.id}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3 flex items-center justify-between gap-2"
+                  className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-2.5 flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -441,37 +462,37 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
 
           <form onSubmit={handleAddApp} className="pt-2 border-t border-[var(--border)] space-y-2">
             <div className="text-[11px] font-medium text-[var(--muted)]">Add App or Category</div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. X / Twitter"
-                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+                className="flex-1 min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
               />
-              <select
-                value={newCategory}
-                onChange={(e) => setNewCategory(e.target.value as DistractionAppCategory)}
-                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
-              >
-                {APP_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="number"
-                min={0}
-                value={newLimit}
-                onChange={(e) => setNewLimit(Number(e.target.value))}
-                placeholder="Limit (min)"
-                className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
-              />
+              <div className="flex items-center gap-2 shrink-0">
+                <OptionSelect<DistractionAppCategory>
+                  fitContent
+                  title="App Category"
+                  value={newCategory}
+                  options={APP_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))}
+                  onChange={(val) => setNewCategory(val)}
+                  triggerClassName="min-h-[36px] rounded-xl bg-[var(--surface-2)] text-xs"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  value={newLimit}
+                  onChange={(e) => setNewLimit(Number(e.target.value))}
+                  placeholder="Min"
+                  aria-label="Daily limit minutes"
+                  className="w-20 min-h-[36px] text-center font-mono-num rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
+                />
+              </div>
             </div>
             <button
               type="submit"
-              className="min-h-[36px] px-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[34px] px-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Rule
             </button>
@@ -480,7 +501,7 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
 
         <form
           onSubmit={handleLogUsage}
-          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5"
         >
           <h3 className="text-sm font-semibold text-[var(--fg)]">Log Usage Check-In</h3>
           <p className="text-[11px] text-[var(--muted)] leading-relaxed">
@@ -490,19 +511,15 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
           </p>
           <div>
             <label className="text-[11px] text-[var(--muted)] block mb-1">App / Category</label>
-            <select
+            <OptionSelect
+              title="App / Category"
               value={logAppId}
-              onChange={(e) => setLogAppId(e.target.value)}
-              className="w-full min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
-            >
-              {discipline.trackedApps.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
+              options={discipline.trackedApps.map((a) => ({ value: a.id, label: a.name }))}
+              onChange={(val) => setLogAppId(val)}
+              triggerClassName="min-h-[36px] rounded-xl bg-[var(--surface-2)] text-xs"
+            />
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="flex flex-wrap items-end gap-2.5">
             <div>
               <label className="text-[11px] text-[var(--muted)] block mb-1">Minutes</label>
               <input
@@ -510,34 +527,43 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
                 min={0}
                 value={logMin}
                 onChange={(e) => setLogMin(Number(e.target.value))}
-                className="w-full min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+                className="w-24 min-h-[36px] text-center font-mono-num rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-xs text-[var(--fg)]"
               />
             </div>
             <div>
-              <label className="text-[11px] text-[var(--muted)] block mb-1">Opens / Reopens</label>
+              <label className="text-[11px] text-[var(--muted)] block mb-1">Opens</label>
               <input
                 type="number"
                 min={0}
                 value={logOpens}
                 onChange={(e) => setLogOpens(Number(e.target.value))}
-                className="w-full min-h-[40px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+                className="w-24 min-h-[36px] text-center font-mono-num rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2.5 text-xs text-[var(--fg)]"
               />
             </div>
+            <button
+              type="submit"
+              className="flex-1 min-w-[140px] min-h-[36px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium cursor-pointer"
+            >
+              Record Usage
+            </button>
           </div>
-          <button
-            type="submit"
-            className="w-full min-h-[42px] rounded-xl bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
-          >
-            Record Usage
-          </button>
         </form>
       </div>
 
       {/* Intentional Interruption Modal */}
       {promptApp &&
         createPortal(
-          <div className="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
-            <div className="w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl space-y-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Pause before ${promptApp.name}`}
+            onClick={() => setPromptApp(null)}
+            className="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-2xl space-y-3.5"
+            >
             <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
               <ShieldAlert className="w-5 h-5" />
             </div>
@@ -569,7 +595,7 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
               <button
                 type="button"
                 onClick={() => recordInterruptionChoice(promptApp, 'focus')}
-                className="min-h-[42px] rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[42px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" /> Start Focus Session Instead
               </button>

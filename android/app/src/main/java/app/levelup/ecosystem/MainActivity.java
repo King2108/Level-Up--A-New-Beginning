@@ -3,14 +3,20 @@ package app.levelup.ecosystem;
 import android.content.ComponentCallbacks2;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import app.levelup.ecosystem.alarm.AlarmScheduler;
+import app.levelup.ecosystem.alarm.LevelUpAlarmPlugin;
 import app.levelup.ecosystem.localai.LevelUpLocalAiPlugin;
 import app.levelup.ecosystem.localai.LocalAiEngine;
 import app.levelup.ecosystem.location.LevelUpLocationPlugin;
+import app.levelup.ecosystem.media.LevelUpMediaPlugin;
 import app.levelup.ecosystem.permissions.LevelUpPermissionsPlugin;
 import app.levelup.ecosystem.updater.LevelUpUpdaterPlugin;
+import app.levelup.ecosystem.usage.LevelUpUsageStatsPlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -21,16 +27,21 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LevelUpLocalAiPlugin.class);
         registerPlugin(LevelUpPermissionsPlugin.class);
         registerPlugin(LevelUpLocationPlugin.class);
+        registerPlugin(LevelUpMediaPlugin.class);
+        registerPlugin(LevelUpUsageStatsPlugin.class);
+        registerPlugin(LevelUpAlarmPlugin.class);
         super.onCreate(savedInstanceState);
 
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(getIntent());
+        handleWakeUpLockScreenFlags(getIntent());
+        LevelUpAlarmPlugin.onAlarmLaunchIntent(getIntent());
 
         // Match native window and WebView background to LEVEL UP dark theme to prevent white flashes
-        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#070914"));
+        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#08090C"));
 
         WebView webView = getBridge().getWebView();
         if (webView != null) {
-            webView.setBackgroundColor(Color.parseColor("#070914"));
+            webView.setBackgroundColor(Color.parseColor("#08090C"));
             WebSettings settings = webView.getSettings();
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);
@@ -49,6 +60,24 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(intent);
+        handleWakeUpLockScreenFlags(intent);
+        LevelUpAlarmPlugin.onAlarmLaunchIntent(intent);
+    }
+
+    private void handleWakeUpLockScreenFlags(Intent intent) {
+        if (intent == null) return;
+        String alarmId = intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID);
+        if (alarmId == null || alarmId.isEmpty()) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(
+                    WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                            | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                            | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            );
+        }
     }
 
     @Override

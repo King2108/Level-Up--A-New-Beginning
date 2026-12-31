@@ -93,13 +93,13 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] flex flex-col overflow-hidden shadow-2xl"
+        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-2xl sm:rounded-2xl lu-plate-elevated flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent)] shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center text-[var(--accent-text)] shrink-0">
               <Inbox className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -134,7 +134,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
         </div>
 
         {/* Filter Tabs */}
-        <div className="px-5 pt-3 pb-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="px-4 pt-2.5 pb-2 border-b border-[var(--border)] flex items-center gap-1.5 overflow-x-auto shrink-0">
           {([
             ['all', 'All'],
             ['unread', 'Unread'],
@@ -149,7 +149,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
               onClick={() => setFilter(id)}
               className={`min-h-[32px] px-3 rounded-lg text-xs whitespace-nowrap cursor-pointer transition-colors ${
                 filter === id
-                  ? 'bg-[var(--accent)] text-white font-medium'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                   : 'bg-[var(--surface-2)]/60 text-[var(--muted)] hover:text-[var(--fg)]'
               }`}
             >
@@ -160,7 +160,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
 
         {/* Adaptive Dismissal Suggestion Banner */}
         {muteSuggestions.length > 0 && (
-          <div className="mx-5 mt-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 space-y-2 shrink-0">
+          <div className="mx-4 mt-2.5 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-2.5 sm:p-3 space-y-2 shrink-0">
             {muteSuggestions.map((s) => (
               <div key={s.category} className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-[var(--fg)]">
@@ -191,9 +191,9 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
         )}
 
         {/* List */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5">
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/25 p-8 text-center space-y-1.5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/25 p-6 text-center space-y-1.5">
               <p className="text-sm font-medium text-[var(--fg)]">No notifications here</p>
               <p className="text-xs text-[var(--muted)]">
                 LEVEL UP only notifies you when something is genuinely relevant, real, and worth interrupting you.
@@ -204,7 +204,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
               <div
                 key={n.id}
                 onClick={() => !n.read && onMarkRead(n.id)}
-                className={`rounded-2xl border p-4 space-y-2.5 transition-colors ${
+                className={`rounded-2xl border p-3 sm:p-3.5 space-y-2 transition-colors ${
                   n.dismissed
                     ? 'border-[var(--border)]/60 bg-[var(--surface-2)]/20 opacity-65'
                     : n.read
@@ -289,7 +289,7 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
 
         {/* Footer */}
         {records.length > 0 && (
-          <div className="px-5 py-3 border-t border-[var(--border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--surface)]">
+          <div className="px-4 py-2.5 border-t border-[var(--border)] flex items-center justify-between gap-2 shrink-0 bg-[var(--surface)]">
             <span className="text-[11px] text-[var(--muted)] font-mono-num">
               {records.length} stored alerts
             </span>

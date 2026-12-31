@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import {
+  AlarmClock,
   BatteryCharging,
   Bell,
+  Camera,
   ChevronDown,
   ChevronUp,
   Download,
@@ -18,6 +20,7 @@ import {
   getPermissionsSnapshot,
   isNativePermissionsAvailable,
   openSystemPermissionSettings,
+  requestCameraPermission,
   requestLocationPermission,
   requestNotificationPermission,
   type PermissionSettingsTarget,
@@ -32,7 +35,7 @@ interface PermissionsSettingsSectionProps {
 }
 
 interface PendingPrompt {
-  key: 'location' | 'notifications';
+  key: 'location' | 'notifications' | 'camera';
   title: string;
   description: string;
   accessLevel: string;
@@ -98,7 +101,9 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
     const next =
       key === 'location'
         ? await requestLocationPermission()
-        : await requestNotificationPermission();
+        : key === 'camera'
+          ? await requestCameraPermission()
+          : await requestNotificationPermission();
     setSnap(next);
     onStatusChange?.(next);
   };
@@ -144,6 +149,24 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
     });
   };
 
+  const openCameraPrompt = () => {
+    const cur = snap?.camera;
+    setPrompt({
+      key: 'camera',
+      title: 'Enable Camera Access',
+      description:
+        'Used strictly on demand for Wake-Up Mission exercise verification and Body Posture / Outfit Scans. Camera streams stay off otherwise.',
+      accessLevel:
+        'On-device only during active scans or Wake-Up Missions. Photos are never saved or uploaded without explicit permission.',
+      deniedNote:
+        cur === 'permanently_denied'
+          ? 'Camera access is blocked in device settings. You can enable it there anytime; non-camera backup missions still work without camera access.'
+          : 'If you decline, Wake-Up alarms still support non-camera backup missions and gallery photos remain optional.',
+      isSettingsFallback: cur === 'permanently_denied',
+      settingsTarget: 'camera',
+    });
+  };
+
   const renderBadge = (status: PermissionValue) => {
     const info = getPermissionDisplay(status);
     return (
@@ -153,14 +176,17 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
 
   const locationStatus = snap?.location ?? 'not_granted';
   const notifStatus = snap?.notifications ?? 'not_granted';
+  const cameraStatus = snap?.camera ?? 'not_granted';
+  const exactAlarmStatus = snap?.exactAlarm ?? 'not_required';
   const batteryStatus = snap?.batteryOptimization ?? 'not_required';
   const installStatus = snap?.installPackages ?? 'not_required';
+  const usageStatus = snap?.usageAccess ?? (native ? 'not_granted' : 'unsupported');
   const bioStatus = snap?.biometrics ?? 'not_required';
 
   return (
     <section
       id="settings-permissions-privacy"
-      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4"
+      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3.5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0">
@@ -212,7 +238,7 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
               <button
                 type="button"
                 onClick={openLocationPrompt}
-                className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium cursor-pointer"
               >
                 {locationStatus === 'permanently_denied' ? 'Open Settings' : 'Allow'}
               </button>
@@ -251,7 +277,7 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
               <button
                 type="button"
                 onClick={openNotificationsPrompt}
-                className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium cursor-pointer"
               >
                 {notifStatus === 'permanently_denied' ? 'Open Settings' : 'Allow'}
               </button>
@@ -268,6 +294,73 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
             )}
           </div>
         </div>
+
+        {/* Camera (Wake-Up Missions & Body/Outfit Scans) */}
+        <div className="p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <Camera className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                <span className="text-xs font-semibold text-[var(--fg)]">Camera (Missions &amp; Scans)</span>
+                {renderBadge(cameraStatus)}
+              </div>
+              <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                Optional · Opened only when you actively run a Wake-Up Mission or Posture/Outfit
+                scan. Stops immediately when you close the screen.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {cameraStatus !== 'granted' && cameraStatus !== 'unsupported' && (
+              <button
+                type="button"
+                onClick={openCameraPrompt}
+                className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs font-medium cursor-pointer"
+              >
+                {cameraStatus === 'permanently_denied' ? 'Open Settings' : 'Allow'}
+              </button>
+            )}
+            {native && hasNativePlugin && (
+              <button
+                type="button"
+                onClick={() => void handleOpenSettings('camera')}
+                className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <ExternalLink className="w-3 h-3" />
+                <span>Manage</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Exact Alarms (Android Wake-Up Missions) */}
+        {native && (
+          <div className="p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <AlarmClock className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <span className="text-xs font-semibold text-[var(--fg)]">Exact Alarms (Alarms &amp; Reminders)</span>
+                  {renderBadge(exactAlarmStatus)}
+                </div>
+                <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                  Recommended · Required on Android 12+ so Wake-Up Mission alarms ring precisely on
+                  time even while your phone is locked or in Doze.
+                </p>
+              </div>
+            </div>
+            {hasNativePlugin && (
+              <button
+                type="button"
+                onClick={() => void handleOpenSettings('exact_alarm')}
+                className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                <ExternalLink className="w-3 h-3" />
+                <span>{exactAlarmStatus === 'granted' ? 'Manage' : 'Configure'}</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Background activity / Battery (Android) */}
         {native && (
@@ -350,21 +443,50 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
           </div>
         </div>
 
-        {/* Cross-app monitoring / Accessibility — honest status */}
+        {/* Optional Android Usage Access */}
+        <div className="p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+            <Smartphone className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                <span className="text-xs font-semibold text-[var(--fg)]">
+                  Usage Access (Screen-Time Insights)
+                </span>
+                {renderBadge(native ? usageStatus : 'unsupported')}
+              </div>
+              <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                Optional · Android only. When enabled manually in Android Settings, LEVEL UP reads
+                accumulated app foreground time locally for the Wellbeing workspace. It does not
+                upload usage history to cloud AI unless you opt in separately.
+              </p>
+            </div>
+          </div>
+          {native && hasNativePlugin && (
+            <button
+              type="button"
+              onClick={() => void handleOpenSettings('usage_access')}
+              className="min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <ExternalLink className="w-3 h-3" />
+              <span>{usageStatus === 'granted' ? 'Manage' : 'Open Settings'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Overlay & Accessibility — honest status */}
         <div className="p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <Smartphone className="w-4 h-4 text-[var(--muted)] shrink-0 mt-0.5" />
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                 <span className="text-xs font-semibold text-[var(--fg)]">
-                  Usage Access, Overlay &amp; Accessibility
+                  Overlay, Accessibility &amp; Device Admin
                 </span>
                 {renderBadge('not_required')}
               </div>
               <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                Not requested by this version. LEVEL UP does not read other apps&apos; screen time,
-                monitor keystrokes, or block other apps silently. Discipline check-ins work inside
-                the app using your own logs.
+                Not requested by this version. LEVEL UP does not silently block other apps, read
+                screen content, or replace Google Family Link parental controls.
               </p>
             </div>
           </div>
@@ -378,14 +500,14 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
         broad photo or storage access permission is requested.
       </p>
 
-      {/* Collapsible Device & Technical Details */}
+      {/* Collapsible Device & Privacy Guidance */}
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/25 overflow-hidden">
         <button
           type="button"
           onClick={() => setShowTechnicalDetails((v) => !v)}
           className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-[var(--fg)] cursor-pointer"
         >
-          <span>Platform Capabilities &amp; Technical Notes</span>
+          <span>Device Permissions &amp; Privacy Notes</span>
           {showTechnicalDetails ? (
             <ChevronUp className="w-4 h-4 text-[var(--muted)]" />
           ) : (
@@ -396,32 +518,29 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
           <div className="px-3.5 pb-3.5 pt-1 border-t border-[var(--border)]/60 text-[11px] text-[var(--muted)] space-y-2 leading-relaxed">
             <p>
               <strong className="text-[var(--fg)]">Running &amp; Location:</strong> GPS tracks live
-              while the app stays active with Screen Wake Lock. Locked-screen background route
-              recording requires an Android foreground location service not yet included in this
-              build.
+              outdoor routes, distance, and pace. Setting battery usage to Unrestricted helps keep
+              long runs recording smoothly while your phone is locked.
             </p>
             <p>
-              <strong className="text-[var(--fg)]">Reminders &amp; Delivery:</strong> Foreground
-              alerts, Notification Centre history, and smart evaluations run offline. Guaranteed
-              closed-app and post-reboot exact alarms on Android (including HyperOS devices) benefit
-              from unrestricted battery access and future native alarm scheduling.
+              <strong className="text-[var(--fg)]">Alarms &amp; Delivery:</strong> Scheduled
+              wake-up missions and task reminders ring reliably on time. Setting battery usage to
+              Unrestricted ensures alarms trigger immediately even when your device is resting in deep sleep.
             </p>
             <p>
-              <strong className="text-[var(--fg)]">Discipline Controls:</strong> Automatic
-              cross-app monitoring (<code>UsageStatsManager</code>), pause overlays (
-              <code>SYSTEM_ALERT_WINDOW</code>), and optional Accessibility-based app blocking
-              require dedicated native Android modules and explicit user consent.
+              <strong className="text-[var(--fg)]">Screen-Time &amp; Parental Controls:</strong>{' '}
+              Optional screen-time reading measures accumulated app usage time on your device.
+              LEVEL UP does not block other apps, inspect screen content, or replace family supervision
+              tools like Google Family Link.
             </p>
             <p>
               <strong className="text-[var(--fg)]">Secret Chamber Security:</strong> Encrypted
-              locally with AES-GCM under your separate PIN (plus optional device biometric unlock).
-              Hardware Android Keystore wrapping and OS-level screenshot/recent-app blocking (
-              <code>FLAG_SECURE</code>) are not enabled in this WebView wrapper.
+              locally on your device under your private PIN (with optional biometric unlock). Screenshot
+              and recent-app previews are automatically blocked on Android to protect sensitive personal logs.
             </p>
             <p>
               <strong className="text-[var(--fg)]">Privacy Guarantee:</strong> Secret Chamber and
-              Urge Control records are never included in ordinary notifications, lock-screen
-              previews, or AI prompts.
+              Urge Control records remain strictly confidential and are never shared with cloud sync,
+              notifications, or AI assistants.
             </p>
             {native && hasNativePlugin && (
               <button
@@ -430,7 +549,7 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
                 className="mt-1 min-h-[32px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)] text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <ExternalLink className="w-3 h-3" />
-                <span>Open Android App Info</span>
+                <span>Open Android App Settings</span>
               </button>
             )}
           </div>

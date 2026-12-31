@@ -557,8 +557,8 @@ export const KNOWLEDGE_BASE: KnowledgeArticle[] = [
       'LEVEL UP AI runs local-first on Android with quantized Qwen2.5 models, pairs with local RAG over this knowledge library, and keeps permanent chat history.',
     takeaways: [
       'Top bar inside LEVEL UP AI: tap the CPU icon (or status subtitle) to open Local AI & Offline Models, New to start a fresh chat, History to search/rename/delete/sync past chats, and Knowledge to browse bundled Domains A–H.',
-      'In Local AI & Offline Models (Android APK): download Qwen2.5 1.5B Instruct (~1.5 GB, recommended for POCO F7) or Qwen2.5 0.5B Instruct (~521 MB, compact), pause/resume, verify SHA-256 checksum, switch active model, choose Auto/GPU/CPU backend, pick Fast/Balanced/Quality profile, preload/unload memory, or manage Wi-Fi-only downloads.',
-      'Local Knowledge Library (RAG) inside that modal shows article counts per Domain A–H, Check Updates (HTTPS JSON packs with SHA-256 verification; auto-update OFF by default), and Reset Pack.',
+      'In Local AI & Offline Models: download Qwen2.5 1.5B Instruct (~1.5 GB, balanced) or Qwen2.5 0.5B Instruct (~521 MB, compact), pause/resume, verify SHA-256 checksum, switch active model, choose Auto/GPU/CPU backend, pick Fast/Balanced/Quality profile, preload/unload memory, or manage Wi-Fi-only downloads.',
+      'Local Knowledge Library inside that modal shows article counts per Domain A–H, Check Updates (HTTPS JSON packs with SHA-256 verification; auto-update OFF by default), and Reset Pack.',
       'Routing priority: local AI handles general knowledge, BTech/math/coding, planning, and LEVEL UP app help offline; online enhancement is used when configured and connected (especially for live web/news/weather questions); every message is tagged with its real source (Local AI, Online AI, or offline knowledge).',
     ],
     keywords: [

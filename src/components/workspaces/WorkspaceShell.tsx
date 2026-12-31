@@ -63,38 +63,38 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   };
 
   return (
-    <div className="space-y-4 animate-lu-rise min-w-0 max-w-full">
-      {/* Immersive Dedicated App Bar */}
-      <div
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3"
-        style={{
-          backgroundImage: `radial-gradient(circle at 100% 0%, ${accentColor}16, transparent 58%)`,
-        }}
-      >
-        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+    <div className="space-y-3 animate-lu-rise min-w-0 max-w-full">
+      {/* Architectural Dedicated Workspace Bar */}
+      <div className="relative overflow-hidden rounded-xl lu-plate-elevated p-3 sm:p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] opacity-80"
+          style={{ background: `linear-gradient(90deg, ${accentColor}, transparent 72%)` }}
+        />
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={handleBackClick}
             aria-label={`Back to ${backLabel}`}
             title={`Back to ${backLabel}`}
-            className="min-h-[40px] min-w-[40px] px-2.5 rounded-xl bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] text-[var(--fg)] flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer shrink-0 transition-colors max-w-[124px] sm:max-w-[168px]"
+            className="min-h-[36px] min-w-[36px] px-2.5 rounded-lg bg-[var(--surface-2)] hover:bg-[var(--surface-2)]/80 border border-[var(--border)] text-[var(--fg)] flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer shrink-0 transition-colors max-w-[140px] sm:max-w-[196px]"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span className="truncate">{backLabel}</span>
           </button>
 
           <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)]"
-            style={{ backgroundColor: `${accentColor}18`, color: accentColor }}
+            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border border-[var(--border-strong)]"
+            style={{ backgroundColor: `${accentColor}16`, color: accentColor }}
           >
             {icon}
           </div>
 
-          <div className="min-w-0">
-            <h1 className="font-display text-base sm:text-lg font-semibold text-[var(--fg)] truncate leading-tight">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--fg)] leading-tight break-words">
               {appTitle}
             </h1>
-            <p className="text-[11px] sm:text-xs text-[var(--muted)] truncate">
+            <p className="text-[11px] sm:text-xs text-[var(--muted)] leading-snug break-words mt-0.5">
               {appSubtitle}
             </p>
           </div>
@@ -109,14 +109,14 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
 
       {/* Linked Scheduled Task Context Strip */}
       {linkedTask && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="min-w-0 space-y-0.5">
-            <div className="text-[11px] text-[var(--muted)]">
+        <div className="rounded-xl lu-plate px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="text-[11px] font-mono-num text-[var(--muted)]">
               Active task · {linkedTask.scheduledDate}
               {linkedTask.scheduledTime ? ` at ${linkedTask.scheduledTime}` : ''}
               {linkedTask.targetMinutes ? ` · ${linkedTask.targetMinutes} min` : ''}
             </div>
-            <div className="text-sm font-medium text-[var(--fg)] truncate">
+            <div className="text-sm font-medium text-[var(--fg)] leading-snug break-words">
               {linkedTask.title}
             </div>
           </div>
@@ -132,7 +132,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 <button
                   type="button"
                   onClick={() => onCompleteLinkedTask(linkedTask.id)}
-                  className="min-h-[38px] px-3.5 rounded-xl bg-[var(--emerald)]/15 border border-[var(--emerald)]/40 text-xs font-medium text-[var(--emerald)] hover:bg-[var(--emerald)]/25 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[38px] px-3.5 rounded-lg bg-[var(--emerald)]/15 border border-[var(--emerald)]/40 text-xs font-medium text-[var(--emerald)] hover:bg-[var(--emerald)]/25 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Mark Done
@@ -150,23 +150,23 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       {exitConfirmOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4"
             role="dialog"
             aria-modal="true"
             aria-label="Leave active session"
             onClick={() => setExitConfirmOpen(false)}
           >
             <div
-              className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4 shadow-2xl"
+              className="w-full max-w-sm rounded-xl lu-plate-elevated p-5 space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--gold)]/15 text-[var(--gold)] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--gold)]/15 border border-[var(--gold)]/30 text-[var(--gold)] flex items-center justify-center shrink-0">
                     <AlertTriangle className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-display text-base font-semibold text-[var(--fg)]">
+                    <h3 className="font-display text-base font-bold text-[var(--fg)]">
                       Session in Progress
                     </h3>
                     <p className="text-xs text-[var(--muted)] mt-1 leading-relaxed">
@@ -192,9 +192,9 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     setExitConfirmOpen(false);
                     onBack();
                   }}
-                  className="w-full min-h-[44px] px-4 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer"
+                  className="w-full min-h-[42px] px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold cursor-pointer"
                 >
-                  Save Draft & Exit
+                  Save Draft &amp; Exit
                 </button>
                 {onDiscardActiveSession && (
                   <button
@@ -207,7 +207,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                       setExitConfirmOpen(false);
                       onBack();
                     }}
-                    className="w-full min-h-[42px] px-4 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--danger)] hover:bg-[var(--surface-2)] cursor-pointer"
+                    className="w-full min-h-[40px] px-4 rounded-lg border border-[var(--border)] text-xs font-medium text-[var(--danger)] hover:bg-[var(--surface-2)] cursor-pointer"
                   >
                     Discard Session
                   </button>
@@ -215,7 +215,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 <button
                   type="button"
                   onClick={() => setExitConfirmOpen(false)}
-                  className="w-full min-h-[40px] px-4 rounded-xl text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+                  className="w-full min-h-[38px] px-4 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
                 >
                   Resume Session
                 </button>

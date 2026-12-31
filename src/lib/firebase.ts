@@ -258,6 +258,10 @@ export async function pushCloudBackup(userId: string, state: LevelUpState): Prom
   const docPath = `users/${userId}/backups/latest`;
   const stamped: LevelUpState = { ...state, ownerUid: userId };
   const rawPayload = JSON.parse(JSON.stringify(stamped)) as Record<string, unknown>;
+  if (state.bodyScanSettings?.excludeScansFromCloudSync !== false) {
+    delete rawPayload.postureScans;
+    delete rawPayload.outfitScans;
+  }
   const safeVersion = Math.max(1, Math.floor(state.version || 1));
 
   try {

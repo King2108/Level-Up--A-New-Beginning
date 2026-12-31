@@ -74,6 +74,7 @@ const WORKSPACE_TYPES = [
 
 async function startServer() {
   const app = express();
+  app.use('/api/ai/outfit-scan', express.json({ limit: '2mb' }));
   app.use(express.json({ limit: '1mb' }));
 
   // Scoped CORS for Capacitor Android WebView & same-origin API requests (never wildcard on auth routes)
@@ -542,6 +543,121 @@ CRITICAL RULES:
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Progress parsing failed.';
       console.error('AI parse-progress error:', message);
+      res.status(502).json({ error: message, code: 'AI_ERROR' });
+    }
+  });
+
+  // Multimodal consent-gated Outfit & Style Scan (stateless, store: false)
+  app.post('/api/ai/outfit-scan', async (req, res) => {
+    if (req.body?.consentConfirmed !== true) {
+      res.status(400).json({
+        error: 'Explicit external AI consent is required before uploading an outfit photo.',
+        code: 'CONSENT_REQUIRED',
+      });
+      return;
+    }
+
+    const rawDataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl.trim() : '';
+    const match = /^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(rawDataUrl);
+    if (!match) {
+      res.status(400).json({
+        error: 'Please provide a valid JPEG, PNG, or WebP photo for outfit analysis.',
+        code: 'INVALID_IMAGE',
+      });
+      return;
+    }
+
+    const mimeType = match[1] === 'image/jpg' ? 'image/jpeg' : match[1];
+    const base64Data = match[2];
+    if (base64Data.length > 950_000) {
+      res.status(400).json({
+        error: 'Image is too large after compression. Please use a clearer resized photo under 950KB.',
+        code: 'IMAGE_TOO_LARGE',
+      });
+      return;
+    }
+
+    const allowedOccasions = new Set([
+      'casual',
+      'smart_casual',
+      'formal',
+      'gym_activewear',
+      'streetwear',
+      'everyday',
+      'special_occasion',
+    ]);
+    const occasion =
+      typeof req.body?.occasion === 'string' && allowedOccasions.has(req.body.occasion)
+        ? req.body.occasion
+        : 'casual';
+
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'Online Outfit AI is not configured right now. Connect online or check server configuration.',
+        code: 'AI_UNAVAILABLE',
+      });
+      return;
+    }
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        store: false,
+        system_instruction: `You are a practical, constructive personal stylist analyzing a single user-submitted outfit photo for the selected occasion ("${occasion.replace('_', ' ')}").
+MANDATORY GROUNDING & SAFETY RULES:
+- Describe ONLY clothing, footwear, accessories, fit, layering, and colors clearly visible in the photo. NEVER invent off-screen garments, brands, or hidden footwear.
+- If footwear or lower half is cropped/blurry/shadowed, state that clearly in imageQualityNote and base feedback solely on what is visible.
+- NEVER rate personal attractiveness, judge body shape/weight, or infer sensitive personal attributes.
+- Keep advice constructive, practical, respectful, and tailored to the "${occasion.replace('_', ' ')}" occasion.
+- Give concrete, actionable tips (e.g., color balance, cuff/hem proportion, contrasting layer, cleaner shoe pairing).`,
+        input: [
+          {
+            type: 'image',
+            data: base64Data,
+            mime_type: mimeType,
+          },
+          {
+            type: 'text',
+            text: `Analyze this outfit strictly from the visible image for the occasion: "${occasion}". Fill every field of the JSON response concisely and honestly.`,
+          },
+        ],
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              visibleItems: { type: 'array', items: { type: 'string' } },
+              colorAnalysis: { type: 'string' },
+              fitAndProportions: { type: 'string' },
+              layeringAndAccessories: { type: 'string' },
+              whatWorksWell: { type: 'array', items: { type: 'string' } },
+              improvements: { type: 'array', items: { type: 'string' } },
+              alternativeIdeas: { type: 'array', items: { type: 'string' } },
+              imageQualityNote: { type: 'string' },
+            },
+            required: [
+              'visibleItems',
+              'colorAnalysis',
+              'fitAndProportions',
+              'layeringAndAccessories',
+              'whatWorksWell',
+              'improvements',
+              'alternativeIdeas',
+              'imageQualityNote',
+            ],
+          },
+        },
+      });
+
+      const rawJson = interaction.output_text?.trim() || '{}';
+      const parsed = JSON.parse(rawJson);
+      res.json(parsed);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Outfit AI analysis failed.';
+      console.error('AI outfit-scan error:', message);
       res.status(502).json({ error: message, code: 'AI_ERROR' });
     }
   });

@@ -28,40 +28,40 @@ interface Palette {
 
 const SCENE_PALETTE: Record<SparkSceneId, Palette> = {
   steady_climb: {
-    primary: '#a78bfa',
-    secondary: '#38bdf8',
-    accent: '#fde047',
-    glow: 'rgba(139, 92, 246, 0.34)',
+    primary: '#f05514',
+    secondary: '#2b303a',
+    accent: '#d97706',
+    glow: 'rgba(240, 85, 20, 0.22)',
   },
   consistent_study: {
-    primary: '#818cf8',
-    secondary: '#22d3ee',
-    accent: '#fbbf24',
-    glow: 'rgba(99, 102, 241, 0.34)',
+    primary: '#d97706',
+    secondary: '#181a1e',
+    accent: '#f05514',
+    glow: 'rgba(217, 119, 6, 0.22)',
   },
   running_pr: {
-    primary: '#22d3ee',
-    secondary: '#34d399',
-    accent: '#fde047',
-    glow: 'rgba(34, 211, 238, 0.36)',
+    primary: '#f05514',
+    secondary: '#15803d',
+    accent: '#2b303a',
+    glow: 'rgba(240, 85, 20, 0.24)',
   },
   major_achievement: {
-    primary: '#f59e0b',
-    secondary: '#fb7185',
-    accent: '#fef08a',
-    glow: 'rgba(245, 158, 11, 0.38)',
+    primary: '#f05514',
+    secondary: '#b45309',
+    accent: '#15803d',
+    glow: 'rgba(240, 85, 20, 0.28)',
   },
   returning: {
-    primary: '#38bdf8',
-    secondary: '#f59e0b',
-    accent: '#a78bfa',
-    glow: 'rgba(56, 189, 248, 0.32)',
+    primary: '#f05514',
+    secondary: '#575e6b',
+    accent: '#d97706',
+    glow: 'rgba(240, 85, 20, 0.20)',
   },
   recovery: {
-    primary: '#34d399',
-    secondary: '#38bdf8',
-    accent: '#c4b5fd',
-    glow: 'rgba(16, 185, 129, 0.3)',
+    primary: '#15803d',
+    secondary: '#2b303a',
+    accent: '#f05514',
+    glow: 'rgba(21, 128, 61, 0.22)',
   },
 };
 
@@ -79,15 +79,15 @@ function getIntensityOpacity(intensity: SparkIntensity): number {
 
 function getStageBackground(bg: SparkBackground, colors: Palette): string {
   if (bg === 'midnight') {
-    return 'linear-gradient(135deg, #060914 0%, #0f162d 100%)';
+    return 'linear-gradient(135deg, #181b20 0%, #111316 100%)';
   }
   if (bg === 'aurora') {
-    return `radial-gradient(circle at 20% 20%, ${colors.glow}, transparent 60%), radial-gradient(circle at 85% 80%, rgba(34,211,238,0.22), transparent 55%), linear-gradient(135deg, #0b1024, #101730)`;
+    return `radial-gradient(circle at 25% 25%, ${colors.glow}, transparent 55%), radial-gradient(circle at 80% 75%, rgba(240,85,20,0.08), transparent 50%), var(--surface-2)`;
   }
   if (bg === 'minimal') {
-    return 'var(--surface-2)';
+    return 'var(--surface)';
   }
-  return `linear-gradient(135deg, ${colors.glow}, rgba(15, 20, 38, 0.25))`;
+  return `linear-gradient(145deg, var(--surface) 0%, var(--surface-2) 100%)`;
 }
 
 function renderStickmanScene(
@@ -588,23 +588,24 @@ export const DailySpark: React.FC<DailySparkProps> = ({
       aria-label="Daily Spark"
       data-spark-disabled={disabled ? 'true' : 'false'}
       style={{ '--lu-spark-speed': speedVar } as React.CSSProperties}
-      className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+      className="relative overflow-hidden rounded-xl lu-plate p-4 sm:p-5"
     >
-      {/* Subtle context-colored ambient glow */}
+      {/* Subtle architectural corner luminance */}
       {!disabled && s.sparkBackground !== 'minimal' && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute -top-12 -right-12 w-64 h-64 rounded-full blur-3xl ${
+          className={`pointer-events-none absolute -top-14 -right-14 w-56 h-56 rounded-full blur-3xl ${
             reduced ? '' : 'animate-lu-ambient'
           }`}
-          style={{ background: colors.glow, opacity: intensityOpacity * 0.65 }}
+          style={{ background: colors.glow, opacity: intensityOpacity * 0.42 }}
         />
       )}
 
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div key={`q-${quote.id}`} className="space-y-2.5 max-w-xl animate-lu-rise">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)]">
-            <span className="font-medium text-[var(--fg)]">Daily Spark</span>
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+        <div key={`q-${quote.id}`} className="space-y-2 max-w-xl animate-lu-rise">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono-num uppercase tracking-wider text-[var(--muted)]">
+            <span className="inline-block w-1.5 h-1.5 bg-[var(--accent)]" aria-hidden="true" />
+            <span className="font-semibold text-[var(--fg)]">Daily Spark</span>
             <span aria-hidden="true">·</span>
             <span style={{ color: colors.primary }}>{ctx.sceneTitle}</span>
             {disabled && (
@@ -621,21 +622,21 @@ export const DailySpark: React.FC<DailySparkProps> = ({
             )}
           </div>
 
-          <blockquote className="font-display text-lg sm:text-xl font-medium leading-snug text-[var(--fg)]">
+          <blockquote className="font-display text-lg sm:text-[1.35rem] font-semibold leading-snug text-[var(--fg)]">
             “{quote.text}”
           </blockquote>
 
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-xs text-[var(--muted)] leading-relaxed">
             {ctx.sceneSummary}
             {ctx.dynamicReason && !disabled && !reduced ? ` · ${ctx.dynamicReason}` : ''}
           </p>
         </div>
 
         {/* Dedicated Live Animated Stage */}
-        <div className="flex flex-col items-stretch sm:items-end gap-2 shrink-0 w-full sm:w-52">
+        <div className="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0 w-full sm:w-52">
           <div
             key={`${quote.id}-${ctx.scene}-${renderStyle}-${replayCount}`}
-            className="lu-spark-stage relative w-full h-32 rounded-2xl border border-[var(--border)] overflow-hidden flex items-center justify-center text-[var(--fg)] lu-motion animate-lu-rise"
+            className="lu-spark-stage relative w-full h-[7.5rem] rounded-xl border border-[var(--border-strong)] overflow-hidden flex items-center justify-center text-[var(--fg)] lu-motion animate-lu-rise"
             style={{
               background: getStageBackground(s.sparkBackground, colors),
               opacity: disabled ? 0.85 : intensityOpacity,
@@ -660,7 +661,7 @@ export const DailySpark: React.FC<DailySparkProps> = ({
                 type="button"
                 onClick={() => setReplayCount((c) => c + 1)}
                 aria-label="Replay Daily Spark animation"
-                className="min-h-[34px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[32px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Replay</span>
@@ -670,7 +671,7 @@ export const DailySpark: React.FC<DailySparkProps> = ({
               type="button"
               onClick={onCycleQuote}
               aria-label="Next Daily Spark quote"
-              className="min-h-[34px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[32px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Next</span>

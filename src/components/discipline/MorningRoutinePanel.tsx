@@ -16,6 +16,7 @@ import type {
   RoutineVariant,
 } from '../../types/levelup';
 import { makeId, todayISO } from '../../lib/storage';
+import { OptionSelect } from '../OptionSelect';
 
 interface MorningRoutinePanelProps {
   discipline: DisciplineState;
@@ -129,9 +130,9 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
   const completedCount = todayLogs.filter((l) => l.status === 'completed').length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {/* Variant Selector + Flexible Window */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-base font-semibold text-[var(--fg)]">
@@ -214,7 +215,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
           return (
             <div
               key={step.id}
-              className={`rounded-2xl border p-4 transition-colors ${
+              className={`rounded-2xl border p-3 sm:p-3.5 transition-colors ${
                 isDone
                   ? 'border-emerald-500/35 bg-emerald-500/5'
                   : 'border-[var(--border)] bg-[var(--surface)]'
@@ -274,7 +275,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => setReadingStepId(isReadingOpen ? null : step.id)}
-                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-[11px] font-medium flex items-center gap-1 cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" /> {isDone ? 'Update Reading' : 'Log Reading'}
                   </button>
@@ -286,7 +287,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                   <button
                     type="button"
                     onClick={() => logStepStatus(step, 'completed')}
-                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1 cursor-pointer"
+                    className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-[11px] font-medium flex items-center gap-1 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" /> Complete
                   </button>
@@ -323,7 +324,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
               </div>
 
               {isReadingOpen && (
-                <div className="mt-3 pt-3 border-t border-[var(--border)] grid grid-cols-3 gap-2 items-end">
+                <div className="mt-2.5 pt-2.5 border-t border-[var(--border)] flex flex-wrap items-end gap-2">
                   <div>
                     <label className="text-[10px] text-[var(--muted)] block mb-1">Pages</label>
                     <input
@@ -331,7 +332,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                       min={0}
                       value={pagesRead}
                       onChange={(e) => setPagesRead(Number(e.target.value))}
-                      className="w-full min-h-[36px] rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
+                      className="w-20 min-h-[34px] text-center font-mono-num rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
                     />
                   </div>
                   <div>
@@ -341,7 +342,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                       min={0}
                       value={chaptersRead}
                       onChange={(e) => setChaptersRead(Number(e.target.value))}
-                      className="w-full min-h-[36px] rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
+                      className="w-20 min-h-[34px] text-center font-mono-num rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
                     />
                   </div>
                   <div>
@@ -351,7 +352,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                       min={1}
                       value={readDuration}
                       onChange={(e) => setReadDuration(Number(e.target.value))}
-                      className="w-full min-h-[36px] rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
+                      className="w-20 min-h-[34px] text-center font-mono-num rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
                     />
                   </div>
                   <button
@@ -364,7 +365,7 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
                       });
                       setReadingStepId(null);
                     }}
-                    className="col-span-3 min-h-[36px] rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
+                    className="sm:ml-auto w-full sm:w-auto min-h-[34px] px-4 rounded-lg bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
                   >
                     Save Reading Session
                   </button>
@@ -378,38 +379,42 @@ export const MorningRoutinePanel: React.FC<MorningRoutinePanelProps> = ({
       {/* Add Step */}
       <form
         onSubmit={handleAddStep}
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 grid grid-cols-1 sm:grid-cols-4 gap-2"
+        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 flex flex-col sm:flex-row gap-2"
       >
         <input
           type="text"
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
           placeholder="Add routine activity…"
-          className="sm:col-span-2 min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
+          className="flex-1 min-h-[36px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 text-xs text-[var(--fg)]"
         />
-        <select
-          value={newKind}
-          onChange={(e) => setNewKind(e.target.value as RoutineStep['kind'])}
-          className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
-        >
-          <option value="reading">Reading</option>
-          <option value="exercise">Exercise</option>
-          <option value="hygiene">Hygiene</option>
-          <option value="meal">Meal</option>
-          <option value="work">Focus / Day Start</option>
-          <option value="custom">Custom</option>
-        </select>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <OptionSelect<RoutineStep['kind']>
+            fitContent
+            title="Activity Type"
+            value={newKind}
+            options={[
+              { value: 'reading', label: 'Reading' },
+              { value: 'exercise', label: 'Exercise' },
+              { value: 'hygiene', label: 'Hygiene' },
+              { value: 'meal', label: 'Meal' },
+              { value: 'work', label: 'Focus / Day Start' },
+              { value: 'custom', label: 'Custom' },
+            ]}
+            onChange={(val) => setNewKind(val)}
+            triggerClassName="min-h-[36px] rounded-xl bg-[var(--surface-2)] text-xs"
+          />
           <input
             type="number"
             min={1}
             value={newMin}
             onChange={(e) => setNewMin(Number(e.target.value))}
-            className="w-16 min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
+            aria-label="Duration minutes"
+            className="w-16 min-h-[36px] text-center font-mono-num rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-2 text-xs text-[var(--fg)]"
           />
           <button
             type="submit"
-            className="flex-1 min-h-[38px] rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center justify-center gap-1 cursor-pointer"
+            className="min-h-[36px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium flex items-center justify-center gap-1 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> Add
           </button>

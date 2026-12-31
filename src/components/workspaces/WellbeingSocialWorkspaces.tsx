@@ -161,8 +161,8 @@ export const MeditationWorkspace: React.FC<{
         </button>
       }
     >
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 space-y-5 text-center">
-        <div className="flex flex-wrap justify-center gap-2">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3.5 text-center">
+        <div className="flex flex-wrap justify-center gap-1.5">
           {([
             { id: 'box', label: 'Box 4-4-4-4' },
             { id: '4-7-8', label: 'Calm 4-7-8' },
@@ -172,7 +172,7 @@ export const MeditationWorkspace: React.FC<{
               key={m.id}
               type="button"
               onClick={() => setMode(m.id)}
-              className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium cursor-pointer ${
+              className={`min-h-[34px] px-3 rounded-xl text-xs font-medium cursor-pointer ${
                 mode === m.id ? 'bg-sky-500 text-slate-950 font-semibold' : 'bg-[var(--surface-2)] text-[var(--muted)]'
               }`}
             >
@@ -188,7 +188,7 @@ export const MeditationWorkspace: React.FC<{
               key={min}
               type="button"
               onClick={() => setPresetMin(min)}
-              className={`min-h-[34px] px-3 rounded-lg font-mono-num cursor-pointer ${
+              className={`min-h-[32px] px-2.5 rounded-lg font-mono-num cursor-pointer ${
                 presetMin === min
                   ? 'bg-sky-500/20 border border-sky-500/45 text-sky-300 font-semibold'
                   : 'bg-[var(--surface-2)] text-[var(--muted)]'
@@ -199,18 +199,18 @@ export const MeditationWorkspace: React.FC<{
           ))}
         </div>
 
-        <div className="flex flex-col items-center justify-center py-5 space-y-4">
+        <div className="flex flex-col items-center justify-center py-3 space-y-3">
           <div
-            className="w-40 h-40 rounded-full border-2 border-sky-400/50 bg-[var(--surface-2)]/70 flex flex-col items-center justify-center transition-transform duration-700"
+            className="w-36 h-36 rounded-full border-2 border-sky-400/50 bg-[var(--surface-2)]/70 flex flex-col items-center justify-center transition-transform duration-700"
             style={{
               transform:
                 running && (phaseLabel.startsWith('Inhale') || phaseLabel.startsWith('Hold'))
-                  ? 'scale(1.12)'
+                  ? 'scale(1.1)'
                   : 'scale(0.95)',
               boxShadow: running ? '0 0 32px rgba(56, 189, 248, 0.18)' : 'none',
             }}
           >
-            <Wind className="w-6 h-6 text-sky-400 mb-1" />
+            <Wind className="w-5 h-5 text-sky-400 mb-1" />
             <span className="font-mono-num text-2xl font-semibold">
               {String(Math.floor(elapsed / 60)).padStart(2, '0')}:{String(elapsed % 60).padStart(2, '0')}
             </span>
@@ -229,7 +229,7 @@ export const MeditationWorkspace: React.FC<{
           </div>
         )}
 
-        <div className="flex flex-wrap justify-center gap-2.5">
+        <div className="flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -238,7 +238,7 @@ export const MeditationWorkspace: React.FC<{
               }
               setRunning((r) => !r);
             }}
-            className="min-h-[44px] px-5 rounded-xl bg-sky-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer"
+            className="min-h-[38px] px-4 rounded-xl bg-sky-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             {running ? 'Pause' : 'Begin'}
@@ -261,7 +261,7 @@ export const MeditationWorkspace: React.FC<{
                 resetMeditation();
                 setReflection('');
               }}
-              className="min-h-[44px] px-5 rounded-xl bg-[var(--emerald)] text-white text-sm font-semibold cursor-pointer"
+              className="min-h-[38px] px-4 rounded-xl bg-[var(--emerald)] text-white text-xs font-semibold cursor-pointer"
             >
               Finish & Save
             </button>
@@ -271,7 +271,7 @@ export const MeditationWorkspace: React.FC<{
               type="button"
               onClick={resetMeditation}
               aria-label="Reset meditation timer"
-              className="min-w-[44px] min-h-[44px] rounded-xl border border-[var(--border)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
+              className="min-w-[38px] min-h-[38px] rounded-xl border border-[var(--border)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -282,7 +282,7 @@ export const MeditationWorkspace: React.FC<{
           value={reflection}
           onChange={(e) => setReflection(e.target.value)}
           placeholder="Optional post-session reflection..."
-          className="w-full max-w-md mx-auto min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+          className="w-full max-w-md mx-auto min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
         />
         <p className="text-[11px] text-[var(--muted)]">
           Non-clinical stress-management tool. Does not diagnose mental health conditions.
@@ -290,7 +290,7 @@ export const MeditationWorkspace: React.FC<{
       </div>
 
       {sessions.length > 0 && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2">
           <h3 className="text-sm font-semibold">Recent Sessions</h3>
           <div className="divide-y divide-[var(--border)]">
             {[...sessions]
@@ -410,16 +410,16 @@ export const HealthWorkspace: React.FC<{
         </div>
       }
     >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Hydration */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Hydration</h2>
-            <Droplets className="w-5 h-5 text-cyan-400" />
+            <h2 className="font-display text-base font-semibold">Hydration</h2>
+            <Droplets className="w-4 h-4 text-cyan-400" />
           </div>
-          <div className="font-mono-num text-3xl font-semibold">
+          <div className="font-mono-num text-2xl font-semibold">
             {current.waterGlasses}{' '}
-            <span className="text-sm font-normal text-[var(--muted)]">
+            <span className="text-xs font-normal text-[var(--muted)]">
               / {current.waterTarget} glasses ({waterPct}%)
             </span>
           </div>
@@ -431,7 +431,7 @@ export const HealthWorkspace: React.FC<{
               <button
                 type="button"
                 onClick={() => onUpdateHabit({ ...current, waterGlasses: current.waterGlasses + 1 })}
-                className="min-h-[42px] px-5 rounded-xl bg-cyan-400 text-slate-950 text-sm font-semibold cursor-pointer"
+                className="min-h-[38px] px-4 rounded-xl bg-cyan-400 text-slate-950 text-xs font-semibold cursor-pointer"
               >
                 +1 Glass
               </button>
@@ -440,7 +440,7 @@ export const HealthWorkspace: React.FC<{
                 onClick={() =>
                   onUpdateHabit({ ...current, waterGlasses: Math.max(0, current.waterGlasses - 1) })
                 }
-                className="min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-sm text-[var(--fg)] cursor-pointer"
+                className="min-h-[38px] px-3.5 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--fg)] cursor-pointer"
               >
                 -1
               </button>
@@ -453,7 +453,7 @@ export const HealthWorkspace: React.FC<{
                   onUpdateHabit({ ...current, waterTarget: Math.max(1, current.waterTarget - 1) })
                 }
                 aria-label="Decrease water target"
-                className="min-w-[32px] min-h-[32px] rounded-lg bg-[var(--surface-2)] flex items-center justify-center cursor-pointer"
+                className="min-w-[30px] min-h-[30px] rounded-lg bg-[var(--surface-2)] flex items-center justify-center cursor-pointer"
               >
                 <Minus className="w-3.5 h-3.5" />
               </button>
@@ -464,7 +464,7 @@ export const HealthWorkspace: React.FC<{
                   onUpdateHabit({ ...current, waterTarget: Math.min(20, current.waterTarget + 1) })
                 }
                 aria-label="Increase water target"
-                className="min-w-[32px] min-h-[32px] rounded-lg bg-[var(--surface-2)] flex items-center justify-center cursor-pointer"
+                className="min-w-[30px] min-h-[30px] rounded-lg bg-[var(--surface-2)] flex items-center justify-center cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -473,19 +473,19 @@ export const HealthWorkspace: React.FC<{
         </div>
 
         {/* Sleep Log */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Sleep Log</h2>
-            <Moon className="w-5 h-5 text-[var(--accent)]" />
+            <h2 className="font-display text-base font-semibold">Sleep Log</h2>
+            <Moon className="w-4 h-4 text-[var(--accent)]" />
           </div>
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="flex flex-wrap items-end gap-2.5">
             <label className="text-xs text-[var(--muted)] space-y-1">
               <span>Bedtime</span>
               <input
                 type="time"
                 value={current.sleepTime || ''}
                 onChange={(e) => onUpdateHabit({ ...current, sleepTime: e.target.value })}
-                className="w-full min-h-[40px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+                className="min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)] block"
               />
             </label>
             <label className="text-xs text-[var(--muted)] space-y-1">
@@ -494,7 +494,7 @@ export const HealthWorkspace: React.FC<{
                 type="time"
                 value={current.wakeTime || ''}
                 onChange={(e) => onUpdateHabit({ ...current, wakeTime: e.target.value })}
-                className="w-full min-h-[40px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)]"
+                className="min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-xs text-[var(--fg)] block"
               />
             </label>
             <label className="text-xs text-[var(--muted)] space-y-1">
@@ -509,11 +509,11 @@ export const HealthWorkspace: React.FC<{
                   onUpdateHabit({ ...current, sleepHours: parseFloat(e.target.value) || undefined })
                 }
                 placeholder="7.5"
-                className="w-full min-h-[40px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
+                className="w-20 min-h-[36px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)] text-center block"
               />
             </label>
           </div>
-          <div className="space-y-1 pt-1">
+          <div className="space-y-1 pt-0.5">
             <label className="text-xs text-[var(--muted)] block">
               Recovery / Active Rest Note (counts toward daily recovery streak when saved)
             </label>
@@ -522,21 +522,21 @@ export const HealthWorkspace: React.FC<{
               value={current.recoveryNote || ''}
               onChange={(e) => onUpdateHabit({ ...current, recoveryNote: e.target.value })}
               placeholder="e.g., Light walk, stretching, rest & hydration..."
-              className="w-full min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+              className="w-full min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
             />
           </div>
         </div>
       </div>
 
       {/* Daily Hygiene & Habits */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display text-base font-semibold">Daily Health & Hygiene Habits</h3>
           {linkedTask && linkedTask.status !== 'completed' && onCompleteLinkedTask && (
             <button
               type="button"
               onClick={() => onCompleteLinkedTask(linkedTask.id)}
-              className="min-h-[38px] px-3.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[34px] px-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               Complete Check-In
@@ -547,13 +547,13 @@ export const HealthWorkspace: React.FC<{
           {HYGIENE_ITEMS.map((item) => {
             const done = current.hygieneDone.includes(item);
             return (
-              <label key={item} className="py-3 flex items-center justify-between cursor-pointer text-sm">
+              <label key={item} className="py-2.5 flex items-center justify-between cursor-pointer text-sm">
                 <span className={done ? 'line-through text-[var(--muted)]' : 'text-[var(--fg)]'}>{item}</span>
                 <input
                   type="checkbox"
                   checked={done}
                   onChange={() => toggleItem(item)}
-                  className="w-5 h-5 accent-[var(--emerald)]"
+                  className="w-4 h-4 accent-[var(--emerald)]"
                 />
               </label>
             );
@@ -562,7 +562,7 @@ export const HealthWorkspace: React.FC<{
       </div>
 
       {recentLogs.length > 0 && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-2">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2">
           <h3 className="text-sm font-semibold">Recent Days Snapshot</h3>
           <div className="divide-y divide-[var(--border)]">
             {recentLogs.map((h) => (
@@ -651,8 +651,8 @@ export const SocialWorkspace: React.FC<{
         onBack();
       }}
     >
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-        <div className="flex flex-wrap gap-2">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
+        <div className="flex flex-wrap gap-1.5">
           {([
             { id: 'family', label: 'Family' },
             { id: 'relationship', label: 'Partner / Relationship' },
@@ -665,7 +665,7 @@ export const SocialWorkspace: React.FC<{
                 setCategory(c.id);
                 setSubtype(SUBTYPES[c.id][0]);
               }}
-              className={`min-h-[40px] px-4 rounded-xl text-xs font-medium cursor-pointer ${
+              className={`min-h-[34px] px-3 rounded-xl text-xs font-medium cursor-pointer ${
                 category === c.id ? 'bg-pink-500 text-white' : 'bg-[var(--surface-2)] text-[var(--muted)]'
               }`}
             >
@@ -674,36 +674,41 @@ export const SocialWorkspace: React.FC<{
           ))}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <OptionSelect
             value={subtype}
             title="Moment Type"
+            fitContent
             onChange={setSubtype}
             options={SUBTYPES[category].map((s) => ({ value: s, label: s }))}
-            triggerClassName="min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-sm"
+            triggerClassName="min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
           />
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Brief title (e.g., Called mother)"
-            className="min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+            className="flex-1 min-w-[180px] min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
           />
-          <input
-            type="number"
-            min="1"
-            value={durationMinStr}
-            onChange={(e) => setDurationMinStr(e.target.value)}
-            placeholder="Duration (min)"
-            className="min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)]"
-          />
+          <label className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
+            <span>Min:</span>
+            <input
+              type="number"
+              min="1"
+              value={durationMinStr}
+              onChange={(e) => setDurationMinStr(e.target.value)}
+              placeholder="20"
+              aria-label="Duration minutes"
+              className="w-20 min-h-[38px] px-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 font-mono-num text-sm text-[var(--fg)] text-center"
+            />
+          </label>
         </div>
         <textarea
           rows={2}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Private reflection or memory (optional)..."
-          className="w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+          className="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
         />
         <button
           type="button"
@@ -726,13 +731,13 @@ export const SocialWorkspace: React.FC<{
             setTitle('');
             setNotes('');
           }}
-          className="min-h-[42px] px-5 rounded-xl bg-pink-500 text-white text-sm font-semibold cursor-pointer"
+          className="min-h-[38px] px-4 rounded-xl bg-pink-500 text-white text-xs font-semibold cursor-pointer"
         >
           Save Private Memory
         </button>
       </div>
 
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold">Saved Moments ({filteredLogs.length})</h3>
           <div className="flex gap-1 text-xs">
@@ -757,7 +762,7 @@ export const SocialWorkspace: React.FC<{
         ) : (
           <div className="divide-y divide-[var(--border)]">
             {filteredLogs.map((l) => (
-              <div key={l.id} className="py-3 space-y-2 text-xs">
+              <div key={l.id} className="py-2.5 space-y-2 text-xs">
                 {editingId === l.id ? (
                   <div className="space-y-2">
                     <input
@@ -912,18 +917,19 @@ export const JournalWorkspace: React.FC<{
         onBack();
       }}
     >
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Entry title"
-            className="sm:col-span-2 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+            className="flex-1 min-w-[180px] min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
           />
           <OptionSelect<JournalEntry['tag']>
             value={tag}
             title="Journal Category"
+            fitContent
             onChange={setTag}
             options={[
               { value: 'reflection', label: 'Reflection' },
@@ -931,15 +937,15 @@ export const JournalWorkspace: React.FC<{
               { value: 'skill', label: 'Skill Growth' },
               { value: 'responsibility', label: 'Responsibility' },
             ]}
-            triggerClassName="min-h-[42px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-sm"
+            triggerClassName="min-h-[38px] px-3 rounded-xl bg-[var(--surface-2)]/60 text-xs"
           />
         </div>
         <textarea
-          rows={4}
+          rows={3}
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Write freely without pressure..."
-          className="w-full p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+          className="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
         />
         <button
           type="button"
@@ -960,28 +966,29 @@ export const JournalWorkspace: React.FC<{
             setTitle('');
             setContent('');
           }}
-          className="min-h-[42px] px-5 rounded-xl bg-[var(--accent)] text-white text-sm font-semibold cursor-pointer"
+          className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
         >
           Save Entry
         </button>
       </div>
 
       {entries.length > 0 && (
-        <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div className="sm:col-span-2 relative">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
               <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder="Search journal entries..."
-                className="w-full min-h-[40px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                className="w-full min-h-[36px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
               />
             </div>
             <OptionSelect<'all' | JournalEntry['tag']>
               value={filterTag}
               title="Filter Tag"
+              fitContent
               onChange={setFilterTag}
               options={[
                 { value: 'all', label: 'All Tags' },
@@ -990,14 +997,14 @@ export const JournalWorkspace: React.FC<{
                 { value: 'skill', label: 'Skill Growth' },
                 { value: 'responsibility', label: 'Responsibility' },
               ]}
-              triggerClassName="min-h-[40px] text-xs"
+              triggerClassName="min-h-[36px] text-xs"
             />
           </div>
 
           {filteredEntries.map((e) => (
             <div
               key={e.id}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2"
+              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2"
             >
               {editingId === e.id ? (
                 <div className="space-y-2">
@@ -1024,7 +1031,7 @@ export const JournalWorkspace: React.FC<{
                         });
                         setEditingId(null);
                       }}
-                      className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+                      className="min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-medium cursor-pointer"
                     >
                       Save
                     </button>

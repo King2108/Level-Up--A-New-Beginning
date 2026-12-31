@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { BellRing, Clock } from 'lucide-react';
 import type { AlarmEntry } from '../types/levelup';
+import { useBackInterceptor } from '../lib/backNavigation';
 
 interface AlarmOverlayProps {
   alarm: AlarmEntry;
@@ -10,6 +11,8 @@ interface AlarmOverlayProps {
 }
 
 export const AlarmOverlay: React.FC<AlarmOverlayProps> = ({ alarm, onSnooze, onDismiss }) => {
+  useBackInterceptor(true, 65, () => true);
+
   return createPortal(
     <div
       role="alertdialog"
@@ -17,13 +20,13 @@ export const AlarmOverlay: React.FC<AlarmOverlayProps> = ({ alarm, onSnooze, onD
       aria-label={`Alarm: ${alarm.label}`}
       className="fixed inset-0 z-[70] flex items-center justify-center px-6 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] bg-black/80 backdrop-blur-md"
     >
-      <div className="w-full max-w-sm rounded-3xl border border-[var(--accent)]/50 bg-[var(--surface)] p-7 text-center space-y-5 shadow-2xl">
-        <div className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent-2)]">
-          <BellRing className="w-8 h-8" />
+      <div className="w-full max-w-sm rounded-2xl lu-plate-elevated border-[var(--accent)]/50 p-7 text-center space-y-5">
+        <div className="w-14 h-14 mx-auto rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-center justify-center text-[var(--accent-text)]">
+          <BellRing className="w-7 h-7" />
         </div>
         <div className="space-y-1">
           <div className="font-mono-num text-3xl font-semibold text-[var(--fg)]">{alarm.time}</div>
-          <h2 className="font-display text-xl font-semibold text-[var(--fg)]">{alarm.label}</h2>
+          <h2 className="font-display text-xl font-bold text-[var(--fg)]">{alarm.label}</h2>
           <p className="text-xs text-[var(--muted)]">
             Dismissing this alarm will not mark the task complete.
           </p>
@@ -32,7 +35,7 @@ export const AlarmOverlay: React.FC<AlarmOverlayProps> = ({ alarm, onSnooze, onD
           <button
             type="button"
             onClick={onSnooze}
-            className="min-h-[48px] rounded-xl bg-[var(--surface-2)] text-sm font-medium text-[var(--fg)] flex items-center justify-center gap-1.5 cursor-pointer"
+            className="min-h-[46px] rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-sm font-medium text-[var(--fg)] flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Clock className="w-4 h-4" />
             Snooze {alarm.snoozeMinutes}m
@@ -40,7 +43,7 @@ export const AlarmOverlay: React.FC<AlarmOverlayProps> = ({ alarm, onSnooze, onD
           <button
             type="button"
             onClick={onDismiss}
-            className="min-h-[48px] rounded-xl bg-[var(--accent)] text-sm font-medium text-white cursor-pointer"
+            className="min-h-[46px] rounded-xl bg-[var(--accent)] text-sm font-semibold text-[var(--accent-fg)] cursor-pointer"
           >
             Dismiss
           </button>

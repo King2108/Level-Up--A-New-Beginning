@@ -5,6 +5,8 @@ import {
   Check,
   Download,
   History,
+  ImageDown,
+  Loader2,
   Palette,
   RefreshCw,
   Share2,
@@ -28,8 +30,15 @@ import {
 } from '../lib/cardRenderer';
 import type { GpsPoint, LevelUpState, SavedActivityCard } from '../types/levelup';
 import { makeId } from '../lib/storage';
+import {
+  buildCardFileName,
+  isNativeMediaAvailable,
+  saveCanvasToGallery,
+  shareCanvasImage,
+} from '../lib/nativeMedia';
 import { useBackInterceptor } from '../lib/backNavigation';
 import { buildCardSeedFromProgress } from './ProgressLogModal';
+import { OptionSelect } from './OptionSelect';
 
 export interface CardSeed {
   template: CardTemplate;
@@ -157,8 +166,23 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
   const [tagline, setTagline] = useState('');
   const [achievementTitle, setAchievementTitle] = useState(seed?.achievementTitle || '');
   const [customPhotoUrl, setCustomPhotoUrl] = useState<string | null>(seed?.photoDataUrl || null);
+  const customPhotoObjectUrlRef = useRef<string | null>(null);
   const [metricToggles, setMetricToggles] = useState<Record<string, boolean>>({});
   const [shareNote, setShareNote] = useState('');
+  const [saveGalleryState, setSaveGalleryState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [saveGalleryError, setSaveGalleryError] = useState('');
+  const [lastGallerySavedSig, setLastGallerySavedSig] = useState<string>('');
+  const [sharingCard, setSharingCard] = useState(false);
+
+  // Clean up any created blob object URL when replaced or unmounted
+  useEffect(() => {
+    return () => {
+      if (customPhotoObjectUrlRef.current) {
+        URL.revokeObjectURL(customPhotoObjectUrlRef.current);
+        customPhotoObjectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const progressLogs = state.progressLogs || [];
   const savedCards = state.savedCards || [];
@@ -417,37 +441,69 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
     effectiveDateLabel,
   ]);
 
-  const handleDownload = () => {
-    if (!canvasRef.current) return;
-    const url = canvasRef.current.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `levelup-${template}-${theme}-${format}.png`;
-    a.click();
-    setShareNote('High-resolution PNG downloaded.');
+  const handleSaveToGallery = async () => {
+    if (!canvasRef.current || saveGalleryState === 'saving') return;
+    if (lastGallerySavedSig === currentCardSignature && saveGalleryState === 'saved') {
+      setShareNote(
+        isNativeMediaAvailable()
+          ? 'This card is already saved in Pictures/LEVEL UP.'
+          : 'This card was just downloaded as PNG.'
+      );
+      return;
+    }
+    setSaveGalleryState('saving');
+    setSaveGalleryError('');
+    setShareNote('');
+    try {
+      const fileName = buildCardFileName(activeData.title, template, theme, format, 'png');
+      const result = await saveCanvasToGallery(canvasRef.current, {
+        fileName,
+        mimeType: 'image/png',
+        albumName: 'LEVEL UP',
+      });
+      setSaveGalleryState('saved');
+      setLastGallerySavedSig(currentCardSignature);
+      if (result.mode === 'android_mediastore') {
+        setShareNote(`Saved to Gallery · ${result.path || `Pictures/LEVEL UP/${result.displayName}`}`);
+      } else {
+        setShareNote(`Downloaded ${result.displayName}.`);
+      }
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not save image to Gallery. Please try again.';
+      setSaveGalleryState('error');
+      setSaveGalleryError(msg);
+      setShareNote('');
+    }
   };
 
   const handleShare = async () => {
-    if (!canvasRef.current) return;
-    canvasRef.current.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], `levelup-${template}.png`, { type: 'image/png' });
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: activeData.title,
-            text: `${activeData.title} — LEVEL UP`,
-          });
-          setShareNote('Shared via device share sheet.');
-        } catch {
-          setShareNote('Share canceled.');
-        }
+    if (!canvasRef.current || sharingCard) return;
+    setSharingCard(true);
+    setSaveGalleryError('');
+    try {
+      const fileName = buildCardFileName(activeData.title, template, theme, format, 'png');
+      const result = await shareCanvasImage(canvasRef.current, {
+        fileName,
+        title: activeData.title,
+        text: `${activeData.title} — LEVEL UP`,
+        mimeType: 'image/png',
+      });
+      if (result.canceled) {
+        setShareNote('Share canceled.');
+      } else if (result.mode === 'android_share_sheet' || result.mode === 'web_share') {
+        setShareNote('Opened share sheet.');
       } else {
-        handleDownload();
-        setShareNote('Native file sharing isn’t supported in this browser — downloaded PNG instead.');
+        setShareNote('Downloaded PNG image.');
       }
-    }, 'image/png');
+    } catch (err) {
+      const msg = err instanceof Error && err.message ? err.message : 'Could not share card image.';
+      setShareNote(msg);
+    } finally {
+      setSharingCard(false);
+    }
   };
 
   const serializeCardStateSignature = (params: {
@@ -599,6 +655,12 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
     );
   }, [savedCards, currentCardSignature, customPhotoUrl, state.settings.personalSignature]);
 
+  useEffect(() => {
+    if (lastGallerySavedSig && lastGallerySavedSig !== currentCardSignature && saveGalleryState === 'saved') {
+      setSaveGalleryState('idle');
+    }
+  }, [currentCardSignature, lastGallerySavedSig, saveGalleryState]);
+
   const handleSaveDesign = () => {
     if (!onSaveCard || !canvasRef.current || isCardAlreadySaved) return;
     const nowIso = new Date().toISOString();
@@ -704,8 +766,8 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
   const hasGpsRoute = Boolean(activeData.routePoints && activeData.routePoints.length >= 2);
 
   return (
-    <div className="space-y-5 animate-lu-rise">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-3.5 animate-lu-rise">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <button
           type="button"
           onClick={() => {
@@ -715,7 +777,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
               onBack();
             }
           }}
-          className="min-h-[44px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer"
+          className="min-h-[38px] px-3 rounded-xl text-sm text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{studioTab === 'history' ? 'Studio' : backLabel}</span>
@@ -725,9 +787,9 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
           <button
             type="button"
             onClick={() => setStudioTab('design')}
-            className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[34px] px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
               studioTab === 'design'
-                ? 'bg-[var(--accent)] text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                 : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]'
             }`}
           >
@@ -736,9 +798,9 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
           <button
             type="button"
             onClick={() => setStudioTab('history')}
-            className={`min-h-[38px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[34px] px-3 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
               studioTab === 'history'
-                ? 'bg-[var(--accent)] text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                 : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted)]'
             }`}
           >
@@ -748,7 +810,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
       </div>
 
       {studioTab === 'history' ? (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
           <div className="space-y-1">
             <h2 className="font-display text-lg font-semibold">Saved Card History</h2>
             <p className="text-xs text-[var(--muted)]">
@@ -782,7 +844,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                   )}
                   <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="text-sm font-semibold truncate">{card.title}</div>
+                      <div className="text-sm font-semibold leading-snug break-words">{card.title}</div>
                       <div className="text-[11px] text-[var(--muted)]">
                         {card.design.theme.replace('_', ' ')} · {card.design.format.toUpperCase()} · {card.dateLabel}
                       </div>
@@ -791,7 +853,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                       <button
                         type="button"
                         onClick={() => reopenSavedCard(card, false)}
-                        className="flex-1 min-h-[34px] px-2.5 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium cursor-pointer"
+                        className="flex-1 min-h-[34px] px-2.5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-[11px] font-medium cursor-pointer"
                       >
                         Edit / Export
                       </button>
@@ -821,53 +883,101 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Preview */}
-          <div className="lg:col-span-5 flex flex-col items-center gap-3 lg:sticky lg:top-20">
-            <div className="w-full max-w-[360px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
+          <div className="lg:col-span-5 flex flex-col items-center gap-2.5 lg:sticky lg:top-20">
+            <div className="w-full max-w-[360px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2.5">
               <canvas
                 ref={canvasRef}
                 className="w-full h-auto rounded-xl block"
                 aria-label="Activity card preview"
               />
             </div>
-            <div className="grid grid-cols-3 gap-2 w-full max-w-[360px]">
+            <div className="flex flex-col gap-2 w-full max-w-[360px]">
               <button
                 type="button"
-                onClick={handleDownload}
-                className="min-h-[42px] rounded-xl bg-[var(--surface-2)] text-[11px] font-medium text-[var(--fg)] flex items-center justify-center gap-1 cursor-pointer"
+                onClick={() => void handleSaveToGallery()}
+                disabled={saveGalleryState === 'saving'}
+                className="min-h-[40px] w-full rounded-xl bg-[var(--emerald)] text-slate-950 text-xs font-semibold flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" /> PNG
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveDesign}
-                disabled={!onSaveCard || isCardAlreadySaved}
-                className="min-h-[42px] rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[11px] font-medium text-[var(--fg)] flex items-center justify-center gap-1 disabled:opacity-50 cursor-pointer"
-              >
-                {isCardAlreadySaved ? (
+                {saveGalleryState === 'saving' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[var(--emerald)]" /> Saved
+                    <Loader2 className="w-4 h-4 animate-spin" /> Saving to Gallery…
+                  </>
+                ) : saveGalleryState === 'saved' && lastGallerySavedSig === currentCardSignature ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    {isNativeMediaAvailable() ? 'Saved to Gallery' : 'PNG Downloaded'}
+                  </>
+                ) : isNativeMediaAvailable() ? (
+                  <>
+                    <ImageDown className="w-4 h-4" /> Save to Gallery
                   </>
                 ) : (
                   <>
-                    <Bookmark className="w-3.5 h-3.5" /> Save
+                    <Download className="w-4 h-4" /> Save PNG to Device
                   </>
                 )}
               </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="min-h-[42px] rounded-xl bg-[var(--accent)] text-[11px] font-medium text-white flex items-center justify-center gap-1 cursor-pointer"
-              >
-                <Share2 className="w-3.5 h-3.5" /> Share
-              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveDesign}
+                  disabled={!onSaveCard || isCardAlreadySaved}
+                  className="min-h-[38px] rounded-xl border border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[11px] font-medium text-[var(--fg)] flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                >
+                  {isCardAlreadySaved ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[var(--emerald)]" /> Design Saved
+                    </>
+                  ) : (
+                    <>
+                      <Bookmark className="w-3.5 h-3.5" /> Save Design
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleShare()}
+                  disabled={sharingCard}
+                  className="min-h-[38px] rounded-xl bg-[var(--accent)] text-[11px] font-medium text-[var(--accent-fg)] flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                >
+                  {sharingCard ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" /> Sharing…
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5" /> Share Activity Card
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-            {shareNote && <p className="text-xs text-[var(--accent-2)] text-center">{shareNote}</p>}
+
+            {saveGalleryError && (
+              <div className="w-full max-w-[360px] rounded-xl border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-3 py-2.5 flex items-start justify-between gap-2 text-xs text-[var(--danger)]">
+                <span className="leading-snug">{saveGalleryError}</span>
+                <button
+                  type="button"
+                  onClick={() => void handleSaveToGallery()}
+                  className="shrink-0 min-h-[28px] px-2.5 rounded-lg bg-[var(--surface)] border border-[var(--danger)]/40 text-[11px] font-semibold text-[var(--fg)] cursor-pointer"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {shareNote && !saveGalleryError && (
+              <p className="text-xs text-[var(--accent-2)] text-center max-w-[360px] leading-snug">
+                {shareNote}
+              </p>
+            )}
           </div>
 
           {/* Controls */}
-          <div className="lg:col-span-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-5">
+          <div className="lg:col-span-7 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3.5">
             {/* Activity Source Template */}
             <div className="space-y-2">
               <span className="text-xs font-medium text-[var(--muted)]">Activity Type</span>
@@ -883,7 +993,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                     }}
                     className={`min-h-[34px] px-3 rounded-lg text-xs cursor-pointer ${
                       template === tpl.id
-                        ? 'bg-[var(--accent)] text-white'
+                        ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                         : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
                     }`}
                   >
@@ -894,39 +1004,39 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
 
               {/* Pick specific saved Run */}
               {(template === 'running' || template === 'sprinting') && state.runs.length > 0 && !loadedSeed && (
-                <select
+                <OptionSelect
+                  title="Select Saved Run"
                   value={selectedRunId}
-                  onChange={(e) => {
+                  options={[
+                    { value: '', label: 'Latest matching saved run' },
+                    ...[...state.runs].reverse().map((r) => ({
+                      value: r.id,
+                      label: `${r.title} · ${r.runType.toUpperCase()} (${(r.distanceM / 1000).toFixed(2)} km)`,
+                    })),
+                  ]}
+                  onChange={(val) => {
                     setEditingCardId(null);
-                    setSelectedRunId(e.target.value);
+                    setSelectedRunId(val);
                   }}
-                  className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="">Latest matching saved run</option>
-                  {[...state.runs].reverse().map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.title} · {r.runType.toUpperCase()} ({(r.distanceM / 1000).toFixed(2)} km)
-                    </option>
-                  ))}
-                </select>
+                  triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+                />
               )}
 
               {/* Pick specific Free-Form Progress Entry */}
               {template === 'progress' && progressLogs.length > 0 && !loadedSeed && (
-                <select
+                <OptionSelect
+                  title="Select Progress Entry"
                   value={selectedProgressId}
-                  onChange={(e) => {
+                  options={progressLogs.map((p) => ({
+                    value: p.id,
+                    label: `${p.activityName} (${p.date})`,
+                  }))}
+                  onChange={(val) => {
                     setEditingCardId(null);
-                    setSelectedProgressId(e.target.value);
+                    setSelectedProgressId(val);
                   }}
-                  className="w-full min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  {progressLogs.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.activityName} ({p.date})
-                    </option>
-                  ))}
-                </select>
+                  triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+                />
               )}
             </div>
 
@@ -969,7 +1079,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                       type="button"
                       onClick={() => setFormat(f.id)}
                       className={`flex-1 min-h-[36px] rounded-lg text-[11px] cursor-pointer ${
-                        format === f.id ? 'bg-[var(--accent)] text-white' : 'bg-[var(--surface-2)] text-[var(--muted)]'
+                        format === f.id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'bg-[var(--surface-2)] text-[var(--muted)]'
                       }`}
                     >
                       {f.label}
@@ -987,7 +1097,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                       type="button"
                       onClick={() => setLayout(l)}
                       className={`flex-1 min-h-[36px] rounded-lg text-xs capitalize cursor-pointer ${
-                        layout === l ? 'bg-[var(--accent)] text-white' : 'bg-[var(--surface-2)] text-[var(--muted)]'
+                        layout === l ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'bg-[var(--surface-2)] text-[var(--muted)]'
                       }`}
                     >
                       {l}
@@ -999,20 +1109,15 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
 
             {/* Background Gradient & Accent */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="space-y-1.5 text-xs">
-                <span className="text-[var(--muted)]">Background Gradient</span>
-                <select
-                  value={bgPreset}
-                  onChange={(e) => setBgPreset(e.target.value as CardBgPreset)}
-                  className="w-full min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  {BG_PRESETS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <OptionSelect<CardBgPreset>
+                label="Background Gradient"
+                title="Background Gradient"
+                value={bgPreset}
+                options={BG_PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+                onChange={(val) => setBgPreset(val)}
+                className="text-xs"
+                triggerClassName="min-h-[38px] bg-[var(--surface-2)]/60 text-xs"
+              />
 
               <div className="space-y-1.5">
                 <span className="text-xs text-[var(--muted)]">Accent Color</span>
@@ -1042,86 +1147,86 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
 
             {/* Typography, Glow, Border, Alignment, Spacing */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              <label className="space-y-1">
-                <span className="text-[var(--muted)]">Font Style</span>
-                <select
-                  value={fontStyle}
-                  onChange={(e) => setFontStyle(e.target.value as CardFontStyle)}
-                  className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="modern">Modern</option>
-                  <option value="editorial">Editorial Serif</option>
-                  <option value="bold_sport">Bold Athletic</option>
-                  <option value="mono">Technical Mono</option>
-                </select>
-              </label>
+              <OptionSelect<CardFontStyle>
+                label="Font Style"
+                title="Font Style"
+                value={fontStyle}
+                options={[
+                  { value: 'modern', label: 'Modern' },
+                  { value: 'editorial', label: 'Editorial Serif' },
+                  { value: 'bold_sport', label: 'Bold Athletic' },
+                  { value: 'mono', label: 'Technical Mono' },
+                ]}
+                onChange={(val) => setFontStyle(val)}
+                triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+              />
 
-              <label className="space-y-1">
-                <span className="text-[var(--muted)]">Text Size</span>
-                <select
-                  value={textScale}
-                  onChange={(e) => setTextScale(e.target.value as CardTextScale)}
-                  className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="compact">Compact</option>
-                  <option value="standard">Standard</option>
-                  <option value="large">Large</option>
-                </select>
-              </label>
+              <OptionSelect<CardTextScale>
+                label="Text Size"
+                title="Text Size"
+                value={textScale}
+                options={[
+                  { value: 'compact', label: 'Compact' },
+                  { value: 'standard', label: 'Standard' },
+                  { value: 'large', label: 'Large' },
+                ]}
+                onChange={(val) => setTextScale(val)}
+                triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+              />
 
-              <label className="space-y-1">
-                <span className="text-[var(--muted)]">Glow Intensity</span>
-                <select
-                  value={glowIntensity}
-                  onChange={(e) => setGlowIntensity(e.target.value as CardGlowIntensity)}
-                  className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="off">Off</option>
-                  <option value="subtle">Subtle</option>
-                  <option value="medium">Balanced</option>
-                  <option value="vivid">Vivid</option>
-                </select>
-              </label>
+              <OptionSelect<CardGlowIntensity>
+                label="Glow Intensity"
+                title="Glow Intensity"
+                value={glowIntensity}
+                options={[
+                  { value: 'off', label: 'Off' },
+                  { value: 'subtle', label: 'Subtle' },
+                  { value: 'medium', label: 'Balanced' },
+                  { value: 'vivid', label: 'Vivid' },
+                ]}
+                onChange={(val) => setGlowIntensity(val)}
+                triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+              />
 
-              <label className="space-y-1">
-                <span className="text-[var(--muted)]">Border / Frame</span>
-                <select
-                  value={borderStyle}
-                  onChange={(e) => setBorderStyle(e.target.value as CardBorderStyle)}
-                  className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="clean">Clean Frame</option>
-                  <option value="double">Double Rule</option>
-                  <option value="accent">Accent Border</option>
-                  <option value="corner_ticks">Corner Ticks</option>
-                  <option value="none">None</option>
-                </select>
-              </label>
+              <OptionSelect<CardBorderStyle>
+                label="Border / Frame"
+                title="Border / Frame"
+                value={borderStyle}
+                options={[
+                  { value: 'clean', label: 'Clean Frame' },
+                  { value: 'double', label: 'Double Rule' },
+                  { value: 'accent', label: 'Accent Border' },
+                  { value: 'corner_ticks', label: 'Corner Ticks' },
+                  { value: 'none', label: 'None' },
+                ]}
+                onChange={(val) => setBorderStyle(val)}
+                triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+              />
 
-              <label className="space-y-1">
-                <span className="text-[var(--muted)]">Alignment</span>
-                <select
-                  value={alignment}
-                  onChange={(e) => setAlignment(e.target.value as CardAlignment)}
-                  className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="left">Left</option>
-                  <option value="center">Centered</option>
-                </select>
-              </label>
+              <OptionSelect<CardAlignment>
+                label="Alignment"
+                title="Alignment"
+                value={alignment}
+                options={[
+                  { value: 'left', label: 'Left' },
+                  { value: 'center', label: 'Centered' },
+                ]}
+                onChange={(val) => setAlignment(val)}
+                triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+              />
 
-              <label className="space-y-1">
-                <span className="text-[var(--muted)]">Spacing</span>
-                <select
-                  value={spacing}
-                  onChange={(e) => setSpacing(e.target.value as CardSpacing)}
-                  className="w-full min-h-[36px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
-                >
-                  <option value="tight">Tight</option>
-                  <option value="balanced">Balanced</option>
-                  <option value="airy">Airy</option>
-                </select>
-              </label>
+              <OptionSelect<CardSpacing>
+                label="Spacing"
+                title="Spacing"
+                value={spacing}
+                options={[
+                  { value: 'tight', label: 'Tight' },
+                  { value: 'balanced', label: 'Balanced' },
+                  { value: 'airy', label: 'Airy' },
+                ]}
+                onChange={(val) => setSpacing(val)}
+                triggerClassName="min-h-[36px] bg-[var(--surface-2)]/60 text-xs"
+              />
             </div>
 
             {/* GPS Route Customization (shown only when real GPS points exist) */}
@@ -1142,19 +1247,19 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                 </div>
                 {showRoute && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px]">
-                    <label className="space-y-1">
-                      <span className="text-[var(--muted)]">Style</span>
-                      <select
-                        value={routeStyle}
-                        onChange={(e) => setRouteStyle(e.target.value as RouteMapStyle)}
-                        className="w-full min-h-[32px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
-                      >
-                        <option value="glow">Glow</option>
-                        <option value="minimal">Minimal</option>
-                        <option value="dashed">Dashed</option>
-                        <option value="blueprint">Blueprint</option>
-                      </select>
-                    </label>
+                    <OptionSelect<RouteMapStyle>
+                      label="Style"
+                      title="Route Style"
+                      value={routeStyle}
+                      options={[
+                        { value: 'glow', label: 'Glow' },
+                        { value: 'minimal', label: 'Minimal' },
+                        { value: 'dashed', label: 'Dashed' },
+                        { value: 'blueprint', label: 'Blueprint' },
+                      ]}
+                      onChange={(val) => setRouteStyle(val)}
+                      triggerClassName="min-h-[32px] bg-[var(--surface)] text-xs"
+                    />
                     <label className="space-y-1">
                       <span className="text-[var(--muted)]">Route Color</span>
                       <input
@@ -1263,7 +1368,12 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) {
-                      setCustomPhotoUrl(URL.createObjectURL(file));
+                      if (customPhotoObjectUrlRef.current) {
+                        URL.revokeObjectURL(customPhotoObjectUrlRef.current);
+                      }
+                      const nextUrl = URL.createObjectURL(file);
+                      customPhotoObjectUrlRef.current = nextUrl;
+                      setCustomPhotoUrl(nextUrl);
                     }
                   }}
                   className="text-[11px] max-w-[200px]"
@@ -1271,7 +1381,13 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                 {customPhotoUrl && (
                   <button
                     type="button"
-                    onClick={() => setCustomPhotoUrl(null)}
+                    onClick={() => {
+                      if (customPhotoObjectUrlRef.current) {
+                        URL.revokeObjectURL(customPhotoObjectUrlRef.current);
+                        customPhotoObjectUrlRef.current = null;
+                      }
+                      setCustomPhotoUrl(null);
+                    }}
                     className="text-[11px] text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
                   >
                     Clear
@@ -1286,7 +1402,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
                 type="text"
                 value={signature}
                 onChange={(e) => setSignature(e.target.value)}
-                className="w-full min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                className="w-full min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
               />
             </label>
           </div>

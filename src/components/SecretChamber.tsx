@@ -39,6 +39,7 @@ import {
 } from '../lib/firebase';
 import { makeId, todayISO } from '../lib/storage';
 import { apiUrl } from '../lib/api';
+import { OptionSelect } from './OptionSelect';
 
 interface SecretChamberProps {
   user: User | null;
@@ -491,12 +492,12 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
           {/* SCENARIO 2: PIN Configured BUT Fingerprint Not Yet Enabled */}
           {pinConfigured && !bioEnabled && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-violet-500/20 text-violet-400 shrink-0">
+              <div className="p-3.5 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-[var(--surface-2)] text-[var(--accent-text)] shrink-0">
                   <Fingerprint className="w-4 h-4" />
                 </div>
                 <div className="space-y-0.5 text-xs">
-                  <div className="font-semibold text-violet-300">
+                  <div className="font-semibold text-[var(--fg)]">
                     Fingerprint Unlock Available
                   </div>
                   <p className="text-[11px] text-[var(--muted)] leading-relaxed">
@@ -516,7 +517,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                     placeholder="Enter PIN"
-                    className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+                    className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
@@ -526,10 +527,10 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                       type="checkbox"
                       checked={enableBioOnUnlock}
                       onChange={(e) => setEnableBioOnUnlock(e.target.checked)}
-                      className="w-4 h-4 rounded border-[var(--border)] text-violet-600 focus:ring-violet-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer"
                     />
                     <span className="flex items-center gap-1.5 text-[var(--fg)] font-medium">
-                      <Fingerprint className="w-3.5 h-3.5 text-violet-400" />
+                      <Fingerprint className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                       Link Fingerprint unlock on this device
                     </span>
                   </label>
@@ -545,7 +546,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                 <button
                   type="submit"
                   disabled={lockoutSec > 0 || bioBusy}
-                  className="w-full min-h-[46px] rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50"
+                  className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-fg)] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                 >
                   {bioBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unlock className="w-4 h-4" />}
                   <span>{enableBioOnUnlock ? 'Unlock & Link Fingerprint' : 'Unlock Vault'}</span>
@@ -557,12 +558,12 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
           {/* SCENARIO 3: PIN Not Configured Yet (First-Time Setup) */}
           {!pinConfigured && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-2xl bg-violet-500/10 border border-violet-500/30 flex items-start gap-3">
-                <div className="p-2 rounded-xl bg-violet-500/20 text-violet-400 shrink-0">
+              <div className="p-3.5 rounded-2xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 flex items-start gap-3">
+                <div className="p-2 rounded-xl bg-[var(--surface-2)] text-[var(--accent-text)] shrink-0">
                   <Fingerprint className="w-4 h-4" />
                 </div>
                 <div className="space-y-0.5 text-xs">
-                  <div className="font-semibold text-violet-300">
+                  <div className="font-semibold text-[var(--fg)]">
                     Create Secret Chamber Access
                   </div>
                   <p className="text-[11px] text-[var(--muted)] leading-relaxed">
@@ -582,7 +583,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                     placeholder="Create PIN"
-                    className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+                    className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
                 <div>
@@ -595,7 +596,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                     value={pinConfirm}
                     onChange={(e) => setPinConfirm(e.target.value)}
                     placeholder="Confirm PIN"
-                    className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-violet-500"
+                    className="w-full min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] font-mono-num text-center tracking-widest text-base text-[var(--fg)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
@@ -605,10 +606,10 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                       type="checkbox"
                       checked={enableBioOnSetup}
                       onChange={(e) => setEnableBioOnSetup(e.target.checked)}
-                      className="w-4 h-4 rounded border-[var(--border)] text-violet-600 focus:ring-violet-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent)] focus:ring-[var(--accent)] cursor-pointer"
                     />
                     <span className="flex items-center gap-1.5 text-[var(--fg)] font-medium">
-                      <Fingerprint className="w-3.5 h-3.5 text-violet-400" />
+                      <Fingerprint className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                       Enable Fingerprint unlock on this device
                     </span>
                   </label>
@@ -621,7 +622,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                 <button
                   type="submit"
                   disabled={lockoutSec > 0 || bioBusy}
-                  className="w-full min-h-[46px] rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50"
+                  className="w-full min-h-[46px] rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-fg)] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
                 >
                   {bioBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unlock className="w-4 h-4" />}
                   <span>{enableBioOnSetup ? 'Set PIN & Enable Fingerprint' : 'Set PIN & Open'}</span>
@@ -645,41 +646,43 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
   const currentLabs = profile === 'male' ? maleData?.labs || [] : femaleData?.labs || [];
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] bg-[#050710] text-slate-100 overflow-y-auto overscroll-contain select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
-      <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <div className="fixed inset-0 z-[70] bg-[var(--bg)] text-[var(--fg)] overflow-y-auto overscroll-contain select-none pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+      <div className="max-w-4xl mx-auto p-3.5 sm:p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2.5">
-            <Lock className="w-5 h-5 text-violet-400" />
+            <Lock className="w-5 h-5 text-[var(--accent)]" />
             <div>
-              <h2 className="font-display text-lg font-semibold">Secret Chamber</h2>
-              <p className="text-[11px] text-slate-400">Encrypted AES-GCM · Isolated from Home, Tasks, Stats & normal AI</p>
+              <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Secret Chamber</h2>
+              <p className="text-[11px] text-[var(--muted)]">Encrypted AES-GCM · Isolated from Home, Tasks, Stats &amp; normal AI</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <select
+            <OptionSelect<'male' | 'female'>
+              title="Isolated Profile"
               value={profile}
-              onChange={async (e) => {
-                const next = e.target.value as 'male' | 'female';
+              options={[
+                { value: 'male', label: 'Male Profile (Isolated)' },
+                { value: 'female', label: 'Female Profile (Isolated)' },
+              ]}
+              onChange={(next) => {
                 setProfile(next);
-                await loadActiveProfile(next, unlockedPin);
+                setLabMarker((next === 'male' ? MALE_MARKERS : FEMALE_MARKERS)[0]);
+                void loadActiveProfile(next, unlockedPin);
               }}
-              aria-label="Isolated profile"
-              className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-900 text-xs text-slate-100"
-            >
-              <option value="male">Male Profile (Isolated)</option>
-              <option value="female">Female Profile (Isolated)</option>
-            </select>
+              className="w-48 text-xs"
+              triggerClassName="min-h-[38px] border-[var(--border)] bg-[var(--surface-2)] text-[var(--fg)] text-xs"
+            />
             <button
               type="button"
               onClick={lockChamber}
-              className="min-h-[38px] px-3.5 rounded-lg bg-slate-800 text-xs font-medium text-slate-100 cursor-pointer"
+              className="min-h-[38px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer hover:bg-[var(--surface)] transition-colors"
             >
-              Lock & Exit
+              Lock &amp; Exit
             </button>
           </div>
         </div>
 
-        <div className="flex gap-1.5 overflow-x-auto">
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
           {([
             { id: 'log', label: profile === 'male' ? 'Health Log' : 'Cycle & Health' },
             { id: 'labs', label: 'Hormone Labs' },
@@ -690,8 +693,10 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`min-h-[40px] px-4 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer ${
-                activeTab === t.id ? 'bg-violet-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-slate-100'
+              className={`min-h-[40px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                activeTab === t.id
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)] shadow-xs'
+                  : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
               }`}
             >
               {t.label}
@@ -702,45 +707,50 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
         {statusMsg && <p className="text-xs text-emerald-400">{statusMsg}</p>}
 
         {activeTab === 'log' && profile === 'male' && maleData && (
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4 space-y-3">
               <h3 className="font-display text-base font-semibold">Optional Male Health Entry</h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="flex flex-wrap items-end gap-2.5 text-xs">
                 <label className="space-y-1">
-                  <span className="text-slate-400">Date</span>
-                  <input type="date" value={mDate} onChange={(e) => setMDate(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-100" />
+                  <span className="text-slate-400 block">Date</span>
+                  <input type="date" value={mDate} onChange={(e) => setMDate(e.target.value)} className="w-36 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 text-slate-100" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Masturbation / day</span>
-                  <input type="number" min="0" value={mMast} onChange={(e) => setMMast(parseInt(e.target.value, 10) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                  <span className="text-slate-400 block">Masturbation / day</span>
+                  <input type="number" min="0" value={mMast} onChange={(e) => setMMast(parseInt(e.target.value, 10) || 0)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Sexual activity / day</span>
-                  <input type="number" min="0" value={mSex} onChange={(e) => setMSex(parseInt(e.target.value, 10) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                  <span className="text-slate-400 block">Sexual activity</span>
+                  <input type="number" min="0" value={mSex} onChange={(e) => setMSex(parseInt(e.target.value, 10) || 0)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
+                </label>
+                <OptionSelect<MaleHealthEntry['morningErection']>
+                  fitContent
+                  label="Morning erection"
+                  title="Morning Erection"
+                  value={mErection}
+                  options={[
+                    { value: 'unspecified', label: 'Skip' },
+                    { value: 'yes', label: 'Yes' },
+                    { value: 'no', label: 'No' },
+                  ]}
+                  onChange={(val) => setMErection(val)}
+                  triggerClassName="min-h-[34px] border-slate-700 bg-slate-950 text-slate-100 text-xs"
+                />
+                <label className="space-y-1">
+                  <span className="text-slate-400 block">Libido (1–5)</span>
+                  <input type="number" min="1" max="5" value={mLibido} onChange={(e) => setMLibido(parseInt(e.target.value, 10) || 3)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Morning erection</span>
-                  <select value={mErection} onChange={(e) => setMErection(e.target.value as MaleHealthEntry['morningErection'])} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950">
-                    <option value="unspecified">Skip</option>
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                  </select>
+                  <span className="text-slate-400 block">Energy (1–5)</span>
+                  <input type="number" min="1" max="5" value={mEnergy} onChange={(e) => setMEnergy(parseInt(e.target.value, 10) || 3)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Libido (1–5)</span>
-                  <input type="number" min="1" max="5" value={mLibido} onChange={(e) => setMLibido(parseInt(e.target.value, 10) || 3)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                  <span className="text-slate-400 block">Sleep (hrs)</span>
+                  <input type="number" min="0" max="16" step="0.5" value={mSleep} onChange={(e) => setMSleep(parseFloat(e.target.value) || 0)} className="w-20 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Energy (1–5)</span>
-                  <input type="number" min="1" max="5" value={mEnergy} onChange={(e) => setMEnergy(parseInt(e.target.value, 10) || 3)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
-                </label>
-                <label className="space-y-1">
-                  <span className="text-slate-400">Sleep (hrs)</span>
-                  <input type="number" min="0" max="16" step="0.5" value={mSleep} onChange={(e) => setMSleep(parseFloat(e.target.value) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
-                </label>
-                <label className="space-y-1">
-                  <span className="text-slate-400">Stress (1–5)</span>
-                  <input type="number" min="1" max="5" value={mStress} onChange={(e) => setMStress(parseInt(e.target.value, 10) || 2)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                  <span className="text-slate-400 block">Stress (1–5)</span>
+                  <input type="number" min="1" max="5" value={mStress} onChange={(e) => setMStress(parseInt(e.target.value, 10) || 2)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -808,7 +818,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
               </div>
             )}
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-display text-base font-semibold">Menstrual & Health Record</h3>
                 <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -828,22 +838,22 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="flex flex-wrap items-end gap-2.5 text-xs">
                 <label className="space-y-1">
-                  <span className="text-slate-400">Start Date</span>
-                  <input type="date" value={fStart} onChange={(e) => setFStart(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950" />
+                  <span className="text-slate-400 block">Start Date</span>
+                  <input type="date" value={fStart} onChange={(e) => setFStart(e.target.value)} className="w-36 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">End Date</span>
-                  <input type="date" value={fEnd} onChange={(e) => setFEnd(e.target.value)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950" />
+                  <span className="text-slate-400 block">End Date</span>
+                  <input type="date" value={fEnd} onChange={(e) => setFEnd(e.target.value)} className="w-36 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Pain (0–10)</span>
-                  <input type="number" min="0" max="10" value={fPain} onChange={(e) => setFPain(parseInt(e.target.value, 10) || 0)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                  <span className="text-slate-400 block">Pain (0–10)</span>
+                  <input type="number" min="0" max="10" value={fPain} onChange={(e) => setFPain(parseInt(e.target.value, 10) || 0)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">Energy (1–5)</span>
-                  <input type="number" min="1" max="5" value={fEnergy} onChange={(e) => setFEnergy(parseInt(e.target.value, 10) || 3)} className="w-full min-h-[38px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
+                  <span className="text-slate-400 block">Energy (1–5)</span>
+                  <input type="number" min="1" max="5" value={fEnergy} onChange={(e) => setFEnergy(parseInt(e.target.value, 10) || 3)} className="w-16 min-h-[34px] px-2 rounded-lg border border-slate-700 bg-slate-950 font-mono-num text-center" />
                 </label>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -895,16 +905,21 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
         )}
 
         {activeTab === 'labs' && (
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4 space-y-2.5">
               <h3 className="font-display text-base font-semibold">Hormone & Laboratory Record</h3>
               <p className="text-xs text-slate-400">Always record test date, units, and your lab’s reference range together.</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <select value={labMarker} onChange={(e) => setLabMarker(e.target.value)} className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950">
-                  {(profile === 'male' ? MALE_MARKERS : FEMALE_MARKERS).map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </select>
+                <OptionSelect
+                  title="Laboratory Marker"
+                  value={labMarker}
+                  options={(profile === 'male' ? MALE_MARKERS : FEMALE_MARKERS).map((m) => ({
+                    value: m,
+                    label: m,
+                  }))}
+                  onChange={(val) => setLabMarker(val)}
+                  triggerClassName="min-h-[38px] border-slate-700 bg-slate-950 text-slate-100 text-xs"
+                />
                 <input type="date" value={labDate} onChange={(e) => setLabDate(e.target.value)} className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
                 <input value={labValue} onChange={(e) => setLabValue(e.target.value)} placeholder="Result value" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 font-mono-num" />
                 <input value={labUnit} onChange={(e) => setLabUnit(e.target.value)} placeholder="Units (e.g., ng/dL, pg/mL)" className="min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950" />
@@ -962,7 +977,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
         )}
 
         {activeTab === 'ai' && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4 space-y-3">
             <h3 className="font-display text-base font-semibold">Cautious, Evidence-Based Health Q&A</h3>
             <p className="text-xs text-slate-400 leading-relaxed">
               Educational guidance only — never diagnoses, never promotes hormone myths, and never automatically forwards your saved records without consent.
@@ -972,15 +987,15 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                 value={aiQuestion}
                 onChange={(e) => setAiQuestion(e.target.value)}
                 placeholder="Ask an evidence-based health question..."
-                className="flex-1 min-h-[42px] px-3.5 rounded-xl border border-slate-700 bg-slate-950 text-sm text-slate-100"
+                className="flex-1 min-h-[38px] px-3 rounded-xl border border-slate-700 bg-slate-950 text-sm text-slate-100"
               />
-              <button type="submit" disabled={aiLoading} className="min-h-[42px] px-5 rounded-xl bg-violet-600 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+              <button type="submit" disabled={aiLoading} className="min-h-[38px] px-4 rounded-xl bg-violet-600 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
                 {aiLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Ask
               </button>
             </form>
             {aiAnswer && (
-              <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+              <div className="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
                 {aiAnswer}
               </div>
             )}
@@ -988,7 +1003,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
         )}
 
         {activeTab === 'privacy' && (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-5">
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 sm:p-4 space-y-3.5">
             <label className="flex items-start gap-3 cursor-pointer text-xs">
               <input
                 type="checkbox"
@@ -1001,25 +1016,26 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
               </span>
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-800">
-              <label className="space-y-1.5">
-                <span className="text-slate-400">Auto-lock inactivity timeout</span>
-                <select
-                  value={autoLockMs}
-                  onChange={(e) => {
-                    const nextMs = Number(e.target.value);
-                    setAutoLockMsState(nextMs);
-                    setAutoLockMs(nextMs);
-                    setStatusMsg(`Auto-lock timeout updated to ${nextMs / 1000}s.`);
-                  }}
-                  className="w-full min-h-[38px] px-3 rounded-lg border border-slate-700 bg-slate-950 text-slate-100"
-                >
-                  <option value={30000}>30 seconds</option>
-                  <option value={60000}>1 minute</option>
-                  <option value={120000}>2 minutes</option>
-                  <option value={300000}>5 minutes</option>
-                </select>
-              </label>
+            <div className="flex flex-wrap items-end gap-3 text-xs pt-2 border-t border-slate-800">
+              <OptionSelect
+                fitContent
+                label="Auto-lock inactivity timeout"
+                title="Auto-Lock Timeout"
+                value={String(autoLockMs)}
+                options={[
+                  { value: '30000', label: '30 seconds' },
+                  { value: '60000', label: '1 minute' },
+                  { value: '120000', label: '2 minutes' },
+                  { value: '300000', label: '5 minutes' },
+                ]}
+                onChange={(val) => {
+                  const nextMs = Number(val);
+                  setAutoLockMsState(nextMs);
+                  setAutoLockMs(nextMs);
+                  setStatusMsg(`Auto-lock timeout updated to ${nextMs / 1000}s.`);
+                }}
+                triggerClassName="min-h-[36px] border-slate-700 bg-slate-950 text-slate-100 text-xs"
+              />
 
               {user && (
                 <div className="flex items-end">

@@ -38,6 +38,7 @@ import {
 } from '../lib/localAi';
 import { LocalAiSettingsModal } from './LocalAiSettingsModal';
 import { retrieveRelevantKnowledge } from '../lib/localRag';
+import { useBackInterceptor } from '../lib/backNavigation';
 import { buildPersonalDevelopmentContext } from '../lib/personalContext';
 import {
   applyJobToConversationObject,
@@ -173,6 +174,18 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   const [showKB, setShowKB] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showLocalAiSettings, setShowLocalAiSettings] = useState(false);
+
+  useBackInterceptor(showHistory || showKB, 35, () => {
+    if (showKB) {
+      setShowKB(false);
+      return true;
+    }
+    if (showHistory) {
+      setShowHistory(false);
+      return true;
+    }
+    return false;
+  });
   const [localAiState, setLocalAiState] = useState<LocalAiState>(() =>
     createUnsupportedLocalAiState()
   );
@@ -690,7 +703,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
         const msg =
           isNativeApp() && !hasConfiguredApiBase()
-            ? 'Install the local AI model (CPU icon above) to chat completely offline inside this APK. Your message is saved safely.'
+            ? 'Install the local AI model (CPU icon above) to chat completely offline on your device. Your message is saved safely.'
             : err instanceof Error
             ? err.message
             : 'Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.';
@@ -1486,9 +1499,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       } else if (dl.status === 'failed') {
         honestText = `The **${dlName}** download stopped before finishing${dl.error ? ` (${dl.error})` : ''}, so no AI model is active yet. Tap the **CPU icon** above to retry downloading — your message is saved safely.`;
       } else if (missingNativeModel) {
-        honestText = `No AI model is installed yet, so I can't understand or answer this message right now. Tap the **CPU icon** above to install **Qwen2.5 1.5B** (recommended for POCO F7) or **Qwen2.5 0.5B** (compact) for real offline AI chat — your message is saved safely.\n\nYou can also browse app guides anytime using the **Knowledge** button above.`;
+        honestText = `No AI model is installed yet, so I can't understand or answer this message right now. Tap the **CPU icon** above to install **Qwen2.5 1.5B** (balanced) or **Qwen2.5 0.5B** (compact) for real offline AI chat — your message is saved safely.\n\nYou can also browse app guides anytime using the **Knowledge** button above.`;
       } else if (missingNativeBackend) {
-        honestText = `Online AI isn't connected in this APK yet, and no local model is installed to read your question. Tap the **CPU icon** above to install a local model for real offline chat — your message is saved safely.`;
+        honestText = `Online AI isn't connected right now, and no local model is installed to read your question. Tap the **CPU icon** above to install a local model for real offline chat — your message is saved safely.`;
       } else {
         honestText = `You're currently offline and no on-device model is available in this browser, so I can't answer this right now. Your message is saved safely and you can browse the **Knowledge** drawer above anytime.`;
       }
@@ -1546,9 +1559,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   return (
     <div className="relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise">
       {/* LEVEL UP AI Chat Header */}
-      <div className="px-4 sm:px-5 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center text-white shrink-0 shadow-sm">
+      <div className="px-3.5 sm:px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center text-white shrink-0 shadow-sm">
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="min-w-0">
@@ -1601,7 +1614,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             onClick={() => setShowLocalAiSettings(true)}
             aria-label="Local AI Model Settings"
             title="Local AI & Offline Models"
-            className={`min-h-[38px] px-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[34px] px-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer ${
               localModelReady
                 ? 'text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20'
                 : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]'
@@ -1614,7 +1627,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             type="button"
             onClick={handleStartNewConversation}
             title="New conversation"
-            className="min-h-[38px] px-2.5 sm:px-3 rounded-lg text-xs font-medium text-[var(--fg)] bg-[var(--accent-soft)] hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[34px] px-2.5 rounded-lg text-xs font-medium text-[var(--fg)] bg-[var(--accent-soft)] hover:opacity-90 flex items-center gap-1.5 cursor-pointer"
           >
             <MessageSquarePlus className="w-3.5 h-3.5 text-[var(--accent)]" />
             <span className="hidden sm:inline">New</span>
@@ -1626,9 +1639,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               setShowKB(false);
             }}
             aria-label="Toggle LEVEL UP AI conversation history"
-            className={`min-h-[38px] px-2.5 sm:px-3 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[34px] px-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer ${
               showHistory
-                ? 'bg-[var(--accent)] text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                 : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)]'
             }`}
           >
@@ -1647,7 +1660,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               setShowHistory(false);
             }}
             aria-label="Knowledge Base"
-            className="min-h-[38px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[34px] px-2.5 rounded-lg text-xs text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Knowledge</span>
@@ -1680,8 +1693,8 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
       {/* Slide-over Permanent Conversation History Drawer */}
       {showHistory && (
-        <div className="absolute inset-x-0 top-[61px] bottom-0 z-30 bg-[var(--surface)]/98 backdrop-blur-md flex flex-col animate-lu-rise">
-          <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <div className="absolute inset-x-0 top-[55px] bottom-0 z-30 bg-[var(--surface)]/98 backdrop-blur-md flex flex-col animate-lu-rise">
+          <div className="px-3.5 sm:px-4 py-2.5 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
                 LEVEL UP AI Conversation History
@@ -1698,7 +1711,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                   type="button"
                   disabled={cloudSyncingAll}
                   onClick={() => void reconcileWithCloud()}
-                  className="min-h-[34px] px-2.5 rounded-lg bg-[var(--surface-2)] text-[11px] text-[var(--fg)] flex items-center gap-1 disabled:opacity-50 cursor-pointer"
+                  className="min-h-[32px] px-2.5 rounded-lg bg-[var(--surface-2)] text-[11px] text-[var(--fg)] flex items-center gap-1 disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-3 h-3 ${cloudSyncingAll ? 'animate-spin' : ''}`} />
                   Sync now
@@ -1708,14 +1721,14 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                 type="button"
                 onClick={() => setShowHistory(false)}
                 aria-label="Close conversation history"
-                className="min-w-[34px] min-h-[34px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
+                className="min-w-[32px] min-h-[32px] rounded-lg hover:bg-[var(--surface-2)] text-[var(--muted)] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="px-4 sm:px-5 pt-3 flex gap-2">
+          <div className="px-3.5 sm:px-4 pt-2.5 flex gap-2">
             <div className="relative flex-1">
               <Search className="w-3.5 h-3.5 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -1723,19 +1736,19 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search conversation titles & messages..."
-                className="w-full min-h-[38px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
+                className="w-full min-h-[36px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
               />
             </div>
             <button
               type="button"
               onClick={handleStartNewConversation}
-              className="min-h-[38px] px-3.5 rounded-xl bg-[var(--accent)] text-white text-xs font-medium flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="min-h-[36px] px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <MessageSquarePlus className="w-3.5 h-3.5" /> New Chat
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5">
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2">
             {filteredConversations.length === 0 ? (
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-8 text-center space-y-1.5">
                 <p className="text-sm font-medium text-[var(--fg)]">
@@ -1790,7 +1803,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                               type="button"
                               onClick={() => void handleSaveRename(conv)}
                               aria-label="Save title"
-                              className="min-w-[30px] min-h-[30px] rounded-lg bg-[var(--accent)] text-white flex items-center justify-center cursor-pointer"
+                              className="min-w-[30px] min-h-[30px] rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center cursor-pointer"
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
@@ -1889,18 +1902,18 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       )}
 
       {/* Message Stream */}
-      <div ref={messagesScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+      <div ref={messagesScrollRef} className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3">
         {!hydrated ? (
           <div className="h-full flex items-center justify-center text-xs text-[var(--muted)] gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-[var(--accent)]" />
             <span>Loading LEVEL UP AI history…</span>
           </div>
         ) : activeMessages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-3 py-8">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center text-white shadow-md">
-              <Sparkles className="w-6 h-6" />
+          <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-2.5 py-6">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center text-white shadow-md">
+              <Sparkles className="w-5 h-5" />
             </div>
-            <p className="font-display text-lg font-semibold text-[var(--fg)]">
+            <p className="font-display text-base font-semibold text-[var(--fg)]">
               LEVEL UP AI
             </p>
             <p className="text-sm text-[var(--fg)]/90 leading-snug">
@@ -1919,9 +1932,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[85%] sm:max-w-[74%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  className={`max-w-[85%] sm:max-w-[74%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                     m.role === 'user'
-                      ? 'bg-[var(--accent)] text-white rounded-br-sm whitespace-pre-wrap'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-medium rounded-br-sm whitespace-pre-wrap'
                       : 'bg-[var(--surface-2)] text-[var(--fg)] rounded-bl-sm border border-[var(--border)]'
                   }`}
                 >
@@ -1932,7 +1945,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                   )}
                   <div
                     className={`text-[10px] mt-1.5 flex items-center gap-1.5 ${
-                      m.role === 'user' ? 'text-white/70' : 'text-[var(--muted)]'
+                      m.role === 'user' ? 'opacity-75' : 'text-[var(--muted)]'
                     }`}
                   >
                     <span>
@@ -2016,7 +2029,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               <button
                 type="button"
                 onClick={() => void handleRetryJob(activeJobForConv)}
-                className="min-h-[32px] px-3 rounded-lg bg-[var(--accent)] text-white text-[11px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[32px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <RefreshCw className="w-3 h-3" />
                 Retry
@@ -2030,7 +2043,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       {/* Composer */}
       <form
         onSubmit={(e) => void handleSend(e)}
-        className="p-3 sm:p-4 border-t border-[var(--border)] flex gap-2 shrink-0 bg-[var(--surface)]"
+        className="p-2.5 sm:p-3 border-t border-[var(--border)] flex gap-2 shrink-0 bg-[var(--surface)]"
       >
         <input
           type="text"
@@ -2041,7 +2054,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               ? 'Message local LEVEL UP AI (offline)...'
               : 'Message LEVEL UP AI...'
           }
-          className="flex-1 min-h-[46px] px-4 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+          className="flex-1 min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
         />
         {activeIsBusy && (activeLocalReqId || (activeJobForConv && !activeJobForConv.needsSubmit)) ? (
           <button
@@ -2049,7 +2062,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             onClick={() => void handleStopGenerating()}
             aria-label="Stop generating"
             title="Stop generating"
-            className="min-w-[46px] min-h-[46px] px-4 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[var(--fg)] flex items-center justify-center cursor-pointer shrink-0"
+            className="min-w-[40px] min-h-[40px] px-3.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-[var(--fg)] flex items-center justify-center cursor-pointer shrink-0"
           >
             <Square className="w-4 h-4 fill-current" />
           </button>
@@ -2058,7 +2071,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             type="submit"
             disabled={activeIsBusy || !input.trim()}
             aria-label="Send message to LEVEL UP AI"
-            className="min-w-[46px] min-h-[46px] px-4 rounded-xl bg-[var(--accent)] text-white flex items-center justify-center disabled:opacity-50 cursor-pointer shrink-0"
+            className="min-w-[40px] min-h-[40px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] flex items-center justify-center disabled:opacity-50 cursor-pointer shrink-0"
           >
             <Send className="w-4 h-4" />
           </button>

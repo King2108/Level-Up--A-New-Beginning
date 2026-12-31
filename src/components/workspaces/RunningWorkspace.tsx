@@ -750,7 +750,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
           type="button"
           onClick={() => setAudioEnabled((a) => !a)}
           aria-label="Toggle audio announcements"
-          className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[36px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
         >
           {audioEnabled ? (
             <Volume2 className="w-4 h-4 text-emerald-400" />
@@ -773,7 +773,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
             key={t.id}
             type="button"
             onClick={() => navigateTab(t.id)}
-            className={`min-h-[42px] px-4 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
+            className={`min-h-[36px] px-3.5 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer transition-colors shrink-0 ${
               tab === t.id
                 ? 'bg-emerald-500 text-slate-950 font-semibold'
                 : 'text-[var(--muted)] hover:text-[var(--fg)]'
@@ -786,9 +786,9 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
 
       {/* 1. DASHBOARD */}
       {tab === 'dashboard' && (
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {trackingState !== 'idle' && (
-            <div className="rounded-2xl border border-emerald-500/45 bg-[var(--surface)] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-2xl border border-emerald-500/45 bg-[var(--surface)] p-3.5 flex flex-wrap items-center justify-between gap-2.5">
               <div>
                 <div className="text-xs font-semibold text-emerald-400">
                   {trackingState === 'running' ? 'Run Recording Live' : 'Paused Run Draft'}
@@ -801,14 +801,14 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => navigateTab('live')}
-                  className="min-h-[42px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
+                  className="min-h-[38px] px-3.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
                 >
                   Open Live Tracker
                 </button>
                 <button
                   type="button"
                   onClick={() => void discardCurrentRun()}
-                  className="min-h-[42px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer"
+                  className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] text-xs text-[var(--danger)] cursor-pointer"
                 >
                   Discard
                 </button>
@@ -817,10 +817,10 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
           )}
 
           {/* Setup & Start Card */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-semibold">Start Outdoor Run</h2>
+                <h2 className="font-display text-base font-semibold">Start Outdoor Run</h2>
                 <p className="text-xs text-[var(--muted)]">
                   Real device GPS · automatic split alerts · zero fabricated routes
                 </p>
@@ -835,7 +835,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                   type="button"
                   disabled={trackingState !== 'idle'}
                   onClick={() => setRunType(m.id)}
-                  className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                  className={`min-h-[34px] px-3 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 ${
                     runType === m.id
                       ? 'bg-emerald-500 text-slate-950 font-semibold'
                       : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
@@ -850,14 +850,14 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
               {RUN_MODES.find((m) => m.id === runType)?.guide}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <input
                 type="text"
                 disabled={trackingState !== 'idle'}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Session title (optional)"
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
+                className="flex-1 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)]"
               />
               <input
                 type="number"
@@ -866,12 +866,13 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 disabled={trackingState !== 'idle'}
                 value={targetDist}
                 onChange={(e) => setTargetDist(e.target.value)}
-                placeholder={`Target distance (${distanceUnit}, optional)`}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)]"
+                placeholder={`Target (${distanceUnit})`}
+                aria-label={`Target distance in ${distanceUnit}`}
+                className="w-full sm:w-36 min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm font-mono-num text-[var(--fg)] sm:text-center"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
               <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer">
                 <input
                   type="checkbox"
@@ -886,7 +887,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => void startTracking()}
-                  className="min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                  className="min-h-[40px] px-5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   Start Run
@@ -895,7 +896,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => navigateTab('live')}
-                  className="min-h-[46px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold cursor-pointer"
+                  className="min-h-[40px] px-5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
                 >
                   Return to Live Run
                 </button>
@@ -904,42 +905,42 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
           </div>
 
           {/* Totals & Genuine Personal Records */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <div className="text-xs text-[var(--muted)]">Total Distance</div>
-              <div className="font-mono-num text-2xl font-semibold text-[var(--fg)]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 space-y-0.5">
+              <div className="text-[11px] text-[var(--muted)]">Total Distance</div>
+              <div className="font-mono-num text-xl font-semibold text-[var(--fg)]">
                 {(runStats.totalDistanceM / unitMeters).toFixed(1)} {distanceUnit}
               </div>
-              <div className="text-xs text-[var(--muted)]">{runs.length} recorded runs</div>
+              <div className="text-[11px] text-[var(--muted)]">{runs.length} recorded runs</div>
             </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <div className="text-xs text-[var(--muted)]">Longest Run</div>
-              <div className="font-mono-num text-2xl font-semibold text-emerald-400">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 space-y-0.5">
+              <div className="text-[11px] text-[var(--muted)]">Longest Run</div>
+              <div className="font-mono-num text-xl font-semibold text-emerald-400">
                 {runStats.longestRun
                   ? `${(runStats.longestRun.distanceM / unitMeters).toFixed(2)} ${distanceUnit}`
                   : '--'}
               </div>
-              <div className="text-xs text-[var(--muted)] truncate">
+              <div className="text-[11px] text-[var(--muted)] truncate">
                 {runStats.longestRun?.title || 'No runs yet'}
               </div>
             </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <div className="text-xs text-[var(--muted)]">Best 1K+ Pace</div>
-              <div className="font-mono-num text-2xl font-semibold text-[var(--gold)]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 space-y-0.5">
+              <div className="text-[11px] text-[var(--muted)]">Best 1K+ Pace</div>
+              <div className="font-mono-num text-xl font-semibold text-[var(--gold)]">
                 {runStats.bestPace1k
                   ? formatPace(runStats.bestPace1k.movingSec / (runStats.bestPace1k.distanceM / unitMeters))
                   : '--:--'}
               </div>
-              <div className="text-xs text-[var(--muted)]">min/{distanceUnit}</div>
+              <div className="text-[11px] text-[var(--muted)]">min/{distanceUnit}</div>
             </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-1">
-              <div className="text-xs text-[var(--muted)]">Best 5K+ Pace</div>
-              <div className="font-mono-num text-2xl font-semibold text-[var(--gold)]">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 space-y-0.5">
+              <div className="text-[11px] text-[var(--muted)]">Best 5K+ Pace</div>
+              <div className="font-mono-num text-xl font-semibold text-[var(--gold)]">
                 {runStats.bestPace5k
                   ? formatPace(runStats.bestPace5k.movingSec / (runStats.bestPace5k.distanceM / unitMeters))
                   : '--:--'}
               </div>
-              <div className="text-xs text-[var(--muted)]">min/{distanceUnit}</div>
+              <div className="text-[11px] text-[var(--muted)]">min/{distanceUnit}</div>
             </div>
           </div>
 
@@ -967,7 +968,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
 
       {/* 2. LIVE RUN HUD */}
       {tab === 'live' && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs uppercase tracking-wider text-emerald-400 font-semibold">
@@ -1003,28 +1004,28 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
           )}
 
           {/* Sports HUD Telemetry */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-              <div className="text-xs text-[var(--muted)]">Distance ({distanceUnit})</div>
-              <div className="font-mono-num text-3xl font-semibold mt-1 text-[var(--fg)]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-2.5 sm:p-3">
+              <div className="text-[11px] text-[var(--muted)]">Distance ({distanceUnit})</div>
+              <div className="font-mono-num text-2xl font-semibold mt-0.5 text-[var(--fg)]">
                 {displayDist.toFixed(2)}
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-              <div className="text-xs text-[var(--muted)]">Moving Time</div>
-              <div className="font-mono-num text-3xl font-semibold mt-1 text-[var(--fg)]">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-2.5 sm:p-3">
+              <div className="text-[11px] text-[var(--muted)]">Moving Time</div>
+              <div className="font-mono-num text-2xl font-semibold mt-0.5 text-[var(--fg)]">
                 {formatDuration(movingSec)}
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-              <div className="text-xs text-[var(--muted)]">Avg Pace /{distanceUnit}</div>
-              <div className="font-mono-num text-2xl font-semibold mt-1.5 text-emerald-400">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-2.5 sm:p-3">
+              <div className="text-[11px] text-[var(--muted)]">Avg Pace /{distanceUnit}</div>
+              <div className="font-mono-num text-xl font-semibold mt-1 text-emerald-400">
                 {formatPace(avgPaceSec)}
               </div>
             </div>
-            <div className="rounded-xl bg-[var(--surface-2)]/70 p-3.5">
-              <div className="text-xs text-[var(--muted)]">Current / Elev</div>
-              <div className="font-mono-num text-lg font-semibold mt-2 text-[var(--fg)]">
+            <div className="rounded-xl bg-[var(--surface-2)]/70 p-2.5 sm:p-3">
+              <div className="text-[11px] text-[var(--muted)]">Current / Elev</div>
+              <div className="font-mono-num text-base font-semibold mt-1.5 text-[var(--fg)]">
                 {formatPace(currentPaceSec)} · +{Math.round(elevationGainM)}m
               </div>
             </div>
@@ -1053,7 +1054,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => void startTracking()}
-                  className="min-h-[48px] px-6 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold flex items-center gap-2 cursor-pointer"
+                  className="min-h-[42px] px-5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-2 cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   <span>{trackingState === 'paused' ? 'Resume GPS' : 'Start Run'}</span>
@@ -1062,7 +1063,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => void pauseTracking()}
-                  className="min-h-[48px] px-5 rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-sm font-medium flex items-center gap-2 cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium flex items-center gap-2 cursor-pointer"
                 >
                   <Pause className="w-4 h-4" />
                   <span>Pause</span>
@@ -1072,7 +1073,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => void finishTracking()}
-                  className="min-h-[48px] px-5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-sm font-semibold text-emerald-400 flex items-center gap-2 cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-xs font-semibold text-emerald-400 flex items-center gap-2 cursor-pointer"
                 >
                   <Square className="w-4 h-4" />
                   <span>Finish & Save</span>
@@ -1091,8 +1092,8 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
 
       {/* 3. RUN SUMMARY / DETAIL */}
       {tab === 'summary' && selectedRun && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-start justify-between gap-2.5">
             <div>
               <h3 className="font-display text-lg font-semibold text-[var(--fg)]">{selectedRun.title}</h3>
               <p className="text-xs text-[var(--muted)]">
@@ -1103,7 +1104,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => handleRunBack()}
-                className="min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[36px] px-3 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back to {summaryOriginLabel}
@@ -1111,9 +1112,9 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenCardStudio(selectedRun)}
-                className="min-h-[42px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-2 cursor-pointer"
+                className="min-h-[36px] px-3.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
               >
-                <Share2 className="w-4 h-4" />
+                <Share2 className="w-3.5 h-3.5" />
                 Activity Card
               </button>
               {onUpdateRun && (
@@ -1125,7 +1126,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                     setEditingNotes((v) => !v);
                   }}
                   aria-label="Edit notes or effort"
-                  className="min-w-[40px] min-h-[42px] rounded-xl border border-[var(--border)] flex items-center justify-center text-[var(--muted)] cursor-pointer"
+                  className="min-w-[36px] min-h-[36px] rounded-xl border border-[var(--border)] flex items-center justify-center text-[var(--muted)] cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
                 </button>
@@ -1239,7 +1240,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
 
       {/* 4. HISTORY & PRs */}
       {tab === 'history' && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-base font-semibold flex items-center gap-2">
               <History className="w-4 h-4 text-emerald-400" />
@@ -1259,7 +1260,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
           ) : (
             <div className="divide-y divide-[var(--border)]">
               {[...runs].reverse().map((r) => (
-                <div key={r.id} className="py-3 flex items-center justify-between gap-3">
+                <div key={r.id} className="py-2.5 flex items-center justify-between gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -1268,7 +1269,7 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
                     }}
                     className="text-left flex-1 min-w-0 cursor-pointer"
                   >
-                    <div className="text-sm font-medium text-[var(--fg)] truncate">{r.title}</div>
+                    <div className="text-sm font-medium text-[var(--fg)] leading-snug break-words">{r.title}</div>
                     <div className="text-xs text-[var(--muted)] font-mono-num">
                       {new Date(r.createdAt).toLocaleDateString()} · {(r.distanceM / unitMeters).toFixed(2)} {distanceUnit} ·{' '}
                       {formatDuration(r.movingSec)} · {r.runType}

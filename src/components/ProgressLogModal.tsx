@@ -22,6 +22,7 @@ import {
 import { makeId, todayISO } from '../lib/storage';
 import { apiUrl } from '../lib/api';
 import type { CardSeed } from './ActivityCardStudio';
+import { OptionSelect } from './OptionSelect';
 
 interface ProgressLogModalProps {
   state: LevelUpState;
@@ -394,13 +395,13 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-2xl sm:rounded-2xl lu-plate-elevated overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2.5 shrink-0">
           <div>
-            <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Log Progress</h2>
+            <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--fg)]">Log Progress</h2>
             <p className="text-xs text-[var(--muted)]">
               Record anything you accomplished in your own words — no categories required.
             </p>
@@ -409,20 +410,20 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close progress logger"
-            className="min-w-[40px] min-h-[40px] rounded-xl hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+            className="min-w-[36px] min-h-[36px] rounded-xl hover:bg-[var(--surface-2)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mode Switcher */}
-        <div className="px-5 pt-3 flex gap-2 shrink-0">
+        <div className="px-4 pt-2.5 flex gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setTab('log')}
-            className={`min-h-[38px] px-4 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[34px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
               tab === 'log'
-                ? 'bg-[var(--accent)] text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                 : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
             }`}
           >
@@ -432,9 +433,9 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
           <button
             type="button"
             onClick={() => setTab('history')}
-            className={`min-h-[38px] px-4 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
+            className={`min-h-[34px] px-3.5 rounded-xl text-xs font-medium flex items-center gap-1.5 cursor-pointer ${
               tab === 'history'
-                ? 'bg-[var(--accent)] text-white'
+                ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                 : 'bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)]'
             }`}
           >
@@ -444,7 +445,7 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-5 overflow-y-auto flex-1 space-y-4">
+        <div className="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-3">
           {feedback && (
             <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-3.5 py-2.5 text-xs text-[var(--fg)]">
               {feedback}
@@ -490,7 +491,7 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
               </div>
 
               {showDetails && (
-                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-4 space-y-4">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 sm:p-3.5 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="block space-y-1 text-xs">
                       <span className="text-[var(--muted)]">Activity name (optional)</span>
@@ -521,7 +522,7 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
                       onClick={() => setCategory('')}
                       className={`px-2.5 py-1 rounded-lg text-[11px] cursor-pointer ${
                         category === ''
-                          ? 'bg-[var(--accent)] text-white'
+                          ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                           : 'bg-[var(--surface)] text-[var(--muted)] border border-[var(--border)]'
                       }`}
                     >
@@ -534,7 +535,7 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
                         onClick={() => setCategory(cat)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] cursor-pointer ${
                           category.toLowerCase() === cat.toLowerCase()
-                            ? 'bg-[var(--accent)] text-white'
+                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
                             : 'bg-[var(--surface)] text-[var(--muted)] border border-[var(--border)]'
                         }`}
                       >
@@ -543,73 +544,73 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="flex flex-wrap items-end gap-2.5">
                     <label className="block space-y-1 text-xs">
-                      <span className="text-[var(--muted)]">Quantity</span>
+                      <span className="text-[var(--muted)] block">Qty</span>
                       <input
                         type="number"
                         step="any"
                         min="0"
                         value={quantity}
                         onChange={(e) => setQuantity(e.target.value)}
-                        placeholder="e.g. 73"
-                        className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                        placeholder="73"
+                        className="w-20 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-xs text-[var(--fg)]"
                       />
                     </label>
-                    <label className="block space-y-1 text-xs">
-                      <span className="text-[var(--muted)]">Unit</span>
+                    <label className="block space-y-1 text-xs flex-1 min-w-[110px]">
+                      <span className="text-[var(--muted)] block">Unit</span>
                       <input
                         type="text"
                         value={unit}
                         onChange={(e) => setUnit(e.target.value)}
                         placeholder="reps, km, pages"
-                        className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                        className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
                       />
                     </label>
                     <label className="block space-y-1 text-xs">
-                      <span className="text-[var(--muted)]">Sets</span>
+                      <span className="text-[var(--muted)] block">Sets</span>
                       <input
                         type="number"
                         min="0"
                         value={sets}
                         onChange={(e) => setSets(e.target.value)}
-                        placeholder="e.g. 4"
-                        className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                        placeholder="4"
+                        className="w-16 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-xs text-[var(--fg)]"
                       />
                     </label>
                     <label className="block space-y-1 text-xs">
-                      <span className="text-[var(--muted)]">Duration (min)</span>
+                      <span className="text-[var(--muted)] block">Duration (min)</span>
                       <input
                         type="number"
                         min="0"
                         value={durationMin}
                         onChange={(e) => setDurationMin(e.target.value)}
-                        placeholder="e.g. 40"
-                        className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                        placeholder="40"
+                        className="w-20 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-xs text-[var(--fg)]"
                       />
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <label className="block space-y-1 text-xs sm:col-span-2">
-                      <span className="text-[var(--muted)]">Subject / Book / Focus (optional)</span>
+                  <div className="flex flex-wrap items-end gap-2.5">
+                    <label className="block space-y-1 text-xs flex-1 min-w-[180px]">
+                      <span className="text-[var(--muted)] block">Subject / Book / Focus (optional)</span>
                       <input
                         type="text"
                         value={subjectOrBook}
                         onChange={(e) => setSubjectOrBook(e.target.value)}
                         placeholder="e.g. Atomic Habits or Engineering Math"
-                        className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                        className="w-full min-h-[34px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
                       />
                     </label>
                     <label className="block space-y-1 text-xs">
-                      <span className="text-[var(--muted)]">Pages (optional)</span>
+                      <span className="text-[var(--muted)] block">Pages</span>
                       <input
                         type="number"
                         min="0"
                         value={pages}
                         onChange={(e) => setPages(e.target.value)}
-                        placeholder="e.g. 35"
-                        className="w-full min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                        placeholder="35"
+                        className="w-20 min-h-[34px] px-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono-num text-center text-xs text-[var(--fg)]"
                       />
                     </label>
                   </div>
@@ -701,43 +702,44 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
                       )}
                     </div>
 
-                    <label className="block space-y-1 text-xs">
+                    <div className="block space-y-1 text-xs">
                       <span className="text-[var(--muted)] flex items-center gap-1.5">
                         <Link2 className="w-3.5 h-3.5" /> Link to existing task (optional)
                       </span>
-                      <select
+                      <OptionSelect
+                        title="Link to Existing Task"
                         value={linkedTaskId}
-                        onChange={(e) => setLinkedTaskId(e.target.value)}
-                        className="w-full min-h-[38px] px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
-                      >
-                        <option value="">None — keep fully independent</option>
-                        {state.tasks.slice(0, 40).map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.title} ({t.scheduledDate})
-                          </option>
-                        ))}
-                      </select>
+                        options={[
+                          { value: '', label: 'None — keep fully independent' },
+                          ...state.tasks.slice(0, 40).map((t) => ({
+                            value: t.id,
+                            label: `${t.title} (${t.scheduledDate})`,
+                          })),
+                        ]}
+                        onChange={(val) => setLinkedTaskId(val)}
+                        triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface)] text-xs"
+                      />
                       <span className="text-[10px] text-[var(--muted)] block">
                         Reference only — never creates or auto-completes tasks.
                       </span>
-                    </label>
+                    </div>
                   </div>
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                 {editingId && (
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="min-h-[42px] px-4 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--muted)] cursor-pointer"
+                    className="min-h-[38px] px-3.5 rounded-xl bg-[var(--surface-2)] text-xs text-[var(--muted)] cursor-pointer"
                   >
                     Cancel edit
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="min-h-[42px] px-6 rounded-xl bg-[var(--accent)] text-white text-sm font-medium cursor-pointer"
+                  className="min-h-[38px] px-5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] font-semibold text-sm font-medium cursor-pointer"
                 >
                   {editingId ? 'Save Changes' : 'Save Progress'}
                 </button>
@@ -757,21 +759,19 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
                     className="w-full min-h-[38px] pl-9 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)]"
                   />
                 </div>
-                <select
+                <OptionSelect
+                  title="Filter by Category"
                   value={catFilter}
-                  onChange={(e) => setCatFilter(e.target.value)}
-                  aria-label="Filter by category"
-                  className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
-                >
-                  <option value="__all__">All entries ({progressLogs.length})</option>
-                  <option value="__uncategorised__">Uncategorised</option>
-                  <option value="__achievements__">Achievements</option>
-                  {usedCategories.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: '__all__', label: `All entries (${progressLogs.length})` },
+                    { value: '__uncategorised__', label: 'Uncategorised' },
+                    { value: '__achievements__', label: 'Achievements' },
+                    ...usedCategories.map((c) => ({ value: c, label: c })),
+                  ]}
+                  onChange={(val) => setCatFilter(val)}
+                  className="sm:w-52 shrink-0 text-xs"
+                  triggerClassName="min-h-[38px] rounded-xl bg-[var(--surface)] text-xs"
+                />
               </div>
 
               {filteredHistory.length === 0 ? (
@@ -782,11 +782,11 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {filteredHistory.map((entry) => (
                     <div
                       key={entry.id}
-                      className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/35 p-4 space-y-2.5"
+                      className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/35 p-3.5 space-y-2"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 space-y-1">

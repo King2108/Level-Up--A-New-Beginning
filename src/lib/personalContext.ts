@@ -2,6 +2,7 @@ import type { LevelUpState } from '../types/levelup';
 import { addDaysToKey, computeStreakAnalytics, toLocalDateKey } from './streak';
 import { todayISO } from './storage';
 import { getWeekdayKeyForDate, isPlanDayCompletedOnDate, WEEKDAY_META } from './workoutPlans';
+import { buildConsentGatedUsageContextLine } from './wellbeingIntelligence';
 
 /**
  * Builds a concise, honest, strictly permission-gated personal-development context snapshot
@@ -189,6 +190,12 @@ export function buildPersonalDevelopmentContext(
       );
     }
     sections.push(`Academic & Reading: ${acadParts.join(' ')}`);
+  }
+
+  // Digital Wellbeing — STRICTLY gated by separate explicit consent (OFF by default)
+  const usageLine = buildConsentGatedUsageContextLine(state);
+  if (usageLine) {
+    sections.push(usageLine);
   }
 
   return sections.join('\n');

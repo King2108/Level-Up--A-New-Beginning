@@ -1,10 +1,56 @@
-import type { AppSettings, LevelUpState, RecoverySnapshot, WeekdayKey, WeeklyWorkoutDay, WeeklyWorkoutPlan } from '../types/levelup';
+import type {
+  AppSettings,
+  BodyScanSettings,
+  LevelUpState,
+  PostureScanRecord,
+  OutfitScanRecord,
+  RecoverySnapshot,
+  WakeUpAlarm,
+  WakeUpHistoryRecord,
+  WeekdayKey,
+  WeeklyWorkoutDay,
+  WeeklyWorkoutPlan,
+} from '../types/levelup';
 import { addDaysToKey, computeStreakAnalytics, toLocalDateKey } from './streak';
+import { normalizeWellbeingConfig } from './usageStats';
+import {
+  createDefaultWakeUpSettings,
+  normalizeWakeUpAlarm,
+  normalizeWakeUpSettings,
+} from './wakeupEngine';
 
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 export const STORAGE_KEY = 'levelup_state_v1';
 export const SNAPSHOTS_KEY = 'levelup_snapshots_v1';
 export const DEVICE_ID_KEY = 'levelup_device_id_v1';
+
+export function createDefaultBodyScanSettings(): BodyScanSettings {
+  return {
+    storePhotosLocally: false,
+    externalOutfitAiConsent: false,
+    showPoseLandmarksOverlay: true,
+    preferredPostureView: 'front',
+    excludeScansFromCloudSync: true,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function normalizeBodyScanSettings(
+  raw: Partial<BodyScanSettings> | undefined
+): BodyScanSettings {
+  const base = createDefaultBodyScanSettings();
+  if (!raw || typeof raw !== 'object') return base;
+  return {
+    storePhotosLocally: Boolean(raw.storePhotosLocally),
+    externalOutfitAiConsent: Boolean(raw.externalOutfitAiConsent),
+    externalAiConsentTimestamp:
+      typeof raw.externalAiConsentTimestamp === 'string' ? raw.externalAiConsentTimestamp : undefined,
+    showPoseLandmarksOverlay: raw.showPoseLandmarksOverlay !== false,
+    preferredPostureView: raw.preferredPostureView === 'side' ? 'side' : 'front',
+    excludeScansFromCloudSync: raw.excludeScansFromCloudSync !== false,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : base.updatedAt,
+  };
+}
 
 export function getDeviceId(): string {
   try {
@@ -42,7 +88,7 @@ export function getMonthKey(date = new Date()): string {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
-  accent: 'purple',
+  accent: 'orange',
   fontScale: 'comfortable',
   sparkStyle: 'dynamic_ai',
   sparkIntensity: 'balanced',
@@ -71,6 +117,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hideGpsOnCardsByDefault: true,
   showHealthCategoriesInStats: true,
   vaultBackupConsent: false,
+  exerciseIllustrationStyle: 'hybrid',
 };
 
 export function createInitialState(): LevelUpState {
@@ -100,6 +147,12 @@ export function createInitialState(): LevelUpState {
     progressLogs: [],
     customProgressCategories: [],
     savedCards: [],
+    wakeUpAlarms: [],
+    wakeUpHistory: [],
+    wakeUpSettings: createDefaultWakeUpSettings(),
+    postureScans: [],
+    outfitScans: [],
+    bodyScanSettings: createDefaultBodyScanSettings(),
     settings: { ...DEFAULT_SETTINGS },
     reviewNotes: {},
   };
@@ -135,6 +188,10 @@ export function normalizeState(raw: Partial<LevelUpState> | null | undefined): L
     gymRoutines: dedupeById(Array.isArray(raw.gymRoutines) ? raw.gymRoutines : []),
     gymSessions: dedupeById(Array.isArray(raw.gymSessions) ? raw.gymSessions : []),
     weeklyWorkoutPlan: normalizeWeeklyWorkoutPlan(raw.weeklyWorkoutPlan),
+    activeWorkoutProgram:
+      raw.activeWorkoutProgram && typeof raw.activeWorkoutProgram === 'object'
+        ? raw.activeWorkoutProgram
+        : undefined,
     calisthenicsLogs: dedupeById(Array.isArray(raw.calisthenicsLogs) ? raw.calisthenicsLogs : []),
     customExercises: dedupeById(Array.isArray(raw.customExercises) ? raw.customExercises : []),
     studyRecords: dedupeById(Array.isArray(raw.studyRecords) ? raw.studyRecords : []),
@@ -160,6 +217,22 @@ export function normalizeState(raw: Partial<LevelUpState> | null | undefined): L
         )
       : [],
     savedCards: dedupeById(Array.isArray(raw.savedCards) ? raw.savedCards : []),
+    wakeUpAlarms: dedupeById(
+      (Array.isArray(raw.wakeUpAlarms) ? raw.wakeUpAlarms : [])
+        .map((a) => normalizeWakeUpAlarm(a))
+        .filter((a): a is WakeUpAlarm => Boolean(a))
+    ),
+    wakeUpHistory: dedupeById(
+      Array.isArray(raw.wakeUpHistory) ? (raw.wakeUpHistory as WakeUpHistoryRecord[]) : []
+    ).slice(0, 200),
+    wakeUpSettings: normalizeWakeUpSettings(raw.wakeUpSettings),
+    postureScans: dedupeById(
+      Array.isArray(raw.postureScans) ? (raw.postureScans as PostureScanRecord[]) : []
+    ).slice(0, 120),
+    outfitScans: dedupeById(
+      Array.isArray(raw.outfitScans) ? (raw.outfitScans as OutfitScanRecord[]) : []
+    ).slice(0, 120),
+    bodyScanSettings: normalizeBodyScanSettings(raw.bodyScanSettings),
     streakRecord: raw.streakRecord && typeof raw.streakRecord === 'object'
       ? {
           bestStreak:
@@ -192,6 +265,7 @@ export function normalizeState(raw: Partial<LevelUpState> | null | undefined): L
       : [],
     discipline:
       raw.discipline && typeof raw.discipline === 'object' ? raw.discipline : undefined,
+    wellbeing: normalizeWellbeingConfig(raw.wellbeing),
     settings: (() => {
       const merged = {
         ...DEFAULT_SETTINGS,
@@ -249,6 +323,27 @@ export function migrateAndNormalizeState(raw: Partial<LevelUpState>): LevelUpSta
       schemaVersion: 4,
     };
     schema = 4;
+  }
+
+  // Migration v4 -> v5: additive Wake-Up Missions & Body/Posture/Outfit Scans modules
+  if (schema < 5) {
+    working = {
+      ...working,
+      schemaVersion: 5,
+      wakeUpAlarms: Array.isArray(working.wakeUpAlarms) ? working.wakeUpAlarms : [],
+      wakeUpHistory: Array.isArray(working.wakeUpHistory) ? working.wakeUpHistory : [],
+      wakeUpSettings:
+        working.wakeUpSettings && typeof working.wakeUpSettings === 'object'
+          ? working.wakeUpSettings
+          : createDefaultWakeUpSettings(),
+      postureScans: Array.isArray(working.postureScans) ? working.postureScans : [],
+      outfitScans: Array.isArray(working.outfitScans) ? working.outfitScans : [],
+      bodyScanSettings:
+        working.bodyScanSettings && typeof working.bodyScanSettings === 'object'
+          ? working.bodyScanSettings
+          : createDefaultBodyScanSettings(),
+    };
+    schema = 5;
   }
 
   return normalizeState({ ...(working as Partial<LevelUpState>), schemaVersion: Math.max(schema, CURRENT_SCHEMA_VERSION) });

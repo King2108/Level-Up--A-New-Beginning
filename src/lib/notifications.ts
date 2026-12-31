@@ -14,6 +14,7 @@ import type {
 import { isInQuietHours } from './achievements';
 import { getISOWeekKey, getMonthKey, makeId } from './storage';
 import { addDaysToKey, computeStreakAnalytics, toLocalDateKey } from './streak';
+import { buildWellbeingNotificationCandidates } from './wellbeingIntelligence';
 
 export const MAX_NOTIFICATION_HISTORY = 250;
 export const MAX_SENT_KEYS = 600;
@@ -107,7 +108,7 @@ export const NOTIFICATION_CATEGORY_META: Record<NotificationCategoryId, Notifica
   wellbeing: {
     id: 'wellbeing',
     label: 'Wellbeing & Personal Growth',
-    description: 'Meditation, sleep consistency (from logged data only), and healthy recovery reminders.',
+    description: 'Optional alerts only — meditation, sleep logs, evening wind-down, weekly wellbeing summaries, and screen-time trends. Wellbeing tools stay accessible even if turned off.',
     supportsIntelligence: true,
   },
   ai: {
@@ -279,9 +280,9 @@ export function buildPresetNotificationSettings(
       groupInSummary: true,
     },
     wellbeing: {
-      enabled: mode === 'proactive',
-      intelligence: mode === 'proactive' ? 'medium' : 'none',
-      frequency: 'daily',
+      enabled: mode !== 'essential',
+      intelligence: mode === 'proactive' ? 'medium' : mode === 'balanced' ? 'low' : 'none',
+      frequency: mode === 'proactive' ? 'daily' : 'weekly',
       preferredTime: '21:00',
       respectQuietHours: true,
       priority: 'low',
@@ -401,7 +402,7 @@ function requiredIntelligenceForKind(kind: NotificationKind): NotificationIntell
     case 'observation':
       return 'medium';
     case 'suggestion':
-      return 'medium';
+      return 'high';
   }
 }
 
@@ -817,6 +818,15 @@ export function evaluateNotificationCandidates(
     }
   }
 
+  // Additional real data-grounded Wellbeing alerts (evening wind-down, significant usage trend, weekly summary, growth milestone)
+  const extraWellbeing = buildWellbeingNotificationCandidates(
+    state,
+    now,
+    currentWeekKey,
+    isAtOrPastPreferredTime(now, cfg.categories.wellbeing.preferredTime)
+  );
+  candidates.push(...extraWellbeing);
+
   // --- J. LEVEL UP AI Proactive Observations (strictly grounded in real data!) ---
   const overdueTasks = state.tasks.filter(
     (t) => t.status !== 'completed' && t.status !== 'missed' && (toLocalDateKey(t.scheduledDate) || '') < today
@@ -1154,6 +1164,18 @@ export function filterAndGateNotifications(
   const groupedBucket: NotificationRecord[] = [];
   const newSentKeys: string[] = [];
   const suppressedReasons: Record<string, string> = {};
+  const lastCatInsightTs = new Map<string, number>();
+  const lastCatInsightDate = new Map<string, string>();
+  for (const rec of existingHistory) {
+    if (rec.priority === 'critical' || rec.kind === 'critical' || rec.kind === 'reminder') continue;
+    const ts = Date.parse(rec.createdAt) || 0;
+    const prevTs = lastCatInsightTs.get(rec.category) || 0;
+    if (ts > prevTs) {
+      lastCatInsightTs.set(rec.category, ts);
+      const dk = toLocalDateKey(rec.createdAt);
+      if (dk) lastCatInsightDate.set(rec.category, dk);
+    }
+  }
 
   for (const cand of candidates) {
     // Hard privacy firewall: drop anything referencing Secret Chamber or sexual-health fields
@@ -1197,6 +1219,22 @@ export function filterAndGateNotifications(
       continue;
     }
 
+    // 5b. Per-category frequency throttling (critical alerts and reminders exempt)
+    if (!isCritical && cand.kind !== 'reminder' && catCfg?.frequency && catCfg.frequency !== 'realtime') {
+      const prevTs = lastCatInsightTs.get(cand.category) || 0;
+      const prevDate = lastCatInsightDate.get(cand.category) || '';
+      const elapsedMs = prevTs > 0 ? now.getTime() - prevTs : Infinity;
+      const freqBlocked =
+        (catCfg.frequency === 'hourly' && elapsedMs < 60 * 60 * 1000) ||
+        (catCfg.frequency === 'daily' && prevDate === today) ||
+        (catCfg.frequency === 'weekly' && elapsedMs < 7 * 24 * 60 * 60 * 1000) ||
+        (catCfg.frequency === 'monthly' && elapsedMs < 28 * 24 * 60 * 60 * 1000);
+      if (freqBlocked) {
+        suppressedReasons[cand.dedupeKey] = 'frequency_limit';
+        continue;
+      }
+    }
+
     // 6. Quiet hours (ordinary alerts respect quiet hours; critical alerts bypass)
     if (!isCritical && inQuiet && catCfg.respectQuietHours) {
       suppressedReasons[cand.dedupeKey] = 'quiet_hours';
@@ -1215,7 +1253,13 @@ export function filterAndGateNotifications(
     }
 
     // 8. Daily caps (critical alerts bypass ordinary limits!)
-    if (!isCritical && ordinaryCountToday >= cfg.maxDailyOrdinary) {
+    const willGroup = !isCritical && catCfg.groupInSummary && cfg.deliveryMode === 'scheduled';
+    const effectiveOrdinaryCount = ordinaryCountToday + (groupedBucket.length > 0 ? 1 : 0);
+    if (!isCritical && !willGroup && effectiveOrdinaryCount >= cfg.maxDailyOrdinary) {
+      suppressedReasons[cand.dedupeKey] = 'daily_limit';
+      continue;
+    }
+    if (!isCritical && willGroup && groupedBucket.length === 0 && ordinaryCountToday >= cfg.maxDailyOrdinary) {
       suppressedReasons[cand.dedupeKey] = 'daily_limit';
       continue;
     }
@@ -1246,8 +1290,14 @@ export function filterAndGateNotifications(
     sentKeys.add(cand.dedupeKey);
     newSentKeys.push(cand.dedupeKey);
 
-    if (!isCritical && catCfg.groupInSummary && cfg.deliveryMode === 'scheduled') {
+    if (!isCritical && cand.kind !== 'reminder') {
+      lastCatInsightTs.set(cand.category, now.getTime());
+      lastCatInsightDate.set(cand.category, today);
+    }
+
+    if (willGroup) {
       groupedBucket.push(record);
+      if (cand.category === 'ai') aiCountToday++;
     } else {
       toDeliver.push(record);
       if (!isCritical) ordinaryCountToday++;
