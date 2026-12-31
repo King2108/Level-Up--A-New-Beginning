@@ -37,6 +37,11 @@ import { DoomscrollingPanel } from './discipline/DoomscrollingPanel';
 import { MorningRoutinePanel } from './discipline/MorningRoutinePanel';
 import { PrivateUrgeControl } from './discipline/PrivateUrgeControl';
 import { OptionSelect } from './OptionSelect';
+import {
+  getNativePauseOverlayStatus,
+  isNativeBackgroundAvailable,
+  openNativeAccessibilitySettings,
+} from '../lib/nativeBackground';
 
 interface DisciplineViewProps {
   state: LevelUpState;
@@ -56,6 +61,22 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
   const [tab, setTab] = useState<DisciplineTab>('overview');
   const [tabHistory, setTabHistory] = useState<DisciplineTab[]>(['overview']);
   const [exceptionInput, setExceptionInput] = useState('');
+  const [pauseServiceEnabled, setPauseServiceEnabled] = useState(false);
+
+  React.useEffect(() => {
+    if (tab !== 'settings') return;
+    const refresh = () => {
+      void getNativePauseOverlayStatus().then((st) => {
+        setPauseServiceEnabled(st.accessibilityEnabled);
+      });
+    };
+    refresh();
+    const onVis = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [tab]);
 
   const navigateTab = (next: DisciplineTab) => {
     setTab(next);
@@ -548,6 +569,72 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
             ))}
           </div>
 
+          {/* Optional Pause Screen (Android Accessibility) */}
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3 text-xs">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-semibold text-[var(--fg)]">Optional Pause Screen</h3>
+                <p className="text-[11px] text-[var(--muted)] mt-0.5 leading-relaxed">
+                  Show a calm breathing countdown before tracked distraction apps open. Strictly opt-in and checks only the app package name—never reads messages, screen text, or keystrokes.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-2 cursor-pointer shrink-0 pt-0.5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(discipline.pauseOverlayEnabled)}
+                  onChange={(e) =>
+                    onUpdateDiscipline({
+                      ...discipline,
+                      pauseOverlayEnabled: e.target.checked,
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  className="accent-[var(--accent)] w-4 h-4"
+                />
+                <span className="text-[var(--fg)] font-medium">
+                  {discipline.pauseOverlayEnabled ? 'On' : 'Off'}
+                </span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
+              <div className="flex items-center gap-2">
+                <span className="text-[var(--muted)]">Breathing delay</span>
+                <OptionSelect<string>
+                  fitContent
+                  value={String(discipline.pauseOverlaySeconds || 10)}
+                  title="Pause Delay"
+                  onChange={(val) =>
+                    onUpdateDiscipline({
+                      ...discipline,
+                      pauseOverlaySeconds: Number(val) || 10,
+                      updatedAt: new Date().toISOString(),
+                    })
+                  }
+                  options={[
+                    { value: '5', label: '5 sec' },
+                    { value: '10', label: '10 sec' },
+                    { value: '15', label: '15 sec' },
+                    { value: '20', label: '20 sec' },
+                  ]}
+                  triggerClassName="min-h-[34px] px-2.5 bg-[var(--surface-2)] text-xs"
+                />
+              </div>
+
+              {isNativeBackgroundAvailable() ? (
+                <button
+                  type="button"
+                  onClick={() => void openNativeAccessibilitySettings()}
+                  className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium cursor-pointer"
+                >
+                  {pauseServiceEnabled ? 'Accessibility Active' : 'Enable Accessibility'}
+                </button>
+              ) : (
+                <span className="text-[11px] text-[var(--muted)]">Available on Android APK</span>
+              )}
+            </div>
+          </div>
+
           {/* Clear Device Controls & Privacy Summary */}
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2 text-xs text-[var(--muted)] leading-relaxed">
             <h3 className="text-sm font-semibold text-[var(--fg)]">How Discipline Controls Work</h3>
@@ -558,20 +645,17 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
             </p>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong className="text-[var(--fg)]">App Usage &amp; Blocking:</strong> Automatic
-                screen-time tracking and pause overlays over other apps are not active in this
-                version, so Usage Access, Overlay, and Accessibility permissions are not requested.
+                <strong className="text-[var(--fg)]">Background Alerts:</strong> When Usage Access
+                is granted, LEVEL UP checks tracked distraction apps every ~2 minutes and sends
+                heads-up alerts if daily limits or focus windows are crossed.
               </li>
               <li>
-                <strong className="text-[var(--fg)]">Battery &amp; Reminders:</strong> For the most
-                reliable notifications on Android, allow Notifications and unrestricted battery
-                usage under <strong className="text-[var(--fg)]">Settings → Permissions &amp; Privacy</strong>.
+                <strong className="text-[var(--fg)]">Battery &amp; Reminders:</strong> Allow
+                Notifications and unrestricted battery usage under{' '}
+                <strong className="text-[var(--fg)]">Settings → Permissions &amp; Privacy</strong>{' '}
+                for instant background checks.
               </li>
             </ul>
-            <p className="text-[11px] pt-1">
-              View live permission status and optional technical details anytime in{' '}
-              <strong className="text-[var(--fg)]">Settings → Permissions &amp; Privacy</strong>.
-            </p>
           </div>
         </div>
       )}

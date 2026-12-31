@@ -11,12 +11,35 @@ export interface UsagePermissionStatus {
   platform: 'android' | 'web';
   sdkInt: number;
   granted: boolean;
+  batteryUnrestricted?: boolean;
   appOpsMode: string;
   note: string;
 }
 
+export interface BackgroundMonitorStatus {
+  supported: boolean;
+  enabled: boolean;
+  active: boolean;
+  usageGranted: boolean;
+  notificationsGranted: boolean;
+  batteryUnrestricted: boolean;
+  intervalMin: number;
+  lastCheckMs: number;
+  lastTodayMs: number;
+  lastAlertMs: number;
+  lastAlertTitle: string;
+}
+
+export interface BackgroundCheckResult extends BackgroundMonitorStatus {
+  ran: boolean;
+  reason: string;
+  todayTotalMs: number;
+  alertsSent: number;
+}
+
 export interface SettingsLaunchResult {
   opened: boolean;
+  alreadyUnrestricted?: boolean;
   target: string;
   note: string;
 }
@@ -26,6 +49,22 @@ interface LevelUpUsageStatsNativePlugin {
   openUsageAccessSettings(): Promise<Partial<SettingsLaunchResult>>;
   openDigitalWellbeingSettings(): Promise<Partial<SettingsLaunchResult>>;
   openParentalControlsSettings(): Promise<Partial<SettingsLaunchResult>>;
+  requestIgnoreBatteryOptimizations(): Promise<Partial<SettingsLaunchResult>>;
+  configureBackgroundMonitor(options: {
+    enabled: boolean;
+    notificationsEnabled: boolean;
+    dailyTargetMin: number;
+    checkIntervalMin: number;
+    eveningWindDownStart: string;
+    quietHoursEnabled: boolean;
+    quietStart: string;
+    quietEnd: string;
+    perAppGoalsMin: Record<string, number>;
+    appLabels: Record<string, string>;
+  }): Promise<Partial<BackgroundMonitorStatus>>;
+  getBackgroundMonitorStatus(): Promise<Partial<BackgroundMonitorStatus>>;
+  runBackgroundCheckNow(): Promise<Partial<BackgroundCheckResult>>;
+  consumeOpenWellbeingFlag(): Promise<{ open?: boolean }>;
   getUsageSummary(options?: { days?: number }): Promise<WellbeingUsageSnapshot>;
 }
 
@@ -47,6 +86,8 @@ export function isNativeUsageStatsAvailable(): boolean {
 export function createDefaultWellbeingConfig(): WellbeingConfig {
   return {
     trackingEnabled: false,
+    backgroundMonitorEnabled: true,
+    backgroundCheckIntervalMin: 15,
     aiShareUsageData: false,
     dailyTargetMin: 240,
     perAppGoalsMin: {},
@@ -127,6 +168,7 @@ export async function getUsagePermissionStatus(): Promise<UsagePermissionStatus>
       platform: res.platform === 'android' ? 'android' : 'web',
       sdkInt: typeof res.sdkInt === 'number' ? res.sdkInt : 0,
       granted: Boolean(res.granted),
+      batteryUnrestricted: typeof res.batteryUnrestricted === 'boolean' ? res.batteryUnrestricted : undefined,
       appOpsMode: typeof res.appOpsMode === 'string' ? res.appOpsMode : 'unknown',
       note:
         typeof res.note === 'string' && res.note
@@ -216,6 +258,136 @@ export async function openParentalControlsSettings(): Promise<SettingsLaunchResu
       target: 'error',
       note: 'Could not open OS parental controls settings on this device.',
     };
+  }
+}
+
+export async function requestUnrestrictedBattery(): Promise<SettingsLaunchResult> {
+  if (!isNativeUsageStatsAvailable()) {
+    return {
+      opened: false,
+      target: 'web_unsupported',
+      note: 'Unrestricted battery settings are only available in the Android app.',
+    };
+  }
+  try {
+    const res = await LevelUpUsageStatsNative.requestIgnoreBatteryOptimizations();
+    return {
+      opened: Boolean(res.opened),
+      alreadyUnrestricted: Boolean(res.alreadyUnrestricted),
+      target: res.target || 'request_dialog',
+      note: res.note || 'Opened battery optimization settings.',
+    };
+  } catch {
+    return {
+      opened: false,
+      target: 'error',
+      note: 'Could not open Android battery optimization settings.',
+    };
+  }
+}
+
+function normalizeBgStatus(raw: Partial<BackgroundMonitorStatus> | undefined): BackgroundMonitorStatus {
+  return {
+    supported: Boolean(raw?.supported),
+    enabled: Boolean(raw?.enabled),
+    active: Boolean(raw?.active),
+    usageGranted: Boolean(raw?.usageGranted),
+    notificationsGranted: Boolean(raw?.notificationsGranted),
+    batteryUnrestricted: Boolean(raw?.batteryUnrestricted),
+    intervalMin: typeof raw?.intervalMin === 'number' ? raw.intervalMin : 15,
+    lastCheckMs: typeof raw?.lastCheckMs === 'number' ? raw.lastCheckMs : 0,
+    lastTodayMs: typeof raw?.lastTodayMs === 'number' ? raw.lastTodayMs : 0,
+    lastAlertMs: typeof raw?.lastAlertMs === 'number' ? raw.lastAlertMs : 0,
+    lastAlertTitle: typeof raw?.lastAlertTitle === 'string' ? raw.lastAlertTitle : '',
+  };
+}
+
+export async function configureNativeBackgroundMonitor(options: {
+  config: WellbeingConfig;
+  notificationsEnabled: boolean;
+  quietHoursEnabled: boolean;
+  quietStart: string;
+  quietEnd: string;
+}): Promise<BackgroundMonitorStatus> {
+  if (!isNativeUsageStatsAvailable()) {
+    return normalizeBgStatus({ supported: false });
+  }
+  const appLabels: Record<string, string> = {};
+  for (const app of options.config.lastSnapshot?.apps || []) {
+    if (app.packageName && app.label) {
+      appLabels[app.packageName] = app.label;
+    }
+  }
+  const rawInterval = options.config.backgroundCheckIntervalMin ?? 15;
+  const intervalMin = Math.max(5, Math.min(60, Math.round(rawInterval)));
+  try {
+    const res = await LevelUpUsageStatsNative.configureBackgroundMonitor({
+      enabled: Boolean(options.config.trackingEnabled && options.config.backgroundMonitorEnabled !== false),
+      notificationsEnabled: options.notificationsEnabled,
+      dailyTargetMin: options.config.dailyTargetMin || 0,
+      checkIntervalMin: intervalMin,
+      eveningWindDownStart: options.config.eveningWindDownStart || '22:00',
+      quietHoursEnabled: options.quietHoursEnabled,
+      quietStart: options.quietStart || '22:30',
+      quietEnd: options.quietEnd || '06:30',
+      perAppGoalsMin: options.config.perAppGoalsMin || {},
+      appLabels,
+    });
+    return normalizeBgStatus({ ...res, supported: true });
+  } catch {
+    return normalizeBgStatus({ supported: false });
+  }
+}
+
+export async function getNativeBackgroundMonitorStatus(): Promise<BackgroundMonitorStatus> {
+  if (!isNativeUsageStatsAvailable()) {
+    return normalizeBgStatus({ supported: false });
+  }
+  try {
+    const res = await LevelUpUsageStatsNative.getBackgroundMonitorStatus();
+    return normalizeBgStatus({ ...res, supported: true });
+  } catch {
+    return normalizeBgStatus({ supported: false });
+  }
+}
+
+export async function runNativeBackgroundCheckNow(): Promise<BackgroundCheckResult> {
+  if (!isNativeUsageStatsAvailable()) {
+    return {
+      ...normalizeBgStatus({ supported: false }),
+      ran: false,
+      reason: 'web_unsupported',
+      todayTotalMs: 0,
+      alertsSent: 0,
+    };
+  }
+  try {
+    const res = await LevelUpUsageStatsNative.runBackgroundCheckNow();
+    return {
+      ...normalizeBgStatus({ ...res, supported: true }),
+      ran: Boolean(res.ran),
+      reason: typeof res.reason === 'string' ? res.reason : 'unknown',
+      todayTotalMs: typeof res.todayTotalMs === 'number' ? res.todayTotalMs : 0,
+      alertsSent: typeof res.alertsSent === 'number' ? res.alertsSent : 0,
+    };
+  } catch {
+    return {
+      ...normalizeBgStatus({ supported: true }),
+      ran: false,
+      reason: 'error',
+      todayTotalMs: 0,
+      alertsSent: 0,
+    };
+  }
+}
+
+export async function consumePendingOpenWellbeing(): Promise<boolean> {
+  if (!isNativeUsageStatsAvailable()) return false;
+  try {
+    const res = await LevelUpUsageStatsNative.consumeOpenWellbeingFlag();
+    return Boolean(res?.open);
+  } catch {
+    return false;
   }
 }
 
@@ -387,6 +559,11 @@ export function normalizeWellbeingConfig(raw: unknown): WellbeingConfig | undefi
 
   return {
     trackingEnabled: Boolean(r.trackingEnabled),
+    backgroundMonitorEnabled: r.backgroundMonitorEnabled !== false,
+    backgroundCheckIntervalMin:
+      typeof r.backgroundCheckIntervalMin === 'number' && Number.isFinite(r.backgroundCheckIntervalMin)
+        ? Math.max(5, Math.min(60, Math.round(r.backgroundCheckIntervalMin)))
+        : 15,
     // Privacy-first: cloud AI sharing always defaults OFF unless explicitly toggled true
     aiShareUsageData: r.aiShareUsageData === true,
     dailyTargetMin:

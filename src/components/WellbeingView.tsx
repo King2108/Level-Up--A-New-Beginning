@@ -3,6 +3,7 @@ import { App as CapacitorApp } from '@capacitor/app';
 import {
   Activity,
   BarChart3,
+  BatteryCharging,
   BookOpen,
   Brain,
   CheckCircle2,
@@ -32,19 +33,25 @@ import {
   WELLBEING_APP_CATEGORIES,
   WELLBEING_CATEGORY_META,
   clearUsageHistory,
+  configureNativeBackgroundMonitor,
   createDefaultWellbeingConfig,
   fetchNativeUsageSummary,
   formatDurationMs,
   formatMinutes,
+  getNativeBackgroundMonitorStatus,
   getUsagePermissionStatus,
   isNativeUsageStatsAvailable,
   mergeSnapshotIntoHistory,
   openDigitalWellbeingSettings,
   openParentalControlsSettings,
   openUsageAccessSettings,
+  requestUnrestrictedBattery,
+  runNativeBackgroundCheckNow,
+  type BackgroundMonitorStatus,
   type UsagePermissionStatus,
 } from '../lib/usageStats';
 import { analyzeWellbeing } from '../lib/wellbeingIntelligence';
+import { getEffectiveNotificationSettings } from '../lib/notifications';
 import { popTabHistory, pushTabHistory, useBackInterceptor } from '../lib/backNavigation';
 import { OptionSelect, type OptionSelectItem } from './OptionSelect';
 import { SectionHeader } from './BrandMark';
@@ -74,6 +81,13 @@ const APP_CATEGORY_OPTIONS: OptionSelectItem<WellbeingAppCategory>[] =
     description: WELLBEING_CATEGORY_META[cat].description,
   }));
 
+const BG_INTERVAL_OPTIONS: OptionSelectItem<string>[] = [
+  { value: '5', label: 'Every 5 min', description: 'Fastest alerts (best with unrestricted battery)' },
+  { value: '10', label: 'Every 10 min', description: 'Balanced responsiveness and low battery use' },
+  { value: '15', label: 'Every 15 min', description: 'Recommended Android standard interval' },
+  { value: '30', label: 'Every 30 min', description: 'Minimal background activity' },
+];
+
 export const WellbeingView: React.FC<WellbeingViewProps> = ({
   state,
   onUpdateWellbeing,
@@ -83,6 +97,8 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
   const [tab, setTab] = useState<WellbeingTab>('overview');
   const [tabHistory, setTabHistory] = useState<WellbeingTab[]>(['overview']);
   const [permStatus, setPermStatus] = useState<UsagePermissionStatus | null>(null);
+  const [bgStatus, setBgStatus] = useState<BackgroundMonitorStatus | null>(null);
+  const [bgChecking, setBgChecking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -119,8 +135,12 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
   );
 
   const refreshPermission = useCallback(async () => {
-    const status = await getUsagePermissionStatus();
+    const [status, bg] = await Promise.all([
+      getUsagePermissionStatus(),
+      getNativeBackgroundMonitorStatus(),
+    ]);
     setPermStatus(status);
+    setBgStatus(bg);
     return status;
   }, []);
 
@@ -184,7 +204,11 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
-        void refreshPermission();
+        void refreshPermission().then((status) => {
+          if (status.supported && status.granted && wb.trackingEnabled) {
+            void syncUsageData(false);
+          }
+        });
       }
     };
     document.addEventListener('visibilitychange', onVisible);
@@ -193,7 +217,11 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
     if (nativeSupported) {
       void CapacitorApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
-          void refreshPermission();
+          void refreshPermission().then((status) => {
+            if (status.supported && status.granted && wb.trackingEnabled) {
+              void syncUsageData(false);
+            }
+          });
         }
       })
         .then((h) => {
@@ -1268,6 +1296,173 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
                 </div>
               )}
             </div>
+          </section>
+
+          {/* Background Monitoring (Runs While LEVEL UP Is Closed) */}
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2.5">
+              <div className="space-y-1 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <BatteryCharging className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                  <h3 className="font-display text-base font-semibold text-[var(--fg)]">
+                    Background Monitoring (While Closed)
+                  </h3>
+                  <span
+                    className={`text-[11px] font-semibold ${
+                      !nativeSupported
+                        ? 'text-[var(--muted)]'
+                        : bgStatus?.active
+                        ? 'text-emerald-400'
+                        : 'text-amber-400'
+                    }`}
+                  >
+                    {!nativeSupported
+                      ? 'Android app only'
+                      : bgStatus?.active
+                      ? 'Active'
+                      : 'Paused'}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--muted)] leading-relaxed">
+                  Polls Usage Access in the background via Android AlarmManager + WorkManager so
+                  daily targets, per-app limits, wind-down, trend, and late-night alerts fire even
+                  when LEVEL UP is closed.
+                </p>
+              </div>
+              <label className="flex items-center gap-2 text-xs font-medium shrink-0 cursor-pointer pt-0.5">
+                <input
+                  type="checkbox"
+                  checked={wb.backgroundMonitorEnabled !== false}
+                  onChange={(e) => {
+                    const enabled = e.target.checked;
+                    const nextWb: WellbeingConfig = {
+                      ...wb,
+                      backgroundMonitorEnabled: enabled,
+                      updatedAt: new Date().toISOString(),
+                    };
+                    onUpdateWellbeing(nextWb);
+                    if (nativeSupported) {
+                      const eff = getEffectiveNotificationSettings(state.settings);
+                      void configureNativeBackgroundMonitor({
+                        config: nextWb,
+                        notificationsEnabled: Boolean(
+                          eff.categories.wellbeing?.enabled !== false && !eff.dndEnabled && !eff.pauseNonEssential
+                        ),
+                        quietHoursEnabled: Boolean(eff.respectQuietHours),
+                        quietStart: state.settings.quietStart || '22:30',
+                        quietEnd: state.settings.quietEnd || '06:30',
+                      }).then(setBgStatus);
+                    }
+                  }}
+                  className="accent-[var(--accent)]"
+                />
+                <span>{wb.backgroundMonitorEnabled !== false ? 'On' : 'Off'}</span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-3 space-y-1">
+                <div className="text-[11px] text-[var(--muted)]">Battery Restriction</div>
+                <div
+                  className={`font-semibold ${
+                    !nativeSupported
+                      ? 'text-[var(--muted)]'
+                      : bgStatus?.batteryUnrestricted
+                      ? 'text-emerald-400'
+                      : 'text-amber-400'
+                  }`}
+                >
+                  {!nativeSupported
+                    ? 'Checked on Android'
+                    : bgStatus?.batteryUnrestricted
+                    ? 'Unrestricted (optimal)'
+                    : 'Optimized / Restricted'}
+                </div>
+                {nativeSupported && bgStatus && !bgStatus.batteryUnrestricted && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const res = await requestUnrestrictedBattery();
+                      setStatusMessage(res.note);
+                      window.setTimeout(() => void refreshPermission(), 600);
+                    }}
+                    className="mt-1 min-h-[34px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Allow Unrestricted Battery</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/30 p-3 space-y-1.5">
+                <OptionSelect
+                  label="Check Frequency"
+                  title="Background Check Frequency"
+                  value={String(wb.backgroundCheckIntervalMin ?? 15)}
+                  options={BG_INTERVAL_OPTIONS}
+                  onChange={(val) => {
+                    const interval = Math.max(5, Math.min(60, Math.round(Number(val) || 15)));
+                    const nextWb: WellbeingConfig = {
+                      ...wb,
+                      backgroundCheckIntervalMin: interval,
+                      updatedAt: new Date().toISOString(),
+                    };
+                    onUpdateWellbeing(nextWb);
+                    if (nativeSupported) {
+                      const eff = getEffectiveNotificationSettings(state.settings);
+                      void configureNativeBackgroundMonitor({
+                        config: nextWb,
+                        notificationsEnabled: Boolean(
+                          eff.categories.wellbeing?.enabled !== false && !eff.dndEnabled && !eff.pauseNonEssential
+                        ),
+                        quietHoursEnabled: Boolean(eff.respectQuietHours),
+                        quietStart: state.settings.quietStart || '22:30',
+                        quietEnd: state.settings.quietEnd || '06:30',
+                      }).then(setBgStatus);
+                    }
+                  }}
+                  triggerClassName="min-h-[34px] text-xs"
+                />
+              </div>
+            </div>
+
+            {nativeSupported && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[var(--muted)]">
+                <span className="font-mono-num">
+                  {bgStatus?.lastCheckMs
+                    ? `Last checked ${new Date(bgStatus.lastCheckMs).toLocaleTimeString()} · ${formatDurationMs(bgStatus.lastTodayMs)} today`
+                    : 'No background check recorded yet'}
+                  {bgStatus?.lastAlertTitle ? ` · Last alert: ${bgStatus.lastAlertTitle}` : ''}
+                </span>
+                <button
+                  type="button"
+                  disabled={bgChecking}
+                  onClick={async () => {
+                    setBgChecking(true);
+                    try {
+                      const res = await runNativeBackgroundCheckNow();
+                      setBgStatus(res);
+                      if (res.ran) {
+                        setStatusMessage(
+                          `Background check ran (${formatDurationMs(res.todayTotalMs)} today, ${res.alertsSent} alert(s) sent${res.reason !== 'ok' ? `, status: ${res.reason}` : ''}).`
+                        );
+                      } else {
+                        setStatusMessage(
+                          res.reason === 'permission_required'
+                            ? 'Grant Usage Access first so background checks can read screen time.'
+                            : 'Enable screen-time reading & background monitoring to run checks.'
+                        );
+                      }
+                    } finally {
+                      setBgChecking(false);
+                    }
+                  }}
+                  className="min-h-[32px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-xs font-medium text-[var(--fg)] cursor-pointer disabled:opacity-60"
+                >
+                  {bgChecking ? 'Checking…' : 'Test Check Now'}
+                </button>
+              </div>
+            )}
           </section>
 
           {/* Honest Parental Controls & Android OS Shortcuts */}

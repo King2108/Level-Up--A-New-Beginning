@@ -84,6 +84,88 @@
             android:exported="false"
             android:directBootAware="true"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Background Wellbeing UsageStats monitoring (runs while LEVEL UP is closed) -->
+        <receiver
+            android:name=".usage.WellbeingMonitorReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="app.levelup.ecosystem.ACTION_WELLBEING_CHECK" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Native background engine: task alarms, smart reminders, Discipline checks, AI job polling -->
+        <receiver
+            android:name=".background.BackgroundReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="app.levelup.ecosystem.ACTION_TASK_ALARM_FIRE" />
+                <action android:name="app.levelup.ecosystem.ACTION_TASK_ALARM_SNOOZE" />
+                <action android:name="app.levelup.ecosystem.ACTION_REMINDER_FIRE" />
+                <action android:name="app.levelup.ecosystem.ACTION_DISCIPLINE_TICK" />
+                <action android:name="app.levelup.ecosystem.ACTION_AI_POLL_TICK" />
+                <action android:name="app.levelup.ecosystem.ACTION_GYM_REST_DONE" />
+                <action android:name="app.levelup.ecosystem.ACTION_GYM_REST_SKIP" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Home-screen widget showing tasks, streak, water count, and quick +1 Water action -->
+        <receiver
+            android:name=".widget.LevelUpWidgetProvider"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.levelup.ecosystem.ACTION_WIDGET_ADD_WATER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/levelup_widget_info" />
+        </receiver>
+
+        <!-- Quick Settings shade tile for one-tap Focus launch -->
+        <service
+            android:name=".widget.LevelUpQuickTileService"
+            android:label="LEVEL UP Focus"
+            android:icon="@mipmap/ic_launcher"
+            android:exported="true"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Optional Discipline Pause Screen (strictly opt-in; never reads content or keystrokes) -->
+        <activity
+            android:name=".discipline.PauseOverlayActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.NoActionBar" />
+
+        <service
+            android:name=".discipline.PauseOverlayAccessibilityService"
+            android:exported="false"
+            android:label="LEVEL UP Pause Screen"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/pause_accessibility_config" />
+        </service>
     </application>
 
     <!-- Hardware features marked optional so installation works across all Android devices -->
@@ -135,4 +217,7 @@
     <uses-permission
         android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+
+    <!-- Optional direct prompt to exempt LEVEL UP from battery optimization for reliable background Wellbeing checks -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 </manifest>

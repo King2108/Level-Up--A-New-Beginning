@@ -1367,11 +1367,43 @@ export async function deliverOsNotification(
   settings: AppSettings
 ): Promise<boolean> {
   const cfg = getEffectiveNotificationSettings(settings);
+  const safeTitle = containsSensitivePrivateInfo(record.title) ? 'LEVEL UP' : `LEVEL UP — ${record.title}`;
+  const safeBody = sanitizeNotificationBody(record.body, record.privacySafeBody, cfg.previewPrivacy);
+
+  // Prefer real native Android notification channels inside Capacitor APK
+  try {
+    const nb = await import('./nativeBackground');
+    if (nb.isNativeBackgroundAvailable()) {
+      const routeMap: Record<string, string> = {
+        tasks: 'tasks',
+        planning: 'planning',
+        streaks: 'stats',
+        achievements: 'stats',
+        running: 'tasks',
+        gym: 'tasks',
+        study: 'tasks',
+        reading: 'tasks',
+        wellbeing: 'wellbeing',
+        ai: 'ai',
+        reports: 'planning',
+      };
+      const posted = await nb.postNativeNotification({
+        category: record.category === 'achievements' ? 'achievements' : record.category === 'ai' ? 'ai' : 'reminders',
+        title: safeTitle,
+        body: safeBody,
+        route: routeMap[record.category] || 'home',
+        dedupeKey: record.dedupeKey,
+        priority: record.priority === 'high' ? 'high' : 'normal',
+      });
+      if (posted) return true;
+    }
+  } catch {
+    // Fall through to web Notification API
+  }
+
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
     return false;
   }
-  const safeTitle = containsSensitivePrivateInfo(record.title) ? 'LEVEL UP' : `LEVEL UP — ${record.title}`;
-  const safeBody = sanitizeNotificationBody(record.body, record.privacySafeBody, cfg.previewPrivacy);
 
   try {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

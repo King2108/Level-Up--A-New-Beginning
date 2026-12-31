@@ -1482,6 +1482,36 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     }
 
     if (route === 'offline_kb_uninstalled') {
+      const appArticles = matched.filter((a) => a.domainKey === 'levelup_system');
+      if (isAppHelp && appArticles.length > 0) {
+        const formattedGuide = appArticles
+          .slice(0, 2)
+          .map(
+            (art) =>
+              `**${art.title}**\n${art.summary}\n${art.takeaways.map((t) => `- ${t}`).join('\n')}`
+          )
+          .join('\n\n');
+        const guideMsg: ChatMessage = {
+          id: assistantMessageId,
+          role: 'assistant',
+          content: formattedGuide,
+          createdAt: new Date().toISOString(),
+          offline: true,
+          source: 'offline_kb',
+        };
+        const withGuide: AIConversation = {
+          ...withUser,
+          messages: [...nextMessages, guideMsg],
+          messageCount: nextMessages.length + 1,
+          preview: buildConversationPreview([...nextMessages, guideMsg]),
+          updatedAt: guideMsg.createdAt,
+          syncStatus: 'local',
+        };
+        await persistConversationLocally(withGuide);
+        onUpdateHistory(withGuide.messages);
+        return;
+      }
+
       const dl = localAiStateRef.current.download;
       const dlSpec = localAiStateRef.current.catalog.find((m) => m.id === dl.modelId);
       const dlName = dlSpec?.shortName || 'local AI model';

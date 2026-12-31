@@ -26,10 +26,12 @@ public class UpdateBootReceiver extends BroadcastReceiver {
             if (storage.getVersionCode() <= installedCode) {
                 storage.resetAfterUpgrade();
             }
+            UpdateCheckWorker.syncSchedule(context);
             return;
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            UpdateCheckWorker.syncSchedule(context);
             if (!"tonight_midnight".equals(storage.getScheduledMode())) return;
             if (storage.getVersionCode() <= installedCode) {
                 storage.cleanupOlderFiles(context, installedCode);

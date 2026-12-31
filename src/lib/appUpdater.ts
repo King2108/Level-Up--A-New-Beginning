@@ -362,6 +362,10 @@ export async function initNativeUpdaterBridge(): Promise<void> {
       LevelUpUpdater.getState(),
       LevelUpUpdater.consumePendingOpenUpdate(),
     ]);
+    const manifestUrl = resolveUpdateManifestUrl();
+    if (manifestUrl && manifestUrl.startsWith('https://')) {
+      void LevelUpUpdater.setPreferences({ manifestUrl }).catch(() => {});
+    }
     emit(mergeNativeSnapshot(snap, { forceShowBanner: openFlag.open }));
   } catch {
     // Never break app startup if native plugin call fails unexpectedly
@@ -392,7 +396,11 @@ export async function setUpdatePreferences(patch: Partial<UpdatePreferences>): P
 
   if (isNativeUpdaterAvailable()) {
     try {
-      const snap = await LevelUpUpdater.setPreferences(patch);
+      const manifestUrl = resolveUpdateManifestUrl();
+      const snap = await LevelUpUpdater.setPreferences({
+        ...patch,
+        ...(manifestUrl && manifestUrl.startsWith('https://') ? { manifestUrl } : {}),
+      });
       emit(mergeNativeSnapshot(snap));
     } catch {
       // Keep local mirror

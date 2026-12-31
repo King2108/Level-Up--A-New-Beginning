@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Bell, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Bell, CalendarPlus, CheckCircle2, Plus, Trash2, Upload } from 'lucide-react';
 import {
   CATEGORY_META,
   type FlexibleGoal,
@@ -8,6 +8,11 @@ import {
   type TaskItem,
 } from '../types/levelup';
 import { getISOWeekKey, getMonthKey, makeId, todayISO } from '../lib/storage';
+import {
+  buildTaskFromImportedEntry,
+  parseIcsTimetable,
+  type ImportedScheduleEntry,
+} from '../lib/timetableImport';
 import { OptionSelect } from './OptionSelect';
 import { SectionHeader } from './BrandMark';
 
@@ -46,6 +51,50 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   const [gCat, setGCat] = useState<TaskCategory>('gym');
   const [gTarget, setGTarget] = useState('3');
   const [gUnit, setGUnit] = useState('sessions');
+
+  // College Timetable / .ics import state
+  const [importOpen, setImportOpen] = useState(false);
+  const [importPreview, setImportPreview] = useState<ImportedScheduleEntry[]>([]);
+  const [importAlarm, setImportAlarm] = useState(true);
+  const [importMsg, setImportMsg] = useState('');
+  const icsInputRef = useRef<HTMLInputElement>(null);
+
+  const handleIcsFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === 'string' ? reader.result : '';
+      const parsed = parseIcsTimetable(text);
+      if (parsed.length === 0) {
+        setImportMsg('No calendar events found in that file.');
+        setImportPreview([]);
+      } else {
+        setImportPreview(parsed);
+        setImportMsg(`Found ${parsed.length} event${parsed.length === 1 ? '' : 's'} — review and tap Import.`);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleCommitImport = () => {
+    if (importPreview.length === 0) return;
+    let added = 0;
+    for (const entry of importPreview) {
+      const exists = state.tasks.some(
+        (t) =>
+          t.title.trim().toLowerCase() === entry.title.trim().toLowerCase() &&
+          t.scheduledDate === entry.date &&
+          t.scheduledTime === entry.startTime
+      );
+      if (exists) continue;
+      onAddDailyTask(buildTaskFromImportedEntry(entry, importAlarm), importAlarm);
+      added++;
+    }
+    setImportPreview([]);
+    setImportMsg(added > 0 ? `Imported ${added} class${added === 1 ? '' : 'es'} into Plan.` : 'All events were already in Plan.');
+  };
 
   const dailyTasks = useMemo(
     () =>
@@ -246,6 +295,90 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
               </button>
             </div>
           </form>
+
+          {/* Collapsible College Timetable / .ics Calendar Import */}
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setImportOpen((o) => !o)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--surface-2)]/50"
+            >
+              <span className="flex items-center gap-2 text-xs font-semibold text-[var(--fg)]">
+                <CalendarPlus className="w-4 h-4 text-[var(--accent)]" />
+                Import College Timetable / Calendar (.ics)
+              </span>
+              <span className="text-[11px] text-[var(--muted)]">{importOpen ? 'Hide' : 'Open'}</span>
+            </button>
+            {importOpen && (
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border)] space-y-2.5 text-xs">
+                <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                  Import an <strong className="text-[var(--fg)]">.ics</strong> file exported from Google Calendar or your college portal. Everything is parsed offline on your phone so lectures and exams show up in Plan automatically.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={icsInputRef}
+                    type="file"
+                    accept=".ics,text/calendar"
+                    onChange={handleIcsFile}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => icsInputRef.current?.click()}
+                    className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" /> Choose .ics file
+                  </button>
+                  <label className="inline-flex items-center gap-1.5 text-[var(--muted)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={importAlarm}
+                      onChange={(e) => setImportAlarm(e.target.checked)}
+                      className="accent-[var(--accent)]"
+                    />
+                    <Bell className="w-3.5 h-3.5" /> Set alarms
+                  </label>
+                </div>
+
+                {importMsg && (
+                  <p className="text-[11px] text-[var(--emerald)]">{importMsg}</p>
+                )}
+
+                {importPreview.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="max-h-44 overflow-y-auto divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/40">
+                      {importPreview.map((ev) => (
+                        <div key={ev.id} className="px-2.5 py-2 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-xs font-medium text-[var(--fg)] truncate">{ev.title}</div>
+                            <div className="text-[10.5px] text-[var(--muted)] font-mono-num">
+                              {ev.date} · {ev.startTime} · {ev.durationMin}m
+                              {ev.recurrence !== 'none' ? ` · ${ev.recurrence}` : ''}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setImportPreview((prev) => prev.filter((x) => x.id !== ev.id))}
+                            aria-label="Remove event"
+                            className="p-1 text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCommitImport}
+                      className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
+                    >
+                      Import {importPreview.length} to Plan
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
           {conflicts.length > 0 && (
             <div className="rounded-xl border border-[var(--gold)]/40 bg-[var(--surface)] p-3.5 space-y-1">

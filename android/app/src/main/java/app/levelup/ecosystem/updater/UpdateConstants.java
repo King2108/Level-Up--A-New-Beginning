@@ -15,11 +15,13 @@ public final class UpdateConstants {
 
     public static final String WORK_DOWNLOAD = "levelup_apk_download_work";
     public static final String WORK_MIDNIGHT = "levelup_apk_midnight_work";
+    public static final String WORK_AUTO_CHECK = "levelup_apk_auto_check_work";
 
     public static final String CHANNEL_PROGRESS = "levelup_update_progress";
     public static final String CHANNEL_ALERTS = "levelup_update_alerts";
     public static final int NOTIF_ID_PROGRESS = 9201;
     public static final int NOTIF_ID_READY = 9202;
+    public static final int NOTIF_ID_AVAILABLE = 9203;
 
     public static final String EXTRA_OPEN_UPDATE = "levelup_open_update";
 

@@ -96,7 +96,14 @@ public class LevelUpUpdaterPlugin extends Plugin {
         Boolean autoCheck = call.hasOption("autoCheckEnabled") ? call.getBoolean("autoCheckEnabled") : null;
         Boolean wifiOnly = call.hasOption("wifiOnlyDownload") ? call.getBoolean("wifiOnlyDownload") : null;
         Boolean notify = call.hasOption("notifyOnUpdate") ? call.getBoolean("notifyOnUpdate") : null;
+        if (call.hasOption("manifestUrl")) {
+            String url = call.getString("manifestUrl", "");
+            if (url != null && !url.trim().isEmpty()) {
+                storage.setManifestUrl(url.trim());
+            }
+        }
         storage.setPreferences(autoCheck, wifiOnly, notify);
+        UpdateCheckWorker.syncSchedule(getContext());
         call.resolve(buildSnapshot());
     }
 

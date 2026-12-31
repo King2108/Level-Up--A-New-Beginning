@@ -253,11 +253,11 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Google Account Centre"
-      className="fixed inset-0 z-[60] flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] bg-black/75"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-1.5rem)] overflow-y-auto overscroll-contain rounded-xl lu-plate-elevated p-4 sm:p-5 space-y-3.5"
+        className="isolate w-full max-w-lg max-h-[88vh] overflow-y-auto overscroll-contain rounded-xl lu-plate-elevated p-4 sm:p-5 space-y-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">

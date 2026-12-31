@@ -4,4 +4,5 @@
     <string name="title_activity_main">LEVEL UP</string>
     <string name="package_name">app.levelup.ecosystem</string>
     <string name="custom_url_scheme">app.levelup.ecosystem</string>
+    <string name="pause_accessibility_description">Optional LEVEL UP Pause Screen: checks only the foreground app package name against your tracked distraction list to show a brief breathing pause. Never reads screen content, messages, or keystrokes.</string>
 </resources>

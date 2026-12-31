@@ -69,7 +69,8 @@ export function countStateRecords(state: LevelUpState): number {
     (state.outfitScans?.length || 0) +
     (state.discipline?.appUsageLogs?.length || 0) +
     (state.discipline?.focusSessions?.length || 0) +
-    (state.discipline?.routineLogs?.length || 0)
+    (state.discipline?.routineLogs?.length || 0) +
+    Object.keys(state.wellbeing?.dailyHistory || {}).length
   );
 }
 
@@ -115,6 +116,57 @@ function mergeDisciplineStates(
       ...older.notificationPrefs,
       ...newer.notificationPrefs,
     },
+    updatedAt: new Date(Math.max(localTs, remoteTs, Date.now())).toISOString(),
+  };
+}
+
+function mergeWellbeingConfigs(
+  local: LevelUpState['wellbeing'],
+  remote: LevelUpState['wellbeing']
+): LevelUpState['wellbeing'] {
+  if (!local && !remote) return undefined;
+  if (!local) return remote;
+  if (!remote) return local;
+
+  const localTs = new Date(local.updatedAt || 0).getTime() || 0;
+  const remoteTs = new Date(remote.updatedAt || 0).getTime() || 0;
+  const newer = localTs >= remoteTs ? local : remote;
+  const older = localTs >= remoteTs ? remote : local;
+
+  const mergedHistory: Record<string, { date: string; totalForegroundMs: number; launchCount: number }> = {
+    ...(older.dailyHistory || {}),
+  };
+  for (const [dateKey, entry] of Object.entries(newer.dailyHistory || {})) {
+    const existing = mergedHistory[dateKey];
+    if (!existing) {
+      mergedHistory[dateKey] = entry;
+    } else {
+      mergedHistory[dateKey] = {
+        date: dateKey,
+        totalForegroundMs: Math.max(existing.totalForegroundMs || 0, entry.totalForegroundMs || 0),
+        launchCount: Math.max(existing.launchCount || 0, entry.launchCount || 0),
+      };
+    }
+  }
+
+  const newerSnap =
+    (newer.lastSnapshot?.collectedAt || 0) >= (older.lastSnapshot?.collectedAt || 0)
+      ? newer.lastSnapshot
+      : older.lastSnapshot;
+
+  return {
+    ...older,
+    ...newer,
+    perAppGoalsMin: {
+      ...(older.perAppGoalsMin || {}),
+      ...(newer.perAppGoalsMin || {}),
+    },
+    appCategories: {
+      ...(older.appCategories || {}),
+      ...(newer.appCategories || {}),
+    },
+    dailyHistory: mergedHistory,
+    lastSnapshot: newerSnap,
     updatedAt: new Date(Math.max(localTs, remoteTs, Date.now())).toISOString(),
   };
 }
@@ -191,6 +243,14 @@ export function mergeLevelUpStates(
       const rTs = new Date(remote.weeklyWorkoutPlan.updatedAt || 0).getTime() || 0;
       return lTs >= rTs ? local.weeklyWorkoutPlan : remote.weeklyWorkoutPlan;
     })(),
+    activeWorkoutProgram: (() => {
+      if (!local.activeWorkoutProgram && !remote.activeWorkoutProgram) return undefined;
+      if (!local.activeWorkoutProgram) return remote.activeWorkoutProgram;
+      if (!remote.activeWorkoutProgram) return local.activeWorkoutProgram;
+      const lTs = new Date(local.activeWorkoutProgram.updatedAt || local.activeWorkoutProgram.adoptedAt || 0).getTime() || 0;
+      const rTs = new Date(remote.activeWorkoutProgram.updatedAt || remote.activeWorkoutProgram.adoptedAt || 0).getTime() || 0;
+      return lTs >= rTs ? local.activeWorkoutProgram : remote.activeWorkoutProgram;
+    })(),
     calisthenicsLogs: mergeById(local.calisthenicsLogs, remote.calisthenicsLogs),
     customExercises: mergeById(local.customExercises || [], remote.customExercises || []),
     studyRecords: mergeById(local.studyRecords, remote.studyRecords),
@@ -229,6 +289,7 @@ export function mergeLevelUpStates(
       new Set([...(remote.notificationSentKeys || []), ...(local.notificationSentKeys || [])])
     ).slice(-600),
     discipline: mergeDisciplineStates(local.discipline, remote.discipline),
+    wellbeing: mergeWellbeingConfigs(local.wellbeing, remote.wellbeing),
     wakeUpAlarms: mergeById(local.wakeUpAlarms || [], remote.wakeUpAlarms || []),
     wakeUpHistory: mergeById(local.wakeUpHistory || [], remote.wakeUpHistory || [])
       .sort((a, b) => (b.completedAt || '').localeCompare(a.completedAt || ''))

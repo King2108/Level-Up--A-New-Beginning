@@ -558,11 +558,11 @@ export const DoomscrollingPanel: React.FC<DoomscrollingPanelProps> = ({
             aria-modal="true"
             aria-label={`Pause before ${promptApp.name}`}
             onClick={() => setPromptApp(null)}
-            className="fixed inset-0 z-[60] bg-black/65 backdrop-blur-sm flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
+            className="fixed inset-0 z-[70] bg-black/75 flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))]"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-2xl space-y-3.5"
+              className="isolate w-full max-w-md max-h-[88vh] overflow-y-auto overscroll-contain rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-2xl space-y-3.5"
             >
             <div className="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
               <ShieldAlert className="w-5 h-5" />

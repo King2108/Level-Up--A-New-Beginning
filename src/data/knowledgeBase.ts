@@ -1,4 +1,4 @@
-export const KNOWLEDGE_BASE_VERSION = '2.1.0';
+export const KNOWLEDGE_BASE_VERSION = '2.2.0';
 
 export type KnowledgeDomainKey =
   | 'physical'
@@ -449,15 +449,15 @@ export const KNOWLEDGE_BASE: KnowledgeArticle[] = [
       'Bottom navigation tabs: Home, Tasks, Plan (Planning), Discipline, Stats (Statistics), and Settings.',
       'Top header shortcuts: double-tap the LEVEL UP logo/title to return Home anytime; tap the Bell icon for Notification Centre; tap the Sparkles icon to open LEVEL UP AI; single-tap the Account icon for Google Account Centre (double-tap opens the private Secret Chamber gate).',
       'Home screen shows the live clock, Daily Completion progress bar (tap it to open Tasks), Current Streak & Best Streak cards, Daily Spark quote/animation, and Weekly Consistency (7-day strip). Home intentionally shows zero task lists.',
-      'Tasks tab has Activity Workspaces along the top, a Log Progress button, natural-language Add Activity input (type e.g. "5 km sprint workout" and tap Interpret to auto-classify), and Today / Pending / Completed / All filters.',
+      'Tasks tab shows Today / Pending / Completed / All filters at the top, natural-language Add Activity (detects category, duration, distance, date & time instantly as you type — tap + Add now for 1-tap save or Preview to edit), Log Progress, and 9 Activity Workspaces below.',
     ],
     keywords: [
       'navigate', 'navigation', 'home', 'header', 'double tap', 'logo', 'bell',
-      'tasks', 'task', 'add activity', 'interpret', 'log progress', 'filter',
+      'tasks', 'task', 'add activity', 'interpret', 'preview', 'add now', 'log progress', 'filter',
       'bottom bar', 'tab', 'tabs', 'where is', 'how to open', 'daily spark', 'shortcut',
     ],
     sourceNote: 'Verified from Header.tsx, Navigation.tsx, HomeView.tsx, and TasksView.tsx.',
-    version: '2.1.0',
+    version: '2.2.0',
   },
   {
     id: 'lu-activity-workspaces',
@@ -465,64 +465,65 @@ export const KNOWLEDGE_BASE: KnowledgeArticle[] = [
     domain: 'LEVEL UP System Rules',
     title: 'All 9 Activity Workspaces Inside Tasks',
     summary:
-      'Open any specialized tracker from the horizontal Activity Workspaces bar at the top of the Tasks tab.',
+      'Open any specialized tracker from the Activity Workspaces grid in the Tasks tab.',
     takeaways: [
       'Running GPS: Easy Jog, Endurance, Tempo, Intervals, and Sprint modes with live GPS tracking, auto-pause, audio cues, splits, and Activity Card sharing.',
-      'Gym & Push-Ups: 4 sub-tabs (Workout, Calisthenics, Routines, History) with an exercise library, rest timer, and dedicated Push-Up / Pull-Up variation & load tracking.',
+      'Gym & Push-Ups: 4 sub-tabs (Workout, Calisthenics, Routines, History) with an exercise library, progressive overload weight/rep suggestions from past sessions (tap Apply), live rest timer countdown in the Android notification shade (with Skip Rest & completion alert), and Push-Up / Pull-Up tracking.',
       'BTech Study & GATE Prep: separate academic workspaces with a built-in focus timer, subject/topic/session logging, and mock test tracking — kept strictly separate from Personal Reading.',
       'Personal Reading tracks books, pages, chapters, and reading minutes. Breathing offers Box 4-4-4-4, Calm 4-7-8, and Open Timer. Sleep & Water logs hydration and sleep. People tracks meaningful time with family/friends/partner. Journal logs hobbies, skills, and reflections.',
     ],
     keywords: [
       'workspace', 'workspaces', 'running gps', 'easy jog', 'tempo', 'sprint', 'intervals',
       'gym', 'pushups', 'push-ups', 'pullups', 'pull-ups', 'calisthenics', 'rest timer',
-      'btech study', 'gate prep', 'personal reading', 'breathing', 'box breathing',
-      '4-7-8', 'sleep', 'water', 'hydration', 'people', 'journal', 'log workout',
+      'progressive overload', 'overload hint', 'btech study', 'gate prep', 'personal reading',
+      'breathing', 'box breathing', '4-7-8', 'sleep', 'water', 'hydration', 'people', 'journal',
     ],
     sourceNote: 'Verified from TasksView.tsx and src/components/workspaces/*.tsx.',
-    version: '2.1.0',
+    version: '2.2.0',
   },
   {
     id: 'lu-planning-stats-cards',
     domainKey: 'levelup_system',
     domain: 'LEVEL UP System Rules',
-    title: 'Planning Centre, Statistics & Activity Card Studio',
+    title: 'Planning Centre, Timetable Import, Stats & Activity Card Studio',
     summary:
-      'Plan separates daily schedules from weekly and monthly goals, Stats reads only real logged records, and Activity Card Studio creates shareable images.',
+      'Plan separates daily schedules from weekly and monthly goals (with offline .ics timetable import), Stats reads only real logged records, and Activity Card Studio creates shareable images.',
     takeaways: [
-      'Plan (Planning Centre) has 3 independent tabs: Daily Schedule (pick date, time, duration, category, recurrence, and optional alarm — warns if two tasks overlap), Weekly Goals, and Monthly Goals. Weekly/monthly goals are never duplicated into daily tasks.',
+      'Plan (Planning Centre) has 3 independent tabs: Daily Schedule (date, time, duration, category, recurrence, optional alarm, overlap warnings, plus Import College Timetable / Calendar (.ics) to parse Google Calendar or college portal .ics files offline), Weekly Goals, and Monthly Goals.',
       'Stats (Statistics & Progress) switches between Daily, Weekly, and Monthly views showing real completion %, running distance, gym volume, push-ups/pull-ups, study hours, reading hours, goal progress, streak milestones, and category bars.',
       'Activity Card Studio (open from Settings → Activity Card Studio or Share buttons inside workouts/study) turns real sessions into 9:16 Story or Square cards across 9 templates: Running, Sprinting, Gym, Push-Ups, Pull-Ups, Reading, Study, Free-Form, and Achievement.',
-      'Card Studio lets you customize themes (Dark Aura, Neon Perf., Minimal Pro, Athletic, Nature, etc.), layout, fonts, borders, route map style, and your personal signature.',
+      'Saved cards: on Android, tapping Save to Gallery stores PNG/JPEG cards directly in Pictures/LEVEL UP (visible in Gallery / Google Photos → Albums → LEVEL UP and Internal Storage → Pictures → LEVEL UP). On browsers, it saves to your Downloads folder.',
     ],
     keywords: [
       'plan', 'planning', 'daily schedule', 'weekly goals', 'monthly goals', 'overlap',
-      'conflict', 'recurrence', 'stats', 'statistics', 'kpi', 'activity card',
-      'card studio', 'share card', 'story', '9:16', 'export image', 'template', 'signature',
+      'conflict', 'recurrence', 'ics', 'timetable', 'calendar import', 'stats', 'statistics',
+      'activity card', 'card studio', 'share card', 'story', '9:16', 'export image', 'save to gallery',
+      'downloaded cards', 'pictures', 'gallery', 'where stored', 'saved cards',
     ],
-    sourceNote: 'Verified from PlanningView.tsx, StatisticsView.tsx, and ActivityCardStudio.tsx.',
-    version: '2.1.0',
+    sourceNote: 'Verified from PlanningView.tsx, StatisticsView.tsx, ActivityCardStudio.tsx, and LevelUpMediaPlugin.java.',
+    version: '2.2.0',
   },
   {
     id: 'lu-discipline-module',
     domainKey: 'levelup_system',
     domain: 'LEVEL UP System Rules',
-    title: 'Discipline Tab: Focus, Scrolling, Routines & Urge Control',
+    title: 'Discipline Tab: Focus, Scrolling, Pause Screen & Urge Control',
     summary:
-      'The Discipline tab organizes self-control into 5 focused sub-tabs with user-controlled strictness levels and zero silent changes.',
+      'The Discipline tab organizes self-control into 5 focused sub-tabs with optional background monitoring, an opt-in Pause Screen, and zero silent changes.',
     takeaways: [
-      'Overview: shows active Intervention Mode (Adaptive Level 1, 2, or 3), adaptive suggestions (only applied when you tap Apply), planned vs completed routine counts, and the top-right Pause Restrictions / Resume Guidance button.',
-      'Focus & Scrolling: add tracked distraction apps (Social Media, Short Video, Gaming, News, Manhwa safe entertainment, Other), set daily minute limits, log usage/opens, use the intentionality check-in prompt, and run the built-in Focus Session Timer.',
+      'Overview: shows active Intervention Mode (Adaptive Level 1, 2, or 3), adaptive suggestions (applied only when you tap Apply), planned vs completed routine counts, and Pause Restrictions / Resume Guidance.',
+      'Focus & Scrolling: add tracked distraction apps (including Manhwa safe entertainment), set daily minute limits, log usage/opens, use the intentionality check-in prompt, and run the built-in Focus Session Timer.',
       'Morning Routine: switch between Full, Short (busy/low-energy day), Weekend, and Custom sequences, add/reorder steps, and log reading steps with pages/chapters.',
-      'Urge Control: local PIN/biometric-protected encrypted vault with custom triggers, a delay challenge timer, and practical reset alternatives (never shared with AI or cloud sync). Controls & Android holds additional overrides and guidance settings.',
+      'Urge Control: local PIN/biometric-protected encrypted vault with custom triggers and a delay challenge timer (never shared with AI or cloud sync). Controls & Android holds the Optional Pause Screen toggle (5–20s breathing countdown when opening a tracked app via Android Accessibility — checks package name only, never reads screen content).',
     ],
     keywords: [
       'discipline', 'overview', 'intervention', 'level 1', 'level 2', 'level 3',
       'pause restrictions', 'focus', 'scrolling', 'doomscrolling', 'tracked apps',
-      'app limit', 'manhwa', 'morning routine', 'full', 'short', 'weekend',
-      'urge control', 'delay challenge', 'controls', 'android',
+      'app limit', 'manhwa', 'morning routine', 'urge control', 'controls', 'android',
+      'pause screen', 'pause overlay', 'accessibility', 'breathing countdown',
     ],
-    sourceNote: 'Verified from DisciplineView.tsx and src/components/discipline/*.tsx.',
-    version: '2.1.0',
+    sourceNote: 'Verified from DisciplineView.tsx, PauseOverlayActivity.java, and PauseOverlayAccessibilityService.java.',
+    version: '2.2.0',
   },
   {
     id: 'lu-settings-updates-backups',
@@ -568,7 +569,51 @@ export const KNOWLEDGE_BASE: KnowledgeArticle[] = [
       'knowledge library', 'offline chat', 'source tag', 'online ai',
     ],
     sourceNote: 'Verified from AICompanionView.tsx, LocalAiSettingsModal.tsx, localAi.ts, and localRag.ts.',
-    version: '2.1.0',
+    version: '2.2.0',
+  },
+  {
+    id: 'lu-storage-files-locations',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Where Files, Downloaded Cards, Backups, Scans & Models Are Stored',
+    summary:
+      'Exact storage locations inside LEVEL UP and on your Android phone or browser for Activity Cards, JSON backups, Local AI models, Body Scans, and APK updates.',
+    takeaways: [
+      'Downloaded Activity Cards (Save to Gallery in Activity Card Studio): On Android APK, saved via MediaStore into Pictures/LEVEL UP (e.g. Pictures/LEVEL UP/LEVEL-UP-...png), so they show up in Gallery / Google Photos → Albums → LEVEL UP and File Manager → Internal Storage → Pictures → LEVEL UP. On desktop/mobile browsers, saved to your browser’s default Downloads folder. Tapping Share opens the share sheet directly without saving an extra copy.',
+      'App data, tasks, workouts, & AI chats: stored locally first inside the device’s IndexedDB database (plus a fast localStorage mirror) and optionally synced to your Google account in Firebase Firestore.',
+      'Exported JSON backups & Local AI models: Export JSON Backup (Settings → Data Backup) downloads a .json file to your Downloads folder; local Qwen2.5 AI models and APK update installers stay inside LEVEL UP’s private app storage on Android (manage/unload/delete models via LEVEL UP AI → CPU icon).',
+      'Body & Posture Scan photos (if local photo saving is enabled): kept strictly inside IndexedDB on your device and excluded from cloud sync by default.',
+    ],
+    keywords: [
+      'where', 'stored', 'store', 'storage', 'folder', 'location', 'path', 'saved',
+      'downloaded cards', 'download card', 'activity card', 'gallery', 'pictures', 'level up',
+      'mediastore', 'downloads', 'json backup', 'snapshots', 'qwen', 'model file', 'scan photos',
+      'body scan', 'apk file',
+    ],
+    sourceNote: 'Verified from LevelUpMediaPlugin.java, nativeMedia.ts, localDb.ts, scanMediaDb.ts, and SettingsView.tsx.',
+    version: '2.2.0',
+  },
+  {
+    id: 'lu-background-widget-wakeup-rollover',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Closed-App Background Features, Home Widget, Quick Tile, Rollover & Wake-Up Missions',
+    summary:
+      'How LEVEL UP keeps working when closed on Android plus quick tools like the Home-Screen Widget, Quick Settings Tile, and Morning Rollover.',
+    takeaways: [
+      'Works while LEVEL UP is closed (Android APK): Task alarms & Wake-Up Missions (full-screen alarm over lock screen with Math, Typing, Walk/Steps, Shake, or QR/Barcode dismissal), smart scheduled reminders, Digital Wellbeing screen-time checks & alerts, Discipline usage alerts & optional Pause Screen, AI reply alerts, Cloud Sync retries, and automatic APK update checks.',
+      'For best reliability when closed: grant Notifications, Exact Alarms, Usage Access, and set Battery Optimization to Unrestricted in Settings / Wellbeing / Discipline.',
+      'Android Home-Screen Widget & Quick Settings Tile: add the LEVEL UP widget on your Android launcher to see today’s Done/Left tasks, streak, and water glasses with one-tap +1 Water (queued offline and synced on reopen) and Open Tasks; add the LEVEL UP Focus tile in your Android Quick Settings shade to jump straight to Discipline.',
+      'Morning Rollover Check-In: automatically appears once each morning after 5:00 AM if yesterday’s or earlier tasks are still unfinished, letting you move each task to Today, Tomorrow, Drop, or Move all to Today.',
+    ],
+    keywords: [
+      'closed', 'background', 'battery', 'unrestricted', 'workmanager', 'alarmmanager',
+      'widget', 'home screen widget', 'water widget', 'quick settings', 'quick tile', 'tile',
+      'morning rollover', 'rollover', 'unfinished tasks', 'overdue', 'wake up mission', 'wakeup',
+      'digital wellbeing', 'usage stats', 'screen time', 'wellbeing',
+    ],
+    sourceNote: 'Verified from AndroidManifest.xml, LevelUpWidgetProvider.java, LevelUpQuickTileService.java, MorningRolloverModal.tsx, and WellbeingMonitorEngine.java.',
+    version: '2.2.0',
   },
 ];
 

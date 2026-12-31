@@ -10,13 +10,17 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import app.levelup.ecosystem.alarm.AlarmScheduler;
 import app.levelup.ecosystem.alarm.LevelUpAlarmPlugin;
+import app.levelup.ecosystem.background.BackgroundScheduler;
+import app.levelup.ecosystem.background.LevelUpBackgroundPlugin;
 import app.levelup.ecosystem.localai.LevelUpLocalAiPlugin;
 import app.levelup.ecosystem.localai.LocalAiEngine;
 import app.levelup.ecosystem.location.LevelUpLocationPlugin;
 import app.levelup.ecosystem.media.LevelUpMediaPlugin;
 import app.levelup.ecosystem.permissions.LevelUpPermissionsPlugin;
 import app.levelup.ecosystem.updater.LevelUpUpdaterPlugin;
+import app.levelup.ecosystem.updater.UpdateCheckWorker;
 import app.levelup.ecosystem.usage.LevelUpUsageStatsPlugin;
+import app.levelup.ecosystem.usage.WellbeingMonitorScheduler;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -30,11 +34,17 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LevelUpMediaPlugin.class);
         registerPlugin(LevelUpUsageStatsPlugin.class);
         registerPlugin(LevelUpAlarmPlugin.class);
+        registerPlugin(LevelUpBackgroundPlugin.class);
         super.onCreate(savedInstanceState);
 
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(getIntent());
+        LevelUpUsageStatsPlugin.markOpenWellbeingFromIntent(getIntent());
+        LevelUpBackgroundPlugin.markOpenRouteFromIntent(getIntent(), this);
         handleWakeUpLockScreenFlags(getIntent());
         LevelUpAlarmPlugin.onAlarmLaunchIntent(getIntent());
+        WellbeingMonitorScheduler.syncSchedule(this);
+        BackgroundScheduler.rescheduleAll(this);
+        UpdateCheckWorker.syncSchedule(this);
 
         // Match native window and WebView background to LEVEL UP dark theme to prevent white flashes
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#08090C"));
@@ -60,6 +70,8 @@ public class MainActivity extends BridgeActivity {
         super.onNewIntent(intent);
         setIntent(intent);
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(intent);
+        LevelUpUsageStatsPlugin.markOpenWellbeingFromIntent(intent);
+        LevelUpBackgroundPlugin.markOpenRouteFromIntent(intent, this);
         handleWakeUpLockScreenFlags(intent);
         LevelUpAlarmPlugin.onAlarmLaunchIntent(intent);
     }

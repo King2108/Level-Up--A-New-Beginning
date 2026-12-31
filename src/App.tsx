@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { isNativeApp } from './lib/api';
@@ -53,6 +53,7 @@ import {
 } from './lib/storage';
 import {
   bootLoadDatabase,
+  flushLocalMirrorNow,
   saveStateToDb,
 } from './lib/localDb';
 import { countStateRecords } from './lib/syncEngine';
@@ -64,7 +65,7 @@ import {
   type CloudBackupDoc,
 } from './lib/firebase';
 import { evaluateAchievements, isInQuietHours } from './lib/achievements';
-import { buildStreakRecordSnapshot, toLocalDateKey } from './lib/streak';
+import { buildStreakRecordSnapshot, computeStreakAnalytics, toLocalDateKey } from './lib/streak';
 import {
   attachStructuredProgressForCompletedTask,
   removeTaskAutoStubs,
@@ -78,6 +79,10 @@ import {
   subscribeBackNavigation,
 } from './lib/backNavigation';
 import { recoverFinishedAIJobsInBackground } from './lib/aiJobs';
+import {
+  configureNativeBackgroundMonitor,
+  consumePendingOpenWellbeing,
+} from './lib/usageStats';
 import { playAlarmTone, vibratePattern } from './lib/sound';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { Header } from './components/Header';
@@ -124,8 +129,22 @@ import {
   nativeSyncAllWakeUpAlarms,
   subscribeNativeWakeUpTrigger,
 } from './lib/nativeAlarm';
+import {
+  clearNativePendingBackup,
+  consumeNativePendingOpenRoute,
+  consumeNativeWidgetWaterDelta,
+  isNativeBackgroundAvailable,
+  postNativeNotification,
+  queueNativePendingBackup,
+  syncNativeCloudSession,
+  syncNativeDisciplineMonitor,
+  syncNativeReminders,
+  syncNativeTaskAlarms,
+  updateNativeWidgetSnapshot,
+} from './lib/nativeBackground';
 import { deleteScanPhoto, saveScanPhoto } from './lib/scanMediaDb';
 import { AppUpdateBanner } from './components/AppUpdateBanner';
+import { MorningRolloverModal } from './components/MorningRolloverModal';
 import { ReleaseNotesModal, type ReleaseNotesModalMode } from './components/ReleaseNotesModal';
 import {
   applyAppUpdate,
@@ -185,6 +204,7 @@ export default function App() {
   const [appUpdate, setAppUpdate] = useState<AppUpdateState>({ status: 'idle' });
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
   const [releaseNotesMode, setReleaseNotesMode] = useState<ReleaseNotesModalMode>('history');
+  const [rolloverOpen, setRolloverOpen] = useState(false);
   const postUpgradeCheckedRef = useRef(false);
   const [secretGateOpen, setSecretGateOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -644,6 +664,20 @@ export default function App() {
     saveStateToDb(state);
   }, [state, dbHydrated]);
 
+  useEffect(() => {
+    if (!dbHydrated) return;
+    const flush = () => flushLocalMirrorNow(stateRef.current);
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [dbHydrated]);
+
   // Automatic debounced background cloud backup when signed in & online
   useEffect(() => {
     if (!dbHydrated || !user || !dirtySinceSyncRef.current) return;
@@ -654,10 +688,17 @@ export default function App() {
     }
     if (!isOnline) {
       setSyncStatus('pending');
+      if (isNativeBackgroundAvailable()) {
+        void queueNativePendingBackup(user.uid, stateRef.current);
+      }
       return;
     }
 
     setSyncStatus('pending');
+    if (isNativeBackgroundAvailable()) {
+      // Queue immediately so edits made right before closing the app still upload in the background
+      void queueNativePendingBackup(user.uid, stateRef.current);
+    }
     const timer = window.setTimeout(async () => {
       if (syncInFlightRef.current) return;
       syncInFlightRef.current = true;
@@ -676,6 +717,7 @@ export default function App() {
         }
         await pushCloudBackup(user.uid, current);
         dirtySinceSyncRef.current = false;
+        void clearNativePendingBackup();
         const iso = new Date().toISOString();
         setState((prev) => ({ ...prev, ownerUid: user.uid, lastSyncedAt: iso }));
         setSyncStatus('synced');
@@ -757,6 +799,188 @@ export default function App() {
     return () => {
       unsubNative?.();
       document.removeEventListener('visibilitychange', onVis);
+      capRemove?.();
+    };
+  }, [dbHydrated]);
+
+  // Keep native Android background Wellbeing monitor aligned with user settings & handle notification taps
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    const wb = state.wellbeing;
+    if (!wb) return;
+    const eff = getEffectiveNotificationSettings(state.settings);
+    const timer = window.setTimeout(() => {
+      void configureNativeBackgroundMonitor({
+        config: wb,
+        notificationsEnabled: Boolean(
+          eff.categories.wellbeing?.enabled !== false && !eff.dndEnabled && !eff.pauseNonEssential
+        ),
+        quietHoursEnabled: Boolean(eff.respectQuietHours),
+        quietStart: state.settings.quietStart || '22:30',
+        quietEnd: state.settings.quietEnd || '06:30',
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [
+    dbHydrated,
+    state.wellbeing,
+    state.settings.notificationSystem,
+    state.settings.quietHoursEnabled,
+    state.settings.quietStart,
+    state.settings.quietEnd,
+  ]);
+
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    void syncNativeCloudSession(user);
+  }, [dbHydrated, user]);
+
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    const timer = window.setTimeout(() => {
+      void syncNativeTaskAlarms(state.alarms || []);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [dbHydrated, state.alarms]);
+
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    const timer = window.setTimeout(() => {
+      void syncNativeReminders(state);
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [
+    dbHydrated,
+    state.tasks,
+    state.books,
+    state.goals,
+    state.habits,
+    state.studyRecords,
+    state.settings.notificationSystem,
+    state.settings.quietHoursEnabled,
+    state.settings.quietStart,
+    state.settings.quietEnd,
+  ]);
+
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    const timer = window.setTimeout(() => {
+      void syncNativeDisciplineMonitor(state);
+    }, 400);
+    return () => window.clearTimeout(timer);
+  }, [
+    dbHydrated,
+    state.discipline,
+    state.settings.notificationSystem,
+    state.settings.quietHoursEnabled,
+    state.settings.quietStart,
+    state.settings.quietEnd,
+  ]);
+
+  const overdueRolloverTasks = useMemo(() => {
+    const today = todayISO();
+    return state.tasks
+      .filter((t) => {
+        if (t.status === 'completed' || t.status === 'missed') return false;
+        const d = toLocalDateKey(t.scheduledDate);
+        return Boolean(d && d < today);
+      })
+      .sort((a, b) => (a.scheduledDate || '').localeCompare(b.scheduledDate || ''));
+  }, [state.tasks, activeDayKey]);
+
+  // Auto-open Morning Rollover prompt once per day after 5:00 AM if earlier tasks are still open
+  useEffect(() => {
+    if (!dbHydrated || overdueRolloverTasks.length === 0) return;
+    if (releaseNotesOpen || activeWakeUp || activeAlarm) return;
+    const now = new Date();
+    if (now.getHours() < 5) return;
+    const today = todayISO();
+    const seenKey = 'lu_rollover_seen_date_v1';
+    try {
+      if (localStorage.getItem(seenKey) === today) return;
+      localStorage.setItem(seenKey, today);
+      setRolloverOpen(true);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [dbHydrated, overdueRolloverTasks.length, releaseNotesOpen, activeWakeUp, activeAlarm, activeDayKey]);
+
+  // Sync Android Home-Screen Widget snapshot (tasks done/left, streak, water)
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    const timer = window.setTimeout(() => {
+      const today = todayISO();
+      const todayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === today);
+      const done = todayTasks.filter((t) => t.status === 'completed').length;
+      const left = todayTasks.filter((t) => t.status !== 'completed' && t.status !== 'missed').length;
+      const streak = computeStreakAnalytics(state).currentStreak;
+      const water = state.habits[today]?.waterGlasses || 0;
+      void updateNativeWidgetSnapshot({ date: today, done, left, streak, water });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [dbHydrated, activeDayKey, state.tasks, state.habits, state.runs, state.gymSessions, state.studyRecords, state.books]);
+
+  useEffect(() => {
+    if (!dbHydrated || !isNativeApp()) return;
+    const allowedRoutes: MainRoute[] = ['home', 'tasks', 'planning', 'discipline', 'stats', 'wellbeing', 'ai', 'settings'];
+    const checkPendingLaunches = async () => {
+      const waterDelta = await consumeNativeWidgetWaterDelta();
+      if (waterDelta > 0) {
+        const today = todayISO();
+        mutate((prev) => {
+          const existing: DailyHabitLog = prev.habits[today] || {
+            date: today,
+            waterGlasses: 0,
+            waterTarget: 8,
+            hygieneDone: [],
+          };
+          return {
+            ...prev,
+            habits: {
+              ...prev.habits,
+              [today]: {
+                ...existing,
+                waterGlasses: Math.max(0, existing.waterGlasses + waterDelta),
+              },
+            },
+          };
+        });
+        setToast({
+          title: 'Hydration logged',
+          body: `Added +${waterDelta} water ${waterDelta === 1 ? 'glass' : 'glasses'} from your home-screen widget.`,
+        });
+      }
+
+      const shouldOpenWellbeing = await consumePendingOpenWellbeing();
+      if (shouldOpenWellbeing) {
+        setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setWorkspace(null);
+        setRouteHistory((prev) => pushRouteHistory(prev, 'wellbeing'));
+        setRoute('wellbeing');
+        return;
+      }
+      const pendingRoute = await consumeNativePendingOpenRoute();
+      if (pendingRoute && (allowedRoutes as string[]).includes(pendingRoute)) {
+        const nextRoute = pendingRoute as MainRoute;
+        setNotificationCentreOpen(false);
+        setCardStudioOpen(false);
+        setWorkspace(null);
+        if (nextRoute === 'ai') setAiReplyReady(false);
+        setRouteHistory((prev) => pushRouteHistory(prev, nextRoute));
+        setRoute(nextRoute);
+      }
+    };
+    void checkPendingLaunches();
+    let capRemove: (() => void) | undefined;
+    void CapApp.addListener('appStateChange', ({ isActive }) => {
+      if (isActive) void checkPendingLaunches();
+    }).then((h) => {
+      capRemove = () => {
+        void h.remove();
+      };
+    });
+    return () => {
       capRemove?.();
     };
   }, [dbHydrated]);
@@ -1014,7 +1238,16 @@ export default function App() {
           isInQuietHours(stamped.settings.quietStart, stamped.settings.quietEnd);
         if (stamped.settings.achievementNotifications && !quiet) {
           setToast({ title: newAch[0].title, body: newAch[0].recoveryNote });
-          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          if (isNativeBackgroundAvailable()) {
+            void postNativeNotification({
+              category: 'achievements',
+              title: `LEVEL UP — ${newAch[0].title}`,
+              body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
+              route: 'stats',
+              dedupeKey: `ach_${newAch[0].key}`,
+              priority: 'normal',
+            });
+          } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
             try {
               new Notification(`LEVEL UP — ${newAch[0].title}`, {
                 body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
@@ -2352,6 +2585,70 @@ export default function App() {
               }
             : undefined
         }
+      />
+
+      <MorningRolloverModal
+        open={rolloverOpen}
+        overdueTasks={overdueRolloverTasks}
+        onMoveTask={(taskId, newDate) => {
+          mutate((prev) => {
+            const target = prev.tasks.find((t) => t.id === taskId);
+            if (!target) return prev;
+            const nowIso = new Date().toISOString();
+            return {
+              ...prev,
+              tasks: prev.tasks.map((t) =>
+                t.id === taskId ? { ...t, scheduledDate: newDate, updatedAt: nowIso } : t
+              ),
+              alarms: prev.alarms.map((a) =>
+                a.taskId === taskId
+                  ? { ...a, date: newDate, lastTriggeredDate: undefined }
+                  : a
+              ),
+            };
+          });
+        }}
+        onMoveAllToToday={() => {
+          const today = todayISO();
+          const ids = new Set(overdueRolloverTasks.map((t) => t.id));
+          mutate((prev) => {
+            const nowIso = new Date().toISOString();
+            return {
+              ...prev,
+              tasks: prev.tasks.map((t) =>
+                ids.has(t.id) ? { ...t, scheduledDate: today, updatedAt: nowIso } : t
+              ),
+              alarms: prev.alarms.map((a) =>
+                a.taskId && ids.has(a.taskId)
+                  ? { ...a, date: today, lastTriggeredDate: undefined }
+                  : a
+              ),
+            };
+          });
+          setRolloverOpen(false);
+          setToast({
+            title: 'Tasks moved to Today',
+            body: `Moved ${overdueRolloverTasks.length} unfinished ${overdueRolloverTasks.length === 1 ? 'task' : 'tasks'} to today.`,
+          });
+        }}
+        onDropTask={(taskId) => {
+          mutate((prev) => ({
+            ...prev,
+            tasks: prev.tasks.map((t) =>
+              t.id === taskId
+                ? { ...t, status: 'missed', updatedAt: new Date().toISOString() }
+                : t
+            ),
+          }));
+        }}
+        onClose={() => {
+          try {
+            localStorage.setItem('lu_rollover_seen_date_v1', todayISO());
+          } catch {
+            // ignore
+          }
+          setRolloverOpen(false);
+        }}
       />
 
       {/* Offline Status Notice */}

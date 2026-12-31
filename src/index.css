@@ -71,31 +71,6 @@
 }
 
 html[data-accent="orange"] {
-  --accent: #ff5722;
-  --accent-text: #ff784e;
-  --accent-soft: rgba(255, 87, 34, 0.18);
-}
-
-html[data-accent="gold"] {
-  --accent: #f59e0b;
-  --accent-text: #fbbf24;
-  --accent-soft: rgba(245, 158, 11, 0.18);
-}
-
-html[data-accent="cyan"] {
-  --accent: #38bdf8;
-  --accent-text: #7dd3fc;
-  --accent-soft: rgba(56, 189, 248, 0.18);
-}
-
-html[data-accent="emerald"] {
-  --accent: #10b981;
-  --accent-text: #34d399;
-  --accent-soft: rgba(16, 185, 129, 0.18);
-}
-
-html[data-accent="orange"],
-html[data-accent="gold"] {
   --accent: #f05514;
   --accent-fg: #ffffff;
   --accent-text: #c23c06;
@@ -104,14 +79,31 @@ html[data-accent="gold"] {
   --accent-2: #2b303a;
 }
 
-html.dark[data-accent="orange"],
-html.dark[data-accent="gold"] {
+html.dark[data-accent="orange"] {
   --accent: #ff6525;
   --accent-fg: #0d0f12;
   --accent-text: #ff7e42;
   --accent-soft: rgba(255, 101, 37, 0.16);
   --accent-hover: #ff7738;
   --accent-2: #d1d5dc;
+}
+
+html[data-accent="gold"] {
+  --accent: #d97706;
+  --accent-fg: #ffffff;
+  --accent-text: #b45309;
+  --accent-soft: rgba(217, 119, 6, 0.14);
+  --accent-hover: #b45309;
+  --accent-2: #2b303a;
+}
+
+html.dark[data-accent="gold"] {
+  --accent: #f59e0b;
+  --accent-fg: #0d0f12;
+  --accent-text: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --accent-hover: #fbbf24;
+  --accent-2: #fde68a;
 }
 
 html[data-accent="graphite"] {
@@ -168,6 +160,24 @@ html.dark[data-accent="emerald"] {
   --accent-2: #dce3ee;
 }
 
+html[data-accent="purple"] {
+  --accent: #7c3aed;
+  --accent-fg: #ffffff;
+  --accent-text: #6d28d9;
+  --accent-soft: rgba(124, 58, 237, 0.12);
+  --accent-hover: #6d28d9;
+  --accent-2: #1e293b;
+}
+
+html.dark[data-accent="purple"] {
+  --accent: #a78bfa;
+  --accent-fg: #0f0a1e;
+  --accent-text: #c4b5fd;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --accent-hover: #c4b5fd;
+  --accent-2: #e9d5ff;
+}
+
 html[data-scale="compact"] {
   font-size: 14px;
 }
@@ -208,6 +218,16 @@ html[data-scale="large"] {
   select optgroup {
     background-color: var(--surface);
     color: var(--fg);
+  }
+
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

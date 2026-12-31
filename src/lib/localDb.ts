@@ -38,9 +38,13 @@ export interface BootLoadResult {
   storageEngine: 'indexeddb' | 'localstorage-fallback';
 }
 
+let cachedDbPromise: Promise<IDBDatabase> | null = null;
+
 function openDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  if (cachedDbPromise) return cachedDbPromise;
+  cachedDbPromise = new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
+      cachedDbPromise = null;
       reject(new Error('IndexedDB is unavailable in this environment.'));
       return;
     }
@@ -63,9 +67,22 @@ function openDatabase(): Promise<IDBDatabase> {
         db.createObjectStore(STORE_AI_JOBS, { keyPath: 'jobId' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('Failed to open IndexedDB.'));
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => {
+        cachedDbPromise = null;
+      };
+      db.onversionchange = () => {
+            cachedDbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      cachedDbPromise = null;
+      reject(req.error || new Error('Failed to open IndexedDB.'));
+    };
   });
+  return cachedDbPromise;
 }
 
 function idbGet<T>(db: IDBDatabase, storeName: string, key: IDBValidKey): Promise<T | undefined> {
@@ -160,7 +177,6 @@ export async function saveSnapshotToDb(
       await idbDelete(db, STORE_SNAPSHOTS, old.id);
     }
     const kept = all.slice(0, MAX_SNAPSHOTS);
-    db.close();
     return kept;
   } catch {
     // Fallback snapshot persistence inside localStorage
@@ -176,6 +192,57 @@ export async function saveSnapshotToDb(
   }
 }
 
+let cancelPendingMirror: (() => void) | null = null;
+let latestMirrorState: LevelUpState | null = null;
+
+function writeMirrorSync(stamped: LevelUpState): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function flushLocalMirrorNow(state?: LevelUpState): void {
+  const target = state
+    ? { ...state, schemaVersion: CURRENT_SCHEMA_VERSION }
+    : latestMirrorState;
+  if (!target) return;
+  if (cancelPendingMirror) {
+    cancelPendingMirror();
+    cancelPendingMirror = null;
+  }
+  latestMirrorState = null;
+  writeMirrorSync(target);
+}
+
+function scheduleMirrorWrite(stamped: LevelUpState): void {
+  latestMirrorState = stamped;
+  if (cancelPendingMirror) return;
+  const run = () => {
+    cancelPendingMirror = null;
+    const toWrite = latestMirrorState;
+    latestMirrorState = null;
+    if (toWrite) writeMirrorSync(toWrite);
+  };
+  const win = typeof window !== 'undefined'
+    ? (window as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      })
+    : undefined;
+  if (win?.requestIdleCallback && win?.cancelIdleCallback) {
+    const reqIdle = win.requestIdleCallback;
+    const cancelIdle = win.cancelIdleCallback;
+    const id = reqIdle(run, { timeout: 600 });
+    cancelPendingMirror = () => cancelIdle(id);
+  } else {
+    const id = globalThis.setTimeout(run, 180);
+    cancelPendingMirror = () => globalThis.clearTimeout(id);
+  }
+}
+
 export async function saveStateToDb(state: LevelUpState): Promise<boolean> {
   const stamped: LevelUpState = {
     ...state,
@@ -185,21 +252,16 @@ export async function saveStateToDb(state: LevelUpState): Promise<boolean> {
   try {
     const db = await openDatabase();
     await idbPut(db, STORE_STATE, stamped, STATE_RECORD_KEY);
-    db.close();
     savedIdb = true;
   } catch (err) {
     console.error('IndexedDB write failed; keeping localStorage mirror:', err);
   }
-  // Keep lightweight mirror for instant synchronous read compatibility
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
-  } catch (err) {
-    if (!savedIdb) {
-      console.error('Both IndexedDB and localStorage writes failed:', err);
-      return false;
-    }
+  // Keep lightweight mirror updated off the critical interaction path
+  if (savedIdb) {
+    scheduleMirrorWrite(stamped);
+    return true;
   }
-  return true;
+  return writeMirrorSync(stamped);
 }
 
 export async function bootLoadDatabase(): Promise<BootLoadResult> {
@@ -234,8 +296,7 @@ export async function bootLoadDatabase(): Promise<BootLoadResult> {
         }
         const finalSnaps = await idbGetAll<RecoverySnapshot>(db, STORE_SNAPSHOTS);
         finalSnaps.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        db.close();
-        return {
+            return {
           state: migrated,
           snapshots: finalSnaps,
           migratedFrom: prevSchema < CURRENT_SCHEMA_VERSION ? `schema v${prevSchema}` : undefined,
@@ -255,8 +316,7 @@ export async function bootLoadDatabase(): Promise<BootLoadResult> {
         await idbPut(db, STORE_SNAPSHOTS, failSnap);
         const finalSnaps = await idbGetAll<RecoverySnapshot>(db, STORE_SNAPSHOTS);
         finalSnaps.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-        db.close();
-        return {
+            return {
           state: createInitialState(),
           snapshots: finalSnaps,
           recoveryWarning:
@@ -284,8 +344,7 @@ export async function bootLoadDatabase(): Promise<BootLoadResult> {
       await idbPut(db, STORE_STATE, migrated, STATE_RECORD_KEY);
       const finalSnaps = await idbGetAll<RecoverySnapshot>(db, STORE_SNAPSHOTS);
       finalSnaps.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-      db.close();
-      return {
+        return {
         state: migrated,
         snapshots: finalSnaps,
         migratedFrom: 'localStorage (v1)',
@@ -297,7 +356,6 @@ export async function bootLoadDatabase(): Promise<BootLoadResult> {
     const initial = createInitialState();
     initial.schemaVersion = CURRENT_SCHEMA_VERSION;
     await idbPut(db, STORE_STATE, initial, STATE_RECORD_KEY);
-    db.close();
     return {
       state: initial,
       snapshots: [],
@@ -321,7 +379,6 @@ export async function clearPersistentSnapshots(): Promise<void> {
     for (const s of all) {
       await idbDelete(db, STORE_SNAPSHOTS, s.id);
     }
-    db.close();
   } catch {
     // ignore
   }
@@ -353,7 +410,6 @@ export async function loadAllAIConversations(ownerUid?: string): Promise<AIConve
   try {
     const db = await openDatabase();
     all = await idbGetAll<AIConversation>(db, STORE_AI_CONVS);
-    db.close();
   } catch {
     all = readFallbackList<AIConversation>(LS_AI_CONVS_FALLBACK);
   }
@@ -367,7 +423,6 @@ export async function saveAIConversationToDb(conv: AIConversation): Promise<bool
   try {
     const db = await openDatabase();
     await idbPut(db, STORE_AI_CONVS, conv);
-    db.close();
     return true;
   } catch {
     const list = readFallbackList<AIConversation>(LS_AI_CONVS_FALLBACK);
@@ -381,7 +436,6 @@ export async function deleteAIConversationFromDb(id: string): Promise<void> {
   try {
     const db = await openDatabase();
     await idbDelete(db, STORE_AI_CONVS, id);
-    db.close();
   } catch {
     const list = readFallbackList<AIConversation>(LS_AI_CONVS_FALLBACK);
     writeFallbackList(
@@ -400,7 +454,6 @@ export async function saveAITombstoneToDb(id: string, ownerUid?: string): Promis
   try {
     const db = await openDatabase();
     await idbPut(db, STORE_AI_TOMBSTONES, rec);
-    db.close();
   } catch {
     const list = readFallbackList<AIConversationTombstone>(LS_AI_TOMBSTONES_FALLBACK);
     writeFallbackList(LS_AI_TOMBSTONES_FALLBACK, [rec, ...list.filter((t) => t.id !== id)]);
@@ -412,7 +465,6 @@ export async function loadAITombstones(ownerUid?: string): Promise<AIConversatio
   try {
     const db = await openDatabase();
     all = await idbGetAll<AIConversationTombstone>(db, STORE_AI_TOMBSTONES);
-    db.close();
   } catch {
     all = readFallbackList<AIConversationTombstone>(LS_AI_TOMBSTONES_FALLBACK);
   }
@@ -423,7 +475,6 @@ export async function clearAITombstoneFromDb(id: string): Promise<void> {
   try {
     const db = await openDatabase();
     await idbDelete(db, STORE_AI_TOMBSTONES, id);
-    db.close();
   } catch {
     const list = readFallbackList<AIConversationTombstone>(LS_AI_TOMBSTONES_FALLBACK);
     writeFallbackList(
@@ -440,7 +491,6 @@ export async function loadAllLocalAIJobs(ownerUid?: string): Promise<LocalAIJobR
   try {
     const db = await openDatabase();
     all = await idbGetAll<LocalAIJobRecord>(db, STORE_AI_JOBS);
-    db.close();
   } catch {
     all = readFallbackList<LocalAIJobRecord>(LS_AI_JOBS_FALLBACK);
   }
@@ -454,7 +504,6 @@ export async function saveLocalAIJobToDb(job: LocalAIJobRecord): Promise<void> {
   try {
     const db = await openDatabase();
     await idbPut(db, STORE_AI_JOBS, job);
-    db.close();
   } catch {
     const list = readFallbackList<LocalAIJobRecord>(LS_AI_JOBS_FALLBACK);
     writeFallbackList(LS_AI_JOBS_FALLBACK, [job, ...list.filter((j) => j.jobId !== job.jobId)]);
@@ -465,7 +514,6 @@ export async function deleteLocalAIJobFromDb(jobId: string): Promise<void> {
   try {
     const db = await openDatabase();
     await idbDelete(db, STORE_AI_JOBS, jobId);
-    db.close();
   } catch {
     const list = readFallbackList<LocalAIJobRecord>(LS_AI_JOBS_FALLBACK);
     writeFallbackList(
@@ -479,7 +527,6 @@ export async function loadSingleAIConversation(id: string): Promise<AIConversati
   try {
     const db = await openDatabase();
     const rec = await idbGet<AIConversation>(db, STORE_AI_CONVS, id);
-    db.close();
     return rec || null;
   } catch {
     const list = readFallbackList<AIConversation>(LS_AI_CONVS_FALLBACK);

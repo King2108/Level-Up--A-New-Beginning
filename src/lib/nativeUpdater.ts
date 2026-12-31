@@ -62,6 +62,7 @@ export interface NativePreferencesPatch {
   autoCheckEnabled?: boolean;
   wifiOnlyDownload?: boolean;
   notifyOnUpdate?: boolean;
+  manifestUrl?: string;
 }
 
 export interface LevelUpUpdaterPluginInterface {

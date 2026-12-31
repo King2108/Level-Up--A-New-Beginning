@@ -26,7 +26,6 @@ import {
   Wind,
   X,
 } from 'lucide-react';
-import { SectionHeader } from './BrandMark';
 import {
   CATEGORY_META,
   type LevelUpState,
@@ -99,6 +98,8 @@ export const TasksView: React.FC<TasksViewProps> = ({
   const [filter, setFilter] = useState<'today' | 'pending' | 'completed' | 'all'>('today');
   const [classifyError, setClassifyError] = useState('');
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const draftEditedRef = React.useRef(false);
+  const activeRefineAbortRef = React.useRef<AbortController | null>(null);
 
   const detailTask = useMemo(
     () => (detailTaskId ? state.tasks.find((t) => t.id === detailTaskId) || null : null),
@@ -112,38 +113,117 @@ export const TasksView: React.FC<TasksViewProps> = ({
 
   const today = todayISO();
 
-  const handleInterpret = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Instant 0ms live category detection as the user types
+  const livePreview = useMemo(() => {
+    const trimmed = inputText.trim();
+    if (trimmed.length < 2) return null;
+    return classifyLocally(trimmed);
+  }, [inputText]);
+
+  const cancelPendingRefine = () => {
+    if (activeRefineAbortRef.current) {
+      activeRefineAbortRef.current.abort();
+      activeRefineAbortRef.current = null;
+    }
+    setClassifying(false);
+  };
+
+  const applyInstantDraft = (trimmed: string) => {
+    const local = classifyLocally(trimmed);
+    draftEditedRef.current = false;
+    setClassifyError('');
+    setDraft(local);
+    setDraftDate(local.suggestedDate || todayISO());
+    setDraftTime(local.suggestedTime || '');
+    setDraftAlarm(Boolean(local.suggestedTime));
+    return local;
+  };
+
+  const handleQuickAddNow = () => {
     const trimmed = inputText.trim();
     if (!trimmed) return;
+    cancelPendingRefine();
+    const local = classifyLocally(trimmed);
+    const nowIso = new Date().toISOString();
+    const hasTime = Boolean(local.suggestedTime);
+    const task: TaskItem = {
+      id: makeId('tsk'),
+      title: local.title.trim() || trimmed,
+      category: local.category,
+      workspaceType: local.workspaceType,
+      status: 'pending',
+      targetMinutes: local.targetMinutes || undefined,
+      targetDistanceKm: local.targetDistanceKm || undefined,
+      runType: local.runType ? (local.runType as RunType) : undefined,
+      scheduledDate: local.suggestedDate || todayISO(),
+      scheduledTime: local.suggestedTime || undefined,
+      alarmEnabled: hasTime,
+      classificationReason: local.reason,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    onAddTask(task, hasTime);
+    setInputText('');
+    setDraft(null);
+    setDraftTime('');
+    setDraftAlarm(false);
     setClassifyError('');
+  };
+
+  const refineWithOnlineAiInBackground = async (trimmed: string) => {
+    if (!isOnline) return;
+    cancelPendingRefine();
+    const controller = new AbortController();
+    activeRefineAbortRef.current = controller;
     setClassifying(true);
-
-    if (!isOnline) {
-      setDraft(classifyLocally(trimmed));
-      setClassifying(false);
-      return;
-    }
-
+    const timeoutId = window.setTimeout(() => controller.abort(), 2500);
     try {
       const res = await fetch(apiUrl('/api/ai/classify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: trimmed }),
+        signal: controller.signal,
       });
-      if (!res.ok) {
-        const local = classifyLocally(trimmed);
-        setDraft(local);
-        setClassifyError('Online AI unavailable right now — using local classification (you can edit it).');
-      } else {
-        const data = (await res.json()) as ClassificationResult;
-        setDraft(data);
-      }
+      if (!res.ok || controller.signal.aborted || draftEditedRef.current) return;
+      const data = (await res.json()) as ClassificationResult;
+      if (controller.signal.aborted || draftEditedRef.current) return;
+      setDraft((prev) => {
+        if (!prev || prev.title.trim().toLowerCase() !== trimmed.toLowerCase()) return prev;
+        return {
+          ...prev,
+          category: data.category,
+          workspaceType: data.workspaceType,
+          confidence: data.confidence,
+          reason: data.reason,
+          targetMinutes: data.targetMinutes || prev.targetMinutes,
+          targetDistanceKm: data.targetDistanceKm || prev.targetDistanceKm,
+          runType: data.runType || prev.runType,
+          clarificationQuestion: data.clarificationQuestion || '',
+          offlineFallback: false,
+        };
+      });
     } catch {
-      setDraft(classifyLocally(trimmed));
-      setClassifyError('Could not reach online AI — using offline classification.');
+      // Instant local draft is already shown; stay silent on timeout/abort
     } finally {
-      setClassifying(false);
+      window.clearTimeout(timeoutId);
+      if (activeRefineAbortRef.current === controller) {
+        activeRefineAbortRef.current = null;
+        setClassifying(false);
+      }
+    }
+  };
+
+  const handleInterpret = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = inputText.trim();
+    if (!trimmed) return;
+    // Show draft instantaneously (0ms) — never block on network AI
+    const local = applyInstantDraft(trimmed);
+    // Only ask online AI silently in the background when local parser is unsure
+    if (local.category === 'general' && isOnline) {
+      void refineWithOnlineAiInBackground(trimmed);
+    } else {
+      cancelPendingRefine();
     }
   };
 
@@ -166,11 +246,13 @@ export const TasksView: React.FC<TasksViewProps> = ({
       createdAt: nowIso,
       updatedAt: nowIso,
     };
+    cancelPendingRefine();
     onAddTask(task, draftAlarm && !!draftTime);
     setInputText('');
     setDraft(null);
     setDraftTime('');
     setDraftAlarm(false);
+    draftEditedRef.current = false;
   };
 
   const filteredTasks = useMemo(() => {
@@ -188,198 +270,36 @@ export const TasksView: React.FC<TasksViewProps> = ({
       });
   }, [state.tasks, filter, today]);
 
-  const todaySummary = useMemo(() => {
-    const todays = state.tasks.filter((t) => t.scheduledDate === today);
-    const completed = todays.filter((t) => t.status === 'completed').length;
-    const remaining = todays.length - completed;
-    return { total: todays.length, completed, remaining };
-  }, [state.tasks, today]);
-
   return (
     <div className="space-y-3.5 animate-lu-rise">
-      <SectionHeader
-        kicker="Daily Operations"
-        title="Tasks & Execution"
-        subtitle="Capture activities naturally or launch dedicated workspaces directly."
-        right={
-          <div className="text-xs font-mono-num text-[var(--muted)]">
-            <span className="text-[var(--emerald)] font-semibold">{todaySummary.completed}</span>
-            <span> / {todaySummary.total} today</span>
-          </div>
-        }
-      />
-
-      {/* Natural-Language Intelligent Task Input */}
-      <section className="rounded-xl lu-plate-elevated p-3.5 sm:p-4 space-y-3">
-        <div className="space-y-0.5">
-          <h2 className="font-display text-base font-bold">Add Activity</h2>
-          <p className="text-xs text-[var(--muted)]">
-            Describe it naturally — e.g. “Read Atomic Habits for 30 minutes”, “5 km sprint workout”, “Call my mother”, or “Study Engineering Mathematics”.
-          </p>
-        </div>
-
-        <form onSubmit={handleInterpret} className="flex gap-2">
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="What would you like to do?"
-            className="flex-1 min-h-[40px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/70 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-          />
-          <button
-            type="submit"
-            disabled={classifying || !inputText.trim()}
-            className="min-h-[40px] px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
-          >
-            {classifying ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            <span className="hidden sm:inline">Interpret</span>
-          </button>
-        </form>
-
-        {classifyError && <p className="text-xs text-[var(--gold)]">{classifyError}</p>}
-
-        {draft && (
-          <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface-2)]/60 p-3.5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs text-[var(--muted)]">
-                Proposed classification {draft.offlineFallback ? '· offline parser' : '· online AI'}
-              </div>
-              <button
-                type="button"
-                onClick={() => setDraft(null)}
-                className="text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-            <p className="text-xs text-[var(--fg)]">{draft.reason}</p>
-            {draft.clarificationQuestion && (
-              <p className="text-xs text-[var(--accent-2)]">{draft.clarificationQuestion}</p>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              <input
-                type="text"
-                value={draft.title}
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                aria-label="Task title"
-                className="sm:col-span-2 min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
-              />
-              <OptionSelect<TaskCategory>
-                value={draft.category}
-                title="Activity Category"
-                options={(Object.keys(CATEGORY_META) as TaskCategory[]).map((cat) => ({
-                  value: cat,
-                  label: CATEGORY_META[cat].label,
-                }))}
-                onChange={(cat) =>
-                  setDraft({
-                    ...draft,
-                    category: cat,
-                    workspaceType: CATEGORY_META[cat].workspace,
-                  })
-                }
-                triggerClassName="min-h-[40px] text-xs"
-              />
-              <input
-                type="date"
-                value={draftDate}
-                onChange={(e) => setDraftDate(e.target.value)}
-                aria-label="Scheduled date"
-                className="min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  type="time"
-                  value={draftTime}
-                  onChange={(e) => setDraftTime(e.target.value)}
-                  aria-label="Optional start time"
-                  className="min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
-                />
-                {draftTime && (
-                  <label className="flex items-center gap-1.5 text-xs text-[var(--muted)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={draftAlarm}
-                      onChange={(e) => setDraftAlarm(e.target.checked)}
-                      className="accent-[var(--accent)]"
-                    />
-                    <Bell className="w-3.5 h-3.5" /> Set alarm
-                  </label>
-                )}
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-[var(--muted)] hidden sm:inline">
-                  Opens: {WORKSPACE_LABELS[draft.workspaceType]}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleConfirmDraft}
-                  className="min-h-[40px] px-5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
-                >
-                  Save Task
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* Today's Tasks Visibility, Filters & Task List */}
+      {/* Tasks Filter Bar & List */}
       <section className="space-y-2.5">
-        <div className="rounded-xl lu-plate px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-sm font-bold text-[var(--fg)]">Today&apos;s Tasks</h2>
-            <p className="text-xs text-[var(--muted)] font-mono-num">
-              {todaySummary.total === 0
-                ? 'No tasks scheduled for today yet'
-                : `${todaySummary.completed} completed · ${todaySummary.remaining} remaining`}
-            </p>
-          </div>
-          <div className="flex items-center gap-2.5 text-xs font-mono-num">
-            <span className="text-[var(--emerald)] font-medium">
-              {todaySummary.completed} Done
-            </span>
-            <span className="text-[var(--border)]">|</span>
-            <span className="text-[var(--fg)] font-medium">
-              {todaySummary.remaining} Left
-            </span>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-1 p-1 rounded-xl lu-plate">
-            {([
-              { id: 'today', label: 'Today' },
-              { id: 'pending', label: 'Pending' },
-              { id: 'completed', label: 'Completed' },
-              { id: 'all', label: 'All' },
-            ] as const).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setFilter(f.id)}
-                className={`min-h-[34px] px-3 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
-                  filter === f.id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--fg)]'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-          <span className="text-xs text-[var(--muted)] font-mono-num">
-            {filteredTasks.length} shown
-          </span>
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl lu-plate w-full">
+          {([
+            { id: 'today', label: 'Today' },
+            { id: 'pending', label: 'Pending' },
+            { id: 'completed', label: 'Completed' },
+            { id: 'all', label: 'All' },
+          ] as const).map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setFilter(f.id)}
+              className={`min-h-[36px] px-1 rounded-lg text-xs font-medium cursor-pointer transition-colors whitespace-nowrap text-center ${
+                filter === f.id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--fg)]'
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
         </div>
 
         {filteredTasks.length === 0 ? (
           <div className="rounded-xl lu-plate p-6 text-center space-y-1.5">
             <p className="text-sm font-medium text-[var(--fg)]">No activities in this view</p>
             <p className="text-xs text-[var(--muted)]">
-              Add an activity above to get started — Home updates immediately whenever you complete a task.
+              Add an activity below to get started — Home updates immediately whenever you complete a task.
             </p>
           </div>
         ) : (
@@ -483,13 +403,173 @@ export const TasksView: React.FC<TasksViewProps> = ({
         )}
       </section>
 
+      {/* Natural-Language Intelligent Task Input */}
+      <section className="rounded-xl lu-plate-elevated p-3.5 sm:p-4 space-y-3">
+        <div className="space-y-0.5">
+          <h2 className="font-display text-base font-bold">Add Activity</h2>
+          <p className="text-xs text-[var(--muted)]">
+            Describe it naturally — e.g. “Read Atomic Habits for 30 minutes”, “5 km sprint workout”, “Call my mother”, or “Study Engineering Mathematics”.
+          </p>
+        </div>
+
+        <form onSubmit={handleInterpret} className="flex gap-2">
+          <input
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="What would you like to do?"
+            className="flex-1 min-h-[40px] px-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/70 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+          />
+          <button
+            type="submit"
+            disabled={!inputText.trim()}
+            className="min-h-[40px] px-4 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-semibold flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
+          >
+            <Send className="w-4 h-4" />
+            <span className="hidden sm:inline">Preview</span>
+          </button>
+        </form>
+
+        {livePreview && !draft && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/50 px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <span className="text-[var(--muted)]">Detected:</span>
+              <span className="font-semibold text-[var(--accent-text)]">
+                {CATEGORY_META[livePreview.category].label}
+              </span>
+              {livePreview.targetMinutes > 0 && (
+                <span className="text-[var(--muted)] font-mono-num">· {livePreview.targetMinutes}m</span>
+              )}
+              {livePreview.targetDistanceKm > 0 && (
+                <span className="text-[var(--muted)] font-mono-num">· {livePreview.targetDistanceKm} km</span>
+              )}
+              {livePreview.suggestedTime && (
+                <span className="text-[var(--muted)] font-mono-num">· {livePreview.suggestedTime}</span>
+              )}
+              {livePreview.suggestedDate && livePreview.suggestedDate !== today && (
+                <span className="text-[var(--muted)]">· Tomorrow</span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleQuickAddNow}
+              className="min-h-[30px] px-3 rounded-md bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer shrink-0"
+            >
+              + Add now
+            </button>
+          </div>
+        )}
+
+        {classifyError && <p className="text-xs text-[var(--gold)]">{classifyError}</p>}
+
+        {draft && (
+          <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--surface-2)]/60 p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs text-[var(--muted)] flex items-center gap-1.5">
+                {classifying && <Loader2 className="w-3 h-3 animate-spin text-[var(--accent)]" />}
+                <span>
+                  {draft.offlineFallback ? 'Instant local match' : 'Refined with AI'}
+                  {classifying ? ' · refining in background...' : ''}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  cancelPendingRefine();
+                  setDraft(null);
+                }}
+                className="text-xs text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+            <p className="text-xs text-[var(--fg)]">{draft.reason}</p>
+            {draft.clarificationQuestion && (
+              <p className="text-xs text-[var(--accent-2)]">{draft.clarificationQuestion}</p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <input
+                type="text"
+                value={draft.title}
+                onChange={(e) => {
+                  draftEditedRef.current = true;
+                  setDraft({ ...draft, title: e.target.value });
+                }}
+                aria-label="Task title"
+                className="sm:col-span-2 min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--fg)]"
+              />
+              <OptionSelect<TaskCategory>
+                value={draft.category}
+                title="Activity Category"
+                options={(Object.keys(CATEGORY_META) as TaskCategory[]).map((cat) => ({
+                  value: cat,
+                  label: CATEGORY_META[cat].label,
+                }))}
+                onChange={(cat) => {
+                  draftEditedRef.current = true;
+                  setDraft({
+                    ...draft,
+                    category: cat,
+                    workspaceType: CATEGORY_META[cat].workspace,
+                  });
+                }}
+                triggerClassName="min-h-[40px] text-xs"
+              />
+              <input
+                type="date"
+                value={draftDate}
+                onChange={(e) => setDraftDate(e.target.value)}
+                aria-label="Scheduled date"
+                className="min-h-[40px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="time"
+                  value={draftTime}
+                  onChange={(e) => setDraftTime(e.target.value)}
+                  aria-label="Optional start time"
+                  className="min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--fg)]"
+                />
+                {draftTime && (
+                  <label className="flex items-center gap-1.5 text-xs text-[var(--muted)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={draftAlarm}
+                      onChange={(e) => setDraftAlarm(e.target.checked)}
+                      className="accent-[var(--accent)]"
+                    />
+                    <Bell className="w-3.5 h-3.5" /> Set alarm
+                  </label>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-[var(--muted)] hidden sm:inline">
+                  Opens: {WORKSPACE_LABELS[draft.workspaceType]}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleConfirmDraft}
+                  className="min-h-[40px] px-5 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
+                >
+                  Save Task
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* Dedicated Activity Apps Launcher */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Activity Workspaces</h2>
             <p className="text-xs text-[var(--muted)]">
-              Open any dedicated workspace directly or launch one from a scheduled task below.
+              Open any dedicated workspace directly or launch one from a scheduled task above.
             </p>
           </div>
           {onOpenProgressLog && (

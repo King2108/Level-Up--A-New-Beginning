@@ -35,6 +35,8 @@ public final class UpdateStorage {
     private static final String KEY_AUTO_CHECK = "pref_auto_check";
     private static final String KEY_WIFI_ONLY = "pref_wifi_only";
     private static final String KEY_NOTIFY_ON_UPDATE = "pref_notify_on_update";
+    private static final String KEY_MANIFEST_URL = "manifest_url";
+    private static final String KEY_LAST_NOTIFIED_CODE = "last_notified_version_code";
 
     public interface Listener {
         void onChanged();
@@ -269,6 +271,16 @@ public final class UpdateStorage {
     public boolean isAutoCheckEnabled() { return prefs.getBoolean(KEY_AUTO_CHECK, true); }
     public boolean isWifiOnlyDownload() { return prefs.getBoolean(KEY_WIFI_ONLY, false); }
     public boolean isNotifyOnUpdate() { return prefs.getBoolean(KEY_NOTIFY_ON_UPDATE, true); }
+    public String getManifestUrl() { return prefs.getString(KEY_MANIFEST_URL, ""); }
+    public long getLastNotifiedVersionCode() { return prefs.getLong(KEY_LAST_NOTIFIED_CODE, 0L); }
+
+    public void setManifestUrl(String url) {
+        prefs.edit().putString(KEY_MANIFEST_URL, safe(url).trim()).apply();
+    }
+
+    public void setLastNotifiedVersionCode(long versionCode) {
+        prefs.edit().putLong(KEY_LAST_NOTIFIED_CODE, versionCode).apply();
+    }
 
     public JSObject toJSObject() {
         JSObject obj = new JSObject();

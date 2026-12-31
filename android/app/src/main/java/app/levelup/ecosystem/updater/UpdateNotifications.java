@@ -123,6 +123,29 @@ public final class UpdateNotifications {
         NotificationManagerCompat.from(context).notify(UpdateConstants.NOTIF_ID_READY, builder.build());
     }
 
+    public static void showUpdateAvailable(Context context, String version, String releaseNotes) {
+        if (!hasNotificationPermission(context)) return;
+        ensureChannels(context);
+
+        String title = version != null && !version.isEmpty()
+                ? "LEVEL UP v" + version + " is available"
+                : "A new LEVEL UP update is available";
+        String body = (releaseNotes != null && !releaseNotes.trim().isEmpty())
+                ? releaseNotes.trim()
+                : "Tap to review changes and update safely without losing your data.";
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, UpdateConstants.CHANNEL_ALERTS)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setContentIntent(createOpenUpdateIntent(context));
+
+        NotificationManagerCompat.from(context).notify(UpdateConstants.NOTIF_ID_AVAILABLE, builder.build());
+    }
+
     private static PendingIntent createOpenUpdateIntent(Context context) {
         Intent intent = new Intent(context, MainActivity.class);
         intent.putExtra(UpdateConstants.EXTRA_OPEN_UPDATE, true);

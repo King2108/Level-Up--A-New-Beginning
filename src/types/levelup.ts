@@ -910,6 +910,10 @@ export interface WellbeingUsageSnapshot {
 export interface WellbeingConfig {
   /** Whether the user has opted into local UsageStatsManager collection inside LEVEL UP */
   trackingEnabled: boolean;
+  /** Whether Android background polling (AlarmManager + WorkManager) runs while LEVEL UP is closed */
+  backgroundMonitorEnabled?: boolean;
+  /** Background polling interval in minutes (5–60, default 15) */
+  backgroundCheckIntervalMin?: number;
   /** Separate explicit consent to include summarised screen-time metrics in AI prompts (OFF by default) */
   aiShareUsageData: boolean;
   /** Daily accumulated foreground time goal in minutes (0 = unset) */
@@ -1059,6 +1063,8 @@ export interface DisciplineState {
   overrideLogs: DisciplineOverrideLog[];
   dayContext: DisciplineDayContext;
   notificationPrefs: DisciplineNotificationPrefs;
+  pauseOverlayEnabled?: boolean;
+  pauseOverlaySeconds?: number;
   updatedAt: string;
 }
 

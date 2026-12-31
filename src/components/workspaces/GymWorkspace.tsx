@@ -100,6 +100,8 @@ import {
   useBackInterceptor,
 } from '../../lib/backNavigation';
 import { playRestCompleteBeep, vibratePattern } from '../../lib/sound';
+import { computeProgressiveOverload } from '../../lib/gymOverload';
+import { startNativeRestTimer, stopNativeRestTimer } from '../../lib/nativeBackground';
 import { OptionSelect } from '../OptionSelect';
 import { WorkspaceShell } from './WorkspaceShell';
 import { ExerciseDiagram } from './ExerciseDiagram';
@@ -387,21 +389,25 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
     return () => window.clearInterval(id);
   }, [sessionActive]);
 
-  // Rest timer countdown
+  // Rest timer countdown + native notification shade sync
   useEffect(() => {
-    if (restRemaining <= 0 || restPaused) return;
+    if (restRemaining <= 0 || restPaused) {
+      void stopNativeRestTimer();
+      return;
+    }
     const id = window.setInterval(() => {
       setRestRemaining((r) => {
         if (r <= 1) {
           playRestCompleteBeep();
           vibratePattern([150, 80, 150]);
+          void stopNativeRestTimer();
           return 0;
         }
         return r - 1;
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [restRemaining, restPaused]);
+  }, [restRemaining > 0, restPaused]);
 
   // Timed hold mini stopwatch
   useEffect(() => {
@@ -1811,7 +1817,13 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setRestRemaining((r) => Math.max(5, r - 15))}
+                    onClick={() =>
+                      setRestRemaining((r) => {
+                        const next = Math.max(5, r - 15);
+                        if (!restPaused) void startNativeRestTimer(next, 'Next Set');
+                        return next;
+                      })
+                    }
                     className="min-h-[38px] px-2.5 rounded-lg bg-[var(--surface-2)] text-xs font-mono-num text-[var(--fg)] cursor-pointer"
                   >
                     -15s
@@ -1819,8 +1831,10 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      setRestRemaining((r) => r + 15);
-                      setRestTarget((t) => Math.max(t, restRemaining + 15));
+                      const next = restRemaining + 15;
+                      setRestRemaining(next);
+                      setRestTarget((t) => Math.max(t, next));
+                      if (!restPaused) void startNativeRestTimer(next, 'Next Set');
                     }}
                     className="min-h-[38px] px-2.5 rounded-lg bg-[var(--surface-2)] text-xs font-mono-num text-[var(--fg)] cursor-pointer"
                   >
@@ -1828,7 +1842,14 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setRestPaused((p) => !p)}
+                    onClick={() =>
+                      setRestPaused((p) => {
+                        const nextPaused = !p;
+                        if (nextPaused) void stopNativeRestTimer();
+                        else void startNativeRestTimer(restRemaining, 'Next Set');
+                        return nextPaused;
+                      })
+                    }
                     className="min-h-[38px] px-3 rounded-lg bg-[var(--surface-2)] text-xs text-[var(--fg)] cursor-pointer"
                   >
                     {restPaused ? 'Resume' : 'Pause'}
@@ -1838,6 +1859,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                     onClick={() => {
                       setRestRemaining(0);
                       setRestPaused(false);
+                      void stopNativeRestTimer();
                     }}
                     className="min-h-[38px] px-3 rounded-lg bg-orange-500 text-white text-xs font-medium flex items-center gap-1 cursor-pointer"
                   >
@@ -2043,6 +2065,31 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                           {ex.muscleGroup} · Rest {ex.restSeconds}s
                           {prevRec?.lastText ? ` · Prev ${prevRec.lastText}` : ''}
                         </p>
+                        {(() => {
+                          const overload = computeProgressiveOverload(ex, sessions, weightUnit);
+                          if (!overload) return null;
+                          return (
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
+                              <span className="text-[11px] font-medium text-[var(--emerald)]">
+                                Next target: {overload.reason}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const firstOpen = ex.sets.find((st) => !st.completed);
+                                  if (!firstOpen) return;
+                                  updateSet(ex.id, firstOpen.id, {
+                                    weightKg: overload.suggestedWeightKg,
+                                    reps: overload.suggestedReps,
+                                  });
+                                }}
+                                className="px-2 py-0.5 rounded-md border border-[var(--emerald)]/40 bg-[var(--emerald)]/10 text-[10.5px] font-semibold text-[var(--emerald)] cursor-pointer hover:bg-[var(--emerald)]/20"
+                              >
+                                Apply
+                              </button>
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
 
@@ -2395,6 +2442,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                                         setRestRemaining(ex.restSeconds);
                                         setRestTarget(ex.restSeconds);
                                         setRestPaused(false);
+                                        void startNativeRestTimer(ex.restSeconds, ex.name);
                                       } else {
                                         setHoldSecLive(0);
                                         setActiveHoldSetId(s.id);
@@ -2420,6 +2468,7 @@ export const GymWorkspace: React.FC<GymWorkspaceProps> = ({
                                     setRestRemaining(ex.restSeconds);
                                     setRestTarget(ex.restSeconds);
                                     setRestPaused(false);
+                                    void startNativeRestTimer(ex.restSeconds, ex.name);
                                   }
                                 }}
                                 aria-label={s.completed ? 'Mark set incomplete' : 'Mark set completed'}

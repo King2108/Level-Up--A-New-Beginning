@@ -94,7 +94,13 @@ export async function submitAIJob(
     (err as { status?: number; code?: string }).code = data?.code;
     throw err;
   }
-  return data as { job: AIGenerationJob; reused: boolean };
+  const result = data as { job: AIGenerationJob; reused: boolean };
+  if (result?.job?.jobId && isActiveJobStatus(result.job.status)) {
+    void import('./nativeBackground')
+      .then((nb) => nb.registerNativePendingAiJobs(user, [result.job.jobId], true))
+      .catch(() => {});
+  }
+  return result;
 }
 
 export async function fetchAIJobBatch(
@@ -260,20 +266,36 @@ function saveNotifiedSet(set: Set<string>): void {
 
 export function notifyAIReplyFinished(jobId: string, enabled: boolean): void {
   if (!enabled) return;
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   const notified = loadNotifiedSet();
   if (notified.has(jobId)) return;
   notified.add(jobId);
   saveNotifiedSet(notified);
-  try {
-    new Notification('LEVEL UP AI', {
-      body: 'LEVEL UP AI has finished responding.',
-      tag: `levelup-ai-${jobId}`,
-      icon: '/pwa-192x192.png',
-    });
-  } catch {
-    // WebView may block constructor notifications if backgrounded; safe no-op
-  }
+  void import('./nativeBackground')
+    .then(async (nb) => {
+      if (nb.isNativeBackgroundAvailable()) {
+        await nb.postNativeNotification({
+          category: 'ai',
+          title: 'LEVEL UP AI replied',
+          body: 'LEVEL UP AI has finished responding.',
+          route: 'ai',
+          dedupeKey: `ai_job_done_${jobId}`,
+          priority: 'high',
+        });
+        return;
+      }
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification('LEVEL UP AI', {
+            body: 'LEVEL UP AI has finished responding.',
+            tag: `levelup-ai-${jobId}`,
+            icon: '/pwa-192x192.png',
+          });
+        } catch {
+          // WebView may block constructor notifications if backgrounded; safe no-op
+        }
+      }
+    })
+    .catch(() => {});
 }
 
 // --- Conversation message upsert helper (prevents duplicate assistant replies) ---
@@ -384,6 +406,9 @@ export async function recoverFinishedAIJobsInBackground(
         onRecoveredConversation?.(updated);
       }
       await deleteLocalAIJobFromDb(loc.jobId);
+      void import('./nativeBackground')
+        .then((nb) => nb.clearNativePendingAiJobs([loc.jobId]))
+        .catch(() => {});
       recoveredCount++;
       notifyAIReplyFinished(remote.jobId, notifyEnabled);
     } else if (!isActiveJobStatus(remote.status)) {

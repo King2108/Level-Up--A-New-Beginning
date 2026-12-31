@@ -222,16 +222,19 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
   const handleAnalyze = async () => {
     const trimmed = rawText.trim();
     if (!trimmed) return;
-    setAnalyzing(true);
-    setAiStatus('');
     setFeedback('');
 
+    // Apply local structured extraction instantly (0ms) so the form is editable right away
+    applyParsedResult(parseProgressLocally(trimmed), 'Parsed instantly');
+
     if (!isOnline) {
-      applyParsedResult(parseProgressLocally(trimmed), 'Parsed offline (only explicit facts extracted)');
       setAnalyzing(false);
       return;
     }
 
+    setAnalyzing(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 3000);
     try {
       const res = await fetch(apiUrl('/api/ai/parse-progress'), {
         method: 'POST',
@@ -240,22 +243,16 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
           text: trimmed,
           existingCategories: customCategories,
         }),
+        signal: controller.signal,
       });
-      if (!res.ok) {
-        applyParsedResult(
-          parseProgressLocally(trimmed),
-          'Online AI unavailable — parsed offline (only explicit facts extracted)'
-        );
-      } else {
+      if (res.ok && !controller.signal.aborted) {
         const data = (await res.json()) as ParsedProgressResult;
-        applyParsedResult(data, 'Understood with AI (original entry preserved)');
+        applyParsedResult(data, 'Refined with AI (original entry preserved)');
       }
     } catch {
-      applyParsedResult(
-        parseProgressLocally(trimmed),
-        'Could not reach AI — parsed offline (only explicit facts extracted)'
-      );
+      // Instant local parse is already active — no interruption needed
     } finally {
+      window.clearTimeout(timeoutId);
       setAnalyzing(false);
     }
   };
@@ -388,14 +385,14 @@ export const ProgressLogModal: React.FC<ProgressLogModalProps> = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4"
+      className="fixed inset-0 z-[70] bg-black/75 flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4"
       role="dialog"
       aria-modal="true"
       aria-label="Free-Form Progress Logger"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] flex flex-col rounded-t-2xl sm:rounded-2xl lu-plate-elevated overflow-hidden"
+        className="isolate w-full sm:max-w-2xl max-h-[88vh] flex flex-col rounded-t-2xl sm:rounded-2xl lu-plate-elevated overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

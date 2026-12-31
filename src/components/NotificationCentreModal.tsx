@@ -89,11 +89,11 @@ export const NotificationCentreModal: React.FC<NotificationCentreModalProps> = (
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4"
+      className="fixed inset-0 z-[70] bg-black/75 flex items-end sm:items-center justify-center px-0 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom,0px)] sm:pb-4"
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-0.75rem)] rounded-t-2xl sm:rounded-2xl lu-plate-elevated flex flex-col overflow-hidden"
+        className="isolate w-full sm:max-w-2xl max-h-[88vh] rounded-t-2xl sm:rounded-2xl lu-plate-elevated flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
