@@ -139,6 +139,19 @@ export function formatRelativeTimestamp(iso: string): string {
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
+export function sanitizeSafeWebUrl(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > 1000) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function sanitizeMessagesForCloud(messages: ChatMessage[]): ChatMessage[] {
   // Keep latest MAX_SYNCED_MESSAGES while staying well below Firestore's 1MB doc limit.
   // Skip empty transient streaming placeholders so unfinished stubs never overwrite real replies.
@@ -149,14 +162,31 @@ export function sanitizeMessagesForCloud(messages: ChatMessage[]): ChatMessage[]
   let bytes = 0;
   for (let i = sliced.length - 1; i >= 0; i--) {
     const m = sliced[i];
+    const safeSources = Array.isArray(m.sources)
+      ? m.sources
+          .map((s) => {
+            const url = sanitizeSafeWebUrl(s?.url);
+            if (!url) return null;
+            return {
+              title: String(s?.title || url).trim().slice(0, 120) || url,
+              url,
+            };
+          })
+          .filter((s): s is { title: string; url: string } => s !== null)
+          .slice(0, 8)
+      : [];
     const clean: ChatMessage = {
       id: String(m.id).slice(0, 128),
       role: m.role === 'assistant' ? 'assistant' : 'user',
       content: String(m.content || '').slice(0, 16000),
       createdAt: String(m.createdAt || new Date().toISOString()).slice(0, 64),
       ...(m.offline ? { offline: true } : {}),
+      ...(m.source ? { source: m.source } : {}),
+      ...(m.webSearchUsed ? { webSearchUsed: true } : {}),
+      ...(safeSources.length > 0 ? { sources: safeSources } : {}),
     };
-    const size = clean.content.length + 120;
+    const sourcesSize = safeSources.reduce((acc, s) => acc + s.title.length + s.url.length + 24, 0);
+    const size = clean.content.length + sourcesSize + 140;
     if (bytes + size > 800000) break;
     result.unshift(clean);
     bytes += size;

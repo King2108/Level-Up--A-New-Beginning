@@ -397,12 +397,13 @@ export type QueryRouteDecision =
   | 'offline_kb_uninstalled';
 
 const LIVE_INFO_PATTERNS: RegExp[] = [
-  /\b(today'?s?|current|latest|breaking|live|right now|this week'?s?|yesterday'?s?)\s+(news|headlines|weather|forecast|temperature|score|scores|match|price|stock|stocks|crypto|bitcoin|exchange rate|rate|election|results|standings|release|update|version)\b/i,
-  /\b(weather|forecast)\s+(in|at|for|today|tomorrow|now)\b/i,
-  /\bwhat\s+is\s+the\s+(current|latest|live)\b/i,
-  /\b(who\s+won|latest\s+news|current\s+events|search\s+the\s+web|look\s+up\s+online|web\s+research|online\s+research|check\s+online|recent\s+news)\b/i,
-  /\b(stock\s+price|share\s+price|nifty|sensex|usd\s+to\s+inr|crypto\s+price|btc\s+price)\b/i,
-  /\b(2026|2027)\s+(news|winner|champion|price|release|launch)\b/i,
+  /\b(today'?s?|current|latest|breaking|live|right now|this week'?s?|yesterday'?s?|recent)\s+(news|headlines|weather|forecast|temperature|score|scores|match|price|stock|stocks|crypto|bitcoin|exchange rate|rate|election|results|standings|release|update|version|events|research|paper|papers|stats|ranking|rankings)\b/i,
+  /\b(weather|forecast)\s+(in|at|for|today|tomorrow|now|this week)\b/i,
+  /\bwhat\s+(is|are|was|were)\s+the\s+(current|latest|live|newest|price|weather|score|news)\b/i,
+  /\b(who\s+(won|is\s+the\s+current|leads|won\s+the)|when\s+(does|is|did|will)\b.{0,40}\b(release|launch|come\s+out|air|happen|start|match))\b/i,
+  /\b(latest\s+news|news\s+about|current\s+events|what\s+happened\s+(today|yesterday|this\s+week|in)|search\s+(the\s+web|online|for|google)|look\s+(it\s+)?up\s+online|web\s+research|online\s+research|check\s+(the\s+internet|online|google)|google\s+it|from\s+the\s+internet|use\s+(the\s+)?internet)\b/i,
+  /\b(stock\s+price|share\s+price|price\s+of|cost\s+of|nifty|sensex|usd\s+to\s+inr|eur\s+to\s+inr|exchange\s+rate|crypto\s+price|btc\s+price|gold\s+rate)\b/i,
+  /\b(202[6-9]|203\d)\s+(news|winner|champion|price|release|launch|update|ranking|results)\b/i,
 ];
 
 const APP_DOC_PATTERN =

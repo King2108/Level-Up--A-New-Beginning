@@ -37,8 +37,8 @@ export default defineConfig(() => {
           short_name: 'LEVEL UP',
           description:
             'Personal development ecosystem for study, GATE prep, reading, running, gym, planning, AI coaching, and private health tracking.',
-          theme_color: '#08090C',
-          background_color: '#08090C',
+          theme_color: '#090A0F',
+          background_color: '#090A0F',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -66,7 +66,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
-          globIgnores: ['**/version.json', '**/mediapipe/**'],
+          globIgnores: ['**/version.json', '**/mediapipe/**', '**/assets/aistudio/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /\/version\.json$/],
           runtimeCaching: [
@@ -140,7 +140,11 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+            fs.cpSync(srcAssets, distAssets, {
+              recursive: true,
+              force: true,
+              filter: (src) => !src.includes(`${path.sep}aistudio`) && !path.basename(src).startsWith('.'),
+            });
           }
         },
       },

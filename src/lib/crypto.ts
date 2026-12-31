@@ -248,18 +248,62 @@ export async function rotateVaultPin(currentPin: string, newPin: string): Promis
   const urgeRes = await decryptVaultPayload('urge', currentPin);
   const prevMeta = readPinMeta();
 
-  if (maleRes.data) {
-    await encryptVaultPayload('male', maleRes.data, newPin, maleRes.version);
+  // Stage all re-encrypted envelopes in memory before mutating localStorage
+  const staged: Array<{ key: string; value: string }> = [];
+  const stageEnvelope = async (profile: VaultProfileId, data: unknown, prevVersion: number) => {
+    const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(newPin, saltBytes);
+    const encoded = new TextEncoder().encode(JSON.stringify(data));
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+    const envelope: EncryptedEnvelope = {
+      ciphertext: bufToB64(cipher),
+      iv: bufToB64(iv),
+      salt: bufToB64(saltBytes),
+      version: prevVersion + 1,
+      updatedAt: new Date().toISOString(),
+    };
+    staged.push({ key: vaultKeyFor(profile), value: JSON.stringify(envelope) });
+  };
+
+  if (maleRes.data) await stageEnvelope('male', maleRes.data, maleRes.version);
+  if (femaleRes.data) await stageEnvelope('female', femaleRes.data, femaleRes.version);
+  if (urgeRes.data) await stageEnvelope('urge', urgeRes.data, urgeRes.version);
+
+  const nextSaltBytes = crypto.getRandomValues(new Uint8Array(16));
+  const nextSalt = bufToB64(nextSaltBytes);
+  const nextHash = await hashPin(newPin, nextSalt);
+  const nextMeta: PinMeta = {
+    salt: nextSalt,
+    hash: nextHash,
+    createdAt: new Date().toISOString(),
+    failedAttempts: 0,
+    lockedUntil: 0,
+    autoLockMs: prevMeta?.autoLockMs ?? 120000,
+  };
+
+  // Snapshot existing values for rollback if storage write fails
+  const previous = new Map<string, string | null>();
+  for (const item of staged) {
+    previous.set(item.key, localStorage.getItem(item.key));
   }
-  if (femaleRes.data) {
-    await encryptVaultPayload('female', femaleRes.data, newPin, femaleRes.version);
-  }
-  if (urgeRes.data) {
-    await encryptVaultPayload('urge', urgeRes.data, newPin, urgeRes.version);
-  }
-  await setupVaultPin(newPin);
-  if (prevMeta?.autoLockMs) {
-    setAutoLockMs(prevMeta.autoLockMs);
+  previous.set(VAULT_PIN_META_KEY, localStorage.getItem(VAULT_PIN_META_KEY));
+
+  try {
+    for (const item of staged) {
+      localStorage.setItem(item.key, item.value);
+    }
+    writePinMeta(nextMeta);
+  } catch (err) {
+    for (const [k, prevVal] of previous.entries()) {
+      try {
+        if (prevVal === null) localStorage.removeItem(k);
+        else localStorage.setItem(k, prevVal);
+      } catch {
+        // Best-effort rollback
+      }
+    }
+    throw err;
   }
 }
 

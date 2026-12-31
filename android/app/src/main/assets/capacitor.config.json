@@ -2,13 +2,13 @@
 	"appId": "app.levelup.ecosystem",
 	"appName": "LEVEL UP",
 	"webDir": "dist",
-	"backgroundColor": "#08090C",
+	"backgroundColor": "#090A0F",
 	"server": {
 		"androidScheme": "https",
 		"cleartext": false
 	},
 	"android": {
-		"backgroundColor": "#08090C",
+		"backgroundColor": "#090A0F",
 		"allowMixedContent": false,
 		"webContentsDebuggingEnabled": false
 	},
@@ -17,7 +17,7 @@
 			"launchShowDuration": 1500,
 			"launchAutoHide": true,
 			"launchFadeOutDuration": 250,
-			"backgroundColor": "#08090C",
+			"backgroundColor": "#090A0F",
 			"androidSplashResourceName": "splash",
 			"androidScaleType": "CENTER_CROP",
 			"showSpinner": false,
@@ -26,7 +26,7 @@
 		},
 		"StatusBar": {
 			"style": "DARK",
-			"backgroundColor": "#08090C",
+			"backgroundColor": "#090A0F",
 			"overlaysWebView": false
 		}
 	}

@@ -13,15 +13,29 @@ Your existing LEVEL UP Vite/React/Firebase application has been wrapped with **C
 - **Capacitor Version:** v8.x (compatible with Node.js 22+ LTS)
 - **Installed Capacitor Plugins:**
   - `@capacitor/app` — Hardware back-button handling (closes modals/workspaces/tabs cleanly before minimizing).
-  - `@capacitor/splash-screen` — Dark launch splash screen (`#070914`) with smooth fade-out.
-  - `@capacitor/status-bar` — Dark status bar matching LEVEL UP's midnight theme.
+  - `@capacitor/splash-screen` — Dark launch splash screen (`#090A0F`) with smooth fade-out.
+  - `@capacitor/status-bar` — Dark status bar matching LEVEL UP's midnight theme (`#090A0F`).
+- **Custom Native Android Plugins (registered in `MainActivity.java`):**
+  - `LevelUpUpdaterPlugin` — WorkManager in-app APK downloader, SHA-256 & signing-certificate verifier, midnight schedule, and boot receiver.
+  - `LevelUpLocalAiPlugin` — MediaPipe Tasks GenAI runtime for on-device Qwen2.5 1.5B / 0.5B inference and resumable model downloads.
+  - `LevelUpPermissionsPlugin` — Runtime permission inspection and Android Settings deep links.
+  - `LevelUpLocationPlugin` — Dedicated foreground GPS service (`LocationForegroundService`) for Running Workspace.
+  - `LevelUpMediaPlugin` — Scoped MediaStore export into `Pictures/LEVEL UP`.
+  - `LevelUpUsageStatsPlugin` — Optional UsageStats Digital Wellbeing background monitor.
+  - `LevelUpAlarmPlugin` — Direct-boot exact Wake-Up Missions alarm scheduler and `mediaPlayback` foreground service.
+  - `LevelUpBackgroundPlugin` — Task alarms, smart reminders, Discipline monitor, AI job polling, cloud sync worker, gym rest timer, widget snapshot, and Quick Settings tile integration.
+- **Additional Native Components:**
+  - `PauseOverlayAccessibilityService` & `PauseOverlayActivity` (strictly opt-in Discipline pause screen).
+  - `LevelUpWidgetProvider` (home-screen widget) & `LevelUpQuickTileService` (Quick Settings tile).
 - **Launcher Icons & Splash Screens:** Generated across all Android density buckets (`mdpi`–`xxxhdpi`, standard, round, adaptive foreground, and portrait/landscape splash screens) from `public/pwa-512x512.png` and `public/pwa-maskable-512x512.png`.
-- **Android WebView Compatibility:**
+- **Android WebView Compatibility & Security:**
   - `server.androidScheme: 'https'` enabled so Web Crypto, IndexedDB, Geolocation, WebAuthn, and Firebase work on a secure origin (`https://localhost`).
   - `registerSW()` (Vite PWA service worker) is automatically skipped inside the native Android WebView to prevent asset-caching conflicts; it remains enabled on web/PWA.
-  - `MainActivity.java` enables DOM storage, database storage, geolocation, and sets the native window/WebView background to `#070914` (no white flash).
+  - `MainActivity.java` enables DOM storage, database storage, geolocation, `FLAG_SECURE` screenshot/preview protection, and sets the native window/WebView background to `#090A0F` (no white flash).
+  - `android:allowBackup="false"` and `android:fullBackupContent="false"` prevent silent Android Auto Backup extraction of private local data; Firebase Cloud Sync, Recovery Snapshots, and JSON Backup/Import remain active.
   - `android:windowSoftInputMode="adjustResize"` ensures the soft keyboard does not cover input fields.
   - `android:usesCleartextTraffic="false"` enforces HTTPS.
+  - MediaPipe Pose WASM binaries (`vision_wasm_internal.wasm`, `vision_wasm_module_internal.wasm`) live in `public/mediapipe/wasm/` for Wake-Up Missions, Calisthenics Rep Tracker, and Posture Scans.
   - All `/api/ai/*` calls route through `src/lib/api.ts` (`apiUrl(...)`) so they keep using relative URLs on the web and support `VITE_API_BASE_URL` for native APK builds.
 
 ---
@@ -32,16 +46,22 @@ Configured in `android/app/src/main/AndroidManifest.xml`:
 
 | Permission | Why It Is Required |
 |---|---|
-| `android.permission.INTERNET` | Firebase Auth/Firestore cloud sync, Google Fonts, and optional hosted AI backend calls. |
-| `android.permission.ACCESS_NETWORK_STATE` | Lets the app and Firebase accurately detect offline vs. online status for local-first sync. |
+| `android.permission.INTERNET` | Firebase Auth/Firestore cloud sync, optional hosted AI backend calls, and opt-in model/APK downloads. |
+| `android.permission.ACCESS_NETWORK_STATE` | Lets the app and Firebase accurately detect offline vs. online status for local-first sync and Wi-Fi-only downloads. |
 | `android.permission.ACCESS_COARSE_LOCATION` | Approximate location fallback for the Running Workspace GPS tracker. |
-| `android.permission.ACCESS_FINE_LOCATION` | Real-time GPS route, distance, and pace tracking in Running Workspace (`navigator.geolocation.watchPosition`). |
-| `android.permission.POST_NOTIFICATIONS` | Android 13+ runtime permission for alarm reminders and achievement notifications. |
+| `android.permission.ACCESS_FINE_LOCATION` | Real-time GPS route, distance, and pace tracking in Running Workspace. |
+| `android.permission.POST_NOTIFICATIONS` | Android 13+ runtime permission for alarm reminders, downloads, and achievement notifications. |
 | `android.permission.VIBRATE` | Vibration feedback for active alarms. |
 | `android.permission.USE_BIOMETRIC` | Device fingerprint / biometric unlock prompt support for Secret Chamber. |
+| `android.permission.CAMERA` | Live pose verification for Wake-Up Missions, Calisthenics Rep Tracker, and Body/Posture/Outfit Scans. |
+| `android.permission.SCHEDULE_EXACT_ALARM` / `USE_FULL_SCREEN_INTENT` / `WAKE_LOCK` | Reliable Wake-Up Mission alarms over the lock screen. |
+| `android.permission.REQUEST_INSTALL_PACKAGES` / `RECEIVE_BOOT_COMPLETED` | Native in-app APK updater and alarm/worker rescheduling after reboot. |
+| `android.permission.FOREGROUND_SERVICE_*` | Data sync (model downloads), location (GPS runs), and mediaPlayback (alarms). |
+| `android.permission.PACKAGE_USAGE_STATS` | Optional Digital Wellbeing screen-time insights (granted manually in Android Settings). |
+| `android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional prompt for reliable closed-app alarms and monitoring on HyperOS/MIUI. |
+| `android.permission.WRITE_EXTERNAL_STORAGE` (`maxSdkVersion="28"`) | Legacy fallback only for Android 9 and older; Android 10+ uses scoped MediaStore. |
 
-- Hardware features `android.hardware.location.gps` and `android.hardware.fingerprint` are marked `android:required="false"` so the APK installs cleanly even on devices/emulators without those sensors.
-- Photo uploads inside `<input type="file">` use Android's system Photo Picker inside WebView, so broad `READ_EXTERNAL_STORAGE` / `MANAGE_EXTERNAL_STORAGE` permissions are **not** required.
+- Hardware features `location.gps`, `fingerprint`, `camera`, and `camera.front` are marked `android:required="false"` so the APK installs cleanly across devices/emulators.
 
 ---
 
@@ -51,17 +71,17 @@ Configured in `android/app/src/main/AndroidManifest.xml`:
 2. **Android Studio** (latest stable, includes JDK 21 and Android SDK Manager).
 3. Inside **Android Studio → Settings → Languages & Frameworks → Android SDK**, install:
    - **Android SDK Platform 36** (`compileSdkVersion = 36`, `targetSdkVersion = 36`)
-   - **Android SDK Build-Tools**
+   - **Android SDK Build-Tools 36.0.0**
    - **Android SDK Command-line Tools (latest)**
 
 ---
 
-## 4. Before Building: Two Important Native Notes
+## 4. Before Building: Three Important Native Notes
 
 ### A. Optional Online AI Backend (`VITE_API_BASE_URL`)
 A Capacitor APK runs your compiled `dist/` frontend inside an Android WebView — it does **not** run the Node.js `server.ts` Express backend on the phone.
 - Offline classification, offline progress parsing, local storage, IndexedDB, Firebase Auth/Firestore cloud sync, GPS running, gym logs, Activity Card Studio, and Secret Chamber all work natively without `server.ts`.
-- To enable **online Gemini AI** features inside the APK, deploy `server.ts` to an HTTPS host (e.g., Cloud Run), then create `.env.production` before building:
+- To enable **online Gemini AI** features inside the APK, deploy `server.ts` to an HTTPS host (e.g., Cloud Run) with `GEMINI_API_KEY` set **on the server**, then create `.env.production` (or set the `VITE_API_BASE_URL` GitHub Actions variable) before building:
   ```env
   VITE_API_BASE_URL=https://your-deployed-levelup-backend.example.com
   ```
@@ -72,12 +92,12 @@ Web `signInWithPopup` can be blocked by Google's embedded WebView OAuth policy (
 - Your existing Firebase Auth & Firestore configuration (`firebase-applet-config.json`) is preserved intact for web and browser use.
 - If you want native one-tap Google Sign-In directly inside the standalone APK:
   1. Register your Android app (`app.levelup.ecosystem`) and its debug/release **SHA-1 & SHA-256** fingerprints in the Firebase Console.
-  2. Download `google-services.json` into `android/app/google-services.json` (`android/app/build.gradle` already auto-detects it!).
+  2. Download `google-services.json` into `android/app/google-services.json` (`android/app/build.gradle` auto-detects it, and `.gitignore` keeps it out of Git).
   3. Install and wire `@capacitor-firebase/authentication` (or use Chrome Custom Tabs) to exchange the native Google ID token with Firebase Auth.
 
-### C. Optional Screenshot Blocking (`FLAG_SECURE`)
-To block Android screenshots and recent-app previews on your phone (e.g., POCO F7 / HyperOS 3), uncomment the `FLAG_SECURE` line inside:
-`android/app/src/main/java/app/levelup/ecosystem/MainActivity.java`.
+### C. Screenshot Blocking (`FLAG_SECURE`) & CI Privacy Gate
+- `FLAG_SECURE` is **already enabled** in `android/app/src/main/java/app/levelup/ecosystem/MainActivity.java` to block screenshots, screen recordings, and recent-app previews on Android.
+- `.github/workflows/build-android-apk.yml` enforces a **Privacy & repository hygiene gate** before building and after `cap sync android`, failing fast if `aistudio/` folders, `.data/`, `*.jks`/`*.keystore`, or non-example `.env` files appear.
 
 ---
 

@@ -6,6 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import {
   AIJobManager,
   buildLevelUpSystemInstruction,
+  extractSourcesFromInteractionSteps,
   getSharedGeminiClient,
   isActiveStatus,
   optimizeChatHistory,
@@ -72,10 +73,48 @@ const WORKSPACE_TYPES = [
   'general',
 ] as const;
 
+const AI_RATE_WINDOW_MS = 60 * 1000;
+const AI_RATE_MAX_PER_IP = 30;
+const aiRateBuckets = new Map<string, number[]>();
+
+function checkPublicAiRateLimit(req: express.Request, res: express.Response): boolean {
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const recent = (aiRateBuckets.get(key) || []).filter((ts) => now - ts < AI_RATE_WINDOW_MS);
+  if (recent.length >= AI_RATE_MAX_PER_IP) {
+    res.status(429).json({
+      error: 'Too many AI requests right now. Please wait a moment and try again.',
+      code: 'RATE_LIMITED',
+    });
+    return false;
+  }
+  recent.push(now);
+  aiRateBuckets.set(key, recent);
+  if (aiRateBuckets.size > 1000) {
+    for (const [bucketKey, timestamps] of aiRateBuckets.entries()) {
+      const active = timestamps.filter((ts) => now - ts < AI_RATE_WINDOW_MS);
+      if (active.length === 0) aiRateBuckets.delete(bucketKey);
+      else aiRateBuckets.set(bucketKey, active);
+    }
+  }
+  return true;
+}
+
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Baseline security headers (intentionally omits X-Frame-Options so iframe previews remain functional)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(self), geolocation=(self), microphone=()');
+    next();
+  });
+
   app.use('/api/ai/outfit-scan', express.json({ limit: '2mb' }));
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '512kb' }));
 
   // Scoped CORS for Capacitor Android WebView & same-origin API requests (never wildcard on auth routes)
   app.use('/api', (req, res, next) => {
@@ -93,12 +132,23 @@ async function startServer() {
     next();
   });
 
+  // Rate-limit stateless AI endpoints (job endpoints apply their own per-owner limit)
+  app.use('/api/ai', (req, res, next) => {
+    if (req.path.startsWith('/chat/jobs') || req.path === '/metrics') {
+      next();
+      return;
+    }
+    if (!checkPublicAiRateLimit(req, res)) return;
+    next();
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
       aiConfigured: !!getGeminiClient(),
       backgroundJobs: true,
       streaming: true,
+      webSearch: true,
     });
   });
 
@@ -145,6 +195,7 @@ async function startServer() {
     const assistantMessageId =
       typeof req.body?.assistantMessageId === 'string' ? req.body.assistantMessageId.trim() : undefined;
     const retry = Boolean(req.body?.retry);
+    const webSearch = req.body?.webSearch !== false;
 
     const result = aiJobManager.createOrReuseJob({
       ownerKey: caller.ownerKey,
@@ -156,6 +207,7 @@ async function startServer() {
       contextSummary,
       knowledgeExcerpts,
       retry,
+      webSearch,
     });
 
     if ('error' in result) {
@@ -365,7 +417,17 @@ Keep "reason" concise (1 short sentence).`,
 
   // Conversational AI Companion chat (stateless history replay with privacy-scoped context)
   app.post('/api/ai/chat', async (req, res) => {
-    const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
+    const rawMessages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
+    const messages = rawMessages
+      .filter((m: unknown): m is { role?: string; content?: string; offline?: boolean } =>
+        Boolean(m && typeof m === 'object' && typeof (m as { content?: unknown }).content === 'string')
+      )
+      .map((m: { role?: string; content: string; offline?: boolean }) => ({
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        content: m.content.slice(0, 4000),
+        offline: Boolean(m.offline),
+      }))
+      .filter((m: { content: string }) => m.content.trim().length > 0);
     const contextSummary =
       typeof req.body?.contextSummary === 'string' ? req.body.contextSummary.slice(0, 6000) : '';
     const knowledgeExcerpts =
@@ -386,6 +448,7 @@ Keep "reason" concise (1 short sentence).`,
     }
 
     try {
+      const webSearchEnabled = req.body?.webSearch !== false;
       const optimized = optimizeChatHistory(
         messages.map((m: { role?: string; content?: string; offline?: boolean }) => ({
           role: m.role === 'assistant' ? 'assistant' : 'user',
@@ -398,18 +461,26 @@ Keep "reason" concise (1 short sentence).`,
         content: [{ type: 'text' as const, text: m.content }],
       }));
 
-      const systemInstruction = buildLevelUpSystemInstruction(contextSummary, knowledgeExcerpts);
+      const systemInstruction = buildLevelUpSystemInstruction(
+        contextSummary,
+        knowledgeExcerpts,
+        webSearchEnabled
+      );
 
       const interaction = await ai.interactions.create({
         model: 'gemini-helium',
         store: false,
         system_instruction: systemInstruction,
         input: formattedInput,
+        ...(webSearchEnabled ? { tools: [{ type: 'google_search' as const }] } : {}),
         generation_config: { thinking_level: 'minimal' },
       });
 
+      const { sources, webSearchUsed } = extractSourcesFromInteractionSteps(interaction.steps);
       res.json({
         reply: interaction.output_text?.trim() || 'I could not generate a response right now. Please try again.',
+        ...(sources.length > 0 ? { sources } : {}),
+        ...(webSearchUsed ? { webSearchUsed: true } : {}),
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'AI chat failed.';

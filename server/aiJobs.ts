@@ -12,6 +12,11 @@ export type AIJobStatus =
   | 'failed'
   | 'cancelled';
 
+export interface AIWebSource {
+  title: string;
+  url: string;
+}
+
 export interface AIJobMetrics {
   ttftMs?: number;
   totalMs?: number;
@@ -21,6 +26,7 @@ export interface AIJobMetrics {
   contextChars: number;
   historyCount: number;
   retried?: boolean;
+  webSearchUsed?: boolean;
 }
 
 export interface PersistedAIJob {
@@ -32,6 +38,10 @@ export interface PersistedAIJob {
   assistantMessageId: string;
   status: AIJobStatus;
   content: string;
+  sources?: AIWebSource[];
+  searchingWeb?: boolean;
+  searchQueries?: string[];
+  webSearchEnabled?: boolean;
   error?: string;
   errorCode?: string;
   createdAt: string;
@@ -50,6 +60,10 @@ export interface PublicAIJob {
   assistantMessageId: string;
   status: AIJobStatus;
   content: string;
+  sources?: AIWebSource[];
+  searchingWeb?: boolean;
+  searchQueries?: string[];
+  webSearchEnabled?: boolean;
   error?: string;
   errorCode?: string;
   createdAt: string;
@@ -76,6 +90,7 @@ export interface CreateJobParams {
   contextSummary: string;
   knowledgeExcerpts: string;
   retry?: boolean;
+  webSearch?: boolean;
 }
 
 export interface AggregateMetrics {
@@ -247,6 +262,96 @@ function ownerMatches(a: string, b: string): boolean {
   return crypto.timingSafeEqual(ab, bb);
 }
 
+const MAX_WEB_SOURCES = 8;
+
+export function sanitizeWebUrl(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > 1000) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function mergeWebSources(
+  existing: AIWebSource[] | undefined,
+  candidates: ReadonlyArray<{ url?: unknown; title?: unknown }>
+): AIWebSource[] {
+  const byUrl = new Map<string, AIWebSource>();
+  for (const item of existing ?? []) {
+    const safeUrl = sanitizeWebUrl(item.url);
+    if (safeUrl) {
+      byUrl.set(safeUrl, {
+        title: String(item.title || '').trim().slice(0, 120) || safeUrl,
+        url: safeUrl,
+      });
+    }
+  }
+  for (const cand of candidates) {
+    if (byUrl.size >= MAX_WEB_SOURCES) break;
+    const safeUrl = sanitizeWebUrl(cand.url);
+    if (!safeUrl || byUrl.has(safeUrl)) continue;
+    let fallbackTitle = safeUrl;
+    try {
+      fallbackTitle = new URL(safeUrl).hostname.replace(/^www\./i, '');
+    } catch {
+      fallbackTitle = safeUrl;
+    }
+    const rawTitle = typeof cand.title === 'string' ? cand.title.replace(/\s+/g, ' ').trim() : '';
+    byUrl.set(safeUrl, {
+      title: (rawTitle || fallbackTitle).slice(0, 120),
+      url: safeUrl,
+    });
+  }
+  return Array.from(byUrl.values()).slice(0, MAX_WEB_SOURCES);
+}
+
+export function extractSourcesFromAnnotations(annotations: unknown): AIWebSource[] {
+  if (!Array.isArray(annotations)) return [];
+  const raw: Array<{ url?: unknown; title?: unknown }> = [];
+  for (const ann of annotations) {
+    if (ann && typeof ann === 'object' && (ann as { type?: unknown }).type === 'url_citation') {
+      raw.push({
+        url: (ann as { url?: unknown }).url,
+        title: (ann as { title?: unknown }).title,
+      });
+    }
+  }
+  return mergeWebSources(undefined, raw);
+}
+
+export function extractSourcesFromInteractionSteps(steps: unknown): {
+  sources: AIWebSource[];
+  webSearchUsed: boolean;
+} {
+  if (!Array.isArray(steps)) return { sources: [], webSearchUsed: false };
+  let webSearchUsed = false;
+  let sources: AIWebSource[] = [];
+  for (const step of steps) {
+    if (!step || typeof step !== 'object') continue;
+    const stepType = (step as { type?: unknown }).type;
+    if (stepType === 'google_search_call' || stepType === 'google_search_result') {
+      webSearchUsed = true;
+    } else if (stepType === 'model_output') {
+      const content = (step as { content?: unknown }).content;
+      if (!Array.isArray(content)) continue;
+      for (const block of content) {
+        if (block && typeof block === 'object' && (block as { type?: unknown }).type === 'text') {
+          const found = extractSourcesFromAnnotations((block as { annotations?: unknown }).annotations);
+          if (found.length > 0) {
+            sources = mergeWebSources(sources, found);
+          }
+        }
+      }
+    }
+  }
+  return { sources, webSearchUsed };
+}
+
 export function toPublicJob(job: PersistedAIJob): PublicAIJob {
   return {
     jobId: job.jobId,
@@ -256,6 +361,10 @@ export function toPublicJob(job: PersistedAIJob): PublicAIJob {
     assistantMessageId: job.assistantMessageId,
     status: job.status,
     content: job.content,
+    ...(job.sources && job.sources.length > 0 ? { sources: job.sources } : {}),
+    ...(job.searchingWeb ? { searchingWeb: true } : {}),
+    ...(job.searchQueries && job.searchQueries.length > 0 ? { searchQueries: job.searchQueries } : {}),
+    ...(typeof job.webSearchEnabled === 'boolean' ? { webSearchEnabled: job.webSearchEnabled } : {}),
     ...(job.error ? { error: job.error } : {}),
     ...(job.errorCode ? { errorCode: job.errorCode } : {}),
     createdAt: job.createdAt,
@@ -327,7 +436,8 @@ export function optimizeChatHistory(messages: ChatTurnInput[]): ChatTurnInput[] 
 
 export function buildLevelUpSystemInstruction(
   contextSummary: string,
-  knowledgeExcerpts: string
+  knowledgeExcerpts: string,
+  webSearchEnabled = true
 ): string {
   return `You are LEVEL UP AI — a thoughtful, calm, evidence-conscious personal development assistant.
 Philosophy:
@@ -336,7 +446,12 @@ Philosophy:
 - Never shame users for rest or missed days. Never encourage dangerous overtraining to keep streaks.
 - You cannot diagnose medical or mental health conditions.
 - You have NO access to any private Secret Chamber data unless explicitly provided (never ask for or speculate about it).
-- If online research isn't needed, ground guidance in the curated knowledge base excerpts below and say plainly when a recommendation is general evidence-based guidance.
+- ${
+    webSearchEnabled
+      ? 'You have live Google Search available when a question asks about recent events, current facts, prices, weather, news, research, or anything that benefits from checking the web. Use search when helpful, base current claims on the retrieved results, and never fabricate links or sources.'
+      : 'Web search is turned off for this message. Do not claim to have checked the live internet.'
+  }
+- For LEVEL UP app navigation, personal coaching, or study fundamentals where online research isn't needed, ground guidance in the curated knowledge base excerpts below and say plainly when a recommendation is general evidence-based guidance.
 - Format cleanly with concise Markdown (short headings, bold key terms, bullet lists, or code blocks when useful) so responses read crisply in a mobile chat bubble. Avoid filler intros and fake telemetry.
 - Official LEVEL UP App Guide (use these exact real names when helping the user navigate — never invent menus or buttons):
   - Top header: double-tap LEVEL UP logo -> Home; Bell -> Notification Centre; Sparkles -> LEVEL UP AI (top bar: CPU icon -> Local AI & Offline Models / RAG library, New, History, Knowledge); Account icon -> single-tap Google Account Centre, double-tap Secret Chamber gate.
@@ -493,7 +608,7 @@ export class AIJobManager {
         recoveryReads: this.recoveryReads,
         jobs: Array.from(this.jobs.values()),
       });
-      fs.writeFileSync(tmp, payload, 'utf8');
+      fs.writeFileSync(tmp, payload, { encoding: 'utf8', mode: 0o600 });
       fs.renameSync(tmp, this.storageFile);
     } catch {
       // Read-only fallback: keep running cleanly in memory
@@ -677,6 +792,8 @@ export class AIJobManager {
         ? params.assistantMessageId
         : `msg_ai_${params.userMessageId}`);
 
+    const webSearchEnabled = params.webSearch !== false;
+
     const job: PersistedAIJob = {
       jobId,
       idempotencyKey: params.idempotencyKey,
@@ -686,6 +803,7 @@ export class AIJobManager {
       assistantMessageId,
       status: 'queued',
       content: '',
+      webSearchEnabled,
       createdAt: existingJob?.createdAt || nowIso,
       updatedAt: nowIso,
       metrics: {
@@ -709,7 +827,15 @@ export class AIJobManager {
       controller.abort(new Error('TIMEOUT'));
     }, GENERATION_TIMEOUT_MS);
 
-    void this.executeDetached(job, optimizedMessages, params.contextSummary, params.knowledgeExcerpts, controller, timeoutId, runner);
+    void this.executeDetached(
+      job,
+      optimizedMessages,
+      params.contextSummary,
+      params.knowledgeExcerpts,
+      controller,
+      timeoutId,
+      runner
+    );
 
     return { job: toPublicJob(job), reused: false };
   }
@@ -774,10 +900,12 @@ export class AIJobManager {
           contextSummary,
           knowledgeExcerpts,
           controller.signal,
-          onDelta
+          onDelta,
+          emitStatus
         );
       }
 
+      job.searchingWeb = false;
       const liveStatus = (): AIJobStatus => job.status;
       if (controller.signal.aborted || liveStatus() === 'cancelled') {
         if (liveStatus() !== 'cancelled') {
@@ -803,6 +931,7 @@ export class AIJobManager {
       const finalText = job.content.trim();
       job.content = finalText || 'I could not generate a response right now. Please try again.';
       job.status = 'completed';
+      job.searchingWeb = false;
       job.error = undefined;
       job.errorCode = undefined;
       job.completedAt = new Date().toISOString();
@@ -843,7 +972,8 @@ export class AIJobManager {
     contextSummary: string,
     knowledgeExcerpts: string,
     signal: AbortSignal,
-    onDelta: (chunk: string) => void
+    onDelta: (chunk: string) => void,
+    emitStatus: () => void
   ): Promise<void> {
     const ai = getSharedGeminiClient();
     if (!ai) {
@@ -854,12 +984,17 @@ export class AIJobManager {
       throw err;
     }
 
+    const webSearchEnabled = job.webSearchEnabled !== false;
     const formattedInput = optimizedMessages.map((m) => ({
       type: (m.role === 'assistant' ? 'model_output' : 'user_input') as 'model_output' | 'user_input',
       content: [{ type: 'text' as const, text: m.content }],
     }));
 
-    const systemInstruction = buildLevelUpSystemInstruction(contextSummary, knowledgeExcerpts);
+    const systemInstruction = buildLevelUpSystemInstruction(
+      contextSummary,
+      knowledgeExcerpts,
+      webSearchEnabled
+    );
 
     let lastError: unknown;
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -876,14 +1011,65 @@ export class AIJobManager {
           store: false,
           system_instruction: systemInstruction,
           input: formattedInput,
+          ...(webSearchEnabled ? { tools: [{ type: 'google_search' as const }] } : {}),
           generation_config: { thinking_level: job.metrics.thinkingLevel },
           stream: true,
         });
 
         for await (const event of stream) {
           if (signal.aborted) break;
-          if (event.event_type === 'step.delta' && event.delta.type === 'text' && event.delta.text) {
-            onDelta(event.delta.text);
+          if (event.event_type === 'step.delta') {
+            const delta = event.delta;
+            if (delta.type === 'text' && delta.text) {
+              if (job.searchingWeb) {
+                job.searchingWeb = false;
+              }
+              onDelta(delta.text);
+            } else if (delta.type === 'google_search_call') {
+              job.metrics.webSearchUsed = true;
+              job.searchingWeb = true;
+              const queries = Array.isArray(delta.arguments?.queries)
+                ? delta.arguments.queries
+                    .filter((q): q is string => typeof q === 'string' && q.trim().length > 0)
+                    .map((q) => q.trim().slice(0, 80))
+                : [];
+              if (queries.length > 0) {
+                const merged = Array.from(new Set([...(job.searchQueries ?? []), ...queries])).slice(0, 4);
+                job.searchQueries = merged;
+              }
+              job.updatedAt = new Date().toISOString();
+              this.schedulePersist();
+              emitStatus();
+            } else if (delta.type === 'google_search_result') {
+              job.metrics.webSearchUsed = true;
+              job.searchingWeb = false;
+              job.updatedAt = new Date().toISOString();
+              this.schedulePersist();
+              emitStatus();
+            } else if (delta.type === 'text_annotation_delta') {
+              const found = extractSourcesFromAnnotations(delta.annotations);
+              if (found.length > 0) {
+                const prevLen = job.sources?.length || 0;
+                job.sources = mergeWebSources(job.sources, found);
+                job.metrics.webSearchUsed = true;
+                if (job.sources.length !== prevLen) {
+                  job.updatedAt = new Date().toISOString();
+                  this.schedulePersist();
+                  emitStatus();
+                }
+              }
+            }
+          } else if (event.event_type === 'interaction.completed') {
+            const steps = (event.interaction as { steps?: unknown }).steps;
+            if (steps) {
+              const extracted = extractSourcesFromInteractionSteps(steps);
+              if (extracted.webSearchUsed) {
+                job.metrics.webSearchUsed = true;
+              }
+              if (extracted.sources.length > 0) {
+                job.sources = mergeWebSources(job.sources, extracted.sources);
+              }
+            }
           }
         }
         return;

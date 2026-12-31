@@ -9,6 +9,8 @@ import {
   CloudOff,
   Cpu,
   Edit3,
+  ExternalLink,
+  Globe,
   History,
   Loader2,
   MessageSquarePlus,
@@ -52,6 +54,7 @@ import {
 } from '../lib/aiJobs';
 import type {
   AIGenerationJob,
+  AIWebSource,
   AIConversation,
   AIConversationSyncStatus,
   ChatMessage,
@@ -65,6 +68,7 @@ import {
   formatRelativeTimestamp,
   generateConversationTitle,
   mergeAIConversations,
+  sanitizeSafeWebUrl,
 } from '../lib/aiHistory';
 import {
   clearAITombstoneFromDb,
@@ -93,6 +97,7 @@ interface AICompanionViewProps {
 type GenerationUIStage =
   | 'idle'
   | 'thinking'
+  | 'searching'
   | 'generating'
   | 'receiving'
   | 'completed'
@@ -101,12 +106,35 @@ type GenerationUIStage =
 
 const STAGE_LABEL: Record<Exclude<GenerationUIStage, 'idle'>, string> = {
   thinking: 'Thinking...',
+  searching: 'Searching the web...',
   generating: 'Generating response...',
   receiving: 'Receiving response...',
   completed: 'Response completed',
   interrupted: 'Connection interrupted',
   retrying: 'Retrying...',
 };
+
+const WEB_SEARCH_PREF_KEY = 'levelup_ai_web_search_v1';
+type WebSearchPref = 'on' | 'off' | null;
+
+function readInitialWebSearchPref(): WebSearchPref {
+  try {
+    const val = localStorage.getItem(WEB_SEARCH_PREF_KEY);
+    return val === 'on' || val === 'off' ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSourceDomainLabel(source: AIWebSource): string {
+  const title = source.title.trim();
+  if (title && !/^https?:\/\//i.test(title)) return title;
+  try {
+    return new URL(source.url).hostname.replace(/^www\./i, '');
+  } catch {
+    return title || source.url;
+  }
+}
 
 function SyncBadge({
   status,
@@ -199,8 +227,11 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   // Per-conversation background job state & live streaming UI stage
   const [jobRecords, setJobRecords] = useState<Record<string, LocalAIJobRecord>>({});
   const [stageByConv, setStageByConv] = useState<Record<string, GenerationUIStage>>({});
-  const [streamingByConv, setStreamingByConv] = useState<Record<string, { messageId: string; content: string; jobId: string }>>({});
+  const [streamingByConv, setStreamingByConv] = useState<
+    Record<string, { messageId: string; content: string; jobId: string; sources?: AIWebSource[] }>
+  >({});
   const [activeLocalReqId, setActiveLocalReqId] = useState<string>('');
+  const [webSearchPref, setWebSearchPref] = useState<WebSearchPref>(readInitialWebSearchPref);
 
   const localReqMetaRef = useRef<
     Map<
@@ -414,10 +445,17 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       streamControllersRef.current.set(jobId, controller);
 
       let localBuffer = job.content || '';
+      let localSources: AIWebSource[] | undefined =
+        job.sources && job.sources.length > 0 ? job.sources : undefined;
       if (localBuffer.length > 0) {
         setStreamingByConv((prev) => ({
           ...prev,
-          [convId]: { messageId: job.assistantMessageId, content: localBuffer, jobId },
+          [convId]: {
+            messageId: job.assistantMessageId,
+            content: localBuffer,
+            jobId,
+            sources: localSources,
+          },
         }));
         setConvStage(convId, 'receiving');
       } else {
@@ -441,6 +479,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               ...meta,
               status: 'streaming',
               content,
+              sources: localSources,
               updatedAt: new Date().toISOString(),
             });
           }
@@ -452,6 +491,8 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               createdAt: job.createdAt || new Date().toISOString(),
               jobId,
               status: 'streaming',
+              source: 'online_server',
+              sources: localSources,
             });
             void saveAIConversationToDb({
               ...conv,
@@ -472,13 +513,24 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           {
             onSnapshot: (snap) => {
               localBuffer = snap.content || localBuffer;
-              if (snap.content) {
+              if (snap.sources && snap.sources.length > 0) {
+                localSources = snap.sources;
+              }
+              if (snap.content || (localSources && localSources.length > 0)) {
                 setStreamingByConv((prev) => ({
                   ...prev,
-                  [convId]: { messageId: snap.assistantMessageId, content: localBuffer, jobId },
+                  [convId]: {
+                    messageId: snap.assistantMessageId,
+                    content: localBuffer,
+                    jobId,
+                    sources: localSources,
+                  },
                 }));
               }
-              if (snap.status === 'streaming') {
+              if (snap.searchingWeb) {
+                clearThinkingTimer(jobId);
+                setConvStage(convId, 'searching');
+              } else if (snap.status === 'streaming') {
                 clearThinkingTimer(jobId);
                 setConvStage(convId, 'receiving');
               } else if (snap.status === 'processing') {
@@ -486,7 +538,22 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               }
             },
             onStatus: (statusJob) => {
-              if (statusJob.status === 'processing' && !localBuffer) {
+              if (statusJob.sources && statusJob.sources.length > 0) {
+                localSources = statusJob.sources;
+                setStreamingByConv((prev) => ({
+                  ...prev,
+                  [convId]: {
+                    messageId: statusJob.assistantMessageId || job.assistantMessageId,
+                    content: localBuffer,
+                    jobId,
+                    sources: localSources,
+                  },
+                }));
+              }
+              if (statusJob.searchingWeb) {
+                clearThinkingTimer(jobId);
+                setConvStage(convId, 'searching');
+              } else if (statusJob.status === 'processing' && !localBuffer) {
                 setConvStage(convId, 'generating');
               }
             },
@@ -500,6 +567,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                   messageId: evt.assistantMessageId || job.assistantMessageId,
                   content: localBuffer,
                   jobId,
+                  sources: localSources,
                 },
               }));
               persistPartialThrottled(localBuffer);
@@ -584,8 +652,10 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       knowledgeExcerpts: string;
       retry?: boolean;
       existingJobId?: string;
+      webSearch?: boolean;
     }) => {
       const { conversation, userMessageId, assistantMessageId, idempotencyKey, retry } = params;
+      const webSearch = params.webSearch !== false;
       const convId = conversation.id;
       const nowIso = new Date().toISOString();
 
@@ -601,6 +671,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         assistantMessageId,
         status: 'queued',
         content: '',
+        webSearch,
         contextSummary: params.contextSummary,
         knowledgeExcerpts: params.knowledgeExcerpts,
         createdAt: nowIso,
@@ -621,6 +692,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           contextSummary: params.contextSummary,
           knowledgeExcerpts: params.knowledgeExcerpts,
           retry,
+          webSearch,
         });
 
         // Replace temporary local key if server minted a real jobId
@@ -637,6 +709,8 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           assistantMessageId: job.assistantMessageId,
           status: job.status,
           content: job.content,
+          sources: job.sources,
+          webSearch,
           error: job.error,
           errorCode: job.errorCode,
           contextSummary: params.contextSummary,
@@ -1238,6 +1312,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
   const activeIsBusy =
     activeStage === 'thinking' ||
+    activeStage === 'searching' ||
     activeStage === 'generating' ||
     activeStage === 'receiving' ||
     activeStage === 'retrying';
@@ -1251,8 +1326,32 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       createdAt: new Date().toISOString(),
       jobId: activeStream.jobId,
       status: 'streaming',
+      source: activeLocalReqId ? 'local_llm' : 'online_server',
+      sources: activeStream.sources,
     });
-  }, [activeConversation, activeStream]);
+  }, [activeConversation, activeStream, activeLocalReqId]);
+
+  const effectiveWebSearchActive =
+    canUseOnlineBackend &&
+    (webSearchPref === 'on' || (webSearchPref === null && !localModelReady));
+
+  const toggleWebSearch = () => {
+    setWebSearchPref((curr) => {
+      let next: WebSearchPref;
+      if (localModelReady) {
+        next = curr === 'on' ? 'off' : 'on';
+      } else {
+        const currentlyOn = curr !== 'off';
+        next = currentlyOn ? 'off' : 'on';
+      }
+      try {
+        localStorage.setItem(WEB_SEARCH_PREF_KEY, next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const el = messagesScrollRef.current;
@@ -1401,6 +1500,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       knowledgeExcerpts: kbText,
       retry: true,
       existingJobId: job.needsSubmit ? job.jobId : job.jobId,
+      webSearch: job.webSearch !== false,
     });
   };
 
@@ -1467,6 +1567,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       isOnline,
       hasOnlineBackend: hasConfiguredApiBase(),
       localModelReady,
+      preferOnline: webSearchPref === 'on',
     });
 
     if (route === 'local_llm' || route === 'local_llm_live_caveat') {
@@ -1565,6 +1666,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       messagesForPrompt: nextMessages,
       contextSummary: ctxSummary,
       knowledgeExcerpts: kbText,
+      webSearch: webSearchPref !== 'off',
     });
   };
 
@@ -1973,6 +2075,35 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                   ) : (
                     <AIMarkdown content={m.content} />
                   )}
+                  {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
+                    <div className="mt-2.5 pt-2 border-t border-[var(--border)]/70">
+                      <div className="text-[10px] font-medium text-[var(--muted)] flex items-center gap-1 mb-1.5">
+                        <Globe className="w-3 h-3" />
+                        <span>Sources</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {m.sources.map((src) => {
+                          const safeHref = sanitizeSafeWebUrl(src.url);
+                          if (!safeHref) return null;
+                          return (
+                            <a
+                              key={safeHref}
+                              href={safeHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 max-w-full px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)]/80 hover:border-[var(--accent)]/50 text-[11px] text-[var(--fg)] transition-colors"
+                              title={safeHref}
+                            >
+                              <span className="truncate max-w-[180px] sm:max-w-[220px]">
+                                {getSourceDomainLabel(src)}
+                              </span>
+                              <ExternalLink className="w-2.5 h-2.5 text-[var(--muted)] shrink-0" />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   <div
                     className={`text-[10px] mt-1.5 flex items-center gap-1.5 ${
                       m.role === 'user' ? 'opacity-75' : 'text-[var(--muted)]'
@@ -1992,7 +2123,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                       </span>
                     )}
                     {m.source === 'online_server' && (
-                      <span className="text-[var(--accent-2)]">· Online AI</span>
+                      <span className="text-[var(--accent-2)]">
+                        · Online AI{m.webSearchUsed || (m.sources && m.sources.length > 0) ? ' · Web' : ''}
+                      </span>
                     )}
                     {(m.offline || m.source === 'offline_kb') && m.source !== 'local_llm' && (
                       <span>· offline knowledge</span>
@@ -2075,6 +2208,38 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         onSubmit={(e) => void handleSend(e)}
         className="p-2.5 sm:p-3 border-t border-[var(--border)] flex gap-2 shrink-0 bg-[var(--surface)]"
       >
+        <button
+          type="button"
+          onClick={toggleWebSearch}
+          disabled={!canUseOnlineBackend}
+          aria-pressed={effectiveWebSearchActive}
+          aria-label={
+            !canUseOnlineBackend
+              ? 'Web search unavailable offline'
+              : effectiveWebSearchActive
+              ? 'Web search on'
+              : webSearchPref === 'off'
+              ? 'Web search off'
+              : 'Web search auto'
+          }
+          title={
+            !canUseOnlineBackend
+              ? 'Web search requires an online connection'
+              : effectiveWebSearchActive
+              ? 'Web search ON — click to turn off'
+              : webSearchPref === 'off'
+              ? 'Web search OFF — click to turn on'
+              : 'Web search Auto (live questions search the web) — click to force online'
+          }
+          className={`min-w-[40px] min-h-[40px] px-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
+            effectiveWebSearchActive
+              ? 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-[var(--accent)]'
+              : 'bg-[var(--surface-2)]/60 border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]'
+          }`}
+        >
+          <Globe className="w-4 h-4" />
+          <span className="hidden sm:inline">Web</span>
+        </button>
         <input
           type="text"
           value={input}
@@ -2082,9 +2247,11 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           placeholder={
             localModelReady && !canUseOnlineBackend
               ? 'Message local LEVEL UP AI (offline)...'
+              : effectiveWebSearchActive
+              ? 'Ask anything (web search enabled)...'
               : 'Message LEVEL UP AI...'
           }
-          className="flex-1 min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+          className="flex-1 min-w-0 min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
         />
         {activeIsBusy && (activeLocalReqId || (activeJobForConv && !activeJobForConv.needsSubmit)) ? (
           <button

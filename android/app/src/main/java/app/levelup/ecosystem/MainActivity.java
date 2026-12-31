@@ -47,11 +47,11 @@ public class MainActivity extends BridgeActivity {
         UpdateCheckWorker.syncSchedule(this);
 
         // Match native window and WebView background to LEVEL UP dark theme to prevent white flashes
-        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#08090C"));
+        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#090A0F"));
 
         WebView webView = getBridge().getWebView();
         if (webView != null) {
-            webView.setBackgroundColor(Color.parseColor("#08090C"));
+            webView.setBackgroundColor(Color.parseColor("#090A0F"));
             WebSettings settings = webView.getSettings();
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);

@@ -17,6 +17,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Privacy & repository hygiene gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAIL=0
+          if find . -path './.git' -prune -o -path './node_modules' -prune -o -type d -name 'aistudio' -print | grep -q .; then
+            echo "::error::Private aistudio media directory detected in repository!"
+            FAIL=1
+          fi
+          if find . -path './.git' -prune -o -path './node_modules' -prune -o -type f \( -name '*.jks' -o -name '*.keystore' -o -name '*.p12' -o -name '*.pem' -o -name '.env' -o -name '.env.local' -o -name '.env.production' -o -name 'applet_access_history*.json' \) -print | grep -q .; then
+            echo "::error::Secret/keystore/env/private history file detected in repository!"
+            FAIL=1
+          fi
+          if [ -d ".data" ]; then
+            echo "::error::Runtime .data directory must not be committed to Git!"
+            FAIL=1
+          fi
+          if [ "$FAIL" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Privacy & hygiene gate passed."
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -171,6 +193,8 @@ jobs:
           npm run lint
           npm run build
           npx cap sync android
+          test ! -d android/app/src/main/assets/public/assets/aistudio
+          test -s android/app/src/main/assets/public/mediapipe/wasm/vision_wasm_internal.wasm
 
       - name: Configure persistent Android release signing (if GitHub Secrets provided)
         id: sign

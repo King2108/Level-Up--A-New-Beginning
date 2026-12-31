@@ -3,6 +3,7 @@ import { apiUrl } from './api';
 import type {
   AIGenerationJob,
   AIJobStatus,
+  AIWebSource,
   AIConversation,
   ChatMessage,
   LocalAIJobRecord,
@@ -75,6 +76,7 @@ export interface SubmitAIJobPayload {
   contextSummary: string;
   knowledgeExcerpts: string;
   retry?: boolean;
+  webSearch?: boolean;
 }
 
 export async function submitAIJob(
@@ -309,17 +311,28 @@ export function upsertAssistantMessage(
     jobId?: string;
     status?: ChatMessage['status'];
     error?: string;
+    source?: ChatMessage['source'];
+    sources?: AIWebSource[];
+    webSearchUsed?: boolean;
   }
 ): ChatMessage[] {
   const idx = messages.findIndex((m) => m.id === patch.id);
+  const prev = idx >= 0 ? messages[idx] : undefined;
+  const resolvedSource = patch.source ?? prev?.source;
+  const resolvedSources =
+    patch.sources && patch.sources.length > 0 ? patch.sources : prev?.sources;
+  const resolvedWebSearchUsed = patch.webSearchUsed ?? prev?.webSearchUsed;
   const nextMsg: ChatMessage = {
     id: patch.id,
     role: 'assistant',
     content: patch.content,
-    createdAt: idx >= 0 ? messages[idx].createdAt : patch.createdAt,
+    createdAt: prev ? prev.createdAt : patch.createdAt,
     ...(patch.jobId ? { jobId: patch.jobId } : {}),
     ...(patch.status ? { status: patch.status } : {}),
     ...(patch.error ? { error: patch.error } : {}),
+    ...(resolvedSource ? { source: resolvedSource } : {}),
+    ...(resolvedSources && resolvedSources.length > 0 ? { sources: resolvedSources } : {}),
+    ...(resolvedWebSearchUsed ? { webSearchUsed: true } : {}),
   };
   if (idx >= 0) {
     const copy = [...messages];
@@ -333,7 +346,16 @@ export function applyJobToConversationObject(
   conv: AIConversation,
   job: Pick<
     AIGenerationJob,
-    'jobId' | 'assistantMessageId' | 'status' | 'content' | 'error' | 'createdAt' | 'completedAt' | 'updatedAt'
+    | 'jobId'
+    | 'assistantMessageId'
+    | 'status'
+    | 'content'
+    | 'sources'
+    | 'metrics'
+    | 'error'
+    | 'createdAt'
+    | 'completedAt'
+    | 'updatedAt'
   >
 ): AIConversation {
   const msgStatus: ChatMessage['status'] =
@@ -354,6 +376,9 @@ export function applyJobToConversationObject(
     jobId: job.jobId,
     status: msgStatus,
     error: job.error,
+    source: 'online_server',
+    sources: job.sources,
+    webSearchUsed: Boolean(job.metrics?.webSearchUsed || (job.sources && job.sources.length > 0)),
   });
 
   return {

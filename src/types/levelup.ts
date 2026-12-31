@@ -489,6 +489,11 @@ export type AIJobStatus =
   | 'failed'
   | 'cancelled';
 
+export interface AIWebSource {
+  title: string;
+  url: string;
+}
+
 export interface AIJobMetrics {
   ttftMs?: number;
   totalMs?: number;
@@ -498,6 +503,7 @@ export interface AIJobMetrics {
   contextChars: number;
   historyCount: number;
   retried?: boolean;
+  webSearchUsed?: boolean;
 }
 
 export interface AIGenerationJob {
@@ -508,6 +514,10 @@ export interface AIGenerationJob {
   assistantMessageId: string;
   status: AIJobStatus;
   content: string;
+  sources?: AIWebSource[];
+  searchingWeb?: boolean;
+  searchQueries?: string[];
+  webSearchEnabled?: boolean;
   error?: string;
   errorCode?: string;
   createdAt: string;
@@ -527,6 +537,8 @@ export interface LocalAIJobRecord {
   assistantMessageId: string;
   status: AIJobStatus;
   content: string;
+  sources?: AIWebSource[];
+  webSearch?: boolean;
   error?: string;
   errorCode?: string;
   contextSummary?: string;
@@ -548,6 +560,8 @@ export interface ChatMessage {
   status?: 'sending' | 'streaming' | 'completed' | 'failed' | 'interrupted' | 'cancelled';
   error?: string;
   source?: 'local_llm' | 'online_server' | 'offline_kb';
+  sources?: AIWebSource[];
+  webSearchUsed?: boolean;
   modelName?: string;
   backendUsed?: string;
   metrics?: {
