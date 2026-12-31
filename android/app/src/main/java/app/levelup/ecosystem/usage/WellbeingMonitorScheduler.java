@@ -52,6 +52,12 @@ public final class WellbeingMonitorScheduler {
     public static void schedulePeriodicWork(Context ctx, int intervalMin) {
         try {
             long clampedMin = Math.max(15, Math.min(60, intervalMin));
+            android.content.SharedPreferences sp = ctx.getApplicationContext()
+                    .getSharedPreferences("levelup_wellbeing_monitor", Context.MODE_PRIVATE);
+            long prevInterval = sp.getLong("last_scheduled_work_min", -1L);
+            ExistingPeriodicWorkPolicy policy = (prevInterval == clampedMin)
+                    ? ExistingPeriodicWorkPolicy.KEEP
+                    : ExistingPeriodicWorkPolicy.UPDATE;
             PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(
                     WellbeingMonitorWorker.class,
                     clampedMin,
@@ -59,9 +65,12 @@ public final class WellbeingMonitorScheduler {
             ).build();
             WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(
                     WORK_NAME,
-                    ExistingPeriodicWorkPolicy.UPDATE,
+                    policy,
                     req
             );
+            if (prevInterval != clampedMin) {
+                sp.edit().putLong("last_scheduled_work_min", clampedMin).apply();
+            }
         } catch (Exception ignored) {
             // AlarmManager path remains active
         }

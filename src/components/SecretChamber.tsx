@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Fingerprint, Loader2, Lock, ShieldAlert, Trash2, Unlock, X } from 'lucide-react';
 import type { User } from 'firebase/auth';
@@ -10,12 +10,14 @@ import type {
   MaleVaultData,
 } from '../types/levelup';
 import {
+  clearVaultKeyCache,
   decryptExternalEnvelope,
   decryptVaultPayload,
   encryptVaultPayload,
   getAutoLockMs,
   getPinLockoutRemainingMs,
   hasPinConfigured,
+  loadEncryptedEnvelope,
   permanentlyDeleteVault,
   rotateVaultPin,
   saveExternalEnvelope,
@@ -30,6 +32,7 @@ import {
   hasBiometricEnabled,
   isEmbeddedFrame,
   rewrapBiometricPin,
+  syncBiometricEnabledState,
   unlockWithBiometric,
 } from '../lib/biometric';
 import {
@@ -38,7 +41,9 @@ import {
   pushEncryptedVaultBackup,
 } from '../lib/firebase';
 import { makeId, todayISO } from '../lib/storage';
+import { addDaysToKey, dateKeyToDayNumber } from '../lib/streak';
 import { apiUrl } from '../lib/api';
+import { acquireSecureScreen } from '../lib/nativeMedia';
 import { OptionSelect } from './OptionSelect';
 
 interface SecretChamberProps {
@@ -68,6 +73,8 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
 }) => {
   const [pinConfigured, setPinConfigured] = useState(() => hasPinConfigured());
   const [unlockedPin, setUnlockedPin] = useState<string | null>(null);
+
+  useEffect(() => acquireSecureScreen(), []);
   const [pinInput, setPinInput] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [authError, setAuthError] = useState('');
@@ -91,7 +98,8 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
   const [enableBioOnUnlock, setEnableBioOnUnlock] = useState(true);
   const [enableBioOnSetup, setEnableBioOnSetup] = useState(true);
   const [showPinFallback, setShowPinFallback] = useState(false);
-  const [autoBioTriggered, setAutoBioTriggered] = useState(false);
+  const autoBioStartedRef = useRef(false);
+  const bioPromptActiveRef = useRef(false);
 
   // Male entry form
   const [mDate, setMDate] = useState(todayISO());
@@ -128,6 +136,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
   const [aiLoading, setAiLoading] = useState(false);
 
   const lockChamber = () => {
+    clearVaultKeyCache();
     setUnlockedPin(null);
     setMaleData(null);
     setFemaleData(null);
@@ -135,6 +144,13 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
     setAiAnswer('');
     onClose();
   };
+
+  // Wipe cached derived encryption keys whenever Secret Chamber unmounts
+  useEffect(() => {
+    return () => {
+      clearVaultKeyCache();
+    };
+  }, []);
 
   // Live PIN lockout countdown
   useEffect(() => {
@@ -146,14 +162,17 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
     return () => window.clearInterval(id);
   }, [lockoutSec]);
 
-  // Check platform biometric (WebAuthn) availability on mount
+  // Check native Android BiometricPrompt / WebAuthn availability and reconcile enabled state
   useEffect(() => {
     let active = true;
-    checkBiometricSupport().then((res) => {
-      if (!active) return;
-      setBioSupported(res.supported);
-      setBioReason(res.reason || '');
-    });
+    void Promise.all([checkBiometricSupport(), syncBiometricEnabledState()]).then(
+      ([res, enabled]) => {
+        if (!active) return;
+        setBioSupported(res.supported);
+        setBioReason(res.reason || '');
+        setBioEnabled(enabled);
+      }
+    );
     return () => {
       active = false;
     };
@@ -168,7 +187,8 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
       inactivityTimer = window.setTimeout(lockChamber, autoLockMs);
     };
     const onVisibility = () => {
-      if (document.hidden) lockChamber();
+      // Android OEM biometric sheets can briefly pause the Activity; never lock mid-scan
+      if (document.hidden && !bioPromptActiveRef.current) lockChamber();
     };
     resetTimer();
     window.addEventListener('pointerdown', resetTimer);
@@ -182,16 +202,13 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
     };
   }, [unlockedPin, autoLockMs]);
 
-  // Seamless auto-fingerprint prompt on mount when biometric is active
+  // Instant auto-fingerprint prompt on open (0ms delay, StrictMode-safe ref)
   useEffect(() => {
-    if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
-      setAutoBioTriggered(true);
-      const timer = window.setTimeout(() => {
-        void handleBiometricUnlock();
-      }, 250);
-      return () => window.clearTimeout(timer);
+    if (!unlockedPin && pinConfigured && bioEnabled && !autoBioStartedRef.current && lockoutSec <= 0) {
+      autoBioStartedRef.current = true;
+      void handleBiometricUnlock();
     }
-  }, [unlockedPin, pinConfigured, bioEnabled, autoBioTriggered, lockoutSec]);
+  }, [unlockedPin, pinConfigured, bioEnabled, lockoutSec]);
 
   const loadActiveProfile = async (targetProfile: 'male' | 'female', pin: string) => {
     // Wipe the other profile from memory immediately for strict isolation
@@ -229,15 +246,19 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
 
       if (enableBioOnSetup && bioSupported !== false) {
         setBioBusy(true);
+        bioPromptActiveRef.current = true;
         try {
           const res = await enableBiometricUnlock(pinInput);
           if (res.ok) {
             setBioEnabled(true);
             setStatusMsg('Vault PIN created & Fingerprint unlock activated!');
+          } else {
+            setStatusMsg(res.error || 'Fingerprint could not be linked yet. You can enable it in Privacy & Backup.');
           }
         } catch {
-          // Non-blocking
+          setStatusMsg('Fingerprint could not be linked yet. You can enable it in Privacy & Backup.');
         } finally {
+          bioPromptActiveRef.current = false;
           setBioBusy(false);
         }
       }
@@ -262,37 +283,68 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
       return;
     }
 
-    // Auto-link fingerprint if requested by user
+    // Unlock vault immediately after PIN check so user can enter right away
+    let bioMsg = '';
     if (enableBioOnUnlock && !bioEnabled && bioSupported !== false) {
       setBioBusy(true);
+      bioPromptActiveRef.current = true;
       try {
         const res = await enableBiometricUnlock(pinInput);
         if (res.ok) {
           setBioEnabled(true);
-          setStatusMsg('Fingerprint unlock linked successfully!');
+          bioMsg = 'Fingerprint unlock linked successfully!';
+        } else if (!res.canceled) {
+          bioMsg = res.error || 'Fingerprint could not be linked. You can retry in Privacy & Backup.';
+        } else {
+          bioMsg = 'Fingerprint setup skipped. Enable it anytime in Privacy & Backup.';
         }
       } catch {
-        // Non-blocking
+        bioMsg = 'Fingerprint could not be linked. You can retry in Privacy & Backup.';
       } finally {
+        bioPromptActiveRef.current = false;
         setBioBusy(false);
       }
     }
 
     setUnlockedPin(pinInput);
     await loadActiveProfile(profile, pinInput);
+    if (bioMsg) setStatusMsg(bioMsg);
   };
 
   const handleBiometricUnlock = async () => {
     if (lockoutSec > 0 || bioBusy) return;
     setAuthError('');
     setBioBusy(true);
+    bioPromptActiveRef.current = true;
     try {
-      const res = await unlockWithBiometric();
+      const res = await unlockWithBiometric({
+        title: 'Unlock Secret Chamber',
+        subtitle: 'Touch fingerprint sensor to enter',
+      });
+      if (res.invalidated) {
+        setBioEnabled(false);
+      }
       if (!res.ok || !res.pin) {
         setAuthError(res.error || 'Fingerprint unlock failed. Enter your PIN below.');
         setShowPinFallback(true);
         return;
       }
+
+      // Fast path: if an encrypted vault envelope exists, AES-GCM decryption already proves
+      // the PIN cryptographically—skipping a redundant 120k PBKDF2 verifyVaultPin pass.
+      const hasEnvelope = Boolean(loadEncryptedEnvelope(profile));
+      if (hasEnvelope) {
+        try {
+          await loadActiveProfile(profile, res.pin);
+          setUnlockedPin(res.pin);
+          return;
+        } catch {
+          setAuthError('Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-enable fingerprint.');
+          setShowPinFallback(true);
+          return;
+        }
+      }
+
       const verified = await verifyVaultPin(res.pin);
       if (!verified.ok) {
         setAuthError('Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-enable fingerprint.');
@@ -302,6 +354,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
       setUnlockedPin(res.pin);
       await loadActiveProfile(profile, res.pin);
     } finally {
+      bioPromptActiveRef.current = false;
       setBioBusy(false);
     }
   };
@@ -328,23 +381,19 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
     const sorted = [...femaleData.cycles].sort((a, b) => a.startDate.localeCompare(b.startDate));
     const diffs: number[] = [];
     for (let i = 1; i < sorted.length; i++) {
-      const d =
-        (new Date(`${sorted[i].startDate}T00:00:00`).getTime() -
-          new Date(`${sorted[i - 1].startDate}T00:00:00`).getTime()) /
-        86400000;
+      const d = dateKeyToDayNumber(sorted[i].startDate) - dateKeyToDayNumber(sorted[i - 1].startDate);
       if (d >= 18 && d <= 55) diffs.push(d);
     }
     if (diffs.length === 0) return null;
     const avgLen = Math.round(diffs.reduce((s, d) => s + d, 0) / diffs.length);
     const irregular = Math.max(...diffs) - Math.min(...diffs) > 7;
-    const lastStart = new Date(`${sorted[sorted.length - 1].startDate}T00:00:00`);
-    const nextStart = new Date(lastStart.getTime() + avgLen * 86400000);
-    const estOvulation = new Date(nextStart.getTime() - 14 * 86400000);
+    const nextStart = addDaysToKey(sorted[sorted.length - 1].startDate, avgLen);
+    const estOvulation = addDaysToKey(nextStart, -14);
     return {
       avgLen,
       irregular,
-      nextStart: nextStart.toISOString().slice(0, 10),
-      estOvulation: estOvulation.toISOString().slice(0, 10),
+      nextStart,
+      estOvulation,
     };
   };
 
@@ -1079,9 +1128,9 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                   </div>
                   <p className="text-[11px] text-slate-400 max-w-md leading-relaxed">
                     {bioEnabled
-                      ? 'Enabled on this device. Uses real WebAuthn verification and a non-extractable AES-GCM device key — your PIN is never stored in plaintext and stays your fallback/recovery key.'
+                      ? 'Enabled on this device. Uses hardware-backed biometric verification (Android BiometricPrompt / Keystore on app, WebAuthn on web) — your PIN is never stored in plaintext and stays your fallback key.'
                       : bioSupported === false
-                        ? bioReason || 'Platform biometric authentication is unavailable in this browser context.'
+                        ? bioReason || 'Biometric authentication is unavailable on this device.'
                         : 'Unlock Secret Chamber with your device fingerprint instead of typing your PIN every time. Your PIN stays as your fallback and cloud-recovery key.'}
                   </p>
                 </div>
@@ -1092,14 +1141,20 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                       disabled={bioBusy}
                       onClick={async () => {
                         setBioBusy(true);
+                        bioPromptActiveRef.current = true;
                         try {
-                          const test = await unlockWithBiometric();
+                          const test = await unlockWithBiometric({
+                            title: 'Test Fingerprint Sensor',
+                            subtitle: 'Verify your Secret Chamber fingerprint lock',
+                          });
+                          if (test.invalidated) setBioEnabled(false);
                           if (test.ok) {
                             setStatusMsg('Fingerprint sensor test passed successfully!');
                           } else {
                             setStatusMsg(test.error || 'Fingerprint test failed.');
                           }
                         } finally {
+                          bioPromptActiveRef.current = false;
                           setBioBusy(false);
                         }
                       }}
@@ -1133,6 +1188,7 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                     onClick={async () => {
                       if (!unlockedPin) return;
                       setBioBusy(true);
+                      bioPromptActiveRef.current = true;
                       try {
                         const res = await enableBiometricUnlock(unlockedPin);
                         if (!res.ok) {
@@ -1140,8 +1196,9 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                           return;
                         }
                         setBioEnabled(true);
-                        setStatusMsg('Fingerprint unlock enabled! You can now unlock Secret Chamber with one tap.');
+                        setStatusMsg('Fingerprint unlock enabled! Double-tap the account icon next time to unlock instantly.');
                       } finally {
+                        bioPromptActiveRef.current = false;
                         setBioBusy(false);
                       }
                     }}
@@ -1186,12 +1243,32 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                       return;
                     }
                     await rotateVaultPin(oldPinChange, newPinChange);
-                    await rewrapBiometricPin(newPinChange);
-                    setBioEnabled(hasBiometricEnabled());
+                    let nextBioMsg = '';
+                    if (bioEnabled) {
+                      const rewrap = await rewrapBiometricPin(newPinChange);
+                      if (rewrap.needsReenroll) {
+                        bioPromptActiveRef.current = true;
+                        try {
+                          const re = await enableBiometricUnlock(newPinChange);
+                          if (re.ok) {
+                            setBioEnabled(true);
+                            nextBioMsg = ' Fingerprint updated too.';
+                          } else {
+                            await disableBiometricUnlock();
+                            setBioEnabled(false);
+                            nextBioMsg = ' Tap Enable Fingerprint to re-link your new PIN.';
+                          }
+                        } finally {
+                          bioPromptActiveRef.current = false;
+                        }
+                      } else {
+                        setBioEnabled(hasBiometricEnabled());
+                      }
+                    }
                     setUnlockedPin(newPinChange);
                     setOldPinChange('');
                     setNewPinChange('');
-                    setStatusMsg('Private PIN rotated and both isolated vaults re-encrypted.');
+                    setStatusMsg(`Private PIN rotated and both isolated vaults re-encrypted.${nextBioMsg}`);
                   }}
                   className="min-h-[38px] px-4 rounded-lg bg-violet-600 text-white font-medium cursor-pointer"
                 >
@@ -1262,8 +1339,8 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
               <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               <span>
                 Your vault is encrypted on this device with your separate PIN and optional
-                fingerprint or biometric unlock. OS-level screenshot blocking is not active in this
-                version—see Settings → Permissions &amp; Privacy for full security details.
+                fingerprint or biometric unlock. On Android, screenshots and recent-app previews are
+                automatically blocked while Secret Chamber is open (normal screens stay screenshot-friendly).
               </span>
             </div>
           </div>

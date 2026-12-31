@@ -77,10 +77,18 @@ public class AlarmForegroundService extends Service {
         }
 
         String alarmId = intent != null ? intent.getStringExtra(AlarmScheduler.EXTRA_ALARM_ID) : "";
+        String storedActiveId = AlarmStorage.getActiveAlarmId(this);
+        String storedActiveState = AlarmStorage.getActiveState(this);
         if (alarmId == null || alarmId.isEmpty()) {
-            alarmId = AlarmStorage.getActiveAlarmId(this);
+            alarmId = storedActiveId;
         }
-        currentAlarmId = alarmId != null ? alarmId : "";
+        // Prevent redelivered intents from ringing a ghost alarm after dismissal/completion
+        if (alarmId == null || alarmId.isEmpty() || !alarmId.equals(storedActiveId) || !"ringing".equals(storedActiveState)) {
+            releaseAllMedia();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        currentAlarmId = alarmId;
 
         JSONObject alarm = AlarmStorage.findAlarmById(this, currentAlarmId);
         int volumePct = alarm != null ? Math.min(100, Math.max(15, alarm.optInt("volumePct", 85))) : 85;
@@ -88,10 +96,16 @@ public class AlarmForegroundService extends Service {
         String soundUriStr = alarm != null ? alarm.optString("soundUri", "") : "";
 
         Notification notification = buildAlarmNotification(currentAlarmId);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(NOTIF_ID, notification);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIF_ID, notification);
+            }
+        } catch (RuntimeException ignored) {
+            releaseAllMedia();
+            stopSelf();
+            return START_NOT_STICKY;
         }
 
         acquireWakeLock();

@@ -4,6 +4,7 @@ import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.os.Build;
+import android.os.PowerManager;
 import androidx.core.app.NotificationCompat;
 import app.levelup.ecosystem.usage.UsageStatsReader;
 import org.json.JSONArray;
@@ -24,6 +25,9 @@ public final class DisciplineMonitorEngine {
 
     public static int evaluate(Context rawCtx) {
         Context ctx = rawCtx.getApplicationContext();
+        PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+        if (pm != null && !pm.isInteractive()) return 0;
+
         JSONObject cfg = BackgroundStorage.getDisciplineConfig(ctx);
         if (!cfg.optBoolean("enabled", false)) return 0;
         JSONArray trackedApps = cfg.optJSONArray("trackedApps");
@@ -41,12 +45,28 @@ public final class DisciplineMonitorEngine {
             return 0;
         }
 
+        boolean needsDailySummary = false;
+        for (int i = 0; i < trackedApps.length(); i++) {
+            JSONObject rule = trackedApps.optJSONObject(i);
+            if (rule == null) continue;
+            if (!rule.optBoolean("interventionEnabled", true)) continue;
+            if (rule.optBoolean("isEntertainmentSafe", false)) continue;
+            if (rule.optInt("dailyLimitMin", 0) > 0 || rule.optInt("reopenAlertThreshold", 0) > 0) {
+                needsDailySummary = true;
+                break;
+            }
+        }
+
         String latestForegroundPkg = resolveRecentForegroundPackage(ctx, nowMs);
-        UsageStatsReader.UsageSummary summary;
-        try {
-            summary = UsageStatsReader.querySummary(ctx, 1);
-        } catch (Exception ignored) {
-            return 0;
+        if (latestForegroundPkg.isEmpty()) return 0;
+
+        UsageStatsReader.UsageSummary summary = null;
+        if (needsDailySummary) {
+            try {
+                summary = UsageStatsReader.querySummary(ctx, 1);
+            } catch (Exception ignored) {
+                return 0;
+            }
         }
 
         String defaultMessage = cfg.optString(
@@ -67,7 +87,8 @@ public final class DisciplineMonitorEngine {
 
             String name = rule.optString("name", pkg);
             boolean isActiveNow = pkg.equals(latestForegroundPkg);
-            UsageStatsReader.AppAccum acc = summary.appByPackage.get(pkg);
+            if (!isActiveNow) continue;
+            UsageStatsReader.AppAccum acc = summary != null ? summary.appByPackage.get(pkg) : null;
             long todayMs = acc != null ? acc.todayForegroundMs : 0L;
             int todayLaunches = acc != null ? acc.todayLaunchCount : 0;
 

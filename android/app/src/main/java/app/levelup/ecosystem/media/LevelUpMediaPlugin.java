@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.WindowManager;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -51,6 +52,27 @@ public class LevelUpMediaPlugin extends Plugin {
     private static final String DEFAULT_ALBUM = "LEVEL UP";
     private static final int MAX_IMAGE_BYTES = 25 * 1024 * 1024; // 25 MB safety cap
     private static final long TEMP_SHARE_MAX_AGE_MS = 24L * 60L * 60L * 1000L;
+
+    @PluginMethod
+    public void setSecureScreen(PluginCall call) {
+        final boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        getBridge().executeOnMainThread(() -> {
+            try {
+                if (getActivity() != null && getActivity().getWindow() != null) {
+                    if (enabled) {
+                        getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    } else {
+                        getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                    }
+                }
+                JSObject res = new JSObject();
+                res.put("enabled", enabled);
+                call.resolve(res);
+            } catch (Exception ex) {
+                call.reject("Could not update screen security mode.");
+            }
+        });
+    }
 
     @PluginMethod
     public void saveImageToGallery(PluginCall call) {

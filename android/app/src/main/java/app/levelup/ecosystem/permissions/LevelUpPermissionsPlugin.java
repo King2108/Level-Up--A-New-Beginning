@@ -15,6 +15,7 @@ import android.os.PowerManager;
 import android.os.Process;
 import android.provider.Settings;
 import android.text.TextUtils;
+import androidx.biometric.BiometricManager;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -282,11 +283,21 @@ public class LevelUpPermissionsPlugin extends Plugin {
         String overlayStatus = isOverlayGranted(ctx) ? "granted" : "not_required";
         String accessibilityStatus = isAccessibilityEnabledForPackage(ctx) ? "granted" : "not_required";
 
-        // Biometrics hardware presence
+        // Biometrics readiness via AndroidX BiometricManager
         PackageManager pm = ctx.getPackageManager();
+        BiometricManager bm = BiometricManager.from(ctx);
+        int bioAuth = bm.canAuthenticate(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG
+                        | BiometricManager.Authenticators.BIOMETRIC_WEAK
+        );
         boolean hasBiometricHardware = pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm.hasSystemFeature(PackageManager.FEATURE_FACE))
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && pm.hasSystemFeature(PackageManager.FEATURE_IRIS));
+        String bioStatus = bioAuth == BiometricManager.BIOMETRIC_SUCCESS
+                ? "available"
+                : (hasBiometricHardware && bioAuth == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
+                        ? "not_granted"
+                        : "not_required");
 
         // Camera (Wake-Up Missions & Body/Outfit Scans)
         boolean cameraGranted = hasPermission(ctx, Manifest.permission.CAMERA);
@@ -341,9 +352,9 @@ public class LevelUpPermissionsPlugin extends Plugin {
         out.put("overlaySupportedByBuild", false);
 
         out.put("accessibility", accessibilityStatus);
-        out.put("accessibilitySupportedByBuild", false);
+        out.put("accessibilitySupportedByBuild", true);
 
-        out.put("biometrics", hasBiometricHardware ? "available" : "not_required");
+        out.put("biometrics", bioStatus);
         out.put("backgroundLocationSupportedByBuild", false);
 
         return out;

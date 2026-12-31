@@ -31,7 +31,7 @@ Your existing LEVEL UP Vite/React/Firebase application has been wrapped with **C
 - **Android WebView Compatibility & Security:**
   - `server.androidScheme: 'https'` enabled so Web Crypto, IndexedDB, Geolocation, WebAuthn, and Firebase work on a secure origin (`https://localhost`).
   - `registerSW()` (Vite PWA service worker) is automatically skipped inside the native Android WebView to prevent asset-caching conflicts; it remains enabled on web/PWA.
-  - `MainActivity.java` enables DOM storage, database storage, geolocation, `FLAG_SECURE` screenshot/preview protection, and sets the native window/WebView background to `#090A0F` (no white flash).
+  - `MainActivity.java` enables DOM storage, database storage, geolocation, and sets the native window/WebView background to `#090A0F` (no white flash). `FLAG_SECURE` is toggled dynamically via `LevelUpMedia.setSecureScreen` only while private vault screens are open.
   - `android:allowBackup="false"` and `android:fullBackupContent="false"` prevent silent Android Auto Backup extraction of private local data; Firebase Cloud Sync, Recovery Snapshots, and JSON Backup/Import remain active.
   - `android:windowSoftInputMode="adjustResize"` ensures the soft keyboard does not cover input fields.
   - `android:usesCleartextTraffic="false"` enforces HTTPS.
@@ -96,7 +96,7 @@ Web `signInWithPopup` can be blocked by Google's embedded WebView OAuth policy (
   3. Install and wire `@capacitor-firebase/authentication` (or use Chrome Custom Tabs) to exchange the native Google ID token with Firebase Auth.
 
 ### C. Screenshot Blocking (`FLAG_SECURE`) & CI Privacy Gate
-- `FLAG_SECURE` is **already enabled** in `android/app/src/main/java/app/levelup/ecosystem/MainActivity.java` to block screenshots, screen recordings, and recent-app previews on Android.
+- `FLAG_SECURE` is applied **dynamically only while private screens are open** (`SecretChamber` and `PrivateUrgeControl` via `acquireSecureScreen()` -> `LevelUpMedia.setSecureScreen`). Normal screens (Home, Tasks, Plan, Stats, Settings, AI) allow regular screenshots.
 - `.github/workflows/build-android-apk.yml` enforces a **Privacy & repository hygiene gate** before building and after `cap sync android`, failing fast if `aistudio/` folders, `.data/`, `*.jks`/`*.keystore`, or non-example `.env` files appear.
 
 ---

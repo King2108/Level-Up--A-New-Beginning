@@ -143,6 +143,7 @@ public class LocationForegroundService extends Service {
         @Override
         public void run() {
             boolean shouldSchedule = false;
+            boolean shouldNotifyNotif = false;
             synchronized (LOCK) {
                 if (active && !paused) {
                     elapsedSec += 1;
@@ -151,13 +152,12 @@ public class LocationForegroundService extends Service {
                         movingSec += 1;
                     }
                     tickCounter += 1;
-                    shouldSchedule = true;
-                } else if (active) {
+                    shouldNotifyNotif = (tickCounter % 2 == 0);
                     shouldSchedule = true;
                 }
             }
             if (shouldSchedule) {
-                if (tickCounter % 2 == 0) {
+                if (shouldNotifyNotif) {
                     updateNotification();
                 }
                 notifyListener();
@@ -227,8 +227,9 @@ public class LocationForegroundService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        String action = intent != null ? intent.getAction() : ACTION_RESUME;
+        String action = intent != null ? intent.getAction() : null;
         if (ACTION_START.equals(action)) {
+            stopGpsUpdates();
             synchronized (LOCK) {
                 active = true;
                 paused = false;
@@ -244,28 +245,53 @@ public class LocationForegroundService extends Service {
                 elevationGainM = 0;
                 lastAccuracyM = null;
                 lastMoveTsMs = System.currentTimeMillis();
+                tickCounter = 0;
                 points.clear();
             }
-            promoteToForeground();
+            if (!promoteToForeground()) {
+                synchronized (LOCK) {
+                    active = false;
+                    paused = false;
+                }
+                stopSelf();
+                return START_NOT_STICKY;
+            }
             startGpsUpdates();
             handler.removeCallbacks(ticker);
             handler.postDelayed(ticker, 1000L);
             notifyListener();
         } else if (ACTION_PAUSE.equals(action)) {
             synchronized (LOCK) {
+                if (!active) {
+                    stopSelf();
+                    return START_NOT_STICKY;
+                }
                 paused = true;
             }
             stopGpsUpdates();
+            handler.removeCallbacks(ticker);
             updateNotification();
             notifyListener();
         } else if (ACTION_RESUME.equals(action)) {
+            boolean isActive;
             synchronized (LOCK) {
+                isActive = active;
                 if (active) {
                     paused = false;
                     lastMoveTsMs = System.currentTimeMillis();
                 }
             }
-            promoteToForeground();
+            if (!isActive) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            if (!promoteToForeground()) {
+                synchronized (LOCK) {
+                    paused = true;
+                }
+                notifyListener();
+                return START_NOT_STICKY;
+            }
             startGpsUpdates();
             handler.removeCallbacks(ticker);
             handler.postDelayed(ticker, 1000L);
@@ -274,6 +300,12 @@ public class LocationForegroundService extends Service {
         } else if (ACTION_STOP.equals(action)) {
             stopGpsUpdates();
             handler.removeCallbacks(ticker);
+            synchronized (LOCK) {
+                active = false;
+                paused = false;
+                tickCounter = 0;
+            }
+            notifyListener();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 stopForeground(STOP_FOREGROUND_REMOVE);
             } else {
@@ -296,16 +328,21 @@ public class LocationForegroundService extends Service {
         return null;
     }
 
-    private void promoteToForeground() {
+    private boolean promoteToForeground() {
         Notification notification = buildNotification();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(
-                    NOTIFICATION_ID,
-                    notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
-            );
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(
+                        NOTIFICATION_ID,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+                );
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+            return true;
+        } catch (RuntimeException ignored) {
+            return false;
         }
     }
 

@@ -12,6 +12,7 @@ import {
   Share2,
   Trash2,
 } from 'lucide-react';
+import activityCardAbstract from '../assets/images/activity_card_abstract_1798493702432.jpg';
 import {
   renderActivityCard,
   type CardAlignment,
@@ -232,7 +233,10 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
         const pace = dist > 0 ? match.movingSec / dist : 0;
         const paceStr =
           pace > 0
-            ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')}`
+            ? (() => {
+                const totalSec = Math.round(pace);
+                return `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, '0')}`;
+              })()
             : '—';
         return {
           template,
@@ -390,7 +394,7 @@ export const ActivityCardStudio: React.FC<ActivityCardStudioProps> = ({
   useEffect(() => {
     const src =
       customPhotoUrl ||
-      (useArtworkBg ? '/src/assets/images/activity_card_abstract_1798493702432.jpg' : null);
+      (useArtworkBg ? activityCardAbstract : null);
     if (!src) {
       bgImgRef.current = null;
       redraw();

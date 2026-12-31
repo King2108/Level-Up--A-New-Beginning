@@ -146,6 +146,13 @@ export default defineConfig(() => {
               filter: (src) => !src.includes(`${path.sep}aistudio`) && !path.basename(src).startsWith('.'),
             });
           }
+          // Never allow conversation/workspace attachments from public/assets/aistudio into dist or APKs
+          if (fs.existsSync(distDir)) {
+            const distAistudio = path.join(distDir, 'assets', 'aistudio');
+            if (fs.existsSync(distAistudio)) {
+              fs.rmSync(distAistudio, { recursive: true, force: true });
+            }
+          }
         },
       },
     ],

@@ -587,7 +587,7 @@ export function evaluateNotificationCandidates(
   // --- D. Achievements & Next-Day Remarkable Recognition ---
   const pushupThreshold = Math.max(50, cfg.categories.achievements.minThreshold || 200);
   const pushupsYesterday = state.calisthenicsLogs
-    .filter((l) => l.exercise === 'pushup' && l.date === yesterday)
+    .filter((l) => l.exercise === 'pushup' && toLocalDateKey(l.date || l.createdAt) === yesterday)
     .reduce((sum, l) => sum + l.sets.reduce((s, r) => s + r, 0), 0);
   if (pushupsYesterday >= pushupThreshold && isAtOrPastPreferredTime(now, cfg.categories.achievements.preferredTime)) {
     candidates.push({
@@ -632,7 +632,7 @@ export function evaluateNotificationCandidates(
 
   // --- E. Running & Outdoor ---
   if (state.runs.length >= 2) {
-    const sortedByDate = [...state.runs].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const sortedByDate = [...state.runs].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     const latestRun = sortedByDate[0];
     const priorRuns = sortedByDate.slice(1);
     const minDistM = Math.max(0.5, cfg.categories.running.minThreshold || 2) * 1000;
@@ -673,7 +673,7 @@ export function evaluateNotificationCandidates(
   // --- F. Gym & Strength ---
   const minGymSessions = Math.max(2, cfg.categories.gym.minThreshold || 3);
   if (state.gymSessions.length >= minGymSessions) {
-    const sortedGym = [...state.gymSessions].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const sortedGym = [...state.gymSessions].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     const latestGym = sortedGym[0];
     const priorMaxVol = Math.max(...sortedGym.slice(1).map((g) => g.totalVolumeKg));
     if (

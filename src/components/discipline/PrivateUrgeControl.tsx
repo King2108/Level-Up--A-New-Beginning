@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { UrgeLogEntry, UrgeVaultData } from '../../types/levelup';
 import {
+  clearVaultKeyCache,
   decryptVaultPayload,
   encryptVaultPayload,
   getAutoLockMs,
@@ -25,9 +26,11 @@ import {
   checkBiometricSupport,
   enableBiometricUnlock,
   hasBiometricEnabled,
+  syncBiometricEnabledState,
   unlockWithBiometric,
 } from '../../lib/biometric';
 import { makeId, todayISO } from '../../lib/storage';
+import { acquireSecureScreen } from '../../lib/nativeMedia';
 
 const DEFAULT_TRIGGERS = [
   'Boredom',
@@ -60,17 +63,20 @@ const EMPTY_VAULT: UrgeVaultData = {
 export const PrivateUrgeControl: React.FC = () => {
   const [pinConfigured, setPinConfigured] = useState(() => hasPinConfigured());
   const [unlockedPin, setUnlockedPin] = useState<string | null>(null);
+
+  useEffect(() => acquireSecureScreen(), []);
   const [pinInput, setPinInput] = useState('');
   const [pinConfirm, setPinConfirm] = useState('');
   const [authError, setAuthError] = useState('');
   const [lockoutSec, setLockoutSec] = useState(() => Math.ceil(getPinLockoutRemainingMs() / 1000));
   const [bioEnabled, setBioEnabled] = useState(() => hasBiometricEnabled());
-  const [bioSupported, setBioSupported] = useState(false);
+  const [bioSupported, setBioSupported] = useState<boolean | null>(null);
   const [bioBusy, setBioBusy] = useState(false);
   const [enableBioOnUnlock, setEnableBioOnUnlock] = useState(true);
   const [enableBioOnSetup, setEnableBioOnSetup] = useState(true);
-  const [autoBioTriggered, setAutoBioTriggered] = useState(false);
   const [showPinFallback, setShowPinFallback] = useState(false);
+  const autoBioStartedRef = useRef(false);
+  const bioPromptActiveRef = useRef(false);
 
   const [vault, setVault] = useState<UrgeVaultData | null>(null);
   const [vaultVersion, setVaultVersion] = useState(0);
@@ -90,6 +96,7 @@ export const PrivateUrgeControl: React.FC = () => {
   const [recoveryNote, setRecoveryNote] = useState('');
 
   const lockVault = () => {
+    clearVaultKeyCache();
     setUnlockedPin(null);
     setVault(null);
     setPinInput('');
@@ -97,10 +104,20 @@ export const PrivateUrgeControl: React.FC = () => {
   };
 
   useEffect(() => {
+    return () => {
+      clearVaultKeyCache();
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
-    checkBiometricSupport().then((res) => {
-      if (active) setBioSupported(res.supported);
-    });
+    void Promise.all([checkBiometricSupport(), syncBiometricEnabledState()]).then(
+      ([res, enabled]) => {
+        if (!active) return;
+        setBioSupported(res.supported);
+        setBioEnabled(enabled);
+      }
+    );
     return () => {
       active = false;
     };
@@ -114,16 +131,13 @@ export const PrivateUrgeControl: React.FC = () => {
     return () => window.clearInterval(id);
   }, [lockoutSec]);
 
-  // Auto-prompt biometric unlock on mount if active
+  // Instant auto-prompt biometric unlock on open (0ms delay, StrictMode-safe ref)
   useEffect(() => {
-    if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
-      setAutoBioTriggered(true);
-      const timer = window.setTimeout(() => {
-        void handleBiometricUnlock();
-      }, 250);
-      return () => window.clearTimeout(timer);
+    if (!unlockedPin && pinConfigured && bioEnabled && !autoBioStartedRef.current && lockoutSec <= 0) {
+      autoBioStartedRef.current = true;
+      void handleBiometricUnlock();
     }
-  }, [unlockedPin, pinConfigured, bioEnabled, autoBioTriggered, lockoutSec]);
+  }, [unlockedPin, pinConfigured, bioEnabled, lockoutSec]);
 
   // Auto-lock on backgrounding or inactivity matching Secret Chamber security
   useEffect(() => {
@@ -135,7 +149,7 @@ export const PrivateUrgeControl: React.FC = () => {
       timer = window.setTimeout(lockVault, autoLockMs);
     };
     const onVis = () => {
-      if (document.hidden) lockVault();
+      if (document.hidden && !bioPromptActiveRef.current) lockVault();
     };
     reset();
     window.addEventListener('pointerdown', reset);
@@ -197,17 +211,21 @@ export const PrivateUrgeControl: React.FC = () => {
       setPinConfigured(true);
       setUnlockedPin(pinInput);
 
-      if (enableBioOnSetup && bioSupported) {
+      if (enableBioOnSetup && bioSupported !== false) {
         setBioBusy(true);
+        bioPromptActiveRef.current = true;
         try {
           const res = await enableBiometricUnlock(pinInput);
           if (res.ok) {
             setBioEnabled(true);
             setStatusMsg('Vault created & Fingerprint unlock activated!');
+          } else {
+            setStatusMsg(res.error || 'Fingerprint could not be linked yet. Enable it inside Secret Chamber → Privacy.');
           }
         } catch {
-          // ignore
+          setStatusMsg('Fingerprint could not be linked yet. Enable it inside Secret Chamber → Privacy.');
         } finally {
+          bioPromptActiveRef.current = false;
           setBioBusy(false);
         }
       }
@@ -228,39 +246,59 @@ export const PrivateUrgeControl: React.FC = () => {
       return;
     }
 
-    if (enableBioOnUnlock && !bioEnabled && bioSupported) {
+    let bioMsg = '';
+    if (enableBioOnUnlock && !bioEnabled && bioSupported !== false) {
       setBioBusy(true);
+      bioPromptActiveRef.current = true;
       try {
         const res = await enableBiometricUnlock(pinInput);
         if (res.ok) {
           setBioEnabled(true);
-          setStatusMsg('Fingerprint unlock linked successfully!');
+          bioMsg = 'Fingerprint unlock linked successfully!';
+        } else if (!res.canceled) {
+          bioMsg = res.error || 'Fingerprint could not be linked. Enable it inside Secret Chamber → Privacy.';
         }
       } catch {
-        // ignore
+        bioMsg = 'Fingerprint could not be linked. Enable it inside Secret Chamber → Privacy.';
       } finally {
+        bioPromptActiveRef.current = false;
         setBioBusy(false);
       }
     }
 
     setUnlockedPin(pinInput);
     await loadUrgeVault(pinInput);
+    if (bioMsg) setStatusMsg(bioMsg);
     setPinInput('');
   };
 
   const handleBiometricUnlock = async () => {
+    if (lockoutSec > 0 || bioBusy) return;
     setAuthError('');
     setBioBusy(true);
+    bioPromptActiveRef.current = true;
     try {
-      const res = await unlockWithBiometric();
+      const res = await unlockWithBiometric({
+        title: 'Unlock Urge Control Vault',
+        subtitle: 'Touch fingerprint sensor to enter',
+      });
+      if (res.invalidated) {
+        setBioEnabled(false);
+      }
       if (!res.ok || !res.pin) {
         setAuthError(res.error || 'Biometric unlock unavailable. Use your PIN.');
         setShowPinFallback(true);
         return;
       }
-      setUnlockedPin(res.pin);
-      await loadUrgeVault(res.pin);
+      try {
+        await loadUrgeVault(res.pin);
+        setUnlockedPin(res.pin);
+      } catch {
+        setAuthError('Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-link.');
+        setShowPinFallback(true);
+      }
     } finally {
+      bioPromptActiveRef.current = false;
       setBioBusy(false);
     }
   };
@@ -447,7 +485,7 @@ export const PrivateUrgeControl: React.FC = () => {
               </div>
             )}
 
-            {bioSupported && (
+            {bioSupported !== false && (
               <label className="flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer select-none py-1">
                 <input
                   type="checkbox"
@@ -478,7 +516,7 @@ export const PrivateUrgeControl: React.FC = () => {
               className="w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Unlock className="w-4 h-4" />
-              <span>{pinConfigured ? (enableBioOnUnlock && bioSupported ? 'Unlock & Link Fingerprint' : 'Unlock Private Section') : (enableBioOnSetup && bioSupported ? 'Set PIN & Enable Fingerprint' : 'Protect & Set Up Vault')}</span>
+              <span>{pinConfigured ? (enableBioOnUnlock && bioSupported !== false ? 'Unlock & Link Fingerprint' : 'Unlock Private Section') : (enableBioOnSetup && bioSupported !== false ? 'Set PIN & Enable Fingerprint' : 'Protect & Set Up Vault')}</span>
             </button>
           </form>
         )}

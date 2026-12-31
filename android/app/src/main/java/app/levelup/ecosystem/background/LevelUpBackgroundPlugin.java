@@ -13,6 +13,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -27,6 +29,12 @@ import org.json.JSONObject;
  */
 @CapacitorPlugin(name = "LevelUpBackground")
 public class LevelUpBackgroundPlugin extends Plugin {
+    private static final ExecutorService PLUGIN_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "LevelUp-BgPlugin");
+        t.setPriority(Thread.NORM_PRIORITY);
+        return t;
+    });
+
     public static void markOpenRouteFromIntent(Intent intent, Context ctx) {
         if (intent == null) return;
         String route = intent.getStringExtra(BackgroundConstants.EXTRA_OPEN_ROUTE);
@@ -39,196 +47,222 @@ public class LevelUpBackgroundPlugin extends Plugin {
     @Override
     public void load() {
         super.load();
-        Context ctx = getContext();
-        BackgroundNotifications.ensureChannels(ctx);
-        BackgroundScheduler.ensureHousekeepingWork(ctx);
+        final Context appCtx = getContext().getApplicationContext();
+        PLUGIN_EXECUTOR.execute(() -> {
+            BackgroundNotifications.ensureChannels(appCtx);
+            BackgroundScheduler.ensureHousekeepingWork(appCtx);
+        });
     }
 
     @PluginMethod
     public void syncTaskAlarms(PluginCall call) {
-        Context ctx = getContext();
-        String alarmsJson = call.getString("alarmsJson", "[]");
-        try {
-            JSONArray arr = new JSONArray(alarmsJson);
-            BackgroundStorage.saveTaskAlarms(ctx, arr);
-            BackgroundScheduler.rescheduleTaskAlarms(ctx);
-            JSObject res = new JSObject();
-            res.put("syncedCount", arr.length());
-            call.resolve(res);
-        } catch (Exception e) {
-            call.reject("Failed to sync task alarms: " + e.getMessage());
-        }
+        final Context appCtx = getContext().getApplicationContext();
+        final String alarmsJson = call.getString("alarmsJson", "[]");
+        PLUGIN_EXECUTOR.execute(() -> {
+            try {
+                JSONArray arr = new JSONArray(alarmsJson);
+                if (BackgroundStorage.saveTaskAlarmsIfChanged(appCtx, arr.toString())) {
+                    BackgroundScheduler.rescheduleTaskAlarms(appCtx);
+                }
+                JSObject res = new JSObject();
+                res.put("syncedCount", arr.length());
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject("Failed to sync task alarms: " + e.getMessage());
+            }
+        });
     }
 
     @PluginMethod
     public void syncReminders(PluginCall call) {
-        Context ctx = getContext();
-        String remindersJson = call.getString("remindersJson", "[]");
-        boolean quietEnabled = Boolean.TRUE.equals(call.getBoolean("quietHoursEnabled", true));
-        String quietStart = call.getString("quietStart", "22:30");
-        String quietEnd = call.getString("quietEnd", "06:30");
-        boolean dndOrPaused = Boolean.TRUE.equals(call.getBoolean("dndOrPaused", false));
-        try {
-            BackgroundStorage.saveQuietConfig(ctx, quietEnabled, quietStart, quietEnd, dndOrPaused);
-            JSONArray arr = new JSONArray(remindersJson);
-            BackgroundStorage.saveReminders(ctx, arr);
-            BackgroundScheduler.rescheduleReminders(ctx);
-            JSObject res = new JSObject();
-            res.put("scheduledCount", arr.length());
-            call.resolve(res);
-        } catch (Exception e) {
-            call.reject("Failed to sync reminders: " + e.getMessage());
-        }
+        final Context appCtx = getContext().getApplicationContext();
+        final String remindersJson = call.getString("remindersJson", "[]");
+        final boolean quietEnabled = Boolean.TRUE.equals(call.getBoolean("quietHoursEnabled", true));
+        final String quietStart = call.getString("quietStart", "22:30");
+        final String quietEnd = call.getString("quietEnd", "06:30");
+        final boolean dndOrPaused = Boolean.TRUE.equals(call.getBoolean("dndOrPaused", false));
+        PLUGIN_EXECUTOR.execute(() -> {
+            try {
+                BackgroundStorage.saveQuietConfigIfChanged(appCtx, quietEnabled, quietStart, quietEnd, dndOrPaused);
+                JSONArray arr = new JSONArray(remindersJson);
+                if (BackgroundStorage.saveRemindersIfChanged(appCtx, arr.toString())) {
+                    BackgroundScheduler.rescheduleReminders(appCtx);
+                }
+                JSObject res = new JSObject();
+                res.put("scheduledCount", arr.length());
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject("Failed to sync reminders: " + e.getMessage());
+            }
+        });
     }
 
     @PluginMethod
     public void postNativeNotification(PluginCall call) {
-        Context ctx = getContext();
-        String category = call.getString("category", "reminders");
-        String title = call.getString("title", "LEVEL UP");
-        String body = call.getString("body", "");
-        String route = call.getString("route", "home");
-        String dedupeKey = call.getString("dedupeKey", String.valueOf(System.currentTimeMillis()));
-        String priorityStr = call.getString("priority", "normal");
+        final Context appCtx = getContext().getApplicationContext();
+        final String category = call.getString("category", "reminders");
+        final String title = call.getString("title", "LEVEL UP");
+        final String body = call.getString("body", "");
+        final String route = call.getString("route", "home");
+        final String dedupeKey = call.getString("dedupeKey", String.valueOf(System.currentTimeMillis()));
+        final String priorityStr = call.getString("priority", "normal");
 
-        String channel = BackgroundConstants.CHANNEL_REMINDERS;
-        int base = BackgroundConstants.NOTIF_REMINDER_BASE;
-        int priority = "high".equals(priorityStr) ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT;
+        PLUGIN_EXECUTOR.execute(() -> {
+            String channel = BackgroundConstants.CHANNEL_REMINDERS;
+            int base = BackgroundConstants.NOTIF_REMINDER_BASE;
+            int priority = "high".equals(priorityStr) ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT;
 
-        if ("achievements".equals(category)) {
-            channel = BackgroundConstants.CHANNEL_ACHIEVEMENTS;
-            base = BackgroundConstants.NOTIF_ACHIEVEMENT_BASE;
-        } else if ("discipline".equals(category)) {
-            channel = BackgroundConstants.CHANNEL_DISCIPLINE;
-            base = BackgroundConstants.NOTIF_DISCIPLINE_BASE;
-            priority = NotificationCompat.PRIORITY_HIGH;
-        } else if ("ai".equals(category)) {
-            channel = BackgroundConstants.CHANNEL_AI_ALERTS;
-            base = BackgroundConstants.NOTIF_AI_BASE;
-            priority = NotificationCompat.PRIORITY_HIGH;
-        }
+            if ("achievements".equals(category)) {
+                channel = BackgroundConstants.CHANNEL_ACHIEVEMENTS;
+                base = BackgroundConstants.NOTIF_ACHIEVEMENT_BASE;
+            } else if ("discipline".equals(category)) {
+                channel = BackgroundConstants.CHANNEL_DISCIPLINE;
+                base = BackgroundConstants.NOTIF_DISCIPLINE_BASE;
+                priority = NotificationCompat.PRIORITY_HIGH;
+            } else if ("ai".equals(category)) {
+                channel = BackgroundConstants.CHANNEL_AI_ALERTS;
+                base = BackgroundConstants.NOTIF_AI_BASE;
+                priority = NotificationCompat.PRIORITY_HIGH;
+            }
 
-        int notifId = BackgroundConstants.safeStableCode(base, dedupeKey, 900);
-        boolean posted = BackgroundNotifications.postSimple(ctx, channel, notifId, title, body, route, priority);
-        if (posted && dedupeKey != null && !dedupeKey.isEmpty()) {
-            BackgroundStorage.markSentKey(ctx, dedupeKey);
-        }
-        JSObject res = new JSObject();
-        res.put("posted", posted);
-        call.resolve(res);
+            int notifId = BackgroundConstants.safeStableCode(base, dedupeKey, 900);
+            boolean posted = BackgroundNotifications.postSimple(appCtx, channel, notifId, title, body, route, priority);
+            if (posted && dedupeKey != null && !dedupeKey.isEmpty()) {
+                BackgroundStorage.markSentKey(appCtx, dedupeKey);
+            }
+            JSObject res = new JSObject();
+            res.put("posted", posted);
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
     public void configureDisciplineMonitor(PluginCall call) {
-        Context ctx = getContext();
-        String configJson = call.getString("configJson", "{}");
-        try {
-            JSONObject cfg = new JSONObject(configJson);
-            BackgroundStorage.saveDisciplineConfig(ctx, cfg);
-            BackgroundScheduler.syncDisciplineTick(ctx);
-            JSObject res = new JSObject();
-            res.put("enabled", BackgroundStorage.isDisciplineMonitorEnabled(ctx));
-            call.resolve(res);
-        } catch (Exception e) {
-            call.reject("Invalid discipline config: " + e.getMessage());
-        }
+        final Context appCtx = getContext().getApplicationContext();
+        final String configJson = call.getString("configJson", "{}");
+        PLUGIN_EXECUTOR.execute(() -> {
+            try {
+                if (BackgroundStorage.saveDisciplineConfigIfChanged(appCtx, configJson)) {
+                    BackgroundScheduler.syncDisciplineTick(appCtx);
+                }
+                JSObject res = new JSObject();
+                res.put("enabled", BackgroundStorage.isDisciplineMonitorEnabled(appCtx));
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject("Invalid discipline config: " + e.getMessage());
+            }
+        });
     }
 
     @PluginMethod
     public void registerPendingAiJobs(PluginCall call) {
-        Context ctx = getContext();
-        String apiBase = call.getString("apiBaseUrl", "");
-        String clientId = call.getString("clientId", "");
-        String idToken = call.getString("idToken", "");
-        boolean notifyAllowed = Boolean.TRUE.equals(call.getBoolean("notifyAllowed", true));
-        JSArray jobIds = call.getArray("jobIds");
+        final Context appCtx = getContext().getApplicationContext();
+        final String apiBase = call.getString("apiBaseUrl", "");
+        final String clientId = call.getString("clientId", "");
+        final String idToken = call.getString("idToken", "");
+        final boolean notifyAllowed = Boolean.TRUE.equals(call.getBoolean("notifyAllowed", true));
+        final JSArray jobIds = call.getArray("jobIds");
 
-        BackgroundStorage.saveAiAuthAndBase(ctx, apiBase, clientId, idToken, notifyAllowed);
-        if (jobIds != null) {
-            for (int i = 0; i < jobIds.length(); i++) {
-                try {
-                    String id = jobIds.getString(i);
-                    BackgroundStorage.addPendingAiJob(ctx, id);
-                } catch (Exception ignored) {
+        PLUGIN_EXECUTOR.execute(() -> {
+            BackgroundStorage.saveAiAuthAndBase(appCtx, apiBase, clientId, idToken, notifyAllowed);
+            if (jobIds != null) {
+                for (int i = 0; i < jobIds.length(); i++) {
+                    try {
+                        String id = jobIds.getString(i);
+                        BackgroundStorage.addPendingAiJob(appCtx, id);
+                    } catch (Exception ignored) {
+                    }
                 }
             }
-        }
-        BackgroundScheduler.syncAiPollSchedule(ctx);
-        JSObject res = new JSObject();
-        res.put("pendingCount", BackgroundStorage.getPendingAiJobs(ctx).length());
-        call.resolve(res);
+            BackgroundScheduler.syncAiPollSchedule(appCtx);
+            JSObject res = new JSObject();
+            res.put("pendingCount", BackgroundStorage.getPendingAiJobs(appCtx).length());
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
     public void clearPendingAiJobs(PluginCall call) {
-        Context ctx = getContext();
-        JSArray jobIds = call.getArray("jobIds");
-        if (jobIds == null || jobIds.length() == 0) {
-            BackgroundStorage.savePendingAiJobs(ctx, new JSONArray());
-        } else {
-            for (int i = 0; i < jobIds.length(); i++) {
-                try {
-                    BackgroundStorage.removePendingAiJob(ctx, jobIds.getString(i));
-                } catch (Exception ignored) {
+        final Context appCtx = getContext().getApplicationContext();
+        final JSArray jobIds = call.getArray("jobIds");
+        PLUGIN_EXECUTOR.execute(() -> {
+            if (jobIds == null || jobIds.length() == 0) {
+                BackgroundStorage.savePendingAiJobs(appCtx, new JSONArray());
+            } else {
+                for (int i = 0; i < jobIds.length(); i++) {
+                    try {
+                        BackgroundStorage.removePendingAiJob(appCtx, jobIds.getString(i));
+                    } catch (Exception ignored) {
+                    }
                 }
             }
-        }
-        BackgroundScheduler.syncAiPollSchedule(ctx);
-        JSObject res = new JSObject();
-        res.put("pendingCount", BackgroundStorage.getPendingAiJobs(ctx).length());
-        call.resolve(res);
+            BackgroundScheduler.syncAiPollSchedule(appCtx);
+            JSObject res = new JSObject();
+            res.put("pendingCount", BackgroundStorage.getPendingAiJobs(appCtx).length());
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
     public void saveCloudSyncSession(PluginCall call) {
-        Context ctx = getContext();
-        BackgroundStorage.saveCloudSyncSession(
-                ctx,
-                call.getString("uid", ""),
-                call.getString("projectId", ""),
-                call.getString("databaseId", "(default)"),
-                call.getString("apiKey", ""),
-                call.getString("idToken", ""),
-                call.getString("refreshToken", "")
-        );
-        JSObject res = new JSObject();
-        res.put("saved", true);
-        call.resolve(res);
+        final Context appCtx = getContext().getApplicationContext();
+        final String uid = call.getString("uid", "");
+        final String projectId = call.getString("projectId", "");
+        final String databaseId = call.getString("databaseId", "(default)");
+        final String apiKey = call.getString("apiKey", "");
+        final String idToken = call.getString("idToken", "");
+        final String refreshToken = call.getString("refreshToken", "");
+        PLUGIN_EXECUTOR.execute(() -> {
+            BackgroundStorage.saveCloudSyncSession(
+                    appCtx, uid, projectId, databaseId, apiKey, idToken, refreshToken
+            );
+            JSObject res = new JSObject();
+            res.put("saved", true);
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
     public void clearCloudSyncSession(PluginCall call) {
-        BackgroundStorage.clearCloudSyncSession(getContext());
-        JSObject res = new JSObject();
-        res.put("cleared", true);
-        call.resolve(res);
+        final Context appCtx = getContext().getApplicationContext();
+        PLUGIN_EXECUTOR.execute(() -> {
+            BackgroundStorage.clearCloudSyncSession(appCtx);
+            JSObject res = new JSObject();
+            res.put("cleared", true);
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
     public void queuePendingBackup(PluginCall call) {
-        Context ctx = getContext();
-        String payloadJson = call.getString("payloadJson", "");
-        String clientUpdatedAt = call.getString("clientUpdatedAt", "");
-        String deviceId = call.getString("deviceId", "android");
-        int version = call.getInt("version", 1);
-        String summary = call.getString("summary", "");
-        boolean saved = BackgroundStorage.writePendingBackupFile(
-                ctx, payloadJson, clientUpdatedAt, deviceId, version, summary
-        );
-        if (saved) {
-            BackgroundScheduler.enqueueCloudSync(ctx);
-        }
-        JSObject res = new JSObject();
-        res.put("queued", saved);
-        call.resolve(res);
+        final Context appCtx = getContext().getApplicationContext();
+        final String payloadJson = call.getString("payloadJson", "");
+        final String clientUpdatedAt = call.getString("clientUpdatedAt", "");
+        final String deviceId = call.getString("deviceId", "android");
+        final int version = call.getInt("version", 1);
+        final String summary = call.getString("summary", "");
+        PLUGIN_EXECUTOR.execute(() -> {
+            boolean saved = BackgroundStorage.writePendingBackupFile(
+                    appCtx, payloadJson, clientUpdatedAt, deviceId, version, summary
+            );
+            if (saved) {
+                BackgroundScheduler.enqueueCloudSync(appCtx);
+            }
+            JSObject res = new JSObject();
+            res.put("queued", saved);
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
     public void clearPendingBackup(PluginCall call) {
-        BackgroundStorage.clearPendingBackupFile(getContext());
-        JSObject res = new JSObject();
-        res.put("cleared", true);
-        call.resolve(res);
+        final Context appCtx = getContext().getApplicationContext();
+        PLUGIN_EXECUTOR.execute(() -> {
+            BackgroundStorage.clearPendingBackupFile(appCtx);
+            JSObject res = new JSObject();
+            res.put("cleared", true);
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
@@ -241,17 +275,19 @@ public class LevelUpBackgroundPlugin extends Plugin {
 
     @PluginMethod
     public void getBackgroundStatus(PluginCall call) {
-        Context ctx = getContext();
-        JSObject res = new JSObject();
-        res.put("taskAlarmCount", BackgroundStorage.getTaskAlarms(ctx).length());
-        res.put("reminderCount", BackgroundStorage.getReminders(ctx).length());
-        res.put("disciplineMonitorEnabled", BackgroundStorage.isDisciplineMonitorEnabled(ctx));
-        res.put("pendingAiJobCount", BackgroundStorage.getPendingAiJobs(ctx).length());
-        res.put("cloudSyncPending", BackgroundStorage.isSyncPending(ctx));
-        res.put("cloudSyncLastOkMs", BackgroundStorage.getSyncLastOkMs(ctx));
-        res.put("cloudSyncLastError", BackgroundStorage.getSyncLastError(ctx));
-        res.put("pauseAccessibilityEnabled", isPauseServiceEnabled(ctx));
-        call.resolve(res);
+        final Context appCtx = getContext().getApplicationContext();
+        PLUGIN_EXECUTOR.execute(() -> {
+            JSObject res = new JSObject();
+            res.put("taskAlarmCount", BackgroundStorage.getTaskAlarms(appCtx).length());
+            res.put("reminderCount", BackgroundStorage.getReminders(appCtx).length());
+            res.put("disciplineMonitorEnabled", BackgroundStorage.isDisciplineMonitorEnabled(appCtx));
+            res.put("pendingAiJobCount", BackgroundStorage.getPendingAiJobs(appCtx).length());
+            res.put("cloudSyncPending", BackgroundStorage.isSyncPending(appCtx));
+            res.put("cloudSyncLastOkMs", BackgroundStorage.getSyncLastOkMs(appCtx));
+            res.put("cloudSyncLastError", BackgroundStorage.getSyncLastError(appCtx));
+            res.put("pauseAccessibilityEnabled", isPauseServiceEnabled(appCtx));
+            call.resolve(res);
+        });
     }
 
     @PluginMethod
@@ -274,15 +310,18 @@ public class LevelUpBackgroundPlugin extends Plugin {
 
     @PluginMethod
     public void updateWidgetSnapshot(PluginCall call) {
-        String date = call.getString("date", "");
-        int done = call.getInt("done", 0);
-        int left = call.getInt("left", 0);
-        int streak = call.getInt("streak", 0);
-        int water = call.getInt("water", 0);
-        LevelUpWidgetProvider.saveSnapshot(getContext(), date, done, left, streak, water);
-        JSObject res = new JSObject();
-        res.put("updated", true);
-        call.resolve(res);
+        final Context appCtx = getContext().getApplicationContext();
+        final String date = call.getString("date", "");
+        final int done = call.getInt("done", 0);
+        final int left = call.getInt("left", 0);
+        final int streak = call.getInt("streak", 0);
+        final int water = call.getInt("water", 0);
+        PLUGIN_EXECUTOR.execute(() -> {
+            LevelUpWidgetProvider.saveSnapshot(appCtx, date, done, left, streak, water);
+            JSObject res = new JSObject();
+            res.put("updated", true);
+            call.resolve(res);
+        });
     }
 
     @PluginMethod

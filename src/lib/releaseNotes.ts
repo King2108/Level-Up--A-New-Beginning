@@ -16,6 +16,11 @@ const LAST_SEEN_CODE_KEY = 'lu_release_notes_last_seen_code_v1';
 const LAST_SEEN_VERSION_KEY = 'lu_release_notes_last_seen_version_v1';
 const CACHED_HISTORY_KEY = 'lu_release_notes_history_v1';
 
+function localTodayYMD(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function normalizeStringList(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -41,7 +46,7 @@ export function normalizeStructuredNotes(raw: unknown): StructuredReleaseNotes |
       typeof obj.versionCode === 'number' && Number.isFinite(obj.versionCode)
         ? obj.versionCode
         : undefined,
-    date: typeof obj.date === 'string' && obj.date.trim() ? obj.date.trim() : new Date().toISOString().slice(0, 10),
+    date: typeof obj.date === 'string' && obj.date.trim() ? obj.date.trim() : localTodayYMD(),
     title: title || 'LEVEL UP Update',
     summary: summary || 'Latest improvements and fixes for LEVEL UP.',
     newFeatures,
@@ -113,7 +118,7 @@ export function parseMarkdownReleaseNotes(
   return normalizeStructuredNotes({
     version: meta.version,
     versionCode: meta.versionCode,
-    date: meta.date ? meta.date.slice(0, 10) : new Date().toISOString().slice(0, 10),
+    date: meta.date ? meta.date.slice(0, 10) : localTodayYMD(),
     title: meta.version ? `LEVEL UP v${meta.version}` : 'LEVEL UP Update',
     summary: filteredSummary || 'Latest updates and fixes for LEVEL UP.',
     newFeatures,
@@ -135,7 +140,7 @@ export function getBundledCurrentReleaseNotes(version: string, versionCode: numb
   return {
     version,
     versionCode,
-    date: new Date().toISOString().slice(0, 10),
+    date: localTodayYMD(),
     title: `LEVEL UP v${version}`,
     summary: 'Includes the latest refinements and reliability updates.',
     newFeatures: [],

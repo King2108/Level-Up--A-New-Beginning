@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlarmClock, ArrowRight, Flame, ScanLine, Trophy } from 'lucide-react';
-import type { LevelUpState } from '../types/levelup';
-import { computeProgressMetrics } from '../lib/storage';
+import type { LevelUpState, WakeUpAlarm } from '../types/levelup';
+import { computeProgressMetrics, todayISO } from '../lib/storage';
 import { computeNextAlarmTriggerMs, formatTimeUntilAlarm } from '../lib/wakeupEngine';
 import { DailySpark } from './DailySpark';
+import statusChamberAura from '../assets/images/status_chamber_aura_1798493701912.jpg';
 
 interface HomeViewProps {
   state: LevelUpState;
@@ -19,21 +20,14 @@ function getTimeGreeting(hour: number): string {
   return 'Late night. Rest deeply when today’s work is done.';
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({
-  state,
-  onGoToTasks,
-  onOpenWakeUp,
-  onOpenScans,
-}) => {
+const LiveClock: React.FC = React.memo(() => {
   const [now, setNow] = useState(() => new Date());
-  const [quoteOffset, setQuoteOffset] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  const metrics = computeProgressMetrics(state, now);
   const greeting = getTimeGreeting(now.getHours());
   const dateLabel = now.toLocaleDateString('en-US', {
     weekday: 'long',
@@ -48,15 +42,101 @@ export const HomeView: React.FC<HomeViewProps> = ({
     hour12: true,
   });
 
+  return (
+    <div className="relative z-10 space-y-1.5">
+      <p className="text-xs sm:text-sm text-[var(--muted)]">{dateLabel}</p>
+      <div className="font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]">
+        {timeLabel}
+      </div>
+      <p className="text-xs sm:text-sm text-[var(--muted)] max-w-xl">{greeting}</p>
+    </div>
+  );
+});
+
+LiveClock.displayName = 'LiveClock';
+
+const WakeUpQuickButton: React.FC<{
+  wakeUpAlarms: WakeUpAlarm[];
+  onOpenWakeUp: () => void;
+}> = React.memo(({ wakeUpAlarms, onOpenWakeUp }) => {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!wakeUpAlarms.some((a) => a.enabled)) return;
+    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, [wakeUpAlarms]);
+
+  const { bestMs, bestTime } = useMemo(() => {
+    const refDate = new Date(nowMs);
+    const alarms = wakeUpAlarms.filter((a) => a.enabled);
+    let nextMs: number | null = null;
+    let nextTime = '';
+    for (const a of alarms) {
+      const ms = computeNextAlarmTriggerMs(a, refDate);
+      if (ms && (!nextMs || ms < nextMs)) {
+        nextMs = ms;
+        nextTime = a.time;
+      }
+    }
+    return { bestMs: nextMs, bestTime: nextTime };
+  }, [wakeUpAlarms, nowMs]);
+
+  return (
+    <button
+      type="button"
+      onClick={onOpenWakeUp}
+      className="min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-2)] flex items-center justify-center shrink-0">
+          <AlarmClock className="w-5 h-5" />
+        </div>
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-[var(--fg)]">Wake-Up Missions</div>
+          <div className="text-[11px] text-[var(--muted)] truncate">
+            {bestMs ? `Next: ${bestTime} (${formatTimeUntilAlarm(bestMs, nowMs)})` : 'Configure morning mission alarms'}
+          </div>
+        </div>
+      </div>
+      <ArrowRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
+    </button>
+  );
+});
+
+WakeUpQuickButton.displayName = 'WakeUpQuickButton';
+
+export const HomeView: React.FC<HomeViewProps> = React.memo(({
+  state,
+  onGoToTasks,
+  onOpenWakeUp,
+  onOpenScans,
+}) => {
+  const [quoteOffset, setQuoteOffset] = useState(0);
+  const [dayKey, setDayKey] = useState(() => todayISO());
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const next = todayISO();
+      setDayKey((prev) => (prev === next ? prev : next));
+    }, 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const metrics = useMemo(() => computeProgressMetrics(state, new Date()), [state, dayKey]);
+
+  const scanCount = (state.postureScans?.length || 0) + (state.outfitScans?.length || 0);
+
   // Home Status Chamber — strictly ZERO tasks, task lists, or task previews displayed.
   return (
     <div className="space-y-3 sm:space-y-4 animate-lu-rise">
       {/* Primary atmospheric Status Chamber hero */}
       <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:p-6">
         <img
-          src="/src/assets/images/status_chamber_aura_1798493701912.jpg"
+          src={statusChamberAura}
           alt=""
           aria-hidden="true"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-30 dark:opacity-55"
         />
@@ -65,13 +145,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--surface)]/95 via-[var(--surface)]/75 to-[var(--surface)]/45"
         />
 
-        <div className="relative z-10 space-y-1.5">
-          <p className="text-xs sm:text-sm text-[var(--muted)]">{dateLabel}</p>
-          <div className="font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]">
-            {timeLabel}
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--muted)] max-w-xl">{greeting}</p>
-        </div>
+        <LiveClock />
 
         {/* Real Daily Completion Bar — subtle tappable shortcut to Tasks */}
         <button
@@ -205,64 +279,37 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Independent Quick Launchers: Wake-Up Missions & Body/Outfit Scans */}
       {(onOpenWakeUp || onOpenScans) && (
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-          {onOpenWakeUp && (() => {
-            const alarms = (state.wakeUpAlarms || []).filter((a) => a.enabled);
-            let bestMs: number | null = null;
-            let bestTime = '';
-            for (const a of alarms) {
-              const ms = computeNextAlarmTriggerMs(a, now);
-              if (ms && (!bestMs || ms < bestMs)) {
-                bestMs = ms;
-                bestTime = a.time;
-              }
-            }
-            return (
-              <button
-                type="button"
-                onClick={onOpenWakeUp}
-                className="min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-2)] flex items-center justify-center shrink-0">
-                    <AlarmClock className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[var(--fg)]">Wake-Up Missions</div>
-                    <div className="text-[11px] text-[var(--muted)] truncate">
-                      {bestMs ? `Next: ${bestTime} (${formatTimeUntilAlarm(bestMs, now.getTime())})` : 'Configure morning mission alarms'}
-                    </div>
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
-              </button>
-            );
-          })()}
+          {onOpenWakeUp && (
+            <WakeUpQuickButton
+              wakeUpAlarms={state.wakeUpAlarms || []}
+              onOpenWakeUp={onOpenWakeUp}
+            />
+          )}
 
-          {onOpenScans && (() => {
-            const count = (state.postureScans?.length || 0) + (state.outfitScans?.length || 0);
-            return (
-              <button
-                type="button"
-                onClick={onOpenScans}
-                className="min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
-                    <ScanLine className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-[var(--fg)]">Body, Posture &amp; Outfit Scans</div>
-                    <div className="text-[11px] text-[var(--muted)] truncate">
-                      {count > 0 ? `${count} saved scan${count === 1 ? '' : 's'} on device` : 'Posture checks & outfit feedback'}
-                    </div>
+          {onOpenScans && (
+            <button
+              type="button"
+              onClick={onOpenScans}
+              className="min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                  <ScanLine className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--fg)]">Body, Posture &amp; Outfit Scans</div>
+                  <div className="text-[11px] text-[var(--muted)] truncate">
+                    {scanCount > 0 ? `${scanCount} saved scan${scanCount === 1 ? '' : 's'} on device` : 'Posture checks & outfit feedback'}
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
-              </button>
-            );
-          })()}
+              </div>
+              <ArrowRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
+            </button>
+          )}
         </section>
       )}
     </div>
   );
-};
+});
+
+HomeView.displayName = 'HomeView';

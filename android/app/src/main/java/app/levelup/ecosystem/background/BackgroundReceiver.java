@@ -25,14 +25,6 @@ public class BackgroundReceiver extends BroadcastReceiver {
         final String action = intent.getAction();
         final Context appCtx = context.getApplicationContext();
 
-        if (Intent.ACTION_BOOT_COMPLETED.equals(action)
-                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
-                || Intent.ACTION_TIME_CHANGED.equals(action)
-                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
-            BackgroundScheduler.rescheduleAll(appCtx);
-            return;
-        }
-
         if (RestTimerManager.ACTION_REST_SKIP.equals(action)) {
             RestTimerManager.stop(appCtx);
             return;
@@ -56,82 +48,87 @@ public class BackgroundReceiver extends BroadcastReceiver {
             return;
         }
 
-        if (BackgroundConstants.ACTION_TASK_ALARM_FIRE.equals(action)) {
-            String alarmId = intent.getStringExtra(BackgroundConstants.EXTRA_ALARM_ID);
-            if (alarmId == null || alarmId.isEmpty()) return;
-            JSONObject alarm = BackgroundStorage.findTaskAlarm(appCtx, alarmId);
-            String label = intent.getStringExtra(BackgroundConstants.EXTRA_ALARM_LABEL);
-            boolean vibrate = true;
-            int snoozeMin = 10;
-            if (alarm != null) {
-                if (label == null || label.isEmpty()) label = alarm.optString("label", "Scheduled Activity");
-                vibrate = alarm.optBoolean("vibrate", true);
-                snoozeMin = alarm.optInt("snoozeMinutes", 10);
-                // Re-arm repeating alarms or disable one-time alarm
-                String recurrence = alarm.optString("recurrence", "none");
-                if ("none".equals(recurrence) && label.equals(alarm.optString("label", ""))) {
-                    try {
-                        alarm.put("enabled", false);
-                        BackgroundStorage.upsertTaskAlarm(appCtx, alarm);
-                    } catch (Exception ignored) {
-                    }
+        final PendingResult pending = goAsync();
+        final Intent intentSnapshot = new Intent(intent);
+        EXECUTOR.execute(() -> {
+            try {
+                if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+                        || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                        || Intent.ACTION_TIME_CHANGED.equals(action)
+                        || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+                    BackgroundScheduler.rescheduleAll(appCtx);
+                    return;
                 }
-            }
-            BackgroundNotifications.postTaskAlarm(appCtx, alarmId, label, vibrate, snoozeMin);
-            BackgroundScheduler.rescheduleTaskAlarms(appCtx);
-            return;
-        }
 
-        if (BackgroundConstants.ACTION_REMINDER_FIRE.equals(action)) {
-            String reminderId = intent.getStringExtra(BackgroundConstants.EXTRA_REMINDER_ID);
-            if (reminderId == null || reminderId.isEmpty()) return;
-            JSONObject r = BackgroundStorage.findReminder(appCtx, reminderId);
-            if (r == null) return;
-            String dedupe = r.optString("dedupeKey", reminderId);
-            long nowMs = System.currentTimeMillis();
-            if (!BackgroundStorage.hasSentKey(appCtx, dedupe) && !BackgroundStorage.isQuietOrMutedNow(appCtx, nowMs)) {
-                String title = r.optString("title", "LEVEL UP");
-                String body = r.optString("body", "");
-                String route = r.optString("route", "home");
-                String category = r.optString("category", "reminders");
-                int priority = "high".equals(r.optString("priority"))
-                        ? NotificationCompat.PRIORITY_HIGH
-                        : NotificationCompat.PRIORITY_DEFAULT;
-                String channel = "achievements".equals(category)
-                        ? BackgroundConstants.CHANNEL_ACHIEVEMENTS
-                        : BackgroundConstants.CHANNEL_REMINDERS;
-                int notifId = BackgroundConstants.safeStableCode(
-                        "achievements".equals(category)
-                                ? BackgroundConstants.NOTIF_ACHIEVEMENT_BASE
-                                : BackgroundConstants.NOTIF_REMINDER_BASE,
-                        dedupe,
-                        900
-                );
-                if (BackgroundNotifications.postSimple(appCtx, channel, notifId, title, body, route, priority)) {
-                    BackgroundStorage.markSentKey(appCtx, dedupe);
-                }
-            }
-            return;
-        }
-
-        if (BackgroundConstants.ACTION_DISCIPLINE_TICK.equals(action)
-                || BackgroundConstants.ACTION_AI_POLL_TICK.equals(action)) {
-            final PendingResult pending = goAsync();
-            EXECUTOR.execute(() -> {
-                try {
-                    if (BackgroundConstants.ACTION_DISCIPLINE_TICK.equals(action)) {
-                        DisciplineMonitorEngine.evaluate(appCtx);
-                        BackgroundScheduler.syncDisciplineTick(appCtx);
-                    } else if (BackgroundConstants.ACTION_AI_POLL_TICK.equals(action)) {
-                        boolean drained = AiJobPoller.pollPendingJobs(appCtx);
-                        if (!drained) {
-                            BackgroundScheduler.syncAiPollSchedule(appCtx);
+                if (BackgroundConstants.ACTION_TASK_ALARM_FIRE.equals(action)) {
+                    String alarmId = intentSnapshot.getStringExtra(BackgroundConstants.EXTRA_ALARM_ID);
+                    if (alarmId == null || alarmId.isEmpty()) return;
+                    JSONObject alarm = BackgroundStorage.findTaskAlarm(appCtx, alarmId);
+                    String label = intentSnapshot.getStringExtra(BackgroundConstants.EXTRA_ALARM_LABEL);
+                    boolean vibrate = true;
+                    int snoozeMin = 10;
+                    if (alarm != null) {
+                        if (label == null || label.isEmpty()) label = alarm.optString("label", "Scheduled Activity");
+                        vibrate = alarm.optBoolean("vibrate", true);
+                        snoozeMin = alarm.optInt("snoozeMinutes", 10);
+                        String recurrence = alarm.optString("recurrence", "none");
+                        if ("none".equals(recurrence) && label.equals(alarm.optString("label", ""))) {
+                            try {
+                                alarm.put("enabled", false);
+                                BackgroundStorage.upsertTaskAlarm(appCtx, alarm);
+                            } catch (Exception ignored) {
+                            }
                         }
                     }
-                } finally {
-                    pending.finish();
+                    BackgroundNotifications.postTaskAlarm(appCtx, alarmId, label, vibrate, snoozeMin);
+                    BackgroundScheduler.rescheduleTaskAlarms(appCtx);
+                    return;
                 }
-            });
-        }
+
+                if (BackgroundConstants.ACTION_REMINDER_FIRE.equals(action)) {
+                    String reminderId = intentSnapshot.getStringExtra(BackgroundConstants.EXTRA_REMINDER_ID);
+                    if (reminderId == null || reminderId.isEmpty()) return;
+                    JSONObject r = BackgroundStorage.findReminder(appCtx, reminderId);
+                    if (r == null) return;
+                    String dedupe = r.optString("dedupeKey", reminderId);
+                    long nowMs = System.currentTimeMillis();
+                    if (!BackgroundStorage.hasSentKey(appCtx, dedupe) && !BackgroundStorage.isQuietOrMutedNow(appCtx, nowMs)) {
+                        String title = r.optString("title", "LEVEL UP");
+                        String body = r.optString("body", "");
+                        String route = r.optString("route", "home");
+                        String category = r.optString("category", "reminders");
+                        int priority = "high".equals(r.optString("priority"))
+                                ? NotificationCompat.PRIORITY_HIGH
+                                : NotificationCompat.PRIORITY_DEFAULT;
+                        String channel = "achievements".equals(category)
+                                ? BackgroundConstants.CHANNEL_ACHIEVEMENTS
+                                : BackgroundConstants.CHANNEL_REMINDERS;
+                        int notifId = BackgroundConstants.safeStableCode(
+                                "achievements".equals(category)
+                                        ? BackgroundConstants.NOTIF_ACHIEVEMENT_BASE
+                                        : BackgroundConstants.NOTIF_REMINDER_BASE,
+                                dedupe,
+                                900
+                        );
+                        if (BackgroundNotifications.postSimple(appCtx, channel, notifId, title, body, route, priority)) {
+                            BackgroundStorage.markSentKey(appCtx, dedupe);
+                        }
+                    }
+                    return;
+                }
+
+                if (BackgroundConstants.ACTION_DISCIPLINE_TICK.equals(action)) {
+                    DisciplineMonitorEngine.evaluate(appCtx);
+                    BackgroundScheduler.syncDisciplineTick(appCtx);
+                } else if (BackgroundConstants.ACTION_AI_POLL_TICK.equals(action)) {
+                    boolean drained = AiJobPoller.pollPendingJobs(appCtx);
+                    if (!drained) {
+                        BackgroundScheduler.syncAiPollSchedule(appCtx);
+                    }
+                }
+            } finally {
+                pending.finish();
+            }
+        });
     }
 }

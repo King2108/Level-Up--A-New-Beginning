@@ -1,8 +1,13 @@
-// Real device biometric unlock (WebAuthn platform authenticator + non-extractable Web Crypto key).
-// Requires the user's real fingerprint/face/screen-lock verification via the OS prompt on every unlock.
-// Never stores the PIN in plaintext.
+// Real device biometric unlock:
+// - On Android APK (Capacitor): uses native AndroidX BiometricPrompt + hardware-backed
+//   Android Keystore AES-256-GCM encryption via LevelUpBiometricPlugin.
+// - On Web / Chrome / PWA: uses WebAuthn platform authenticator + non-extractable Web Crypto key.
+// Never stores the vault PIN in plaintext.
+
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 const BIO_META_KEY = 'lu_sc_bio_meta_v1';
+const BIO_NATIVE_FLAG_KEY = 'lu_sc_bio_native_flag_v1';
 const BIO_DB_NAME = 'levelup_sc_bio_db';
 const BIO_DB_VERSION = 1;
 const BIO_KEY_STORE = 'device_keys';
@@ -13,6 +18,64 @@ interface BiometricMeta {
   ciphertext: string; // base64
   iv: string; // base64
   enabledAt: string;
+}
+
+interface NativeBiometricPlugin {
+  checkSupport(): Promise<{
+    supported: boolean;
+    enrolled: boolean;
+    strength: string;
+    reason?: string;
+  }>;
+  isEnabled(): Promise<{ enabled: boolean }>;
+  enable(opts: {
+    pin: string;
+    title?: string;
+    subtitle?: string;
+  }): Promise<{ ok: boolean; canceled?: boolean; error?: string }>;
+  unlock(opts?: {
+    title?: string;
+    subtitle?: string;
+  }): Promise<{
+    ok: boolean;
+    pin?: string;
+    canceled?: boolean;
+    invalidated?: boolean;
+    error?: string;
+  }>;
+  rewrap(opts: { pin: string }): Promise<{ ok: boolean; needsReenroll?: boolean }>;
+  disable(): Promise<{ ok: boolean }>;
+}
+
+const LevelUpBiometric = registerPlugin<NativeBiometricPlugin>('LevelUpBiometric');
+
+export function isNativeBiometricAvailable(): boolean {
+  try {
+    return (
+      Capacitor.isNativePlatform() &&
+      Capacitor.getPlatform() === 'android' &&
+      Capacitor.isPluginAvailable('LevelUpBiometric')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function setNativeEnabledFlag(enabled: boolean): void {
+  try {
+    if (enabled) localStorage.setItem(BIO_NATIVE_FLAG_KEY, '1');
+    else localStorage.removeItem(BIO_NATIVE_FLAG_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function getNativeEnabledFlag(): boolean {
+  try {
+    return localStorage.getItem(BIO_NATIVE_FLAG_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 function bytesToB64(buf: ArrayBuffer | Uint8Array): string {
@@ -62,44 +125,62 @@ function openBioDb(): Promise<IDBDatabase> {
         req.result.createObjectStore(BIO_KEY_STORE);
       }
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        try {
+          db.close();
+        } catch {
+          // ignore
+        }
+      };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error || new Error('Failed opening biometric key store'));
   });
 }
 
 async function storeWrapKey(key: CryptoKey): Promise<void> {
   const db = await openBioDb();
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(BIO_KEY_STORE, 'readwrite');
-    const req = tx.objectStore(BIO_KEY_STORE).put(key, BIO_KEY_ID);
-    req.onsuccess = () => resolve();
-    req.onerror = () => reject(req.error);
-  });
-  db.close();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(BIO_KEY_STORE, 'readwrite');
+      const req = tx.objectStore(BIO_KEY_STORE).put(key, BIO_KEY_ID);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 async function loadWrapKey(): Promise<CryptoKey | null> {
   const db = await openBioDb();
-  const key = await new Promise<CryptoKey | null>((resolve, reject) => {
-    const tx = db.transaction(BIO_KEY_STORE, 'readonly');
-    const req = tx.objectStore(BIO_KEY_STORE).get(BIO_KEY_ID);
-    req.onsuccess = () => resolve((req.result as CryptoKey) || null);
-    req.onerror = () => reject(req.error);
-  });
-  db.close();
-  return key;
+  try {
+    return await new Promise<CryptoKey | null>((resolve, reject) => {
+      const tx = db.transaction(BIO_KEY_STORE, 'readonly');
+      const req = tx.objectStore(BIO_KEY_STORE).get(BIO_KEY_ID);
+      req.onsuccess = () => resolve((req.result as CryptoKey) || null);
+      req.onerror = () => reject(req.error);
+    });
+  } finally {
+    db.close();
+  }
 }
 
 async function deleteWrapKey(): Promise<void> {
   try {
     const db = await openBioDb();
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(BIO_KEY_STORE, 'readwrite');
-      const req = tx.objectStore(BIO_KEY_STORE).delete(BIO_KEY_ID);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
-    db.close();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(BIO_KEY_STORE, 'readwrite');
+        const req = tx.objectStore(BIO_KEY_STORE).delete(BIO_KEY_ID);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } finally {
+      db.close();
+    }
   } catch {
     // ignore
   }
@@ -116,6 +197,27 @@ function readBioMeta(): BiometricMeta | null {
 }
 
 export function hasBiometricEnabled(): boolean {
+  if (isNativeBiometricAvailable()) {
+    return getNativeEnabledFlag();
+  }
+  return Boolean(readBioMeta()?.credentialId);
+}
+
+/**
+ * Reconciles the synchronous enabled cache with native Android SharedPreferences
+ * (used on mount so stale flags never linger after an OS keystore reset).
+ */
+export async function syncBiometricEnabledState(): Promise<boolean> {
+  if (isNativeBiometricAvailable()) {
+    try {
+      const res = await LevelUpBiometric.isEnabled();
+      const enabled = Boolean(res?.enabled);
+      setNativeEnabledFlag(enabled);
+      return enabled;
+    } catch {
+      return getNativeEnabledFlag();
+    }
+  }
   return Boolean(readBioMeta()?.credentialId);
 }
 
@@ -123,7 +225,27 @@ export async function checkBiometricSupport(): Promise<{
   supported: boolean;
   reason?: string;
   isIframe?: boolean;
+  native?: boolean;
 }> {
+  if (isNativeBiometricAvailable()) {
+    try {
+      const res = await LevelUpBiometric.checkSupport();
+      return {
+        supported: Boolean(res?.supported),
+        reason: res?.reason,
+        isIframe: false,
+        native: true,
+      };
+    } catch {
+      return {
+        supported: false,
+        reason: 'Could not check fingerprint sensor status on this device.',
+        isIframe: false,
+        native: true,
+      };
+    }
+  }
+
   const inIframe = isEmbeddedFrame();
 
   if (typeof window === 'undefined' || !window.PublicKeyCredential) {
@@ -161,8 +283,33 @@ export async function checkBiometricSupport(): Promise<{
 
 export async function enableBiometricUnlock(currentPin: string): Promise<{
   ok: boolean;
+  canceled?: boolean;
   error?: string;
 }> {
+  if (isNativeBiometricAvailable()) {
+    try {
+      const res = await LevelUpBiometric.enable({
+        pin: currentPin,
+        title: 'Link Fingerprint Unlock',
+        subtitle: 'Touch sensor to enable instant Secret Chamber entry',
+      });
+      if (res?.ok) {
+        setNativeEnabledFlag(true);
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        canceled: Boolean(res?.canceled),
+        error: res?.error || 'Could not link fingerprint unlock.',
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Unable to register fingerprint unlock.',
+      };
+    }
+  }
+
   const support = await checkBiometricSupport();
   if (!support.supported) {
     return { ok: false, error: support.reason };
@@ -199,7 +346,7 @@ export async function enableBiometricUnlock(currentPin: string): Promise<{
     })) as PublicKeyCredential | null;
 
     if (!credential) {
-      return { ok: false, error: 'Fingerprint setup was canceled.' };
+      return { ok: false, canceled: true, error: 'Fingerprint setup was canceled.' };
     }
 
     // Create a non-extractable device AES-GCM key in IndexedDB to wrap the vault PIN
@@ -234,11 +381,12 @@ export async function enableBiometricUnlock(currentPin: string): Promise<{
       }
       return {
         ok: false,
+        canceled: true,
         error: 'Fingerprint prompt was canceled or timed out.',
       };
     }
     if (name === 'AbortError') {
-      return { ok: false, error: 'Fingerprint prompt was dismissed.' };
+      return { ok: false, canceled: true, error: 'Fingerprint prompt was dismissed.' };
     }
     return {
       ok: false,
@@ -247,14 +395,33 @@ export async function enableBiometricUnlock(currentPin: string): Promise<{
   }
 }
 
-export async function rewrapBiometricPin(newPin: string): Promise<void> {
+export async function rewrapBiometricPin(newPin: string): Promise<{
+  ok: boolean;
+  needsReenroll?: boolean;
+}> {
+  if (isNativeBiometricAvailable()) {
+    if (!getNativeEnabledFlag()) return { ok: false, needsReenroll: false };
+    try {
+      const res = await LevelUpBiometric.rewrap({ pin: newPin });
+      if (res?.ok) return { ok: true };
+      if (res?.needsReenroll) {
+        return { ok: false, needsReenroll: true };
+      }
+      await disableBiometricUnlock();
+      return { ok: false, needsReenroll: false };
+    } catch {
+      await disableBiometricUnlock();
+      return { ok: false, needsReenroll: false };
+    }
+  }
+
   const meta = readBioMeta();
-  if (!meta) return;
+  if (!meta) return { ok: false, needsReenroll: false };
   try {
     const wrapKey = await loadWrapKey();
     if (!wrapKey) {
       await disableBiometricUnlock();
-      return;
+      return { ok: false, needsReenroll: false };
     }
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const enc = new TextEncoder().encode(newPin);
@@ -265,16 +432,50 @@ export async function rewrapBiometricPin(newPin: string): Promise<void> {
       iv: bytesToB64(iv),
     };
     localStorage.setItem(BIO_META_KEY, JSON.stringify(updated));
+    return { ok: true };
   } catch {
     await disableBiometricUnlock();
+    return { ok: false, needsReenroll: false };
   }
 }
 
-export async function unlockWithBiometric(): Promise<{
+export async function unlockWithBiometric(opts?: {
+  title?: string;
+  subtitle?: string;
+}): Promise<{
   ok: boolean;
   pin?: string;
+  canceled?: boolean;
+  invalidated?: boolean;
   error?: string;
 }> {
+  if (isNativeBiometricAvailable()) {
+    try {
+      const res = await LevelUpBiometric.unlock({
+        title: opts?.title || 'Unlock Secret Chamber',
+        subtitle: opts?.subtitle || 'Touch fingerprint sensor to enter',
+      });
+      if (res?.invalidated) {
+        setNativeEnabledFlag(false);
+      }
+      if (res?.ok && res?.pin) {
+        setNativeEnabledFlag(true);
+        return { ok: true, pin: res.pin };
+      }
+      return {
+        ok: false,
+        canceled: Boolean(res?.canceled),
+        invalidated: Boolean(res?.invalidated),
+        error: res?.error || 'Fingerprint verification was canceled.',
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : 'Fingerprint verification failed.',
+      };
+    }
+  }
+
   const meta = readBioMeta();
   if (!meta) {
     return { ok: false, error: 'Fingerprint unlock is not set up on this device.' };
@@ -299,7 +500,7 @@ export async function unlockWithBiometric(): Promise<{
     });
 
     if (!assertion) {
-      return { ok: false, error: 'Fingerprint verification was canceled.' };
+      return { ok: false, canceled: true, error: 'Fingerprint verification was canceled.' };
     }
 
     const wrapKey = await loadWrapKey();
@@ -328,12 +529,14 @@ export async function unlockWithBiometric(): Promise<{
       }
       return {
         ok: false,
+        canceled: true,
         error: 'Fingerprint scan was canceled. Touch the sensor to try again or enter your PIN.',
       };
     }
     if (name === 'AbortError') {
       return {
         ok: false,
+        canceled: true,
         error: 'Fingerprint prompt was dismissed. Tap button to try again.',
       };
     }
@@ -345,6 +548,15 @@ export async function unlockWithBiometric(): Promise<{
 }
 
 export async function disableBiometricUnlock(): Promise<void> {
+  setNativeEnabledFlag(false);
+  if (isNativeBiometricAvailable()) {
+    try {
+      await LevelUpBiometric.disable();
+    } catch {
+      // ignore
+    }
+    return;
+  }
   localStorage.removeItem(BIO_META_KEY);
   await deleteWrapKey();
 }

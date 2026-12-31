@@ -1,6 +1,7 @@
 package app.levelup.ecosystem;
 
 import android.content.ComponentCallbacks2;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
@@ -12,6 +13,7 @@ import app.levelup.ecosystem.alarm.AlarmScheduler;
 import app.levelup.ecosystem.alarm.LevelUpAlarmPlugin;
 import app.levelup.ecosystem.background.BackgroundScheduler;
 import app.levelup.ecosystem.background.LevelUpBackgroundPlugin;
+import app.levelup.ecosystem.biometric.LevelUpBiometricPlugin;
 import app.levelup.ecosystem.localai.LevelUpLocalAiPlugin;
 import app.levelup.ecosystem.localai.LocalAiEngine;
 import app.levelup.ecosystem.location.LevelUpLocationPlugin;
@@ -22,8 +24,16 @@ import app.levelup.ecosystem.updater.UpdateCheckWorker;
 import app.levelup.ecosystem.usage.LevelUpUsageStatsPlugin;
 import app.levelup.ecosystem.usage.WellbeingMonitorScheduler;
 import com.getcapacitor.BridgeActivity;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends BridgeActivity {
+    private static final ExecutorService STARTUP_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "LevelUp-Startup");
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Must be registered before super.onCreate so Capacitor exposes plugins to the WebView immediately
@@ -35,6 +45,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LevelUpUsageStatsPlugin.class);
         registerPlugin(LevelUpAlarmPlugin.class);
         registerPlugin(LevelUpBackgroundPlugin.class);
+        registerPlugin(LevelUpBiometricPlugin.class);
         super.onCreate(savedInstanceState);
 
         LevelUpUpdaterPlugin.markOpenUpdateFromIntent(getIntent());
@@ -42,9 +53,6 @@ public class MainActivity extends BridgeActivity {
         LevelUpBackgroundPlugin.markOpenRouteFromIntent(getIntent(), this);
         handleWakeUpLockScreenFlags(getIntent());
         LevelUpAlarmPlugin.onAlarmLaunchIntent(getIntent());
-        WellbeingMonitorScheduler.syncSchedule(this);
-        BackgroundScheduler.rescheduleAll(this);
-        UpdateCheckWorker.syncSchedule(this);
 
         // Match native window and WebView background to LEVEL UP dark theme to prevent white flashes
         getWindow().getDecorView().setBackgroundColor(Color.parseColor("#090A0F"));
@@ -58,11 +66,28 @@ public class MainActivity extends BridgeActivity {
             settings.setGeolocationEnabled(true);
         }
 
-        // Block screenshots, screen recordings, and recent-app previews on Android
-        getWindow().setFlags(
-            android.view.WindowManager.LayoutParams.FLAG_SECURE,
-            android.view.WindowManager.LayoutParams.FLAG_SECURE
-        );
+        // Defer periodic AlarmManager/WorkManager synchronization off the UI thread so cold boot is instant
+        final Context appCtx = getApplicationContext();
+        STARTUP_EXECUTOR.execute(() -> {
+            WellbeingMonitorScheduler.syncSchedule(appCtx);
+            BackgroundScheduler.rescheduleAll(appCtx);
+            UpdateCheckWorker.syncSchedule(appCtx);
+        });
+
+        // FLAG_SECURE is applied dynamically only while private screens (Secret Chamber / Urge Control) are open
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        LocalAiEngine.getInstance().cancelIdleUnload();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Gently release large native LLM buffers if user leaves the app idle for 45s
+        LocalAiEngine.getInstance().scheduleIdleUnload(45_000L);
     }
 
     @Override
@@ -95,8 +120,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
-                || level >= ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+                || level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             LocalAiEngine.getInstance().releaseIfIdle();
         }
     }

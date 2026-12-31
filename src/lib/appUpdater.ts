@@ -303,6 +303,7 @@ function mergeNativeSnapshot(snap: NativeUpdaterSnapshot, opts?: { forceShowBann
     remoteVersionCode: hasCandidate ? snap.versionCode : clearStale ? undefined : currentState.remoteVersionCode,
     remoteBuildId: hasCandidate ? snap.buildId : clearStale ? undefined : currentState.remoteBuildId,
     releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : clearStale ? undefined : currentState.releaseNotes,
+    structuredReleaseNotes: hasCandidate ? currentState.structuredReleaseNotes : clearStale ? undefined : currentState.structuredReleaseNotes,
     apkUrl: hasCandidate ? snap.apkUrl : clearStale ? undefined : currentState.apkUrl,
     sha256: hasCandidate ? snap.sha256 || currentState.sha256 : clearStale ? undefined : currentState.sha256,
     sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : clearStale ? undefined : currentState.sizeBytes,

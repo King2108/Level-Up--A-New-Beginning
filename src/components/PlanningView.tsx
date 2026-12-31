@@ -8,6 +8,7 @@ import {
   type TaskItem,
 } from '../types/levelup';
 import { getISOWeekKey, getMonthKey, makeId, todayISO } from '../lib/storage';
+import { toLocalDateKey } from '../lib/streak';
 import {
   buildTaskFromImportedEntry,
   parseIcsTimetable,
@@ -99,7 +100,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   const dailyTasks = useMemo(
     () =>
       state.tasks
-        .filter((t) => t.scheduledDate === selectedDate)
+        .filter((t) => toLocalDateKey(t.scheduledDate) === selectedDate)
         .sort((a, b) => (a.scheduledTime || '99:99').localeCompare(b.scheduledTime || '99:99')),
     [state.tasks, selectedDate]
   );
@@ -107,7 +108,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   // Detect simple time overlap conflicts on the selected day
   const conflicts = useMemo(() => {
     const msgs: string[] = [];
-    const timed = dailyTasks.filter((t) => !!t.scheduledTime);
+    const timed = dailyTasks.filter((t) => !!t.scheduledTime && t.status !== 'missed');
     for (let i = 0; i < timed.length; i++) {
       for (let j = i + 1; j < timed.length; j++) {
         const a = timed[i];

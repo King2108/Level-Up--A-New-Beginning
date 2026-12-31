@@ -8,6 +8,9 @@ import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession;
 import java.io.File;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -39,6 +42,13 @@ public final class LocalAiEngine {
     private String loadedBackend = "";
     private String loadedBackendPref = "";
     private long lastLoadMs = 0L;
+
+    private final ScheduledExecutorService idleScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "LevelUpLocalAI-Idle");
+        t.setPriority(Thread.MIN_PRIORITY);
+        return t;
+    });
+    private ScheduledFuture<?> pendingIdleUnload = null;
 
     private final AtomicBoolean generating = new AtomicBoolean(false);
     private final AtomicLong generationSeq = new AtomicLong(0L);
@@ -83,14 +93,46 @@ public final class LocalAiEngine {
     public void unloadIfModel(String modelId) {
         synchronized (stateLock) {
             if (loadedModelId != null && loadedModelId.equals(modelId)) {
-                closeInternal();
+                generationSeq.incrementAndGet();
+                if (activeSession != null) {
+                    try {
+                        activeSession.cancelGenerateResponseAsync();
+                    } catch (Throwable ignored) {}
+                }
             }
         }
+        executor.execute(() -> {
+            synchronized (stateLock) {
+                if (loadedModelId != null && loadedModelId.equals(modelId)) {
+                    closeInternal();
+                }
+            }
+        });
     }
 
     public void releaseIfIdle() {
-        if (!generating.get()) {
+        cancelIdleUnload();
+        if (!generating.get() && isLoaded()) {
             unloadModel();
+        }
+    }
+
+    public void scheduleIdleUnload(long delayMs) {
+        synchronized (stateLock) {
+            if (inference == null || generating.get()) return;
+            if (pendingIdleUnload != null) {
+                pendingIdleUnload.cancel(false);
+            }
+            pendingIdleUnload = idleScheduler.schedule(this::releaseIfIdle, Math.max(5_000L, delayMs), TimeUnit.MILLISECONDS);
+        }
+    }
+
+    public void cancelIdleUnload() {
+        synchronized (stateLock) {
+            if (pendingIdleUnload != null) {
+                pendingIdleUnload.cancel(false);
+                pendingIdleUnload = null;
+            }
         }
     }
 
@@ -108,6 +150,7 @@ public final class LocalAiEngine {
     }
 
     public void preloadAsync(Context context, String modelId, Runnable onSuccess, java.util.function.Consumer<String> onError) {
+        cancelIdleUnload();
         final Context appCtx = context.getApplicationContext();
         executor.execute(() -> {
             try {
@@ -132,6 +175,7 @@ public final class LocalAiEngine {
             int topK,
             StreamCallback callback
     ) {
+        cancelIdleUnload();
         final Context appCtx = context.getApplicationContext();
         final long mySeq = generationSeq.incrementAndGet();
 

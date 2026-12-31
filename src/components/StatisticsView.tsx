@@ -126,8 +126,10 @@ export const StatisticsView: React.FC<StatisticsViewProps> = ({ state, onOpenCar
     cutoff.setHours(0, 0, 0, 0);
 
     const inRange = (isoDate: string) => {
-      if (period === 'daily') return isoDate.slice(0, 10) === todayStr;
-      return new Date(`${isoDate.slice(0, 10)}T00:00:00`).getTime() >= cutoff.getTime();
+      const localKey = toLocalDateKey(isoDate);
+      if (!localKey) return false;
+      if (period === 'daily') return localKey === todayStr;
+      return new Date(`${localKey}T00:00:00`).getTime() >= cutoff.getTime();
     };
 
     const tasks = state.tasks.filter((t) => inRange(t.scheduledDate));

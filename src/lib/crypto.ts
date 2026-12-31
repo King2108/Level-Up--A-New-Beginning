@@ -73,12 +73,29 @@ function writePinMeta(meta: PinMeta): void {
   localStorage.setItem(VAULT_PIN_META_KEY, JSON.stringify(meta));
 }
 
-async function deriveAesKey(pin: string, saltBytes: Uint8Array): Promise<CryptoKey> {
+// In-memory-only derived CryptoKey cache (never persisted; wiped on lock/background/delete/rotate)
+const derivedKeyCache = new Map<string, CryptoKey>();
+const MAX_CACHED_KEYS = 12;
+
+export function clearVaultKeyCache(): void {
+  derivedKeyCache.clear();
+}
+
+function cacheKeyId(pin: string, saltB64: string): string {
+  return `${saltB64}:${pin}`;
+}
+
+async function deriveAesKey(pin: string, saltBytes: Uint8Array, saltB64?: string): Promise<CryptoKey> {
+  const keyTag = saltB64 ? cacheKeyId(pin, saltB64) : '';
+  if (keyTag) {
+    const cached = derivedKeyCache.get(keyTag);
+    if (cached) return cached;
+  }
   const enc = new TextEncoder();
   const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, [
     'deriveKey',
   ]);
-  return crypto.subtle.deriveKey(
+  const derived = await crypto.subtle.deriveKey(
     {
       name: 'PBKDF2',
       salt: saltBytes as BufferSource,
@@ -90,6 +107,14 @@ async function deriveAesKey(pin: string, saltBytes: Uint8Array): Promise<CryptoK
     false,
     ['encrypt', 'decrypt']
   );
+  if (keyTag) {
+    if (derivedKeyCache.size >= MAX_CACHED_KEYS) {
+      const oldest = derivedKeyCache.keys().next().value;
+      if (oldest) derivedKeyCache.delete(oldest);
+    }
+    derivedKeyCache.set(keyTag, derived);
+  }
+  return derived;
 }
 
 async function hashPin(pin: string, saltB64: string): Promise<string> {
@@ -182,15 +207,19 @@ export async function encryptVaultPayload(
   pin: string,
   prevVersion = 0
 ): Promise<EncryptedEnvelope> {
-  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+  // Reuse the profile's existing salt (cached key) with a fresh random 96-bit IV for instant saves
+  // while maintaining full AES-256-GCM uniqueness and 120k-iteration PBKDF2 key strength.
+  const existing = loadEncryptedEnvelope(profile);
+  const saltB64 = existing?.salt || bufToB64(crypto.getRandomValues(new Uint8Array(16)));
+  const saltBytes = existing?.salt ? b64ToBuf(existing.salt) : b64ToBuf(saltB64);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveAesKey(pin, saltBytes);
+  const key = await deriveAesKey(pin, saltBytes, saltB64);
   const encoded = new TextEncoder().encode(JSON.stringify(data));
   const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
   const envelope: EncryptedEnvelope = {
     ciphertext: bufToB64(cipher),
     iv: bufToB64(iv),
-    salt: bufToB64(saltBytes),
+    salt: saltB64,
     version: prevVersion + 1,
     updatedAt: new Date().toISOString(),
   };
@@ -218,7 +247,7 @@ export async function decryptVaultPayload<T>(
 ): Promise<{ data: T | null; version: number }> {
   const envelope = loadEncryptedEnvelope(profile);
   if (!envelope) return { data: null, version: 0 };
-  const key = await deriveAesKey(pin, b64ToBuf(envelope.salt));
+  const key = await deriveAesKey(pin, b64ToBuf(envelope.salt), envelope.salt);
   const plainBuf = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: b64ToBuf(envelope.iv) as BufferSource },
     key,
@@ -294,6 +323,7 @@ export async function rotateVaultPin(currentPin: string, newPin: string): Promis
       localStorage.setItem(item.key, item.value);
     }
     writePinMeta(nextMeta);
+    clearVaultKeyCache();
   } catch (err) {
     for (const [k, prevVal] of previous.entries()) {
       try {
@@ -311,5 +341,8 @@ export function permanentlyDeleteVault(profile?: VaultProfileId) {
   if (!profile || profile === 'male') localStorage.removeItem(MALE_VAULT_KEY);
   if (!profile || profile === 'female') localStorage.removeItem(FEMALE_VAULT_KEY);
   if (!profile || profile === 'urge') localStorage.removeItem(URGE_VAULT_KEY);
-  if (!profile) localStorage.removeItem(VAULT_PIN_META_KEY);
+  if (!profile) {
+    localStorage.removeItem(VAULT_PIN_META_KEY);
+    clearVaultKeyCache();
+  }
 }

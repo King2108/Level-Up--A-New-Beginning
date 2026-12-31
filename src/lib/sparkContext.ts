@@ -1,6 +1,7 @@
 import type { SparkQuote } from '../data/knowledgeBase';
 import type { LevelUpState, SparkStyle } from '../types/levelup';
 import { computeProgressMetrics, todayISO } from './storage';
+import { toLocalDateKey } from './streak';
 
 export type SparkSceneId =
   | 'steady_climb'
@@ -26,7 +27,8 @@ export interface ResolvedSparkContext {
 const MS_DAY = 86400000;
 
 function daysAgo(isoOrDate: string): number {
-  const dateStr = isoOrDate.slice(0, 10);
+  const dateStr = toLocalDateKey(isoOrDate);
+  if (!dateStr) return 999;
   const ts = new Date(`${dateStr}T00:00:00`).getTime();
   if (Number.isNaN(ts)) return 999;
   const nowStart = new Date(`${todayISO()}T00:00:00`).getTime();
@@ -78,7 +80,7 @@ export function resolveSparkContext(
     state.studyRecords.length +
     state.meditations.length;
 
-  const hasMeditationToday = state.meditations.some((m) => m.createdAt.slice(0, 10) === today);
+  const hasMeditationToday = state.meditations.some((m) => toLocalDateKey(m.createdAt) === today);
   const todayHabit = state.habits[today];
   const hasCalmRecoverySignal =
     hasMeditationToday ||
@@ -87,13 +89,17 @@ export function resolveSparkContext(
 
   // Check if user is returning after at least 2 quiet days
   const activeDates = new Set<string>();
+  const addDate = (raw: string | undefined) => {
+    const key = toLocalDateKey(raw);
+    if (key) activeDates.add(key);
+  };
   for (const t of state.tasks) {
-    if (t.status === 'completed') activeDates.add((t.completedAt || t.scheduledDate).slice(0, 10));
+    if (t.status === 'completed') addDate(t.completedAt || t.scheduledDate);
   }
-  for (const r of state.runs) activeDates.add(r.createdAt.slice(0, 10));
-  for (const g of state.gymSessions) activeDates.add(g.createdAt.slice(0, 10));
-  for (const s of state.studyRecords) activeDates.add(s.date.slice(0, 10));
-  for (const m of state.meditations) activeDates.add(m.createdAt.slice(0, 10));
+  for (const r of state.runs) addDate(r.createdAt);
+  for (const g of state.gymSessions) addDate(g.createdAt);
+  for (const s of state.studyRecords) addDate(s.date);
+  for (const m of state.meditations) addDate(m.createdAt);
 
   const pastActivity = Array.from(activeDates)
     .map((d) => daysAgo(d))

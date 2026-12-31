@@ -99,8 +99,9 @@ function formatDuration(sec: number): string {
 
 function formatPace(secPerUnit: number): string {
   if (!Number.isFinite(secPerUnit) || secPerUnit <= 0 || secPerUnit > 3600) return '--:--';
-  const m = Math.floor(secPerUnit / 60);
-  const s = Math.round(secPerUnit % 60);
+  const totalSec = Math.round(secPerUnit);
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
@@ -115,11 +116,16 @@ function computeSplitsFromPoints(
   let nextSplitThreshold = unitMeters;
   let idx = 1;
 
+  let prevAccumDist = 0;
   for (let i = 1; i < pts.length; i++) {
     const d = haversineM(pts[i - 1], pts[i]);
+    const segStartTs = pts[i - 1].ts;
+    const segDt = Math.max(0, pts[i].ts - segStartTs);
     accumDist += d;
-    while (accumDist >= nextSplitThreshold) {
-      const dur = Math.max(1, Math.round((pts[i].ts - splitStartTime) / 1000));
+    while (accumDist >= nextSplitThreshold && d > 0) {
+      const frac = Math.min(1, Math.max(0, (nextSplitThreshold - prevAccumDist) / d));
+      const crossingTs = segStartTs + segDt * frac;
+      const dur = Math.max(1, Math.round((crossingTs - splitStartTime) / 1000));
       splits.push({
         index: idx,
         distanceM: unitMeters,
@@ -128,8 +134,9 @@ function computeSplitsFromPoints(
       });
       idx += 1;
       nextSplitThreshold += unitMeters;
-      splitStartTime = pts[i].ts;
+      splitStartTime = crossingTs;
     }
+    prevAccumDist = accumDist;
   }
   return splits;
 }
@@ -204,9 +211,13 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
   const lastMoveTsRef = useRef<number>(Date.now());
   const pointsRef = useRef<GpsPoint[]>([]);
   const movingSecRef = useRef(0);
+  const splitsCountRef = useRef(initialDraft?.splits?.length || 0);
+  const audioEnabledRef = useRef(audioEnabled);
 
   pointsRef.current = points;
   movingSecRef.current = movingSec;
+  splitsCountRef.current = splits.length;
+  audioEnabledRef.current = audioEnabled;
 
   const stopGpsWatch = () => {
     if (watchIdRef.current !== null && 'geolocation' in navigator) {
@@ -255,12 +266,13 @@ export const RunningWorkspace: React.FC<RunningWorkspaceProps> = ({
     if (typeof snap.lastAccuracyM === 'number') setLastAccuracy(snap.lastAccuracyM);
 
     const computedSplits = computeSplitsFromPoints(snap.points || [], unitMeters);
-    if (computedSplits.length > splits.length && audioEnabled) {
+    if (computedSplits.length > splitsCountRef.current && audioEnabledRef.current) {
       const latest = computedSplits[computedSplits.length - 1];
       speakCue(
         `${latest.index} ${distanceUnit === 'mi' ? 'mile' : 'kilometer'} completed. Pace ${formatPace(latest.paceSecPerUnit)}.`
       );
     }
+    splitsCountRef.current = computedSplits.length;
     setSplits(computedSplits);
   };
 

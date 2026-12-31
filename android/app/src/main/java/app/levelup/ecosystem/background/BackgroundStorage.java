@@ -7,6 +7,12 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -50,6 +56,49 @@ public final class BackgroundStorage {
 
     private static final int MAX_SENT_KEYS = 400;
 
+    public static final class PauseConfigSnapshot {
+        public final boolean enabled;
+        public final boolean pauseOverlayEnabled;
+        public final int pauseSeconds;
+        public final String interruptionMessage;
+        public final Map<String, String> trackedPauseApps;
+
+        PauseConfigSnapshot(
+                boolean enabled,
+                boolean pauseOverlayEnabled,
+                int pauseSeconds,
+                String interruptionMessage,
+                Map<String, String> trackedPauseApps
+        ) {
+            this.enabled = enabled;
+            this.pauseOverlayEnabled = pauseOverlayEnabled;
+            this.pauseSeconds = pauseSeconds;
+            this.interruptionMessage = interruptionMessage;
+            this.trackedPauseApps = trackedPauseApps;
+        }
+    }
+
+    private static final Object SENT_LOCK = new Object();
+    private static final LinkedHashSet<String> SENT_KEYS_CACHE = new LinkedHashSet<>();
+    private static volatile boolean sentKeysLoaded = false;
+
+    private static final Object COOLDOWN_LOCK = new Object();
+    private static final ConcurrentHashMap<String, Long> COOLDOWN_CACHE = new ConcurrentHashMap<>();
+    private static volatile boolean cooldownsLoaded = false;
+    private static volatile long cachedLastAlertMs = -1L;
+
+    private static final Object QUIET_LOCK = new Object();
+    private static volatile boolean quietLoaded = false;
+    private static volatile boolean cachedQuietEnabled = true;
+    private static volatile String cachedQuietStart = "22:30";
+    private static volatile String cachedQuietEnd = "06:30";
+    private static volatile boolean cachedDndOrPaused = false;
+
+    private static final Object PAUSE_LOCK = new Object();
+    private static volatile PauseConfigSnapshot cachedPauseSnapshot = null;
+
+    private static volatile String lastBackupSignature = "";
+
     private BackgroundStorage() {}
 
     private static SharedPreferences prefs(Context ctx) {
@@ -58,20 +107,59 @@ public final class BackgroundStorage {
 
     // --- Quiet hours & global notification gating ---
     public static void saveQuietConfig(Context ctx, boolean quietEnabled, String quietStart, String quietEnd, boolean dndOrPaused) {
+        saveQuietConfigIfChanged(ctx, quietEnabled, quietStart, quietEnd, dndOrPaused);
+    }
+
+    public static boolean saveQuietConfigIfChanged(Context ctx, boolean quietEnabled, String quietStart, String quietEnd, boolean dndOrPaused) {
+        String safeStart = quietStart != null ? quietStart : "22:30";
+        String safeEnd = quietEnd != null ? quietEnd : "06:30";
+        synchronized (QUIET_LOCK) {
+            ensureQuietLoadedLocked(ctx);
+            if (cachedQuietEnabled == quietEnabled
+                    && cachedDndOrPaused == dndOrPaused
+                    && safeStart.equals(cachedQuietStart)
+                    && safeEnd.equals(cachedQuietEnd)) {
+                return false;
+            }
+            cachedQuietEnabled = quietEnabled;
+            cachedQuietStart = safeStart;
+            cachedQuietEnd = safeEnd;
+            cachedDndOrPaused = dndOrPaused;
+            quietLoaded = true;
+        }
         prefs(ctx).edit()
                 .putBoolean(KEY_QUIET_ENABLED, quietEnabled)
-                .putString(KEY_QUIET_START, quietStart != null ? quietStart : "22:30")
-                .putString(KEY_QUIET_END, quietEnd != null ? quietEnd : "06:30")
+                .putString(KEY_QUIET_START, safeStart)
+                .putString(KEY_QUIET_END, safeEnd)
                 .putBoolean(KEY_DND_OR_PAUSED, dndOrPaused)
                 .apply();
+        return true;
+    }
+
+    private static void ensureQuietLoadedLocked(Context ctx) {
+        if (quietLoaded) return;
+        SharedPreferences p = prefs(ctx);
+        cachedQuietEnabled = p.getBoolean(KEY_QUIET_ENABLED, true);
+        cachedQuietStart = p.getString(KEY_QUIET_START, "22:30");
+        cachedQuietEnd = p.getString(KEY_QUIET_END, "06:30");
+        cachedDndOrPaused = p.getBoolean(KEY_DND_OR_PAUSED, false);
+        quietLoaded = true;
     }
 
     public static boolean isQuietOrMutedNow(Context ctx, long nowMs) {
-        SharedPreferences p = prefs(ctx);
-        if (p.getBoolean(KEY_DND_OR_PAUSED, false)) return true;
-        if (!p.getBoolean(KEY_QUIET_ENABLED, true)) return false;
-        String start = p.getString(KEY_QUIET_START, "22:30");
-        String end = p.getString(KEY_QUIET_END, "06:30");
+        boolean dnd;
+        boolean qEnabled;
+        String start;
+        String end;
+        synchronized (QUIET_LOCK) {
+            ensureQuietLoadedLocked(ctx);
+            dnd = cachedDndOrPaused;
+            qEnabled = cachedQuietEnabled;
+            start = cachedQuietStart;
+            end = cachedQuietEnd;
+        }
+        if (dnd) return true;
+        if (!qEnabled) return false;
         return BackgroundConstants.isInsideTimeWindow(nowMs, start, end);
     }
 
@@ -92,42 +180,62 @@ public final class BackgroundStorage {
     }
 
     // --- Dedupe keys ---
+    private static void ensureSentKeysLoadedLocked(Context ctx) {
+        if (sentKeysLoaded) return;
+        String raw = prefs(ctx).getString(KEY_SENT_KEYS, "[]");
+        SENT_KEYS_CACHE.clear();
+        try {
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                String val = arr.optString(i, "");
+                if (!val.isEmpty()) SENT_KEYS_CACHE.add(val);
+            }
+        } catch (Exception ignored) {
+        }
+        sentKeysLoaded = true;
+    }
+
     public static boolean hasSentKey(Context ctx, String key) {
         if (key == null || key.isEmpty()) return false;
-        JSONArray arr = getSentKeys(ctx);
-        for (int i = 0; i < arr.length(); i++) {
-            if (key.equals(arr.optString(i))) return true;
+        synchronized (SENT_LOCK) {
+            ensureSentKeysLoadedLocked(ctx);
+            return SENT_KEYS_CACHE.contains(key);
         }
-        return false;
     }
 
     public static void markSentKey(Context ctx, String key) {
         if (key == null || key.isEmpty()) return;
-        JSONArray arr = getSentKeys(ctx);
-        for (int i = 0; i < arr.length(); i++) {
-            if (key.equals(arr.optString(i))) return;
-        }
-        arr.put(key);
-        JSONArray trimmed = new JSONArray();
-        int start = Math.max(0, arr.length() - MAX_SENT_KEYS);
-        for (int i = start; i < arr.length(); i++) {
-            trimmed.put(arr.optString(i));
+        JSONArray trimmed;
+        synchronized (SENT_LOCK) {
+            ensureSentKeysLoadedLocked(ctx);
+            if (!SENT_KEYS_CACHE.add(key)) return;
+            while (SENT_KEYS_CACHE.size() > MAX_SENT_KEYS) {
+                Iterator<String> it = SENT_KEYS_CACHE.iterator();
+                if (!it.hasNext()) break;
+                it.next();
+                it.remove();
+            }
+            trimmed = new JSONArray();
+            for (String item : SENT_KEYS_CACHE) {
+                trimmed.put(item);
+            }
         }
         prefs(ctx).edit().putString(KEY_SENT_KEYS, trimmed.toString()).apply();
     }
 
-    private static JSONArray getSentKeys(Context ctx) {
-        String raw = prefs(ctx).getString(KEY_SENT_KEYS, "[]");
-        try {
-            return new JSONArray(raw);
-        } catch (Exception ignored) {
-            return new JSONArray();
-        }
-    }
-
     // --- Regular Task Alarms ---
     public static void saveTaskAlarms(Context ctx, JSONArray alarms) {
-        prefs(ctx).edit().putString(KEY_TASK_ALARMS, alarms != null ? alarms.toString() : "[]").apply();
+        String serialized = alarms != null ? alarms.toString() : "[]";
+        prefs(ctx).edit().putString(KEY_TASK_ALARMS, serialized).apply();
+    }
+
+    public static boolean saveTaskAlarmsIfChanged(Context ctx, String alarmsJson) {
+        String safe = alarmsJson != null ? alarmsJson : "[]";
+        SharedPreferences p = prefs(ctx);
+        String existing = p.getString(KEY_TASK_ALARMS, "");
+        if (safe.equals(existing)) return false;
+        p.edit().putString(KEY_TASK_ALARMS, safe).apply();
+        return true;
     }
 
     public static JSONArray getTaskAlarms(Context ctx) {
@@ -176,6 +284,15 @@ public final class BackgroundStorage {
         prefs(ctx).edit().putString(KEY_REMINDERS, reminders != null ? reminders.toString() : "[]").apply();
     }
 
+    public static boolean saveRemindersIfChanged(Context ctx, String remindersJson) {
+        String safe = remindersJson != null ? remindersJson : "[]";
+        SharedPreferences p = prefs(ctx);
+        String existing = p.getString(KEY_REMINDERS, "");
+        if (safe.equals(existing)) return false;
+        p.edit().putString(KEY_REMINDERS, safe).apply();
+        return true;
+    }
+
     public static JSONArray getReminders(Context ctx) {
         String raw = prefs(ctx).getString(KEY_REMINDERS, "[]");
         try {
@@ -199,7 +316,28 @@ public final class BackgroundStorage {
 
     // --- Discipline Monitor ---
     public static void saveDisciplineConfig(Context ctx, JSONObject cfg) {
-        prefs(ctx).edit().putString(KEY_DISCIPLINE_CFG, cfg != null ? cfg.toString() : "{}").apply();
+        String serialized = cfg != null ? cfg.toString() : "{}";
+        prefs(ctx).edit().putString(KEY_DISCIPLINE_CFG, serialized).apply();
+        synchronized (PAUSE_LOCK) {
+            cachedPauseSnapshot = buildPauseSnapshot(cfg != null ? cfg : new JSONObject());
+        }
+    }
+
+    public static boolean saveDisciplineConfigIfChanged(Context ctx, String configJson) {
+        String safe = configJson != null ? configJson : "{}";
+        SharedPreferences p = prefs(ctx);
+        String existing = p.getString(KEY_DISCIPLINE_CFG, "");
+        if (safe.equals(existing)) return false;
+        try {
+            JSONObject cfg = new JSONObject(safe);
+            p.edit().putString(KEY_DISCIPLINE_CFG, safe).apply();
+            synchronized (PAUSE_LOCK) {
+                cachedPauseSnapshot = buildPauseSnapshot(cfg);
+            }
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     public static JSONObject getDisciplineConfig(Context ctx) {
@@ -211,41 +349,118 @@ public final class BackgroundStorage {
         }
     }
 
-    public static boolean isDisciplineMonitorEnabled(Context ctx) {
-        JSONObject cfg = getDisciplineConfig(ctx);
-        if (!cfg.optBoolean("enabled", false)) return false;
+    public static PauseConfigSnapshot getPauseConfigSnapshot(Context ctx) {
+        PauseConfigSnapshot snap = cachedPauseSnapshot;
+        if (snap != null) return snap;
+        synchronized (PAUSE_LOCK) {
+            if (cachedPauseSnapshot == null) {
+                cachedPauseSnapshot = buildPauseSnapshot(getDisciplineConfig(ctx));
+            }
+            return cachedPauseSnapshot;
+        }
+    }
+
+    private static PauseConfigSnapshot buildPauseSnapshot(JSONObject cfg) {
+        boolean enabled = cfg.optBoolean("enabled", false);
+        boolean pauseEnabled = cfg.optBoolean("pauseOverlayEnabled", false);
+        int pauseSec = Math.max(5, Math.min(20, cfg.optInt("pauseSeconds", 10)));
+        String msg = cfg.optString(
+                "interruptionMessage",
+                "Are you intentionally using this app, or have you started scrolling automatically?"
+        );
+        Map<String, String> tracked = new HashMap<>();
         JSONArray apps = cfg.optJSONArray("trackedApps");
-        return apps != null && apps.length() > 0;
+        if (apps != null) {
+            for (int i = 0; i < apps.length(); i++) {
+                JSONObject rule = apps.optJSONObject(i);
+                if (rule == null) continue;
+                if (!rule.optBoolean("interventionEnabled", true)) continue;
+                if (rule.optBoolean("isEntertainmentSafe", false)) continue;
+                String pkg = rule.optString("packageName", "").trim();
+                if (!pkg.isEmpty()) {
+                    tracked.put(pkg, rule.optString("name", pkg));
+                }
+            }
+        }
+        return new PauseConfigSnapshot(
+                enabled && !tracked.isEmpty(),
+                pauseEnabled && !tracked.isEmpty(),
+                pauseSec,
+                msg,
+                Collections.unmodifiableMap(tracked)
+        );
+    }
+
+    public static boolean isDisciplineMonitorEnabled(Context ctx) {
+        return getPauseConfigSnapshot(ctx).enabled;
     }
 
     public static int getDisciplineIntervalMin(Context ctx) {
         JSONObject cfg = getDisciplineConfig(ctx);
-        return Math.max(1, Math.min(15, cfg.optInt("checkIntervalMin", 2)));
+        return Math.max(1, Math.min(15, cfg.optInt("checkIntervalMin", 3)));
+    }
+
+    private static void ensureCooldownsLoadedLocked(Context ctx) {
+        if (cooldownsLoaded) return;
+        SharedPreferences p = prefs(ctx);
+        String raw = p.getString(KEY_DISCIPLINE_COOLDOWNS, "{}");
+        COOLDOWN_CACHE.clear();
+        try {
+            JSONObject obj = new JSONObject(raw);
+            Iterator<String> it = obj.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                COOLDOWN_CACHE.put(k, obj.optLong(k, 0L));
+            }
+        } catch (Exception ignored) {
+        }
+        cachedLastAlertMs = p.getLong(KEY_DISCIPLINE_LAST_ALERT_MS, 0L);
+        cooldownsLoaded = true;
     }
 
     public static long getDisciplineCooldownMs(Context ctx, String key) {
-        String raw = prefs(ctx).getString(KEY_DISCIPLINE_COOLDOWNS, "{}");
-        try {
-            return new JSONObject(raw).optLong(key, 0L);
-        } catch (Exception ignored) {
-            return 0L;
+        if (key == null || key.isEmpty()) return 0L;
+        if (!cooldownsLoaded) {
+            synchronized (COOLDOWN_LOCK) {
+                ensureCooldownsLoadedLocked(ctx);
+            }
         }
+        Long val = COOLDOWN_CACHE.get(key);
+        return val != null ? val : 0L;
     }
 
     public static void setDisciplineCooldown(Context ctx, String key, long nowMs) {
-        try {
-            JSONObject map = new JSONObject(prefs(ctx).getString(KEY_DISCIPLINE_COOLDOWNS, "{}"));
-            map.put(key, nowMs);
-            prefs(ctx).edit()
-                    .putString(KEY_DISCIPLINE_COOLDOWNS, map.toString())
-                    .putLong(KEY_DISCIPLINE_LAST_ALERT_MS, nowMs)
-                    .apply();
-        } catch (Exception ignored) {
+        if (key == null || key.isEmpty()) return;
+        String serialized;
+        synchronized (COOLDOWN_LOCK) {
+            ensureCooldownsLoadedLocked(ctx);
+            COOLDOWN_CACHE.put(key, nowMs);
+            cachedLastAlertMs = nowMs;
+            JSONObject map = new JSONObject();
+            long staleCutoff = nowMs - (3L * 24L * 60L * 60L * 1000L);
+            for (Map.Entry<String, Long> entry : COOLDOWN_CACHE.entrySet()) {
+                if (entry.getValue() != null && entry.getValue() >= staleCutoff) {
+                    try {
+                        map.put(entry.getKey(), entry.getValue());
+                    } catch (Exception ignored) {
+                    }
+                }
+            }
+            serialized = map.toString();
         }
+        prefs(ctx).edit()
+                .putString(KEY_DISCIPLINE_COOLDOWNS, serialized)
+                .putLong(KEY_DISCIPLINE_LAST_ALERT_MS, nowMs)
+                .apply();
     }
 
     public static long getDisciplineLastAlertMs(Context ctx) {
-        return prefs(ctx).getLong(KEY_DISCIPLINE_LAST_ALERT_MS, 0L);
+        if (cachedLastAlertMs < 0L) {
+            synchronized (COOLDOWN_LOCK) {
+                ensureCooldownsLoadedLocked(ctx);
+            }
+        }
+        return cachedLastAlertMs;
     }
 
     // --- Pending AI Jobs ---
@@ -354,6 +569,8 @@ public final class BackgroundStorage {
         clearPendingBackupFile(ctx);
     }
 
+    private static final Object BACKUP_FILE_LOCK = new Object();
+
     public static boolean writePendingBackupFile(
             Context ctx,
             String jsonPayload,
@@ -363,59 +580,72 @@ public final class BackgroundStorage {
             String summary
     ) {
         if (jsonPayload == null || jsonPayload.isEmpty()) return false;
-        File out = new File(ctx.getApplicationContext().getFilesDir(), BackgroundConstants.SYNC_QUEUE_FILE);
-        File tmp = new File(ctx.getApplicationContext().getFilesDir(), BackgroundConstants.SYNC_QUEUE_FILE + ".tmp");
-        try (FileOutputStream fos = new FileOutputStream(tmp)) {
-            fos.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
-            fos.flush();
-            if (out.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                out.delete();
+        String sig = version + "|" + (clientUpdatedAt != null ? clientUpdatedAt : "") + "|" + jsonPayload.length() + "|" + jsonPayload.hashCode();
+        synchronized (BACKUP_FILE_LOCK) {
+            File dir = ctx.getApplicationContext().getFilesDir();
+            File out = new File(dir, BackgroundConstants.SYNC_QUEUE_FILE);
+            if (sig.equals(lastBackupSignature) && isSyncPending(ctx) && out.exists()) {
+                return false;
             }
-            if (!tmp.renameTo(out)) {
-                try (FileOutputStream direct = new FileOutputStream(out)) {
-                    direct.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
+            File tmp = new File(dir, BackgroundConstants.SYNC_QUEUE_FILE + ".tmp");
+            try (FileOutputStream fos = new FileOutputStream(tmp)) {
+                fos.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
+                fos.flush();
+                if (out.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    out.delete();
                 }
+                if (!tmp.renameTo(out)) {
+                    try (FileOutputStream direct = new FileOutputStream(out)) {
+                        direct.write(jsonPayload.getBytes(StandardCharsets.UTF_8));
+                    }
+                    //noinspection ResultOfMethodCallIgnored
+                    tmp.delete();
+                }
+                lastBackupSignature = sig;
+                prefs(ctx).edit()
+                        .putBoolean(KEY_SYNC_PENDING, true)
+                        .putString(KEY_SYNC_CLIENT_UPDATED_AT, clientUpdatedAt != null ? clientUpdatedAt : "")
+                        .putString(KEY_SYNC_DEVICE_ID, deviceId != null ? deviceId : "android")
+                        .putInt(KEY_SYNC_VERSION, Math.max(1, version))
+                        .putString(KEY_SYNC_SUMMARY, summary != null ? summary : "")
+                        .apply();
+                return true;
+            } catch (Exception ignored) {
                 //noinspection ResultOfMethodCallIgnored
                 tmp.delete();
+                return false;
             }
-            prefs(ctx).edit()
-                    .putBoolean(KEY_SYNC_PENDING, true)
-                    .putString(KEY_SYNC_CLIENT_UPDATED_AT, clientUpdatedAt != null ? clientUpdatedAt : "")
-                    .putString(KEY_SYNC_DEVICE_ID, deviceId != null ? deviceId : "android")
-                    .putInt(KEY_SYNC_VERSION, Math.max(1, version))
-                    .putString(KEY_SYNC_SUMMARY, summary != null ? summary : "")
-                    .apply();
-            return true;
-        } catch (Exception ignored) {
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
-            return false;
         }
     }
 
     public static String readPendingBackupFile(Context ctx) {
-        File file = new File(ctx.getApplicationContext().getFilesDir(), BackgroundConstants.SYNC_QUEUE_FILE);
-        if (!file.exists()) return null;
-        try (FileInputStream fis = new FileInputStream(file); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[16384];
-            int n;
-            while ((n = fis.read(buf)) != -1) {
-                bos.write(buf, 0, n);
+        synchronized (BACKUP_FILE_LOCK) {
+            File file = new File(ctx.getApplicationContext().getFilesDir(), BackgroundConstants.SYNC_QUEUE_FILE);
+            if (!file.exists()) return null;
+            try (FileInputStream fis = new FileInputStream(file); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = fis.read(buf)) != -1) {
+                    bos.write(buf, 0, n);
+                }
+                return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+            } catch (Exception ignored) {
+                return null;
             }
-            return new String(bos.toByteArray(), StandardCharsets.UTF_8);
-        } catch (Exception ignored) {
-            return null;
         }
     }
 
     public static void clearPendingBackupFile(Context ctx) {
-        File file = new File(ctx.getApplicationContext().getFilesDir(), BackgroundConstants.SYNC_QUEUE_FILE);
-        if (file.exists()) {
-            //noinspection ResultOfMethodCallIgnored
-            file.delete();
+        synchronized (BACKUP_FILE_LOCK) {
+            lastBackupSignature = "";
+            File file = new File(ctx.getApplicationContext().getFilesDir(), BackgroundConstants.SYNC_QUEUE_FILE);
+            if (file.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                file.delete();
+            }
+            prefs(ctx).edit().putBoolean(KEY_SYNC_PENDING, false).apply();
         }
-        prefs(ctx).edit().putBoolean(KEY_SYNC_PENDING, false).apply();
     }
 
     public static boolean isSyncPending(Context ctx) {

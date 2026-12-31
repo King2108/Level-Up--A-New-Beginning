@@ -1,4 +1,5 @@
 import type { GymSession, WorkoutExercise } from '../types/levelup';
+import { toLocalDateKey } from './streak';
 
 export interface OverloadSuggestion {
   exerciseName: string;
@@ -69,7 +70,7 @@ export function computeProgressiveOverload(
         const suggestedWeightKg = roundToIncrement(lastWeightKg + incKg, 0.5);
         return {
           exerciseName: exercise.name,
-          lastDate: session.scheduledDate || session.createdAt.slice(0, 10),
+          lastDate: session.scheduledDate || toLocalDateKey(session.createdAt) || session.createdAt.slice(0, 10),
           lastWeightKg,
           lastReps,
           suggestedWeightKg,
@@ -81,7 +82,7 @@ export function computeProgressiveOverload(
       const nextReps = lastReps + 1;
       return {
         exerciseName: exercise.name,
-        lastDate: session.scheduledDate || session.createdAt.slice(0, 10),
+        lastDate: session.scheduledDate || toLocalDateKey(session.createdAt) || session.createdAt.slice(0, 10),
         lastWeightKg,
         lastReps,
         suggestedWeightKg: lastWeightKg,
@@ -94,7 +95,7 @@ export function computeProgressiveOverload(
     // Bodyweight rep progression
     return {
       exerciseName: exercise.name,
-      lastDate: session.scheduledDate || session.createdAt.slice(0, 10),
+      lastDate: session.scheduledDate || toLocalDateKey(session.createdAt) || session.createdAt.slice(0, 10),
       lastWeightKg: 0,
       lastReps,
       suggestedWeightKg: 0,

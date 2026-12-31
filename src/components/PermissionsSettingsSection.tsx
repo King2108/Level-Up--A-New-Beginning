@@ -473,20 +473,21 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
           )}
         </div>
 
-        {/* Overlay & Accessibility — honest status */}
+        {/* Optional Pause Screen Accessibility */}
         <div className="p-3.5 bg-[var(--surface-2)]/20 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <Smartphone className="w-4 h-4 text-[var(--muted)] shrink-0 mt-0.5" />
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
                 <span className="text-xs font-semibold text-[var(--fg)]">
-                  Overlay, Accessibility &amp; Device Admin
+                  Optional Pause Screen (Accessibility)
                 </span>
-                {renderBadge('not_required')}
+                {renderBadge(snap?.accessibility ?? 'not_required')}
               </div>
               <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                Not requested by this version. LEVEL UP does not silently block other apps, read
-                screen content, or replace Google Family Link parental controls.
+                Strictly opt-in for the Discipline Pause Screen. Only checks which tracked app
+                package opened to show a brief breathing countdown—never reads screen content,
+                messages, or keystrokes.
               </p>
             </div>
           </div>
@@ -534,8 +535,9 @@ export const PermissionsSettingsSection: React.FC<PermissionsSettingsSectionProp
             </p>
             <p>
               <strong className="text-[var(--fg)]">Secret Chamber Security:</strong> Encrypted
-              locally on your device under your private PIN (with optional biometric unlock). Screenshot
-              and recent-app previews are automatically blocked on Android to protect sensitive personal logs.
+              locally on your device under your private PIN (with optional hardware-backed
+              fingerprint unlock). Screenshots and recent-app previews are automatically blocked on
+              Android while Secret Chamber or Urge Control are open; normal screens allow screenshots.
             </p>
             <p>
               <strong className="text-[var(--fg)]">Privacy Guarantee:</strong> Secret Chamber and

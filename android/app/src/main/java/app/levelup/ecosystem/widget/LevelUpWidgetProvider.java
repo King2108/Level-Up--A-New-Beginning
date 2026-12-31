@@ -55,12 +55,16 @@ public class LevelUpWidgetProvider extends AppWidgetProvider {
 
     public static void saveSnapshot(Context ctx, String date, int done, int left, int streak, int water) {
         SharedPreferences p = ctx.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        String targetDate = (date != null && !date.isEmpty()) ? date : BackgroundConstants.formatDateKey(System.currentTimeMillis());
+        String prevDate = p.getString(KEY_DATE, "");
+        int pendingDelta = targetDate.equals(prevDate) ? Math.max(0, p.getInt(KEY_WATER_DELTA, 0)) : 0;
         p.edit()
-                .putString(KEY_DATE, date != null ? date : BackgroundConstants.formatDateKey(System.currentTimeMillis()))
+                .putString(KEY_DATE, targetDate)
                 .putInt(KEY_DONE, Math.max(0, done))
                 .putInt(KEY_LEFT, Math.max(0, left))
                 .putInt(KEY_STREAK, Math.max(0, streak))
-                .putInt(KEY_WATER, Math.max(0, water))
+                .putInt(KEY_WATER, Math.max(0, water) + pendingDelta)
+                .putInt(KEY_WATER_DELTA, pendingDelta)
                 .apply();
         refreshAll(ctx);
     }

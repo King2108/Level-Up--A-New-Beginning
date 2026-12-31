@@ -77,7 +77,7 @@ export const MobileBottomNav: React.FC<NavigationProps> = ({ route, onNavigate }
   return (
     <nav
       aria-label="Primary navigation"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe border-t border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-md"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe border-t border-[var(--border)] bg-[var(--bg)]/96 backdrop-blur-sm"
     >
       <div className="h-16 grid grid-cols-6 items-center px-1">
         {NAV_ITEMS.map((item) => {

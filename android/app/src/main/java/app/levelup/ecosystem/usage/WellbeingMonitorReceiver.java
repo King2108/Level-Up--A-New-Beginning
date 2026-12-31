@@ -19,23 +19,23 @@ public class WellbeingMonitorReceiver extends BroadcastReceiver {
         final String action = intent.getAction();
         final Context appCtx = context.getApplicationContext();
 
-        if (!WellbeingMonitorStorage.isEnabled(appCtx)) {
-            WellbeingMonitorScheduler.cancelAll(appCtx);
-            return;
-        }
+        final PendingResult pending = goAsync();
+        EXECUTOR.execute(() -> {
+            try {
+                if (!WellbeingMonitorStorage.isEnabled(appCtx)) {
+                    WellbeingMonitorScheduler.cancelAll(appCtx);
+                    return;
+                }
 
-        if (Intent.ACTION_BOOT_COMPLETED.equals(action)
-                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
-                || Intent.ACTION_TIME_CHANGED.equals(action)
-                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
-            WellbeingMonitorScheduler.syncSchedule(appCtx);
-            return;
-        }
+                if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+                        || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                        || Intent.ACTION_TIME_CHANGED.equals(action)
+                        || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+                    WellbeingMonitorScheduler.syncSchedule(appCtx);
+                    return;
+                }
 
-        if (WellbeingMonitorScheduler.ACTION_WELLBEING_CHECK.equals(action)) {
-            final PendingResult pending = goAsync();
-            EXECUTOR.execute(() -> {
-                try {
+                if (WellbeingMonitorScheduler.ACTION_WELLBEING_CHECK.equals(action)) {
                     WellbeingMonitorEngine.evaluateAndNotify(appCtx);
                     if (WellbeingMonitorStorage.isEnabled(appCtx)) {
                         WellbeingMonitorScheduler.scheduleNextAlarm(
@@ -43,10 +43,10 @@ public class WellbeingMonitorReceiver extends BroadcastReceiver {
                                 WellbeingMonitorStorage.getCheckIntervalMin(appCtx)
                         );
                     }
-                } finally {
-                    pending.finish();
                 }
-            });
-        }
+            } finally {
+                pending.finish();
+            }
+        });
     }
 }

@@ -91,12 +91,18 @@ export function isNativeBackgroundAvailable(): boolean {
   }
 }
 
+let lastSyncedAlarmsJson = '';
+let lastSyncedRemindersPayload = '';
+let lastSyncedDisciplineJson = '';
+let lastSyncedWidgetPayload = '';
+
 export async function syncNativeTaskAlarms(alarms: AlarmEntry[]): Promise<void> {
   if (!isNativeBackgroundAvailable()) return;
   try {
-    await LevelUpBackgroundNative.syncTaskAlarms({
-      alarmsJson: JSON.stringify(alarms || []),
-    });
+    const alarmsJson = JSON.stringify(alarms || []);
+    if (alarmsJson === lastSyncedAlarmsJson) return;
+    lastSyncedAlarmsJson = alarmsJson;
+    await LevelUpBackgroundNative.syncTaskAlarms({ alarmsJson });
   } catch {
     // Graceful no-op
   }
@@ -331,12 +337,20 @@ export async function syncNativeReminders(state: LevelUpState): Promise<void> {
   try {
     const eff = getEffectiveNotificationSettings(state.settings);
     const reminders = buildNativeSmartReminders(state);
+    const remindersJson = JSON.stringify(reminders);
+    const quietHoursEnabled = Boolean(eff.respectQuietHours);
+    const quietStart = state.settings.quietStart || '22:30';
+    const quietEnd = state.settings.quietEnd || '06:30';
+    const dndOrPaused = Boolean(eff.dndEnabled || eff.pauseNonEssential);
+    const cacheKey = `${quietHoursEnabled}|${quietStart}|${quietEnd}|${dndOrPaused}|${remindersJson}`;
+    if (cacheKey === lastSyncedRemindersPayload) return;
+    lastSyncedRemindersPayload = cacheKey;
     await LevelUpBackgroundNative.syncReminders({
-      remindersJson: JSON.stringify(reminders),
-      quietHoursEnabled: Boolean(eff.respectQuietHours),
-      quietStart: state.settings.quietStart || '22:30',
-      quietEnd: state.settings.quietEnd || '06:30',
-      dndOrPaused: Boolean(eff.dndEnabled || eff.pauseNonEssential),
+      remindersJson,
+      quietHoursEnabled,
+      quietStart,
+      quietEnd,
+      dndOrPaused,
     });
   } catch {
     // Graceful no-op
@@ -356,24 +370,25 @@ export async function syncNativeDisciplineMonitor(state: LevelUpState): Promise<
         !eff.pauseNonEssential &&
         (d.trackedApps || []).some((a) => a.packageName && a.interventionEnabled && !a.isEntertainmentSafe)
     );
-    await LevelUpBackgroundNative.configureDisciplineMonitor({
-      configJson: JSON.stringify({
-        enabled,
-        checkIntervalMin: 2,
-        pauseOverlayEnabled: Boolean(d?.pauseOverlayEnabled && !d?.pausedUntil && !eff.dndEnabled),
-        pauseSeconds: Math.max(5, Math.min(20, d?.pauseOverlaySeconds || 10)),
-        interruptionMessage: d?.interruptionMessage || '',
-        trackedApps: (d?.trackedApps || []).map((a) => ({
-          name: a.name,
-          packageName: a.packageName || '',
-          dailyLimitMin: a.dailyLimitMin || 0,
-          restrictedWindows: a.restrictedWindows || [],
-          interventionEnabled: Boolean(a.interventionEnabled),
-          isEntertainmentSafe: Boolean(a.isEntertainmentSafe),
-          reopenAlertThreshold: a.reopenAlertThreshold || 0,
-        })),
-      }),
+    const configJson = JSON.stringify({
+      enabled,
+      checkIntervalMin: 3,
+      pauseOverlayEnabled: Boolean(d?.pauseOverlayEnabled && !d?.pausedUntil && !eff.dndEnabled),
+      pauseSeconds: Math.max(5, Math.min(20, d?.pauseOverlaySeconds || 10)),
+      interruptionMessage: d?.interruptionMessage || '',
+      trackedApps: (d?.trackedApps || []).map((a) => ({
+        name: a.name,
+        packageName: a.packageName || '',
+        dailyLimitMin: a.dailyLimitMin || 0,
+        restrictedWindows: a.restrictedWindows || [],
+        interventionEnabled: Boolean(a.interventionEnabled),
+        isEntertainmentSafe: Boolean(a.isEntertainmentSafe),
+        reopenAlertThreshold: a.reopenAlertThreshold || 0,
+      })),
     });
+    if (configJson === lastSyncedDisciplineJson) return;
+    lastSyncedDisciplineJson = configJson;
+    await LevelUpBackgroundNative.configureDisciplineMonitor({ configJson });
   } catch {
     // Graceful no-op
   }
@@ -535,6 +550,9 @@ export async function updateNativeWidgetSnapshot(snapshot: {
 }): Promise<void> {
   if (!isNativeBackgroundAvailable()) return;
   try {
+    const key = `${snapshot.date}|${snapshot.done}|${snapshot.left}|${snapshot.streak}|${snapshot.water}`;
+    if (key === lastSyncedWidgetPayload) return;
+    lastSyncedWidgetPayload = key;
     await LevelUpBackgroundNative.updateWidgetSnapshot(snapshot);
   } catch {
     // Graceful no-op

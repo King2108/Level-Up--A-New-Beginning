@@ -11814,7 +11814,7 @@ var __vitePreload = function preload(baseModule, deps, importerUrl) {
 };
 var __vitePreloadThunk = (factory, deps, importerUrl) => __vitePreload(factory, deps, importerUrl).then((thunk) => thunk?.());
 // node_modules/@capacitor/splash-screen/dist/esm/index.js
-var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-B6rOaGlo.js").then((m) => () => new m.SplashScreenWeb()), []) });
+var SplashScreen = registerPlugin("SplashScreen", { web: () => __vitePreloadThunk(() => import("./web-_3Xb2SRS.js").then((m) => () => new m.SplashScreenWeb()), []) });
 // node_modules/@capacitor/status-bar/dist/esm/definitions.js
 var Style;
 (function(Style) {
@@ -11926,7 +11926,7 @@ function registerSW(options = {}) {
 }
 // node_modules/@capacitor/app/dist/esm/index.js
 var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
-var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BkA2taDh.js").then((m) => () => new m.AppWeb()), []) });
+var App$1 = registerPlugin("App", { web: () => __vitePreloadThunk(() => import("./web-BUJv-IPy.js").then((m) => () => new m.AppWeb()), []) });
 // node_modules/@firebase/util/dist/postinstall.mjs
 /**
 * @license
@@ -26026,6 +26026,9 @@ function openDatabase() {
 			};
 			db.onversionchange = () => {
 				cachedDbPromise = null;
+				try {
+					db.close();
+				} catch {}
 			};
 			resolve(db);
 		};
@@ -26090,9 +26093,12 @@ function readLegacyLocalStorage() {
 }
 var cancelPendingMirror = null;
 var latestMirrorState = null;
+var lastMirroredVersion = null;
 function writeMirrorSync(stamped) {
+	if (lastMirroredVersion === stamped.version && stamped.version > 0) return true;
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
+		lastMirroredVersion = stamped.version;
 		return true;
 	} catch {
 		return false;
@@ -26124,10 +26130,10 @@ function scheduleMirrorWrite(stamped) {
 	if (win?.requestIdleCallback && win?.cancelIdleCallback) {
 		const reqIdle = win.requestIdleCallback;
 		const cancelIdle = win.cancelIdleCallback;
-		const id = reqIdle(run, { timeout: 600 });
+		const id = reqIdle(run, { timeout: 4e3 });
 		cancelPendingMirror = () => cancelIdle(id);
 	} else {
-		const id = globalThis.setTimeout(run, 180);
+		const id = globalThis.setTimeout(run, 2500);
 		cancelPendingMirror = () => globalThis.clearTimeout(id);
 	}
 }
@@ -26337,7 +26343,7 @@ async function loadSingleAIConversation(id) {
 function recordTs(item) {
 	if (!item || typeof item !== "object") return 0;
 	const r = item;
-	const candidate = typeof r.updatedAt === "string" ? r.updatedAt : typeof r.completedAt === "string" ? r.completedAt : typeof r.createdAt === "string" ? r.createdAt : typeof r.earnedAt === "string" ? r.earnedAt : typeof r.date === "string" ? `${r.date}T00:00:00Z` : "";
+	const candidate = typeof r.updatedAt === "string" ? r.updatedAt : typeof r.completedAt === "string" ? r.completedAt : typeof r.createdAt === "string" ? r.createdAt : typeof r.earnedAt === "string" ? r.earnedAt : typeof r.date === "string" ? `${r.date}T00:00:00` : "";
 	const parsed = candidate ? new Date(candidate).getTime() : 0;
 	return Number.isNaN(parsed) ? 0 : parsed;
 }
@@ -26429,12 +26435,14 @@ function mergeNotificationDismissStats(local, remote) {
 		else {
 			const lTs = new Date(lStat.lastDismissedAt || 0).getTime() || 0;
 			const rTs = new Date(rStat.lastDismissedAt || 0).getTime() || 0;
+			const older = lTs >= rTs ? rStat : lStat;
+			const newer = lTs >= rTs ? lStat : rStat;
 			out[key] = {
-				...rStat,
-				...lStat,
+				...older,
+				...newer,
 				dismissCount: Math.max(rStat.dismissCount || 0, lStat.dismissCount || 0),
 				cooldownFactor: Math.max(rStat.cooldownFactor || 1, lStat.cooldownFactor || 1),
-				lastDismissedAt: lTs >= rTs ? lStat.lastDismissedAt : rStat.lastDismissedAt,
+				lastDismissedAt: newer.lastDismissedAt,
 				mutedSuggested: Boolean(rStat.mutedSuggested || lStat.mutedSuggested)
 			};
 		}
@@ -26449,13 +26457,26 @@ function mergeLevelUpStates(localRaw, remoteRaw, ownerUid) {
 	for (const [dateKey, lLog] of Object.entries(local.habits)) {
 		const rLog = mergedHabits[dateKey];
 		if (!rLog) mergedHabits[dateKey] = lLog;
-		else mergedHabits[dateKey] = {
-			...rLog,
-			...lLog,
-			waterGlasses: Math.max(rLog.waterGlasses || 0, lLog.waterGlasses || 0),
-			hygieneDone: Array.from(/* @__PURE__ */ new Set([...rLog.hygieneDone || [], ...lLog.hygieneDone || []]))
-		};
+		else {
+			const older = localNewer ? rLog : lLog;
+			const newer = localNewer ? lLog : rLog;
+			mergedHabits[dateKey] = {
+				...older,
+				...newer,
+				sleepHours: newer.sleepHours ?? older.sleepHours,
+				sleepTime: (newer.sleepTime && newer.sleepTime.trim() ? newer.sleepTime : void 0) ?? older.sleepTime,
+				wakeTime: (newer.wakeTime && newer.wakeTime.trim() ? newer.wakeTime : void 0) ?? older.wakeTime,
+				recoveryNote: (newer.recoveryNote && newer.recoveryNote.trim() ? newer.recoveryNote : void 0) ?? older.recoveryNote,
+				waterGlasses: Math.max(rLog.waterGlasses || 0, lLog.waterGlasses || 0),
+				waterTarget: Math.max(rLog.waterTarget || 0, lLog.waterTarget || 0) || 8,
+				hygieneDone: Array.from(/* @__PURE__ */ new Set([...rLog.hygieneDone || [], ...lLog.hygieneDone || []]))
+			};
+		}
 	}
+	const mergedBodyScanSettings = (() => {
+		return (new Date(local.bodyScanSettings?.updatedAt || 0).getTime() || 0) >= (new Date(remote.bodyScanSettings?.updatedAt || 0).getTime() || 0) ? local.bodyScanSettings || remote.bodyScanSettings : remote.bodyScanSettings || local.bodyScanSettings;
+	})();
+	const syncBodyScans = mergedBodyScanSettings?.excludeScansFromCloudSync === false;
 	const mergedNotes = {
 		...remote.reviewNotes,
 		...local.reviewNotes
@@ -26510,11 +26531,9 @@ function mergeLevelUpStates(localRaw, remoteRaw, ownerUid) {
 		wakeUpSettings: (() => {
 			return (new Date(local.wakeUpSettings?.updatedAt || 0).getTime() || 0) >= (new Date(remote.wakeUpSettings?.updatedAt || 0).getTime() || 0) ? local.wakeUpSettings || remote.wakeUpSettings : remote.wakeUpSettings || local.wakeUpSettings;
 		})(),
-		bodyScanSettings: (() => {
-			return (new Date(local.bodyScanSettings?.updatedAt || 0).getTime() || 0) >= (new Date(remote.bodyScanSettings?.updatedAt || 0).getTime() || 0) ? local.bodyScanSettings || remote.bodyScanSettings : remote.bodyScanSettings || local.bodyScanSettings;
-		})(),
-		postureScans: local.bodyScanSettings?.excludeScansFromCloudSync === false ? mergeById(local.postureScans || [], remote.postureScans || []).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120) : local.postureScans || [],
-		outfitScans: local.bodyScanSettings?.excludeScansFromCloudSync === false ? mergeById(local.outfitScans || [], remote.outfitScans || []).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120) : local.outfitScans || [],
+		bodyScanSettings: mergedBodyScanSettings,
+		postureScans: syncBodyScans ? mergeById(local.postureScans || [], remote.postureScans || []).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120) : local.postureScans || [],
+		outfitScans: syncBodyScans ? mergeById(local.outfitScans || [], remote.outfitScans || []).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).slice(0, 120) : local.outfitScans || [],
 		streakRecord: {
 			bestStreak: Math.max(local.streakRecord?.bestStreak || 0, remote.streakRecord?.bestStreak || 0),
 			qualifiedDays: Array.from(/* @__PURE__ */ new Set([...local.streakRecord?.qualifiedDays || [], ...remote.streakRecord?.qualifiedDays || []])).sort(),
@@ -59723,6 +59742,7 @@ var Header = ({ user, syncStatus = "local_only", unreadNotifications = 0, aiActi
 	const brandTapRef = import_react.useRef(0);
 	const accountTapTimerRef = import_react.useRef(null);
 	const accountTapCountRef = import_react.useRef(0);
+	const lastSecretTriggerRef = import_react.useRef(0);
 	import_react.useEffect(() => {
 		return () => {
 			if (accountTapTimerRef.current !== null) {
@@ -59733,26 +59753,28 @@ var Header = ({ user, syncStatus = "local_only", unreadNotifications = 0, aiActi
 	}, []);
 	const handleBrandClick = () => {
 		const now = Date.now();
-		if (now - brandTapRef.current < 340) {
+		if (now - brandTapRef.current < 320) {
 			onGoHome();
 			brandTapRef.current = 0;
 		} else brandTapRef.current = now;
 	};
 	const handleAccountClick = () => {
+		if (Date.now() - lastSecretTriggerRef.current < 400) return;
 		accountTapCountRef.current += 1;
 		if (accountTapCountRef.current === 1) accountTapTimerRef.current = window.setTimeout(() => {
 			if (accountTapCountRef.current === 1) onOpenAccount();
 			accountTapCountRef.current = 0;
-		}, 280);
+		}, 260);
 		else if (accountTapCountRef.current >= 2) {
 			if (accountTapTimerRef.current) window.clearTimeout(accountTapTimerRef.current);
 			accountTapCountRef.current = 0;
+			lastSecretTriggerRef.current = Date.now();
 			onOpenSecretGate();
 		}
 	};
 	const dotClass = user && syncStatus !== "local_only" ? SYNC_DOT_COLOR[syncStatus] : "";
 	return /* @__PURE__ */ import_jsx_runtime.jsx("header", {
-		className: "sticky top-0 z-30 w-full border-b border-[var(--border)] bg-[var(--bg)]/88 backdrop-blur-md pt-safe",
+		className: "sticky top-0 z-30 w-full border-b border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-sm pt-safe",
 		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "h-14 min-h-[56px] px-3.5 sm:px-6 flex items-center justify-between gap-2",
 			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -59941,7 +59963,7 @@ var DesktopSidebar = ({ route, onNavigate }) => {
 var MobileBottomNav = ({ route, onNavigate }) => {
 	return /* @__PURE__ */ import_jsx_runtime.jsx("nav", {
 		"aria-label": "Primary navigation",
-		className: "lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe border-t border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-md",
+		className: "lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-safe border-t border-[var(--border)] bg-[var(--bg)]/96 backdrop-blur-sm",
 		children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 			className: "h-16 grid grid-cols-6 items-center px-1",
 			children: NAV_ITEMS.map((item) => {
@@ -61013,7 +61035,8 @@ function matchKnowledgeForQuery(query) {
 // src/lib/sparkContext.ts
 var MS_DAY = 864e5;
 function daysAgo(isoOrDate) {
-	const dateStr = isoOrDate.slice(0, 10);
+	const dateStr = toLocalDateKey(isoOrDate);
+	if (!dateStr) return 999;
 	const ts = (/* @__PURE__ */ new Date(`${dateStr}T00:00:00`)).getTime();
 	if (Number.isNaN(ts)) return 999;
 	const nowStart = (/* @__PURE__ */ new Date(`${todayISO()}T00:00:00`)).getTime();
@@ -61040,15 +61063,19 @@ function resolveSparkContext(state, quote, preferredStyle) {
 	const isRecentPR = detectRecentRunningPR(state);
 	const recentStudyCount = state.studyRecords.filter((r) => daysAgo(r.date) <= 7).length + state.gateMocks.filter((m) => daysAgo(m.date) <= 7).length + state.tasks.filter((t) => t.status === "completed" && (t.category === "btech_study" || t.category === "gate_prep" || t.category === "reading") && daysAgo(t.completedAt || t.scheduledDate) <= 7).length;
 	const completedTotal = state.tasks.filter((t) => t.status === "completed").length + state.runs.length + state.gymSessions.length + state.studyRecords.length + state.meditations.length;
-	const hasMeditationToday = state.meditations.some((m) => m.createdAt.slice(0, 10) === today);
+	const hasMeditationToday = state.meditations.some((m) => toLocalDateKey(m.createdAt) === today);
 	const todayHabit = state.habits[today];
 	const hasCalmRecoverySignal = hasMeditationToday || todayHabit?.sleepHours !== void 0 && todayHabit.sleepHours >= 7 && hour >= 20 || quote.theme === "calm" && (hour >= 19 || hour < 6);
 	const activeDates = /* @__PURE__ */ new Set();
-	for (const t of state.tasks) if (t.status === "completed") activeDates.add((t.completedAt || t.scheduledDate).slice(0, 10));
-	for (const r of state.runs) activeDates.add(r.createdAt.slice(0, 10));
-	for (const g of state.gymSessions) activeDates.add(g.createdAt.slice(0, 10));
-	for (const s of state.studyRecords) activeDates.add(s.date.slice(0, 10));
-	for (const m of state.meditations) activeDates.add(m.createdAt.slice(0, 10));
+	const addDate = (raw) => {
+		const key = toLocalDateKey(raw);
+		if (key) activeDates.add(key);
+	};
+	for (const t of state.tasks) if (t.status === "completed") addDate(t.completedAt || t.scheduledDate);
+	for (const r of state.runs) addDate(r.createdAt);
+	for (const g of state.gymSessions) addDate(g.createdAt);
+	for (const s of state.studyRecords) addDate(s.date);
+	for (const m of state.meditations) addDate(m.createdAt);
 	const pastActivity = Array.from(activeDates).map((d) => daysAgo(d)).filter((d) => d > 0).sort((a, b) => a - b);
 	const gapDays = pastActivity.length > 0 ? pastActivity[0] : null;
 	const isReturning = completedTotal > 0 && gapDays !== null && gapDays >= 3 && metrics.currentStreak <= 1;
@@ -62666,7 +62693,7 @@ function renderMinimalScene(scene, colors, dailyPct) {
 		]
 	});
 }
-var DailySpark = ({ state, quoteOffset, onCycleQuote }) => {
+var DailySpark = import_react.memo(({ state, quoteOffset, onCycleQuote }) => {
 	const uid = import_react.useId().replace(/:/g, "");
 	const [replayCount, setReplayCount] = import_react.useState(0);
 	const s = state.settings;
@@ -62776,7 +62803,10 @@ var DailySpark = ({ state, quoteOffset, onCycleQuote }) => {
 			})]
 		})]
 	});
-};
+});
+DailySpark.displayName = "DailySpark";
+// src/assets/images/status_chamber_aura_1798493701912.jpg
+var status_chamber_aura_1798493701912_default = "/assets/status_chamber_aura_1798493701912-xHqr1X4g.jpg";
 // src/components/HomeView.tsx
 function getTimeGreeting(hour) {
 	if (hour >= 5 && hour < 12) return "Good morning. Build steady momentum today.";
@@ -62784,14 +62814,12 @@ function getTimeGreeting(hour) {
 	if (hour >= 17 && hour < 21) return "Good evening. Close the day with intention.";
 	return "Late night. Rest deeply when today’s work is done.";
 }
-var HomeView = ({ state, onGoToTasks, onOpenWakeUp, onOpenScans }) => {
+var LiveClock = import_react.memo(() => {
 	const [now, setNow] = import_react.useState(() => /* @__PURE__ */ new Date());
-	const [quoteOffset, setQuoteOffset] = import_react.useState(0);
 	import_react.useEffect(() => {
 		const id = window.setInterval(() => setNow(/* @__PURE__ */ new Date()), 1e3);
 		return () => window.clearInterval(id);
 	}, []);
-	const metrics = computeProgressMetrics(state, now);
 	const greeting = getTimeGreeting(now.getHours());
 	const dateLabel = now.toLocaleDateString("en-US", {
 		weekday: "long",
@@ -62806,15 +62834,94 @@ var HomeView = ({ state, onGoToTasks, onOpenWakeUp, onOpenScans }) => {
 		hour12: true
 	});
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "relative z-10 space-y-1.5",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-xs sm:text-sm text-[var(--muted)]",
+				children: dateLabel
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]",
+				children: timeLabel
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-xs sm:text-sm text-[var(--muted)] max-w-xl",
+				children: greeting
+			})
+		]
+	});
+});
+LiveClock.displayName = "LiveClock";
+var WakeUpQuickButton = import_react.memo(({ wakeUpAlarms, onOpenWakeUp }) => {
+	const [nowMs, setNowMs] = import_react.useState(() => Date.now());
+	import_react.useEffect(() => {
+		if (!wakeUpAlarms.some((a) => a.enabled)) return;
+		const id = window.setInterval(() => setNowMs(Date.now()), 3e4);
+		return () => window.clearInterval(id);
+	}, [wakeUpAlarms]);
+	const { bestMs, bestTime } = import_react.useMemo(() => {
+		const refDate = new Date(nowMs);
+		const alarms = wakeUpAlarms.filter((a) => a.enabled);
+		let nextMs = null;
+		let nextTime = "";
+		for (const a of alarms) {
+			const ms = computeNextAlarmTriggerMs(a, refDate);
+			if (ms && (!nextMs || ms < nextMs)) {
+				nextMs = ms;
+				nextTime = a.time;
+			}
+		}
+		return {
+			bestMs: nextMs,
+			bestTime: nextTime
+		};
+	}, [wakeUpAlarms, nowMs]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+		type: "button",
+		onClick: onOpenWakeUp,
+		className: "min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "flex items-center gap-3 min-w-0",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-2)] flex items-center justify-center shrink-0",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(AlarmClock, { className: "w-5 h-5" })
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "min-w-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "text-xs font-semibold text-[var(--fg)]",
+					children: "Wake-Up Missions"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "text-[11px] text-[var(--muted)] truncate",
+					children: bestMs ? `Next: ${bestTime} (${formatTimeUntilAlarm(bestMs, nowMs)})` : "Configure morning mission alarms"
+				})]
+			})]
+		}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4 text-[var(--muted)] shrink-0" })]
+	});
+});
+WakeUpQuickButton.displayName = "WakeUpQuickButton";
+var HomeView = import_react.memo(({ state, onGoToTasks, onOpenWakeUp, onOpenScans }) => {
+	const [quoteOffset, setQuoteOffset] = import_react.useState(0);
+	const [dayKey, setDayKey] = import_react.useState(() => todayISO());
+	import_react.useEffect(() => {
+		const id = window.setInterval(() => {
+			const next = todayISO();
+			setDayKey((prev) => prev === next ? prev : next);
+		}, 3e4);
+		return () => window.clearInterval(id);
+	}, []);
+	const metrics = import_react.useMemo(() => computeProgressMetrics(state, /* @__PURE__ */ new Date()), [state, dayKey]);
+	const scanCount = (state.postureScans?.length || 0) + (state.outfitScans?.length || 0);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-3 sm:space-y-4 animate-lu-rise",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 lg:p-6",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-						src: "/src/assets/images/status_chamber_aura_1798493701912.jpg",
+						src: status_chamber_aura_1798493701912_default,
 						alt: "",
 						"aria-hidden": "true",
+						decoding: "async",
 						referrerPolicy: "no-referrer",
 						className: "pointer-events-none absolute inset-0 w-full h-full object-cover opacity-30 dark:opacity-55"
 					}),
@@ -62822,23 +62929,7 @@ var HomeView = ({ state, onGoToTasks, onOpenWakeUp, onOpenScans }) => {
 						"aria-hidden": "true",
 						className: "pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--surface)]/95 via-[var(--surface)]/75 to-[var(--surface)]/45"
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "relative z-10 space-y-1.5",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs sm:text-sm text-[var(--muted)]",
-								children: dateLabel
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "font-mono-num text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-none text-[var(--fg)]",
-								children: timeLabel
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs sm:text-sm text-[var(--muted)] max-w-xl",
-								children: greeting
-							})
-						]
-					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx(LiveClock, {}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onGoToTasks,
@@ -62976,66 +63067,35 @@ var HomeView = ({ state, onGoToTasks, onOpenWakeUp, onOpenScans }) => {
 			}),
 			(onOpenWakeUp || onOpenScans) && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3",
-				children: [onOpenWakeUp && (() => {
-					const alarms = (state.wakeUpAlarms || []).filter((a) => a.enabled);
-					let bestMs = null;
-					let bestTime = "";
-					for (const a of alarms) {
-						const ms = computeNextAlarmTriggerMs(a, now);
-						if (ms && (!bestMs || ms < bestMs)) {
-							bestMs = ms;
-							bestTime = a.time;
-						}
-					}
-					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: onOpenWakeUp,
-						className: "min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-3 min-w-0",
+				children: [onOpenWakeUp && /* @__PURE__ */ import_jsx_runtime.jsx(WakeUpQuickButton, {
+					wakeUpAlarms: state.wakeUpAlarms || [],
+					onOpenWakeUp
+				}), onOpenScans && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: onOpenScans,
+					className: "min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-3 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ScanLine, { className: "w-5 h-5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-2)] flex items-center justify-center shrink-0",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx(AlarmClock, { className: "w-5 h-5" })
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-xs font-semibold text-[var(--fg)]",
-									children: "Wake-Up Missions"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-[11px] text-[var(--muted)] truncate",
-									children: bestMs ? `Next: ${bestTime} (${formatTimeUntilAlarm(bestMs, now.getTime())})` : "Configure morning mission alarms"
-								})]
+								className: "text-xs font-semibold text-[var(--fg)]",
+								children: "Body, Posture & Outfit Scans"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-[11px] text-[var(--muted)] truncate",
+								children: scanCount > 0 ? `${scanCount} saved scan${scanCount === 1 ? "" : "s"} on device` : "Posture checks & outfit feedback"
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4 text-[var(--muted)] shrink-0" })]
-					});
-				})(), onOpenScans && (() => {
-					const count = (state.postureScans?.length || 0) + (state.outfitScans?.length || 0);
-					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: onOpenScans,
-						className: "min-h-[58px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)]/50 px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left transition-colors cursor-pointer",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-3 min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx(ScanLine, { className: "w-5 h-5" })
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-xs font-semibold text-[var(--fg)]",
-									children: "Body, Posture & Outfit Scans"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-[11px] text-[var(--muted)] truncate",
-									children: count > 0 ? `${count} saved scan${count === 1 ? "" : "s"} on device` : "Posture checks & outfit feedback"
-								})]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4 text-[var(--muted)] shrink-0" })]
-					});
-				})()]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowRight, { className: "w-4 h-4 text-[var(--muted)] shrink-0" })]
+				})]
 			})
 		]
 	});
-};
+});
+HomeView.displayName = "HomeView";
 // src/lib/classifier.ts
 function extractDateTimeHints(lower) {
 	let suggestedDate;
@@ -64328,10 +64388,10 @@ var PlanningView = ({ state, onAddDailyTask, onRescheduleTask, onSaveGoal, onDel
 		setImportPreview([]);
 		setImportMsg(added > 0 ? `Imported ${added} class${added === 1 ? "" : "es"} into Plan.` : "All events were already in Plan.");
 	};
-	const dailyTasks = import_react.useMemo(() => state.tasks.filter((t) => t.scheduledDate === selectedDate).sort((a, b) => (a.scheduledTime || "99:99").localeCompare(b.scheduledTime || "99:99")), [state.tasks, selectedDate]);
+	const dailyTasks = import_react.useMemo(() => state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === selectedDate).sort((a, b) => (a.scheduledTime || "99:99").localeCompare(b.scheduledTime || "99:99")), [state.tasks, selectedDate]);
 	const conflicts = import_react.useMemo(() => {
 		const msgs = [];
-		const timed = dailyTasks.filter((t) => !!t.scheduledTime);
+		const timed = dailyTasks.filter((t) => !!t.scheduledTime && t.status !== "missed");
 		for (let i = 0; i < timed.length; i++) for (let j = i + 1; j < timed.length; j++) {
 			const a = timed[i];
 			const b = timed[j];
@@ -66302,10 +66362,23 @@ function readPinMeta() {
 function writePinMeta(meta) {
 	localStorage.setItem(VAULT_PIN_META_KEY, JSON.stringify(meta));
 }
-async function deriveAesKey(pin, saltBytes) {
+var derivedKeyCache = /* @__PURE__ */ new Map();
+var MAX_CACHED_KEYS = 12;
+function clearVaultKeyCache() {
+	derivedKeyCache.clear();
+}
+function cacheKeyId(pin, saltB64) {
+	return `${saltB64}:${pin}`;
+}
+async function deriveAesKey(pin, saltBytes, saltB64) {
+	const keyTag = saltB64 ? cacheKeyId(pin, saltB64) : "";
+	if (keyTag) {
+		const cached = derivedKeyCache.get(keyTag);
+		if (cached) return cached;
+	}
 	const enc = new TextEncoder();
 	const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
-	return crypto.subtle.deriveKey({
+	const derived = await crypto.subtle.deriveKey({
 		name: "PBKDF2",
 		salt: saltBytes,
 		iterations: 12e4,
@@ -66314,6 +66387,14 @@ async function deriveAesKey(pin, saltBytes) {
 		name: "AES-GCM",
 		length: 256
 	}, false, ["encrypt", "decrypt"]);
+	if (keyTag) {
+		if (derivedKeyCache.size >= MAX_CACHED_KEYS) {
+			const oldest = derivedKeyCache.keys().next().value;
+			if (oldest) derivedKeyCache.delete(oldest);
+		}
+		derivedKeyCache.set(keyTag, derived);
+	}
+	return derived;
 }
 async function hashPin(pin, saltB64) {
 	const enc = new TextEncoder();
@@ -66401,9 +66482,11 @@ async function verifyVaultPin(pin) {
 	}
 }
 async function encryptVaultPayload(profile, data, pin, prevVersion = 0) {
-	const saltBytes = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
+	const existing = loadEncryptedEnvelope(profile);
+	const saltB64 = existing?.salt || bufToB64(crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16)));
+	const saltBytes = existing?.salt ? b64ToBuf(existing.salt) : b64ToBuf(saltB64);
 	const iv = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(12));
-	const key = await deriveAesKey(pin, saltBytes);
+	const key = await deriveAesKey(pin, saltBytes, saltB64);
 	const encoded = new TextEncoder().encode(JSON.stringify(data));
 	const envelope = {
 		ciphertext: bufToB64(await crypto.subtle.encrypt({
@@ -66411,7 +66494,7 @@ async function encryptVaultPayload(profile, data, pin, prevVersion = 0) {
 			iv
 		}, key, encoded)),
 		iv: bufToB64(iv),
-		salt: bufToB64(saltBytes),
+		salt: saltB64,
 		version: prevVersion + 1,
 		updatedAt: (/* @__PURE__ */ new Date()).toISOString()
 	};
@@ -66436,7 +66519,7 @@ async function decryptVaultPayload(profile, pin) {
 		data: null,
 		version: 0
 	};
-	const key = await deriveAesKey(pin, b64ToBuf(envelope.salt));
+	const key = await deriveAesKey(pin, b64ToBuf(envelope.salt), envelope.salt);
 	const plainBuf = await crypto.subtle.decrypt({
 		name: "AES-GCM",
 		iv: b64ToBuf(envelope.iv)
@@ -66499,6 +66582,7 @@ async function rotateVaultPin(currentPin, newPin) {
 	try {
 		for (const item of staged) localStorage.setItem(item.key, item.value);
 		writePinMeta(nextMeta);
+		clearVaultKeyCache();
 	} catch (err) {
 		for (const [k, prevVal] of previous.entries()) try {
 			if (prevVal === null) localStorage.removeItem(k);
@@ -66511,14 +66595,39 @@ function permanentlyDeleteVault(profile) {
 	if (!profile || profile === "male") localStorage.removeItem(MALE_VAULT_KEY);
 	if (!profile || profile === "female") localStorage.removeItem(FEMALE_VAULT_KEY);
 	if (!profile || profile === "urge") localStorage.removeItem(URGE_VAULT_KEY);
-	if (!profile) localStorage.removeItem(VAULT_PIN_META_KEY);
+	if (!profile) {
+		localStorage.removeItem(VAULT_PIN_META_KEY);
+		clearVaultKeyCache();
+	}
 }
 // src/lib/biometric.ts
 var BIO_META_KEY = "lu_sc_bio_meta_v1";
+var BIO_NATIVE_FLAG_KEY = "lu_sc_bio_native_flag_v1";
 var BIO_DB_NAME = "levelup_sc_bio_db";
 var BIO_DB_VERSION = 1;
 var BIO_KEY_STORE = "device_keys";
 var BIO_KEY_ID = "vault_wrap_key";
+var LevelUpBiometric = registerPlugin("LevelUpBiometric");
+function isNativeBiometricAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("LevelUpBiometric");
+	} catch {
+		return false;
+	}
+}
+function setNativeEnabledFlag(enabled) {
+	try {
+		if (enabled) localStorage.setItem(BIO_NATIVE_FLAG_KEY, "1");
+		else localStorage.removeItem(BIO_NATIVE_FLAG_KEY);
+	} catch {}
+}
+function getNativeEnabledFlag() {
+	try {
+		return localStorage.getItem(BIO_NATIVE_FLAG_KEY) === "1";
+	} catch {
+		return false;
+	}
+}
 function bytesToB64(buf) {
 	const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
 	let bin = "";
@@ -66558,38 +66667,54 @@ function openBioDb() {
 		req.onupgradeneeded = () => {
 			if (!req.result.objectStoreNames.contains(BIO_KEY_STORE)) req.result.createObjectStore(BIO_KEY_STORE);
 		};
-		req.onsuccess = () => resolve(req.result);
+		req.onsuccess = () => {
+			const db = req.result;
+			db.onversionchange = () => {
+				try {
+					db.close();
+				} catch {}
+			};
+			resolve(db);
+		};
 		req.onerror = () => reject(req.error || /* @__PURE__ */ new Error("Failed opening biometric key store"));
 	});
 }
 async function storeWrapKey(key) {
 	const db = await openBioDb();
-	await new Promise((resolve, reject) => {
-		const req = db.transaction(BIO_KEY_STORE, "readwrite").objectStore(BIO_KEY_STORE).put(key, BIO_KEY_ID);
-		req.onsuccess = () => resolve();
-		req.onerror = () => reject(req.error);
-	});
-	db.close();
+	try {
+		await new Promise((resolve, reject) => {
+			const req = db.transaction(BIO_KEY_STORE, "readwrite").objectStore(BIO_KEY_STORE).put(key, BIO_KEY_ID);
+			req.onsuccess = () => resolve();
+			req.onerror = () => reject(req.error);
+		});
+	} finally {
+		db.close();
+	}
 }
 async function loadWrapKey() {
 	const db = await openBioDb();
-	const key = await new Promise((resolve, reject) => {
-		const req = db.transaction(BIO_KEY_STORE, "readonly").objectStore(BIO_KEY_STORE).get(BIO_KEY_ID);
-		req.onsuccess = () => resolve(req.result || null);
-		req.onerror = () => reject(req.error);
-	});
-	db.close();
-	return key;
+	try {
+		return await new Promise((resolve, reject) => {
+			const req = db.transaction(BIO_KEY_STORE, "readonly").objectStore(BIO_KEY_STORE).get(BIO_KEY_ID);
+			req.onsuccess = () => resolve(req.result || null);
+			req.onerror = () => reject(req.error);
+		});
+	} finally {
+		db.close();
+	}
 }
 async function deleteWrapKey() {
 	try {
 		const db = await openBioDb();
-		await new Promise((resolve, reject) => {
-			const req = db.transaction(BIO_KEY_STORE, "readwrite").objectStore(BIO_KEY_STORE).delete(BIO_KEY_ID);
-			req.onsuccess = () => resolve();
-			req.onerror = () => reject(req.error);
-		});
-		db.close();
+		try {
+			await new Promise((resolve, reject) => {
+				const req = db.transaction(BIO_KEY_STORE, "readwrite").objectStore(BIO_KEY_STORE).delete(BIO_KEY_ID);
+				req.onsuccess = () => resolve();
+				req.onerror = () => reject(req.error);
+			});
+		} finally {
+			db.close();
+		}
 	} catch {}
 }
 function readBioMeta() {
@@ -66602,9 +66727,41 @@ function readBioMeta() {
 	}
 }
 function hasBiometricEnabled() {
+	if (isNativeBiometricAvailable()) return getNativeEnabledFlag();
+	return Boolean(readBioMeta()?.credentialId);
+}
+/**
+* Reconciles the synchronous enabled cache with native Android SharedPreferences
+* (used on mount so stale flags never linger after an OS keystore reset).
+*/
+async function syncBiometricEnabledState() {
+	if (isNativeBiometricAvailable()) try {
+		const res = await LevelUpBiometric.isEnabled();
+		const enabled = Boolean(res?.enabled);
+		setNativeEnabledFlag(enabled);
+		return enabled;
+	} catch {
+		return getNativeEnabledFlag();
+	}
 	return Boolean(readBioMeta()?.credentialId);
 }
 async function checkBiometricSupport() {
+	if (isNativeBiometricAvailable()) try {
+		const res = await LevelUpBiometric.checkSupport();
+		return {
+			supported: Boolean(res?.supported),
+			reason: res?.reason,
+			isIframe: false,
+			native: true
+		};
+	} catch {
+		return {
+			supported: false,
+			reason: "Could not check fingerprint sensor status on this device.",
+			isIframe: false,
+			native: true
+		};
+	}
 	const inIframe = isEmbeddedFrame();
 	if (typeof window === "undefined" || !window.PublicKeyCredential) return {
 		supported: false,
@@ -66635,6 +66792,27 @@ async function checkBiometricSupport() {
 	}
 }
 async function enableBiometricUnlock(currentPin) {
+	if (isNativeBiometricAvailable()) try {
+		const res = await LevelUpBiometric.enable({
+			pin: currentPin,
+			title: "Link Fingerprint Unlock",
+			subtitle: "Touch sensor to enable instant Secret Chamber entry"
+		});
+		if (res?.ok) {
+			setNativeEnabledFlag(true);
+			return { ok: true };
+		}
+		return {
+			ok: false,
+			canceled: Boolean(res?.canceled),
+			error: res?.error || "Could not link fingerprint unlock."
+		};
+	} catch (err) {
+		return {
+			ok: false,
+			error: err instanceof Error ? err.message : "Unable to register fingerprint unlock."
+		};
+	}
 	const support = await checkBiometricSupport();
 	if (!support.supported) return {
 		ok: false,
@@ -66675,6 +66853,7 @@ async function enableBiometricUnlock(currentPin) {
 		} });
 		if (!credential) return {
 			ok: false,
+			canceled: true,
 			error: "Fingerprint setup was canceled."
 		};
 		const wrapKey = await crypto.subtle.generateKey({
@@ -66705,11 +66884,13 @@ async function enableBiometricUnlock(currentPin) {
 			};
 			return {
 				ok: false,
+				canceled: true,
 				error: "Fingerprint prompt was canceled or timed out."
 			};
 		}
 		if (name === "AbortError") return {
 			ok: false,
+			canceled: true,
 			error: "Fingerprint prompt was dismissed."
 		};
 		return {
@@ -66719,13 +66900,44 @@ async function enableBiometricUnlock(currentPin) {
 	}
 }
 async function rewrapBiometricPin(newPin) {
+	if (isNativeBiometricAvailable()) {
+		if (!getNativeEnabledFlag()) return {
+			ok: false,
+			needsReenroll: false
+		};
+		try {
+			const res = await LevelUpBiometric.rewrap({ pin: newPin });
+			if (res?.ok) return { ok: true };
+			if (res?.needsReenroll) return {
+				ok: false,
+				needsReenroll: true
+			};
+			await disableBiometricUnlock();
+			return {
+				ok: false,
+				needsReenroll: false
+			};
+		} catch {
+			await disableBiometricUnlock();
+			return {
+				ok: false,
+				needsReenroll: false
+			};
+		}
+	}
 	const meta = readBioMeta();
-	if (!meta) return;
+	if (!meta) return {
+		ok: false,
+		needsReenroll: false
+	};
 	try {
 		const wrapKey = await loadWrapKey();
 		if (!wrapKey) {
 			await disableBiometricUnlock();
-			return;
+			return {
+				ok: false,
+				needsReenroll: false
+			};
 		}
 		const iv = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(12));
 		const enc = new TextEncoder().encode(newPin);
@@ -66739,11 +66951,41 @@ async function rewrapBiometricPin(newPin) {
 			iv: bytesToB64(iv)
 		};
 		localStorage.setItem(BIO_META_KEY, JSON.stringify(updated));
+		return { ok: true };
 	} catch {
 		await disableBiometricUnlock();
+		return {
+			ok: false,
+			needsReenroll: false
+		};
 	}
 }
-async function unlockWithBiometric() {
+async function unlockWithBiometric(opts) {
+	if (isNativeBiometricAvailable()) try {
+		const res = await LevelUpBiometric.unlock({
+			title: opts?.title || "Unlock Secret Chamber",
+			subtitle: opts?.subtitle || "Touch fingerprint sensor to enter"
+		});
+		if (res?.invalidated) setNativeEnabledFlag(false);
+		if (res?.ok && res?.pin) {
+			setNativeEnabledFlag(true);
+			return {
+				ok: true,
+				pin: res.pin
+			};
+		}
+		return {
+			ok: false,
+			canceled: Boolean(res?.canceled),
+			invalidated: Boolean(res?.invalidated),
+			error: res?.error || "Fingerprint verification was canceled."
+		};
+	} catch (err) {
+		return {
+			ok: false,
+			error: err instanceof Error ? err.message : "Fingerprint verification failed."
+		};
+	}
 	const meta = readBioMeta();
 	if (!meta) return {
 		ok: false,
@@ -66762,6 +67004,7 @@ async function unlockWithBiometric() {
 			timeout: 6e4
 		} })) return {
 			ok: false,
+			canceled: true,
 			error: "Fingerprint verification was canceled."
 		};
 		const wrapKey = await loadWrapKey();
@@ -66786,11 +67029,13 @@ async function unlockWithBiometric() {
 			};
 			return {
 				ok: false,
+				canceled: true,
 				error: "Fingerprint scan was canceled. Touch the sensor to try again or enter your PIN."
 			};
 		}
 		if (name === "AbortError") return {
 			ok: false,
+			canceled: true,
 			error: "Fingerprint prompt was dismissed. Tap button to try again."
 		};
 		return {
@@ -66800,8 +67045,160 @@ async function unlockWithBiometric() {
 	}
 }
 async function disableBiometricUnlock() {
+	setNativeEnabledFlag(false);
+	if (isNativeBiometricAvailable()) {
+		try {
+			await LevelUpBiometric.disable();
+		} catch {}
+		return;
+	}
 	localStorage.removeItem(BIO_META_KEY);
 	await deleteWrapKey();
+}
+// src/lib/nativeMedia.ts
+var LevelUpMedia = registerPlugin("LevelUpMedia");
+function isNativeMediaAvailable() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("LevelUpMedia");
+	} catch {
+		return false;
+	}
+}
+var secureScreenRefCount = 0;
+/**
+* Dynamically enables Android FLAG_SECURE while a private vault screen is mounted,
+* allowing normal screenshots on Home, Tasks, Plan, Stats, and Settings.
+*/
+function acquireSecureScreen() {
+	if (!isNativeMediaAvailable()) return () => {};
+	secureScreenRefCount += 1;
+	if (secureScreenRefCount === 1) LevelUpMedia.setSecureScreen({ enabled: true }).catch(() => {});
+	let released = false;
+	return () => {
+		if (released) return;
+		released = true;
+		secureScreenRefCount = Math.max(0, secureScreenRefCount - 1);
+		if (secureScreenRefCount === 0) LevelUpMedia.setSecureScreen({ enabled: false }).catch(() => {});
+	};
+}
+function buildCardFileName(title, template, theme, format, ext = "png") {
+	const slug = (title || template || "activity").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
+	const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:T]/g, "-").slice(0, 16);
+	return `LEVEL-UP-${slug || template}-${theme}-${format}-${stamp}.${ext}`;
+}
+function canvasToDataUrl(canvas, mimeType) {
+	if (!canvas.width || !canvas.height) throw new Error("Activity card preview is empty. Please wait for rendering to finish.");
+	const url = canvas.toDataURL(mimeType, mimeType === "image/jpeg" ? .94 : void 0);
+	if (!url || !url.startsWith("data:image/")) throw new Error("Could not export card image from canvas.");
+	return url;
+}
+function canvasToBlob(canvas, mimeType) {
+	return new Promise((resolve, reject) => {
+		try {
+			canvas.toBlob((blob) => {
+				if (!blob || blob.size === 0) reject(/* @__PURE__ */ new Error("Could not generate card image file."));
+				else resolve(blob);
+			}, mimeType, mimeType === "image/jpeg" ? .94 : void 0);
+		} catch (err) {
+			reject(err instanceof Error ? err : /* @__PURE__ */ new Error("Failed to encode card image."));
+		}
+	});
+}
+function triggerWebDownload(blob, fileName) {
+	const objectUrl = URL.createObjectURL(blob);
+	const link = document.createElement("a");
+	link.href = objectUrl;
+	link.download = fileName;
+	link.rel = "noopener";
+	document.body.appendChild(link);
+	link.click();
+	document.body.removeChild(link);
+	window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+}
+/**
+* Save a rendered Activity Card canvas to the real Android Gallery (MediaStore -> Pictures/LEVEL UP)
+* when running inside the Capacitor Android app. On desktop/mobile web browsers, downloads the PNG file.
+*/
+async function saveCanvasToGallery(canvas, options) {
+	const mimeType = options.mimeType || "image/png";
+	const albumName = options.albumName || "LEVEL UP";
+	if (isNativeMediaAvailable()) {
+		const dataUrl = canvasToDataUrl(canvas, mimeType);
+		const nativeRes = await LevelUpMedia.saveImageToGallery({
+			base64Data: dataUrl,
+			fileName: options.fileName,
+			mimeType,
+			albumName
+		});
+		if (!nativeRes?.saved) throw new Error("Android Gallery did not confirm saving this image.");
+		return {
+			mode: "android_mediastore",
+			saved: true,
+			displayName: nativeRes.displayName,
+			albumName: nativeRes.albumName,
+			path: nativeRes.path,
+			uri: nativeRes.uri,
+			sizeBytes: nativeRes.sizeBytes
+		};
+	}
+	const blob = await canvasToBlob(canvas, mimeType);
+	triggerWebDownload(blob, options.fileName);
+	return {
+		mode: "web_download",
+		saved: true,
+		displayName: options.fileName,
+		sizeBytes: blob.size
+	};
+}
+/**
+* Share a rendered Activity Card image through the native Android share sheet (FileProvider + ACTION_SEND)
+* when inside the APK, or Web Share API / download fallback in browsers.
+*/
+async function shareCanvasImage(canvas, options) {
+	const mimeType = options.mimeType || "image/png";
+	if (isNativeMediaAvailable()) {
+		const dataUrl = canvasToDataUrl(canvas, mimeType);
+		const res = await LevelUpMedia.shareImage({
+			base64Data: dataUrl,
+			fileName: options.fileName,
+			mimeType,
+			title: options.title,
+			text: options.text || `${options.title} — LEVEL UP`
+		});
+		return {
+			mode: "android_share_sheet",
+			shared: Boolean(res?.shared),
+			fileName: res?.fileName || options.fileName
+		};
+	}
+	const blob = await canvasToBlob(canvas, mimeType);
+	const file = new File([blob], options.fileName, { type: mimeType });
+	if (typeof navigator !== "undefined" && navigator.share && navigator.canShare?.({ files: [file] })) try {
+		await navigator.share({
+			files: [file],
+			title: options.title,
+			text: options.text || `${options.title} — LEVEL UP`
+		});
+		return {
+			mode: "web_share",
+			shared: true,
+			fileName: options.fileName
+		};
+	} catch (err) {
+		if (err instanceof Error && err.name === "AbortError") return {
+			mode: "web_share",
+			shared: false,
+			canceled: true,
+			fileName: options.fileName
+		};
+		throw err;
+	}
+	triggerWebDownload(blob, options.fileName);
+	return {
+		mode: "web_download",
+		shared: true,
+		fileName: options.fileName
+	};
 }
 // src/components/discipline/PrivateUrgeControl.tsx
 var DEFAULT_TRIGGERS = [
@@ -66856,17 +67253,19 @@ var EMPTY_VAULT = {
 var PrivateUrgeControl = () => {
 	const [pinConfigured, setPinConfigured] = import_react.useState(() => hasPinConfigured());
 	const [unlockedPin, setUnlockedPin] = import_react.useState(null);
+	import_react.useEffect(() => acquireSecureScreen(), []);
 	const [pinInput, setPinInput] = import_react.useState("");
 	const [pinConfirm, setPinConfirm] = import_react.useState("");
 	const [authError, setAuthError] = import_react.useState("");
 	const [lockoutSec, setLockoutSec] = import_react.useState(() => Math.ceil(getPinLockoutRemainingMs() / 1e3));
 	const [bioEnabled, setBioEnabled] = import_react.useState(() => hasBiometricEnabled());
-	const [bioSupported, setBioSupported] = import_react.useState(false);
+	const [bioSupported, setBioSupported] = import_react.useState(null);
 	const [bioBusy, setBioBusy] = import_react.useState(false);
 	const [enableBioOnUnlock, setEnableBioOnUnlock] = import_react.useState(true);
 	const [enableBioOnSetup, setEnableBioOnSetup] = import_react.useState(true);
-	const [autoBioTriggered, setAutoBioTriggered] = import_react.useState(false);
 	const [showPinFallback, setShowPinFallback] = import_react.useState(false);
+	const autoBioStartedRef = import_react.useRef(false);
+	const bioPromptActiveRef = import_react.useRef(false);
 	const [vault, setVault] = import_react.useState(null);
 	const [vaultVersion, setVaultVersion] = import_react.useState(0);
 	const [statusMsg, setStatusMsg] = import_react.useState("");
@@ -66880,15 +67279,23 @@ var PrivateUrgeControl = () => {
 	const [altUsed, setAltUsed] = import_react.useState("");
 	const [recoveryNote, setRecoveryNote] = import_react.useState("");
 	const lockVault = () => {
+		clearVaultKeyCache();
 		setUnlockedPin(null);
 		setVault(null);
 		setPinInput("");
 		setDelayActive(false);
 	};
 	import_react.useEffect(() => {
+		return () => {
+			clearVaultKeyCache();
+		};
+	}, []);
+	import_react.useEffect(() => {
 		let active = true;
-		checkBiometricSupport().then((res) => {
-			if (active) setBioSupported(res.supported);
+		Promise.all([checkBiometricSupport(), syncBiometricEnabledState()]).then(([res, enabled]) => {
+			if (!active) return;
+			setBioSupported(res.supported);
+			setBioEnabled(enabled);
 		});
 		return () => {
 			active = false;
@@ -66902,18 +67309,14 @@ var PrivateUrgeControl = () => {
 		return () => window.clearInterval(id);
 	}, [lockoutSec]);
 	import_react.useEffect(() => {
-		if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
-			setAutoBioTriggered(true);
-			const timer = window.setTimeout(() => {
-				handleBiometricUnlock();
-			}, 250);
-			return () => window.clearTimeout(timer);
+		if (!unlockedPin && pinConfigured && bioEnabled && !autoBioStartedRef.current && lockoutSec <= 0) {
+			autoBioStartedRef.current = true;
+			handleBiometricUnlock();
 		}
 	}, [
 		unlockedPin,
 		pinConfigured,
 		bioEnabled,
-		autoBioTriggered,
 		lockoutSec
 	]);
 	import_react.useEffect(() => {
@@ -66925,7 +67328,7 @@ var PrivateUrgeControl = () => {
 			timer = window.setTimeout(lockVault, autoLockMs);
 		};
 		const onVis = () => {
-			if (document.hidden) lockVault();
+			if (document.hidden && !bioPromptActiveRef.current) lockVault();
 		};
 		reset();
 		window.addEventListener("pointerdown", reset);
@@ -66984,14 +67387,19 @@ var PrivateUrgeControl = () => {
 			await setupVaultPin(pinInput);
 			setPinConfigured(true);
 			setUnlockedPin(pinInput);
-			if (enableBioOnSetup && bioSupported) {
+			if (enableBioOnSetup && bioSupported !== false) {
 				setBioBusy(true);
+				bioPromptActiveRef.current = true;
 				try {
-					if ((await enableBiometricUnlock(pinInput)).ok) {
+					const res = await enableBiometricUnlock(pinInput);
+					if (res.ok) {
 						setBioEnabled(true);
 						setStatusMsg("Vault created & Fingerprint unlock activated!");
-					}
-				} catch {} finally {
+					} else setStatusMsg(res.error || "Fingerprint could not be linked yet. Enable it inside Secret Chamber → Privacy.");
+				} catch {
+					setStatusMsg("Fingerprint could not be linked yet. Enable it inside Secret Chamber → Privacy.");
+				} finally {
+					bioPromptActiveRef.current = false;
 					setBioBusy(false);
 				}
 			}
@@ -67008,34 +67416,53 @@ var PrivateUrgeControl = () => {
 			} else setAuthError(`Incorrect PIN (${check.attemptsRemaining ?? 0} attempts remaining).`);
 			return;
 		}
-		if (enableBioOnUnlock && !bioEnabled && bioSupported) {
+		let bioMsg = "";
+		if (enableBioOnUnlock && !bioEnabled && bioSupported !== false) {
 			setBioBusy(true);
+			bioPromptActiveRef.current = true;
 			try {
-				if ((await enableBiometricUnlock(pinInput)).ok) {
+				const res = await enableBiometricUnlock(pinInput);
+				if (res.ok) {
 					setBioEnabled(true);
-					setStatusMsg("Fingerprint unlock linked successfully!");
-				}
-			} catch {} finally {
+					bioMsg = "Fingerprint unlock linked successfully!";
+				} else if (!res.canceled) bioMsg = res.error || "Fingerprint could not be linked. Enable it inside Secret Chamber → Privacy.";
+			} catch {
+				bioMsg = "Fingerprint could not be linked. Enable it inside Secret Chamber → Privacy.";
+			} finally {
+				bioPromptActiveRef.current = false;
 				setBioBusy(false);
 			}
 		}
 		setUnlockedPin(pinInput);
 		await loadUrgeVault(pinInput);
+		if (bioMsg) setStatusMsg(bioMsg);
 		setPinInput("");
 	};
 	const handleBiometricUnlock = async () => {
+		if (lockoutSec > 0 || bioBusy) return;
 		setAuthError("");
 		setBioBusy(true);
+		bioPromptActiveRef.current = true;
 		try {
-			const res = await unlockWithBiometric();
+			const res = await unlockWithBiometric({
+				title: "Unlock Urge Control Vault",
+				subtitle: "Touch fingerprint sensor to enter"
+			});
+			if (res.invalidated) setBioEnabled(false);
 			if (!res.ok || !res.pin) {
 				setAuthError(res.error || "Biometric unlock unavailable. Use your PIN.");
 				setShowPinFallback(true);
 				return;
 			}
-			setUnlockedPin(res.pin);
-			await loadUrgeVault(res.pin);
+			try {
+				await loadUrgeVault(res.pin);
+				setUnlockedPin(res.pin);
+			} catch {
+				setAuthError("Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-link.");
+				setShowPinFallback(true);
+			}
 		} finally {
+			bioPromptActiveRef.current = false;
 			setBioBusy(false);
 		}
 	};
@@ -67184,7 +67611,7 @@ var PrivateUrgeControl = () => {
 						placeholder: "••••",
 						className: "w-full min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3.5 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
 					})] }),
-					bioSupported && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+					bioSupported !== false && /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 						className: "flex items-center gap-2 text-xs text-[var(--muted)] cursor-pointer select-none py-1",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
 							type: "checkbox",
@@ -67215,7 +67642,7 @@ var PrivateUrgeControl = () => {
 						type: "submit",
 						disabled: lockoutSec > 0 || bioBusy,
 						className: "w-full min-h-[44px] rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-sm font-medium flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LockOpen, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: pinConfigured ? enableBioOnUnlock && bioSupported ? "Unlock & Link Fingerprint" : "Unlock Private Section" : enableBioOnSetup && bioSupported ? "Set PIN & Enable Fingerprint" : "Protect & Set Up Vault" })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LockOpen, { className: "w-4 h-4" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: pinConfigured ? enableBioOnUnlock && bioSupported !== false ? "Unlock & Link Fingerprint" : "Unlock Private Section" : enableBioOnSetup && bioSupported !== false ? "Set PIN & Enable Fingerprint" : "Protect & Set Up Vault" })]
 					})
 				]
 			})
@@ -68433,7 +68860,7 @@ function evaluateNotificationCandidates(state, now = /* @__PURE__ */ new Date(),
 		}]
 	});
 	const pushupThreshold = Math.max(50, cfg.categories.achievements.minThreshold || 200);
-	const pushupsYesterday = state.calisthenicsLogs.filter((l) => l.exercise === "pushup" && l.date === yesterday).reduce((sum, l) => sum + l.sets.reduce((s, r) => s + r, 0), 0);
+	const pushupsYesterday = state.calisthenicsLogs.filter((l) => l.exercise === "pushup" && toLocalDateKey(l.date || l.createdAt) === yesterday).reduce((sum, l) => sum + l.sets.reduce((s, r) => s + r, 0), 0);
 	if (pushupsYesterday >= pushupThreshold && isAtOrPastPreferredTime(now, cfg.categories.achievements.preferredTime)) candidates.push({
 		dedupeKey: `remarkable_pushup_nextday_${yesterday}`,
 		category: "achievements",
@@ -68479,7 +68906,7 @@ function evaluateNotificationCandidates(state, now = /* @__PURE__ */ new Date(),
 		});
 	}
 	if (state.runs.length >= 2) {
-		const sortedByDate = [...state.runs].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+		const sortedByDate = [...state.runs].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 		const latestRun = sortedByDate[0];
 		const priorRuns = sortedByDate.slice(1);
 		const minDistM = Math.max(.5, cfg.categories.running.minThreshold || 2) * 1e3;
@@ -68523,7 +68950,7 @@ function evaluateNotificationCandidates(state, now = /* @__PURE__ */ new Date(),
 	}
 	const minGymSessions = Math.max(2, cfg.categories.gym.minThreshold || 3);
 	if (state.gymSessions.length >= minGymSessions) {
-		const sortedGym = [...state.gymSessions].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+		const sortedGym = [...state.gymSessions].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
 		const latestGym = sortedGym[0];
 		const priorMaxVol = Math.max(...sortedGym.slice(1).map((g) => g.totalVolumeKg));
 		if (latestGym.totalVolumeKg > priorMaxVol && latestGym.totalVolumeKg > 0 && toLocalDateKey(latestGym.createdAt) === today) candidates.push({
@@ -69224,10 +69651,17 @@ function isNativeBackgroundAvailable() {
 		return false;
 	}
 }
+var lastSyncedAlarmsJson = "";
+var lastSyncedRemindersPayload = "";
+var lastSyncedDisciplineJson = "";
+var lastSyncedWidgetPayload = "";
 async function syncNativeTaskAlarms(alarms) {
 	if (!isNativeBackgroundAvailable()) return;
 	try {
-		await LevelUpBackgroundNative.syncTaskAlarms({ alarmsJson: JSON.stringify(alarms || []) });
+		const alarmsJson = JSON.stringify(alarms || []);
+		if (alarmsJson === lastSyncedAlarmsJson) return;
+		lastSyncedAlarmsJson = alarmsJson;
+		await LevelUpBackgroundNative.syncTaskAlarms({ alarmsJson });
 	} catch {}
 }
 function makeTargetMs(dateStr, hhmm) {
@@ -69414,12 +69848,20 @@ async function syncNativeReminders(state) {
 	try {
 		const eff = getEffectiveNotificationSettings(state.settings);
 		const reminders = buildNativeSmartReminders(state);
+		const remindersJson = JSON.stringify(reminders);
+		const quietHoursEnabled = Boolean(eff.respectQuietHours);
+		const quietStart = state.settings.quietStart || "22:30";
+		const quietEnd = state.settings.quietEnd || "06:30";
+		const dndOrPaused = Boolean(eff.dndEnabled || eff.pauseNonEssential);
+		const cacheKey = `${quietHoursEnabled}|${quietStart}|${quietEnd}|${dndOrPaused}|${remindersJson}`;
+		if (cacheKey === lastSyncedRemindersPayload) return;
+		lastSyncedRemindersPayload = cacheKey;
 		await LevelUpBackgroundNative.syncReminders({
-			remindersJson: JSON.stringify(reminders),
-			quietHoursEnabled: Boolean(eff.respectQuietHours),
-			quietStart: state.settings.quietStart || "22:30",
-			quietEnd: state.settings.quietEnd || "06:30",
-			dndOrPaused: Boolean(eff.dndEnabled || eff.pauseNonEssential)
+			remindersJson,
+			quietHoursEnabled,
+			quietStart,
+			quietEnd,
+			dndOrPaused
 		});
 	} catch {}
 }
@@ -69429,9 +69871,9 @@ async function syncNativeDisciplineMonitor(state) {
 		const d = state.discipline;
 		const eff = getEffectiveNotificationSettings(state.settings);
 		const enabled = Boolean(d && d.notificationPrefs?.doomscrollIntervention !== false && !d.pausedUntil && !eff.dndEnabled && !eff.pauseNonEssential && (d.trackedApps || []).some((a) => a.packageName && a.interventionEnabled && !a.isEntertainmentSafe));
-		await LevelUpBackgroundNative.configureDisciplineMonitor({ configJson: JSON.stringify({
+		const configJson = JSON.stringify({
 			enabled,
-			checkIntervalMin: 2,
+			checkIntervalMin: 3,
 			pauseOverlayEnabled: Boolean(d?.pauseOverlayEnabled && !d?.pausedUntil && !eff.dndEnabled),
 			pauseSeconds: Math.max(5, Math.min(20, d?.pauseOverlaySeconds || 10)),
 			interruptionMessage: d?.interruptionMessage || "",
@@ -69444,7 +69886,10 @@ async function syncNativeDisciplineMonitor(state) {
 				isEntertainmentSafe: Boolean(a.isEntertainmentSafe),
 				reopenAlertThreshold: a.reopenAlertThreshold || 0
 			}))
-		}) });
+		});
+		if (configJson === lastSyncedDisciplineJson) return;
+		lastSyncedDisciplineJson = configJson;
+		await LevelUpBackgroundNative.configureDisciplineMonitor({ configJson });
 	} catch {}
 }
 async function postNativeNotification(params) {
@@ -69564,6 +70009,9 @@ async function stopNativeRestTimer() {
 async function updateNativeWidgetSnapshot(snapshot) {
 	if (!isNativeBackgroundAvailable()) return;
 	try {
+		const key = `${snapshot.date}|${snapshot.done}|${snapshot.left}|${snapshot.streak}|${snapshot.water}`;
+		if (key === lastSyncedWidgetPayload) return;
+		lastSyncedWidgetPayload = key;
 		await LevelUpBackgroundNative.updateWidgetSnapshot(snapshot);
 	} catch {}
 }
@@ -75075,8 +75523,10 @@ var StatisticsView = ({ state, onOpenCardStudio }) => {
 		cutoff.setDate(now.getDate() - (period === "daily" ? 0 : period === "weekly" ? 6 : 29));
 		cutoff.setHours(0, 0, 0, 0);
 		const inRange = (isoDate) => {
-			if (period === "daily") return isoDate.slice(0, 10) === todayStr;
-			return (/* @__PURE__ */ new Date(`${isoDate.slice(0, 10)}T00:00:00`)).getTime() >= cutoff.getTime();
+			const localKey = toLocalDateKey(isoDate);
+			if (!localKey) return false;
+			if (period === "daily") return localKey === todayStr;
+			return (/* @__PURE__ */ new Date(`${localKey}T00:00:00`)).getTime() >= cutoff.getTime();
 		};
 		const tasks = state.tasks.filter((t) => inRange(t.scheduledDate));
 		const doneTasks = tasks.filter((t) => t.status === "completed");
@@ -85948,11 +86398,11 @@ var PermissionsSettingsSection = ({ onStatusChange }) => {
 									className: "flex flex-wrap items-center gap-x-2.5 gap-y-0.5",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										className: "text-xs font-semibold text-[var(--fg)]",
-										children: "Overlay, Accessibility & Device Admin"
-									}), renderBadge("not_required")]
+										children: "Optional Pause Screen (Accessibility)"
+									}), renderBadge(snap?.accessibility ?? "not_required")]
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-[11px] text-[var(--muted)] leading-relaxed",
-									children: "Not requested by this version. LEVEL UP does not silently block other apps, read screen content, or replace Google Family Link parental controls."
+									children: "Strictly opt-in for the Discipline Pause Screen. Only checks which tracked app package opened to show a brief breathing countdown—never reads screen content, messages, or keystrokes."
 								})]
 							})]
 						})
@@ -85995,7 +86445,7 @@ var PermissionsSettingsSection = ({ onStatusChange }) => {
 						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 							className: "text-[var(--fg)]",
 							children: "Secret Chamber Security:"
-						}), " Encrypted locally on your device under your private PIN (with optional biometric unlock). Screenshot and recent-app previews are automatically blocked on Android to protect sensitive personal logs."] }),
+						}), " Encrypted locally on your device under your private PIN (with optional hardware-backed fingerprint unlock). Screenshots and recent-app previews are automatically blocked on Android while Secret Chamber or Urge Control are open; normal screens allow screenshots."] }),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("p", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
 							className: "text-[var(--fg)]",
 							children: "Privacy Guarantee:"
@@ -86102,6 +86552,10 @@ var release_notes_default = {
 var LAST_SEEN_CODE_KEY = "lu_release_notes_last_seen_code_v1";
 var LAST_SEEN_VERSION_KEY = "lu_release_notes_last_seen_version_v1";
 var CACHED_HISTORY_KEY = "lu_release_notes_history_v1";
+function localTodayYMD() {
+	const d = /* @__PURE__ */ new Date();
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 function normalizeStringList(raw) {
 	if (!Array.isArray(raw)) return [];
 	return raw.map((item) => typeof item === "string" ? item.trim() : "").filter((item) => item.length > 0);
@@ -86119,7 +86573,7 @@ function normalizeStructuredNotes(raw) {
 	return {
 		version: typeof obj.version === "string" ? obj.version.trim() : void 0,
 		versionCode: typeof obj.versionCode === "number" && Number.isFinite(obj.versionCode) ? obj.versionCode : void 0,
-		date: typeof obj.date === "string" && obj.date.trim() ? obj.date.trim() : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		date: typeof obj.date === "string" && obj.date.trim() ? obj.date.trim() : localTodayYMD(),
 		title: title || "LEVEL UP Update",
 		summary: summary || "Latest improvements and fixes for LEVEL UP.",
 		newFeatures,
@@ -86172,7 +86626,7 @@ function parseMarkdownReleaseNotes(body, meta) {
 	return normalizeStructuredNotes({
 		version: meta.version,
 		versionCode: meta.versionCode,
-		date: meta.date ? meta.date.slice(0, 10) : (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		date: meta.date ? meta.date.slice(0, 10) : localTodayYMD(),
 		title: meta.version ? `LEVEL UP v${meta.version}` : "LEVEL UP Update",
 		summary: filteredSummary || "Latest updates and fixes for LEVEL UP.",
 		newFeatures,
@@ -86191,7 +86645,7 @@ function getBundledCurrentReleaseNotes(version, versionCode) {
 	return {
 		version,
 		versionCode,
-		date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+		date: localTodayYMD(),
 		title: `LEVEL UP v${version}`,
 		summary: "Includes the latest refinements and reliability updates.",
 		newFeatures: [],
@@ -86287,8 +86741,8 @@ function getCurrentBuild() {
 		return {
 			"version": "1.0.1",
 			"versionCode": 1,
-			"buildId": "1.0.1-mybtu60s",
-			"builtAt": "2026-12-31T17:17:33.820Z",
+			"buildId": "1.0.1-mybxxaso",
+			"builtAt": "2026-12-31T19:11:58.439Z",
 			"updateManifestUrl": ""
 		};
 	} catch {}
@@ -86416,6 +86870,7 @@ function mergeNativeSnapshot(snap, opts) {
 		remoteVersionCode: hasCandidate ? snap.versionCode : clearStale ? void 0 : currentState.remoteVersionCode,
 		remoteBuildId: hasCandidate ? snap.buildId : clearStale ? void 0 : currentState.remoteBuildId,
 		releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : clearStale ? void 0 : currentState.releaseNotes,
+		structuredReleaseNotes: hasCandidate ? currentState.structuredReleaseNotes : clearStale ? void 0 : currentState.structuredReleaseNotes,
 		apkUrl: hasCandidate ? snap.apkUrl : clearStale ? void 0 : currentState.apkUrl,
 		sha256: hasCandidate ? snap.sha256 || currentState.sha256 : clearStale ? void 0 : currentState.sha256,
 		sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : clearStale ? void 0 : currentState.sizeBytes,
@@ -88323,8 +88778,9 @@ function formatDuration(sec) {
 }
 function formatPace(secPerUnit) {
 	if (!Number.isFinite(secPerUnit) || secPerUnit <= 0 || secPerUnit > 3600) return "--:--";
-	const m = Math.floor(secPerUnit / 60);
-	const s = Math.round(secPerUnit % 60);
+	const totalSec = Math.round(secPerUnit);
+	const m = Math.floor(totalSec / 60);
+	const s = totalSec % 60;
 	return `${m}:${String(s).padStart(2, "0")}`;
 }
 function computeSplitsFromPoints(pts, unitMeters) {
@@ -88334,11 +88790,15 @@ function computeSplitsFromPoints(pts, unitMeters) {
 	let splitStartTime = pts[0].ts;
 	let nextSplitThreshold = unitMeters;
 	let idx = 1;
+	let prevAccumDist = 0;
 	for (let i = 1; i < pts.length; i++) {
 		const d = haversineM(pts[i - 1], pts[i]);
+		const segStartTs = pts[i - 1].ts;
+		const segDt = Math.max(0, pts[i].ts - segStartTs);
 		accumDist += d;
-		while (accumDist >= nextSplitThreshold) {
-			const dur = Math.max(1, Math.round((pts[i].ts - splitStartTime) / 1e3));
+		while (accumDist >= nextSplitThreshold && d > 0) {
+			const crossingTs = segStartTs + segDt * Math.min(1, Math.max(0, (nextSplitThreshold - prevAccumDist) / d));
+			const dur = Math.max(1, Math.round((crossingTs - splitStartTime) / 1e3));
 			splits.push({
 				index: idx,
 				distanceM: unitMeters,
@@ -88347,8 +88807,9 @@ function computeSplitsFromPoints(pts, unitMeters) {
 			});
 			idx += 1;
 			nextSplitThreshold += unitMeters;
-			splitStartTime = pts[i].ts;
+			splitStartTime = crossingTs;
 		}
+		prevAccumDist = accumDist;
 	}
 	return splits;
 }
@@ -88387,8 +88848,12 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 	const lastMoveTsRef = import_react.useRef(Date.now());
 	const pointsRef = import_react.useRef([]);
 	const movingSecRef = import_react.useRef(0);
+	const splitsCountRef = import_react.useRef(initialDraft?.splits?.length || 0);
+	const audioEnabledRef = import_react.useRef(audioEnabled);
 	pointsRef.current = points;
 	movingSecRef.current = movingSec;
+	splitsCountRef.current = splits.length;
+	audioEnabledRef.current = audioEnabled;
 	const stopGpsWatch = () => {
 		if (watchIdRef.current !== null && "geolocation" in navigator) {
 			navigator.geolocation.clearWatch(watchIdRef.current);
@@ -88431,10 +88896,11 @@ var RunningWorkspace = ({ runs, distanceUnit, defaultRunType = "easy", linkedTas
 		setElevationGainM(snap.elevationGainM || 0);
 		if (typeof snap.lastAccuracyM === "number") setLastAccuracy(snap.lastAccuracyM);
 		const computedSplits = computeSplitsFromPoints(snap.points || [], unitMeters);
-		if (computedSplits.length > splits.length && audioEnabled) {
+		if (computedSplits.length > splitsCountRef.current && audioEnabledRef.current) {
 			const latest = computedSplits[computedSplits.length - 1];
 			speakCue(`${latest.index} ${distanceUnit === "mi" ? "mile" : "kilometer"} completed. Pace ${formatPace(latest.paceSecPerUnit)}.`);
 		}
+		splitsCountRef.current = computedSplits.length;
 		setSplits(computedSplits);
 	};
 	import_react.useEffect(() => {
@@ -93604,7 +94070,7 @@ function computeProgressiveOverload(exercise, sessions, weightUnit = "kg") {
 				const suggestedWeightKg = roundToIncrement(lastWeightKg + (weightUnit === "lb" ? 2.27 : 2.5), .5);
 				return {
 					exerciseName: exercise.name,
-					lastDate: session.scheduledDate || session.createdAt.slice(0, 10),
+					lastDate: session.scheduledDate || toLocalDateKey(session.createdAt) || session.createdAt.slice(0, 10),
 					lastWeightKg,
 					lastReps,
 					suggestedWeightKg,
@@ -93616,7 +94082,7 @@ function computeProgressiveOverload(exercise, sessions, weightUnit = "kg") {
 			const nextReps = lastReps + 1;
 			return {
 				exerciseName: exercise.name,
-				lastDate: session.scheduledDate || session.createdAt.slice(0, 10),
+				lastDate: session.scheduledDate || toLocalDateKey(session.createdAt) || session.createdAt.slice(0, 10),
 				lastWeightKg,
 				lastReps,
 				suggestedWeightKg: lastWeightKg,
@@ -93627,7 +94093,7 @@ function computeProgressiveOverload(exercise, sessions, weightUnit = "kg") {
 		}
 		return {
 			exerciseName: exercise.name,
-			lastDate: session.scheduledDate || session.createdAt.slice(0, 10),
+			lastDate: session.scheduledDate || toLocalDateKey(session.createdAt) || session.createdAt.slice(0, 10),
 			lastWeightKg: 0,
 			lastReps,
 			suggestedWeightKg: 0,
@@ -102201,6 +102667,8 @@ var JournalWorkspace = ({ entries, linkedTask, onAddEntry, onUpdateEntry, onDele
 		})]
 	});
 };
+// src/assets/images/activity_card_abstract_1798493702432.jpg
+var activity_card_abstract_1798493702432_default = "/assets/activity_card_abstract_1798493702432-DJGPJ03e.jpg";
 // src/lib/cardRenderer.ts
 function drawRoundedRect(ctx, x, y, w, h, r) {
 	const rad = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -102727,134 +103195,6 @@ function renderActivityCard(canvas, cfg) {
 	ctx.font = `600 22px ${fonts.mono}`;
 	ctx.fillStyle = cfg.theme === "cinematic_achievement" ? "#f59e0b" : cfg.accent;
 	ctx.fillText("VERIFIED LOG", contentRight, footerY);
-}
-// src/lib/nativeMedia.ts
-var LevelUpMedia = registerPlugin("LevelUpMedia");
-function isNativeMediaAvailable() {
-	try {
-		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" && Capacitor.isPluginAvailable("LevelUpMedia");
-	} catch {
-		return false;
-	}
-}
-function buildCardFileName(title, template, theme, format, ext = "png") {
-	const slug = (title || template || "activity").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32);
-	const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:T]/g, "-").slice(0, 16);
-	return `LEVEL-UP-${slug || template}-${theme}-${format}-${stamp}.${ext}`;
-}
-function canvasToDataUrl(canvas, mimeType) {
-	if (!canvas.width || !canvas.height) throw new Error("Activity card preview is empty. Please wait for rendering to finish.");
-	const url = canvas.toDataURL(mimeType, mimeType === "image/jpeg" ? .94 : void 0);
-	if (!url || !url.startsWith("data:image/")) throw new Error("Could not export card image from canvas.");
-	return url;
-}
-function canvasToBlob(canvas, mimeType) {
-	return new Promise((resolve, reject) => {
-		try {
-			canvas.toBlob((blob) => {
-				if (!blob || blob.size === 0) reject(/* @__PURE__ */ new Error("Could not generate card image file."));
-				else resolve(blob);
-			}, mimeType, mimeType === "image/jpeg" ? .94 : void 0);
-		} catch (err) {
-			reject(err instanceof Error ? err : /* @__PURE__ */ new Error("Failed to encode card image."));
-		}
-	});
-}
-function triggerWebDownload(blob, fileName) {
-	const objectUrl = URL.createObjectURL(blob);
-	const link = document.createElement("a");
-	link.href = objectUrl;
-	link.download = fileName;
-	link.rel = "noopener";
-	document.body.appendChild(link);
-	link.click();
-	document.body.removeChild(link);
-	window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
-}
-/**
-* Save a rendered Activity Card canvas to the real Android Gallery (MediaStore -> Pictures/LEVEL UP)
-* when running inside the Capacitor Android app. On desktop/mobile web browsers, downloads the PNG file.
-*/
-async function saveCanvasToGallery(canvas, options) {
-	const mimeType = options.mimeType || "image/png";
-	const albumName = options.albumName || "LEVEL UP";
-	if (isNativeMediaAvailable()) {
-		const dataUrl = canvasToDataUrl(canvas, mimeType);
-		const nativeRes = await LevelUpMedia.saveImageToGallery({
-			base64Data: dataUrl,
-			fileName: options.fileName,
-			mimeType,
-			albumName
-		});
-		if (!nativeRes?.saved) throw new Error("Android Gallery did not confirm saving this image.");
-		return {
-			mode: "android_mediastore",
-			saved: true,
-			displayName: nativeRes.displayName,
-			albumName: nativeRes.albumName,
-			path: nativeRes.path,
-			uri: nativeRes.uri,
-			sizeBytes: nativeRes.sizeBytes
-		};
-	}
-	const blob = await canvasToBlob(canvas, mimeType);
-	triggerWebDownload(blob, options.fileName);
-	return {
-		mode: "web_download",
-		saved: true,
-		displayName: options.fileName,
-		sizeBytes: blob.size
-	};
-}
-/**
-* Share a rendered Activity Card image through the native Android share sheet (FileProvider + ACTION_SEND)
-* when inside the APK, or Web Share API / download fallback in browsers.
-*/
-async function shareCanvasImage(canvas, options) {
-	const mimeType = options.mimeType || "image/png";
-	if (isNativeMediaAvailable()) {
-		const dataUrl = canvasToDataUrl(canvas, mimeType);
-		const res = await LevelUpMedia.shareImage({
-			base64Data: dataUrl,
-			fileName: options.fileName,
-			mimeType,
-			title: options.title,
-			text: options.text || `${options.title} — LEVEL UP`
-		});
-		return {
-			mode: "android_share_sheet",
-			shared: Boolean(res?.shared),
-			fileName: res?.fileName || options.fileName
-		};
-	}
-	const blob = await canvasToBlob(canvas, mimeType);
-	const file = new File([blob], options.fileName, { type: mimeType });
-	if (typeof navigator !== "undefined" && navigator.share && navigator.canShare?.({ files: [file] })) try {
-		await navigator.share({
-			files: [file],
-			title: options.title,
-			text: options.text || `${options.title} — LEVEL UP`
-		});
-		return {
-			mode: "web_share",
-			shared: true,
-			fileName: options.fileName
-		};
-	} catch (err) {
-		if (err instanceof Error && err.name === "AbortError") return {
-			mode: "web_share",
-			shared: false,
-			canceled: true,
-			fileName: options.fileName
-		};
-		throw err;
-	}
-	triggerWebDownload(blob, options.fileName);
-	return {
-		mode: "web_download",
-		shared: true,
-		fileName: options.fileName
-	};
 }
 // src/lib/progressParser.ts
 var SUGGESTED_PROGRESS_CATEGORIES = [
@@ -104020,7 +104360,10 @@ var ActivityCardStudio = ({ state, seed, backLabel = "Back", onSaveCard, onDelet
 			if (match) {
 				const dist = match.distanceM / unitMeters;
 				const pace = dist > 0 ? match.movingSec / dist : 0;
-				const paceStr = pace > 0 ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, "0")}` : "—";
+				const paceStr = pace > 0 ? (() => {
+					const totalSec = Math.round(pace);
+					return `${Math.floor(totalSec / 60)}:${String(totalSec % 60).padStart(2, "0")}`;
+				})() : "—";
 				return {
 					template,
 					sourceKind: "run",
@@ -104245,7 +104588,7 @@ var ActivityCardStudio = ({ state, seed, backLabel = "Back", onSaveCard, onDelet
 		});
 	};
 	import_react.useEffect(() => {
-		const src = customPhotoUrl || (useArtworkBg ? "/src/assets/images/activity_card_abstract_1798493702432.jpg" : null);
+		const src = customPhotoUrl || (useArtworkBg ? activity_card_abstract_1798493702432_default : null);
 		if (!src) {
 			bgImgRef.current = null;
 			redraw();
@@ -105732,6 +106075,7 @@ var FEMALE_MARKERS = [
 var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 	const [pinConfigured, setPinConfigured] = import_react.useState(() => hasPinConfigured());
 	const [unlockedPin, setUnlockedPin] = import_react.useState(null);
+	import_react.useEffect(() => acquireSecureScreen(), []);
 	const [pinInput, setPinInput] = import_react.useState("");
 	const [pinConfirm, setPinConfirm] = import_react.useState("");
 	const [authError, setAuthError] = import_react.useState("");
@@ -105753,7 +106097,8 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 	const [enableBioOnUnlock, setEnableBioOnUnlock] = import_react.useState(true);
 	const [enableBioOnSetup, setEnableBioOnSetup] = import_react.useState(true);
 	const [showPinFallback, setShowPinFallback] = import_react.useState(false);
-	const [autoBioTriggered, setAutoBioTriggered] = import_react.useState(false);
+	const autoBioStartedRef = import_react.useRef(false);
+	const bioPromptActiveRef = import_react.useRef(false);
 	const [mDate, setMDate] = import_react.useState(todayISO());
 	const [mMast, setMMast] = import_react.useState(0);
 	const [mSex, setMSex] = import_react.useState(0);
@@ -105781,6 +106126,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 	const [aiAnswer, setAiAnswer] = import_react.useState("");
 	const [aiLoading, setAiLoading] = import_react.useState(false);
 	const lockChamber = () => {
+		clearVaultKeyCache();
 		setUnlockedPin(null);
 		setMaleData(null);
 		setFemaleData(null);
@@ -105788,6 +106134,11 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 		setAiAnswer("");
 		onClose();
 	};
+	import_react.useEffect(() => {
+		return () => {
+			clearVaultKeyCache();
+		};
+	}, []);
 	import_react.useEffect(() => {
 		if (lockoutSec <= 0) return;
 		const id = window.setInterval(() => {
@@ -105798,10 +106149,11 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 	}, [lockoutSec]);
 	import_react.useEffect(() => {
 		let active = true;
-		checkBiometricSupport().then((res) => {
+		Promise.all([checkBiometricSupport(), syncBiometricEnabledState()]).then(([res, enabled]) => {
 			if (!active) return;
 			setBioSupported(res.supported);
 			setBioReason(res.reason || "");
+			setBioEnabled(enabled);
 		});
 		return () => {
 			active = false;
@@ -105815,7 +106167,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			inactivityTimer = window.setTimeout(lockChamber, autoLockMs);
 		};
 		const onVisibility = () => {
-			if (document.hidden) lockChamber();
+			if (document.hidden && !bioPromptActiveRef.current) lockChamber();
 		};
 		resetTimer();
 		window.addEventListener("pointerdown", resetTimer);
@@ -105829,18 +106181,14 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 		};
 	}, [unlockedPin, autoLockMs]);
 	import_react.useEffect(() => {
-		if (!unlockedPin && pinConfigured && bioEnabled && !autoBioTriggered && lockoutSec <= 0) {
-			setAutoBioTriggered(true);
-			const timer = window.setTimeout(() => {
-				handleBiometricUnlock();
-			}, 250);
-			return () => window.clearTimeout(timer);
+		if (!unlockedPin && pinConfigured && bioEnabled && !autoBioStartedRef.current && lockoutSec <= 0) {
+			autoBioStartedRef.current = true;
+			handleBiometricUnlock();
 		}
 	}, [
 		unlockedPin,
 		pinConfigured,
 		bioEnabled,
-		autoBioTriggered,
 		lockoutSec
 	]);
 	const loadActiveProfile = async (targetProfile, pin) => {
@@ -105875,12 +106223,17 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			setUnlockedPin(pinInput);
 			if (enableBioOnSetup && bioSupported !== false) {
 				setBioBusy(true);
+				bioPromptActiveRef.current = true;
 				try {
-					if ((await enableBiometricUnlock(pinInput)).ok) {
+					const res = await enableBiometricUnlock(pinInput);
+					if (res.ok) {
 						setBioEnabled(true);
 						setStatusMsg("Vault PIN created & Fingerprint unlock activated!");
-					}
-				} catch {} finally {
+					} else setStatusMsg(res.error || "Fingerprint could not be linked yet. You can enable it in Privacy & Backup.");
+				} catch {
+					setStatusMsg("Fingerprint could not be linked yet. You can enable it in Privacy & Backup.");
+				} finally {
+					bioPromptActiveRef.current = false;
 					setBioBusy(false);
 				}
 			}
@@ -105896,28 +106249,50 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			} else setAuthError(result.attemptsRemaining !== void 0 ? `Incorrect PIN (${result.attemptsRemaining} attempts left before cooldown).` : "Incorrect PIN.");
 			return;
 		}
+		let bioMsg = "";
 		if (enableBioOnUnlock && !bioEnabled && bioSupported !== false) {
 			setBioBusy(true);
+			bioPromptActiveRef.current = true;
 			try {
-				if ((await enableBiometricUnlock(pinInput)).ok) {
+				const res = await enableBiometricUnlock(pinInput);
+				if (res.ok) {
 					setBioEnabled(true);
-					setStatusMsg("Fingerprint unlock linked successfully!");
-				}
-			} catch {} finally {
+					bioMsg = "Fingerprint unlock linked successfully!";
+				} else if (!res.canceled) bioMsg = res.error || "Fingerprint could not be linked. You can retry in Privacy & Backup.";
+				else bioMsg = "Fingerprint setup skipped. Enable it anytime in Privacy & Backup.";
+			} catch {
+				bioMsg = "Fingerprint could not be linked. You can retry in Privacy & Backup.";
+			} finally {
+				bioPromptActiveRef.current = false;
 				setBioBusy(false);
 			}
 		}
 		setUnlockedPin(pinInput);
 		await loadActiveProfile(profile, pinInput);
+		if (bioMsg) setStatusMsg(bioMsg);
 	};
 	const handleBiometricUnlock = async () => {
 		if (lockoutSec > 0 || bioBusy) return;
 		setAuthError("");
 		setBioBusy(true);
+		bioPromptActiveRef.current = true;
 		try {
-			const res = await unlockWithBiometric();
+			const res = await unlockWithBiometric({
+				title: "Unlock Secret Chamber",
+				subtitle: "Touch fingerprint sensor to enter"
+			});
+			if (res.invalidated) setBioEnabled(false);
 			if (!res.ok || !res.pin) {
 				setAuthError(res.error || "Fingerprint unlock failed. Enter your PIN below.");
+				setShowPinFallback(true);
+				return;
+			}
+			if (Boolean(loadEncryptedEnvelope(profile))) try {
+				await loadActiveProfile(profile, res.pin);
+				setUnlockedPin(res.pin);
+				return;
+			} catch {
+				setAuthError("Stored fingerprint key no longer matches your PIN. Unlock with your PIN and re-enable fingerprint.");
 				setShowPinFallback(true);
 				return;
 			}
@@ -105929,6 +106304,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 			setUnlockedPin(res.pin);
 			await loadActiveProfile(profile, res.pin);
 		} finally {
+			bioPromptActiveRef.current = false;
 			setBioBusy(false);
 		}
 	};
@@ -105951,20 +106327,18 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 		const sorted = [...femaleData.cycles].sort((a, b) => a.startDate.localeCompare(b.startDate));
 		const diffs = [];
 		for (let i = 1; i < sorted.length; i++) {
-			const d = ((/* @__PURE__ */ new Date(`${sorted[i].startDate}T00:00:00`)).getTime() - (/* @__PURE__ */ new Date(`${sorted[i - 1].startDate}T00:00:00`)).getTime()) / 864e5;
+			const d = dateKeyToDayNumber(sorted[i].startDate) - dateKeyToDayNumber(sorted[i - 1].startDate);
 			if (d >= 18 && d <= 55) diffs.push(d);
 		}
 		if (diffs.length === 0) return null;
 		const avgLen = Math.round(diffs.reduce((s, d) => s + d, 0) / diffs.length);
 		const irregular = Math.max(...diffs) - Math.min(...diffs) > 7;
-		const lastStart = /* @__PURE__ */ new Date(`${sorted[sorted.length - 1].startDate}T00:00:00`);
-		const nextStart = new Date(lastStart.getTime() + avgLen * 864e5);
-		const estOvulation = /* @__PURE__ */ new Date(nextStart.getTime() - 12096e5);
+		const nextStart = addDaysToKey(sorted[sorted.length - 1].startDate, avgLen);
 		return {
 			avgLen,
 			irregular,
-			nextStart: nextStart.toISOString().slice(0, 10),
-			estOvulation: estOvulation.toISOString().slice(0, 10)
+			nextStart,
+			estOvulation: addDaysToKey(nextStart, -14)
 		};
 	};
 	const handleAskHealthAI = async (e) => {
@@ -106937,7 +107311,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Fingerprint, { className: "w-4 h-4 text-violet-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Fingerprint / Biometric Unlock" })]
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-[11px] text-slate-400 max-w-md leading-relaxed",
-										children: bioEnabled ? "Enabled on this device. Uses real WebAuthn verification and a non-extractable AES-GCM device key — your PIN is never stored in plaintext and stays your fallback/recovery key." : bioSupported === false ? bioReason || "Platform biometric authentication is unavailable in this browser context." : "Unlock Secret Chamber with your device fingerprint instead of typing your PIN every time. Your PIN stays as your fallback and cloud-recovery key."
+										children: bioEnabled ? "Enabled on this device. Uses hardware-backed biometric verification (Android BiometricPrompt / Keystore on app, WebAuthn on web) — your PIN is never stored in plaintext and stays your fallback key." : bioSupported === false ? bioReason || "Biometric authentication is unavailable on this device." : "Unlock Secret Chamber with your device fingerprint instead of typing your PIN every time. Your PIN stays as your fallback and cloud-recovery key."
 									})]
 								}), bioEnabled ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center gap-2",
@@ -106946,11 +107320,17 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 										disabled: bioBusy,
 										onClick: async () => {
 											setBioBusy(true);
+											bioPromptActiveRef.current = true;
 											try {
-												const test = await unlockWithBiometric();
+												const test = await unlockWithBiometric({
+													title: "Test Fingerprint Sensor",
+													subtitle: "Verify your Secret Chamber fingerprint lock"
+												});
+												if (test.invalidated) setBioEnabled(false);
 												if (test.ok) setStatusMsg("Fingerprint sensor test passed successfully!");
 												else setStatusMsg(test.error || "Fingerprint test failed.");
 											} finally {
+												bioPromptActiveRef.current = false;
 												setBioBusy(false);
 											}
 										},
@@ -106978,6 +107358,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 									onClick: async () => {
 										if (!unlockedPin) return;
 										setBioBusy(true);
+										bioPromptActiveRef.current = true;
 										try {
 											const res = await enableBiometricUnlock(unlockedPin);
 											if (!res.ok) {
@@ -106985,8 +107366,9 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 												return;
 											}
 											setBioEnabled(true);
-											setStatusMsg("Fingerprint unlock enabled! You can now unlock Secret Chamber with one tap.");
+											setStatusMsg("Fingerprint unlock enabled! Double-tap the account icon next time to unlock instantly.");
 										} finally {
+											bioPromptActiveRef.current = false;
 											setBioBusy(false);
 										}
 									},
@@ -107031,12 +107413,28 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 												return;
 											}
 											await rotateVaultPin(oldPinChange, newPinChange);
-											await rewrapBiometricPin(newPinChange);
-											setBioEnabled(hasBiometricEnabled());
+											let nextBioMsg = "";
+											if (bioEnabled) {
+												if ((await rewrapBiometricPin(newPinChange)).needsReenroll) {
+													bioPromptActiveRef.current = true;
+													try {
+														if ((await enableBiometricUnlock(newPinChange)).ok) {
+															setBioEnabled(true);
+															nextBioMsg = " Fingerprint updated too.";
+														} else {
+															await disableBiometricUnlock();
+															setBioEnabled(false);
+															nextBioMsg = " Tap Enable Fingerprint to re-link your new PIN.";
+														}
+													} finally {
+														bioPromptActiveRef.current = false;
+													}
+												} else setBioEnabled(hasBiometricEnabled());
+											}
 											setUnlockedPin(newPinChange);
 											setOldPinChange("");
 											setNewPinChange("");
-											setStatusMsg("Private PIN rotated and both isolated vaults re-encrypted.");
+											setStatusMsg(`Private PIN rotated and both isolated vaults re-encrypted.${nextBioMsg}`);
 										},
 										className: "min-h-[38px] px-4 rounded-lg bg-violet-600 text-white font-medium cursor-pointer",
 										children: "Update PIN"
@@ -107100,7 +107498,7 @@ var SecretChamber = ({ user, cloudConsent, onToggleCloudConsent, onClose }) => {
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-[11px] text-slate-400 flex gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldAlert, { className: "w-4 h-4 text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Your vault is encrypted on this device with your separate PIN and optional fingerprint or biometric unlock. OS-level screenshot blocking is not active in this version—see Settings → Permissions & Privacy for full security details." })]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldAlert, { className: "w-4 h-4 text-amber-400 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Your vault is encrypted on this device with your separate PIN and optional fingerprint or biometric unlock. On Android, screenshots and recent-app previews are automatically blocked while Secret Chamber is open (normal screens stay screenshot-friendly)." })]
 						})
 					]
 				})
@@ -115645,6 +116043,7 @@ var WakeUpMissionsView = ({ state, onSaveAlarm, onToggleAlarm, onDeleteAlarm, on
 	const [nativeAlarmPerms, setNativeAlarmPerms] = import_react.useState(null);
 	const [nativeRingtones, setNativeRingtones] = import_react.useState([]);
 	const [previewPlaying, setPreviewPlaying] = import_react.useState(false);
+	const previewTimerRef = import_react.useRef(null);
 	const [editingAlarm, setEditingAlarm] = import_react.useState(null);
 	const [formError, setFormError] = import_react.useState(null);
 	const [previewMission, setPreviewMission] = import_react.useState(null);
@@ -115662,6 +116061,10 @@ var WakeUpMissionsView = ({ state, onSaveAlarm, onToggleAlarm, onDeleteAlarm, on
 	import_react.useEffect(() => {
 		refreshReadiness();
 		return () => {
+			if (previewTimerRef.current !== null) {
+				window.clearTimeout(previewTimerRef.current);
+				previewTimerRef.current = null;
+			}
 			nativeStopPreviewSound();
 		};
 	}, []);
@@ -115721,6 +116124,10 @@ var WakeUpMissionsView = ({ state, onSaveAlarm, onToggleAlarm, onDeleteAlarm, on
 		setEditingAlarm(null);
 	};
 	const toggleSoundPreview = async (sound, volumePct, soundUri) => {
+		if (previewTimerRef.current !== null) {
+			window.clearTimeout(previewTimerRef.current);
+			previewTimerRef.current = null;
+		}
 		if (previewPlaying) {
 			await nativeStopPreviewSound();
 			setPreviewPlaying(false);
@@ -115728,7 +116135,8 @@ var WakeUpMissionsView = ({ state, onSaveAlarm, onToggleAlarm, onDeleteAlarm, on
 		}
 		setPreviewPlaying(true);
 		if (!await nativePreviewAlarmSound(sound, volumePct, soundUri)) playAlarmTone(sound === "alarm_default" ? "bell" : sound);
-		window.setTimeout(() => {
+		previewTimerRef.current = window.setTimeout(() => {
+			previewTimerRef.current = null;
 			setPreviewPlaying(false);
 		}, 3200);
 	};
@@ -118718,11 +119126,18 @@ function App() {
 			isFirstRender.current = false;
 			return;
 		}
-		saveStateToDb(state);
+		const id = window.setTimeout(() => {
+			saveStateToDb(stateRef.current);
+		}, 60);
+		return () => window.clearTimeout(id);
 	}, [state, dbHydrated]);
 	import_react.useEffect(() => {
 		if (!dbHydrated) return;
-		const flush = () => flushLocalMirrorNow(stateRef.current);
+		const flush = () => {
+			saveStateToDb(stateRef.current);
+			flushLocalMirrorNow(stateRef.current);
+			if (user && dirtySinceSyncRef.current && isNativeBackgroundAvailable()) queueNativePendingBackup(user.uid, stateRef.current);
+		};
 		const onVisibility = () => {
 			if (document.visibilityState === "hidden") flush();
 		};
@@ -118732,7 +119147,7 @@ function App() {
 			window.removeEventListener("pagehide", flush);
 			document.removeEventListener("visibilitychange", onVisibility);
 		};
-	}, [dbHydrated]);
+	}, [dbHydrated, user]);
 	import_react.useEffect(() => {
 		if (!dbHydrated || !user || !dirtySinceSyncRef.current) return;
 		if (state.ownerUid && state.ownerUid !== user.uid) return;
@@ -118742,11 +119157,16 @@ function App() {
 		}
 		if (!isOnline) {
 			setSyncStatus("pending");
-			if (isNativeBackgroundAvailable()) queueNativePendingBackup(user.uid, stateRef.current);
-			return;
+			if (!isNativeBackgroundAvailable()) return;
+			const offlineQueueTimer = window.setTimeout(() => {
+				if (dirtySinceSyncRef.current) queueNativePendingBackup(user.uid, stateRef.current);
+			}, 1500);
+			return () => window.clearTimeout(offlineQueueTimer);
 		}
 		setSyncStatus("pending");
-		if (isNativeBackgroundAvailable()) queueNativePendingBackup(user.uid, stateRef.current);
+		const nativeQueueTimer = isNativeBackgroundAvailable() ? window.setTimeout(() => {
+			if (dirtySinceSyncRef.current && !syncInFlightRef.current) queueNativePendingBackup(user.uid, stateRef.current);
+		}, 1500) : void 0;
 		const timer = window.setTimeout(async () => {
 			if (syncInFlightRef.current) return;
 			syncInFlightRef.current = true;
@@ -118779,7 +119199,10 @@ function App() {
 				syncInFlightRef.current = false;
 			}
 		}, 2500);
-		return () => window.clearTimeout(timer);
+		return () => {
+			if (nativeQueueTimer !== void 0) window.clearTimeout(nativeQueueTimer);
+			window.clearTimeout(timer);
+		};
 	}, [
 		state.version,
 		user,
@@ -119390,7 +119813,8 @@ function App() {
 		const unitMeters = state.settings.distanceUnit === "mi" ? 1609.344 : 1e3;
 		const dist = run.distanceM / unitMeters;
 		const pace = dist > 0 ? run.movingSec / dist : 0;
-		const paceStr = pace > 0 ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, "0")}` : "--:--";
+		const paceTotalSec = pace > 0 ? Math.round(pace) : 0;
+		const paceStr = paceTotalSec > 0 ? `${Math.floor(paceTotalSec / 60)}:${String(paceTotalSec % 60).padStart(2, "0")}` : "--:--";
 		setCardSeed({
 			template: run.runType === "sprint" || run.runType === "interval" ? "sprinting" : "running",
 			sourceKind: "run",
@@ -120488,7 +120912,7 @@ function App() {
 				notes: releaseNotesMode === "update" ? appUpdate.structuredReleaseNotes || {
 					version: appUpdate.remoteVersion,
 					versionCode: appUpdate.remoteVersionCode,
-					date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
+					date: todayISO(),
 					title: appUpdate.remoteVersion ? `LEVEL UP v${appUpdate.remoteVersion}` : "LEVEL UP Update",
 					summary: appUpdate.releaseNotes || "Latest updates and improvements are ready to install.",
 					newFeatures: [],

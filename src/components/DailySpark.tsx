@@ -545,7 +545,7 @@ function renderMinimalScene(scene: SparkSceneId, colors: Palette, dailyPct: numb
   );
 }
 
-export const DailySpark: React.FC<DailySparkProps> = ({
+export const DailySpark: React.FC<DailySparkProps> = React.memo(({
   state,
   quoteOffset,
   onCycleQuote,
@@ -681,4 +681,6 @@ export const DailySpark: React.FC<DailySparkProps> = ({
       </div>
     </section>
   );
-};
+});
+
+DailySpark.displayName = 'DailySpark';

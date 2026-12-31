@@ -41,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   const brandTapRef = useRef<number>(0);
   const accountTapTimerRef = useRef<number | null>(null);
   const accountTapCountRef = useRef<number>(0);
+  const lastSecretTriggerRef = useRef<number>(0);
 
   useEffect(() => {
     return () => {
@@ -53,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleBrandClick = () => {
     const now = Date.now();
-    if (now - brandTapRef.current < 340) {
+    if (now - brandTapRef.current < 320) {
       onGoHome();
       brandTapRef.current = 0;
     } else {
@@ -63,6 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   // Reliable single-tap vs double-tap disambiguation on top-right Google Account icon
   const handleAccountClick = () => {
+    if (Date.now() - lastSecretTriggerRef.current < 400) return;
     accountTapCountRef.current += 1;
     if (accountTapCountRef.current === 1) {
       accountTapTimerRef.current = window.setTimeout(() => {
@@ -70,12 +72,13 @@ export const Header: React.FC<HeaderProps> = ({
           onOpenAccount();
         }
         accountTapCountRef.current = 0;
-      }, 280);
+      }, 260);
     } else if (accountTapCountRef.current >= 2) {
       if (accountTapTimerRef.current) {
         window.clearTimeout(accountTapTimerRef.current);
       }
       accountTapCountRef.current = 0;
+      lastSecretTriggerRef.current = Date.now();
       onOpenSecretGate();
     }
   };
@@ -83,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({
   const dotClass = user && syncStatus !== 'local_only' ? SYNC_DOT_COLOR[syncStatus] : '';
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-[var(--border)] bg-[var(--bg)]/88 backdrop-blur-md pt-safe">
+    <header className="sticky top-0 z-30 w-full border-b border-[var(--border)] bg-[var(--bg)]/94 backdrop-blur-sm pt-safe">
       <div className="h-14 min-h-[56px] px-3.5 sm:px-6 flex items-center justify-between gap-2">
         <button
           type="button"

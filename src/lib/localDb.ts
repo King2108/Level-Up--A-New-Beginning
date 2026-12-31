@@ -73,7 +73,12 @@ function openDatabase(): Promise<IDBDatabase> {
         cachedDbPromise = null;
       };
       db.onversionchange = () => {
-            cachedDbPromise = null;
+        cachedDbPromise = null;
+        try {
+          db.close();
+        } catch {
+          // ignore close errors
+        }
       };
       resolve(db);
     };
@@ -194,10 +199,15 @@ export async function saveSnapshotToDb(
 
 let cancelPendingMirror: (() => void) | null = null;
 let latestMirrorState: LevelUpState | null = null;
+let lastMirroredVersion: number | null = null;
 
 function writeMirrorSync(stamped: LevelUpState): boolean {
+  if (lastMirroredVersion === stamped.version && stamped.version > 0) {
+    return true;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stamped));
+    lastMirroredVersion = stamped.version;
     return true;
   } catch {
     return false;
@@ -235,10 +245,10 @@ function scheduleMirrorWrite(stamped: LevelUpState): void {
   if (win?.requestIdleCallback && win?.cancelIdleCallback) {
     const reqIdle = win.requestIdleCallback;
     const cancelIdle = win.cancelIdleCallback;
-    const id = reqIdle(run, { timeout: 600 });
+    const id = reqIdle(run, { timeout: 4000 });
     cancelPendingMirror = () => cancelIdle(id);
   } else {
-    const id = globalThis.setTimeout(run, 180);
+    const id = globalThis.setTimeout(run, 2500);
     cancelPendingMirror = () => globalThis.clearTimeout(id);
   }
 }

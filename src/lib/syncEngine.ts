@@ -18,7 +18,7 @@ function recordTs(item: unknown): number {
       : typeof r.earnedAt === 'string'
       ? r.earnedAt
       : typeof r.date === 'string'
-      ? `${r.date}T00:00:00Z`
+      ? `${r.date}T00:00:00`
       : '';
   const parsed = candidate ? new Date(candidate).getTime() : 0;
   return Number.isNaN(parsed) ? 0 : parsed;
@@ -183,12 +183,14 @@ function mergeNotificationDismissStats(
     } else {
       const lTs = new Date(lStat.lastDismissedAt || 0).getTime() || 0;
       const rTs = new Date(rStat.lastDismissedAt || 0).getTime() || 0;
+      const older = lTs >= rTs ? rStat : lStat;
+      const newer = lTs >= rTs ? lStat : rStat;
       out[key] = {
-        ...rStat,
-        ...lStat,
+        ...older,
+        ...newer,
         dismissCount: Math.max(rStat.dismissCount || 0, lStat.dismissCount || 0),
         cooldownFactor: Math.max(rStat.cooldownFactor || 1, lStat.cooldownFactor || 1),
-        lastDismissedAt: lTs >= rTs ? lStat.lastDismissedAt : rStat.lastDismissedAt,
+        lastDismissedAt: newer.lastDismissedAt,
         mutedSuggested: Boolean(rStat.mutedSuggested || lStat.mutedSuggested),
       };
     }
@@ -205,21 +207,37 @@ export function mergeLevelUpStates(
   const remote = normalizeState(remoteRaw);
   const localNewer = new Date(local.updatedAt).getTime() >= new Date(remote.updatedAt).getTime();
 
-  // Merge habits map per day key, preferring higher water/logged fields
+  // Merge habits map per day key, keeping defined logged fields and preferring higher water
   const mergedHabits = { ...remote.habits };
   for (const [dateKey, lLog] of Object.entries(local.habits)) {
     const rLog = mergedHabits[dateKey];
     if (!rLog) {
       mergedHabits[dateKey] = lLog;
     } else {
+      const older = localNewer ? rLog : lLog;
+      const newer = localNewer ? lLog : rLog;
       mergedHabits[dateKey] = {
-        ...rLog,
-        ...lLog,
+        ...older,
+        ...newer,
+        sleepHours: newer.sleepHours ?? older.sleepHours,
+        sleepTime: (newer.sleepTime && newer.sleepTime.trim() ? newer.sleepTime : undefined) ?? older.sleepTime,
+        wakeTime: (newer.wakeTime && newer.wakeTime.trim() ? newer.wakeTime : undefined) ?? older.wakeTime,
+        recoveryNote: (newer.recoveryNote && newer.recoveryNote.trim() ? newer.recoveryNote : undefined) ?? older.recoveryNote,
         waterGlasses: Math.max(rLog.waterGlasses || 0, lLog.waterGlasses || 0),
+        waterTarget: Math.max(rLog.waterTarget || 0, lLog.waterTarget || 0) || 8,
         hygieneDone: Array.from(new Set([...(rLog.hygieneDone || []), ...(lLog.hygieneDone || [])])),
       };
     }
   }
+
+  const mergedBodyScanSettings = (() => {
+    const lTs = new Date(local.bodyScanSettings?.updatedAt || 0).getTime() || 0;
+    const rTs = new Date(remote.bodyScanSettings?.updatedAt || 0).getTime() || 0;
+    return lTs >= rTs
+      ? local.bodyScanSettings || remote.bodyScanSettings
+      : remote.bodyScanSettings || local.bodyScanSettings;
+  })();
+  const syncBodyScans = mergedBodyScanSettings?.excludeScansFromCloudSync === false;
 
   const mergedNotes = { ...remote.reviewNotes, ...local.reviewNotes };
 
@@ -301,25 +319,17 @@ export function mergeLevelUpStates(
         ? local.wakeUpSettings || remote.wakeUpSettings
         : remote.wakeUpSettings || local.wakeUpSettings;
     })(),
-    bodyScanSettings: (() => {
-      const lTs = new Date(local.bodyScanSettings?.updatedAt || 0).getTime() || 0;
-      const rTs = new Date(remote.bodyScanSettings?.updatedAt || 0).getTime() || 0;
-      return lTs >= rTs
-        ? local.bodyScanSettings || remote.bodyScanSettings
-        : remote.bodyScanSettings || local.bodyScanSettings;
-    })(),
-    postureScans:
-      local.bodyScanSettings?.excludeScansFromCloudSync === false
-        ? mergeById(local.postureScans || [], remote.postureScans || [])
-            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
-            .slice(0, 120)
-        : local.postureScans || [],
-    outfitScans:
-      local.bodyScanSettings?.excludeScansFromCloudSync === false
-        ? mergeById(local.outfitScans || [], remote.outfitScans || [])
-            .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
-            .slice(0, 120)
-        : local.outfitScans || [],
+    bodyScanSettings: mergedBodyScanSettings,
+    postureScans: syncBodyScans
+      ? mergeById(local.postureScans || [], remote.postureScans || [])
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+          .slice(0, 120)
+      : local.postureScans || [],
+    outfitScans: syncBodyScans
+      ? mergeById(local.outfitScans || [], remote.outfitScans || [])
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
+          .slice(0, 120)
+      : local.outfitScans || [],
     streakRecord: {
       bestStreak: Math.max(local.streakRecord?.bestStreak || 0, remote.streakRecord?.bestStreak || 0),
       qualifiedDays: Array.from(

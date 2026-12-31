@@ -654,19 +654,28 @@ export default function App() {
     }
   }, [state.settings.theme, state.settings.accent, state.settings.fontScale, state.settings.reduceMotion]);
 
-  // Persist local-first state into IndexedDB (and mirror) on every change after hydration
+  // Persist local-first state into IndexedDB (and mirror) coalesced so rapid taps/sliders stay instant
   useEffect(() => {
     if (!dbHydrated) return;
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-    saveStateToDb(state);
+    const id = window.setTimeout(() => {
+      void saveStateToDb(stateRef.current);
+    }, 60);
+    return () => window.clearTimeout(id);
   }, [state, dbHydrated]);
 
   useEffect(() => {
     if (!dbHydrated) return;
-    const flush = () => flushLocalMirrorNow(stateRef.current);
+    const flush = () => {
+      void saveStateToDb(stateRef.current);
+      flushLocalMirrorNow(stateRef.current);
+      if (user && dirtySinceSyncRef.current && isNativeBackgroundAvailable()) {
+        void queueNativePendingBackup(user.uid, stateRef.current);
+      }
+    };
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flush();
     };
@@ -676,7 +685,7 @@ export default function App() {
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [dbHydrated]);
+  }, [dbHydrated, user]);
 
   // Automatic debounced background cloud backup when signed in & online
   useEffect(() => {
@@ -688,17 +697,23 @@ export default function App() {
     }
     if (!isOnline) {
       setSyncStatus('pending');
-      if (isNativeBackgroundAvailable()) {
-        void queueNativePendingBackup(user.uid, stateRef.current);
-      }
-      return;
+      if (!isNativeBackgroundAvailable()) return;
+      const offlineQueueTimer = window.setTimeout(() => {
+        if (dirtySinceSyncRef.current) {
+          void queueNativePendingBackup(user.uid, stateRef.current);
+        }
+      }, 1500);
+      return () => window.clearTimeout(offlineQueueTimer);
     }
 
     setSyncStatus('pending');
-    if (isNativeBackgroundAvailable()) {
-      // Queue immediately so edits made right before closing the app still upload in the background
-      void queueNativePendingBackup(user.uid, stateRef.current);
-    }
+    const nativeQueueTimer = isNativeBackgroundAvailable()
+      ? window.setTimeout(() => {
+          if (dirtySinceSyncRef.current && !syncInFlightRef.current) {
+            void queueNativePendingBackup(user.uid, stateRef.current);
+          }
+        }, 1500)
+      : undefined;
     const timer = window.setTimeout(async () => {
       if (syncInFlightRef.current) return;
       syncInFlightRef.current = true;
@@ -731,7 +746,10 @@ export default function App() {
       }
     }, 2500);
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      if (nativeQueueTimer !== undefined) window.clearTimeout(nativeQueueTimer);
+      window.clearTimeout(timer);
+    };
   }, [state.version, user, isOnline, dbHydrated, pendingConflict, state.ownerUid]);
 
   // Auto-hide toast
@@ -1400,7 +1418,8 @@ export default function App() {
     const unitMeters = state.settings.distanceUnit === 'mi' ? 1609.344 : 1000;
     const dist = run.distanceM / unitMeters;
     const pace = dist > 0 ? run.movingSec / dist : 0;
-    const paceStr = pace > 0 ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')}` : '--:--';
+    const paceTotalSec = pace > 0 ? Math.round(pace) : 0;
+    const paceStr = paceTotalSec > 0 ? `${Math.floor(paceTotalSec / 60)}:${String(paceTotalSec % 60).padStart(2, '0')}` : '--:--';
     setCardSeed({
       template: run.runType === 'sprint' || run.runType === 'interval' ? 'sprinting' : 'running',
       sourceKind: 'run',
@@ -2525,7 +2544,7 @@ export default function App() {
             ? appUpdate.structuredReleaseNotes || {
                 version: appUpdate.remoteVersion,
                 versionCode: appUpdate.remoteVersionCode,
-                date: new Date().toISOString().slice(0, 10),
+                date: todayISO(),
                 title: appUpdate.remoteVersion
                   ? `LEVEL UP v${appUpdate.remoteVersion}`
                   : 'LEVEL UP Update',

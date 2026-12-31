@@ -95,6 +95,7 @@ export const WakeUpMissionsView: React.FC<WakeUpMissionsViewProps> = ({
   const [nativeAlarmPerms, setNativeAlarmPerms] = useState<NativeAlarmPermissionsStatus | null>(null);
   const [nativeRingtones, setNativeRingtones] = useState<NativeRingtoneItem[]>([]);
   const [previewPlaying, setPreviewPlaying] = useState(false);
+  const previewTimerRef = React.useRef<number | null>(null);
 
   // Editor state
   const [editingAlarm, setEditingAlarm] = useState<WakeUpAlarm | null>(null);
@@ -122,6 +123,10 @@ export const WakeUpMissionsView: React.FC<WakeUpMissionsViewProps> = ({
   useEffect(() => {
     void refreshReadiness();
     return () => {
+      if (previewTimerRef.current !== null) {
+        window.clearTimeout(previewTimerRef.current);
+        previewTimerRef.current = null;
+      }
       void nativeStopPreviewSound();
     };
   }, []);
@@ -185,6 +190,10 @@ export const WakeUpMissionsView: React.FC<WakeUpMissionsViewProps> = ({
   };
 
   const toggleSoundPreview = async (sound: WakeUpAlarmSound, volumePct: number, soundUri?: string) => {
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
     if (previewPlaying) {
       await nativeStopPreviewSound();
       setPreviewPlaying(false);
@@ -195,7 +204,8 @@ export const WakeUpMissionsView: React.FC<WakeUpMissionsViewProps> = ({
     if (!playedNative) {
       playAlarmTone(sound === 'alarm_default' ? 'bell' : sound);
     }
-    window.setTimeout(() => {
+    previewTimerRef.current = window.setTimeout(() => {
+      previewTimerRef.current = null;
       setPreviewPlaying(false);
     }, 3200);
   };

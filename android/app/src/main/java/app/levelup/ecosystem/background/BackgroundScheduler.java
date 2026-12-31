@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.PowerManager;
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.ExistingWorkPolicy;
@@ -14,6 +15,7 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import java.util.Calendar;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -22,6 +24,8 @@ import org.json.JSONObject;
  * for task alarms, smart reminders, Discipline checks, AI job polling, and offline cloud sync.
  */
 public final class BackgroundScheduler {
+    private static final AtomicBoolean HOUSEKEEPING_SCHEDULED = new AtomicBoolean(false);
+
     private BackgroundScheduler() {}
 
     public static void rescheduleAll(Context ctx) {
@@ -178,7 +182,7 @@ public final class BackgroundScheduler {
         );
     }
 
-    // --- 3. Discipline Monitor Rapid Tick ---
+    // --- 3. Discipline Monitor Gentle Tick ---
     public static void syncDisciplineTick(Context ctx) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
@@ -188,9 +192,11 @@ public final class BackgroundScheduler {
             pi.cancel();
             return;
         }
-        int intervalMin = BackgroundStorage.getDisciplineIntervalMin(ctx);
+        PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+        boolean interactive = pm == null || pm.isInteractive();
+        int intervalMin = interactive ? Math.max(3, BackgroundStorage.getDisciplineIntervalMin(ctx)) : 15;
         long triggerAtMs = System.currentTimeMillis() + (intervalMin * 60L * 1000L);
-        scheduleExactOrIdle(am, triggerAtMs, pi);
+        scheduleAllowWhileIdle(am, triggerAtMs, pi);
     }
 
     // --- 4. AI Job Polling Tick ---
@@ -245,6 +251,9 @@ public final class BackgroundScheduler {
 
     // --- 6. Periodic Housekeeping (keeps alarms/reminders/discipline/sync alive after OEM kills) ---
     public static void ensureHousekeepingWork(Context ctx) {
+        if (!HOUSEKEEPING_SCHEDULED.compareAndSet(false, true)) {
+            return;
+        }
         try {
             PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(
                     BackgroundHousekeepingWorker.class,
@@ -257,6 +266,7 @@ public final class BackgroundScheduler {
                     req
             );
         } catch (Exception ignored) {
+            HOUSEKEEPING_SCHEDULED.set(false);
         }
     }
 

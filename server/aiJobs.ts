@@ -495,6 +495,8 @@ export class AIJobManager {
   private rateBuckets = new Map<string, number[]>();
   private emitter = new EventEmitter();
   private persistTimer: NodeJS.Timeout | null = null;
+  private writeQueue: Promise<void> = Promise.resolve();
+  private writePending = false;
   private persistEnabled: boolean;
   private storageFile: string;
   private duplicatePrevented = 0;
@@ -558,7 +560,8 @@ export class AIJobManager {
   }
 
   private prune(): void {
-    const cutoff = Date.now() - JOB_TTL_MS;
+    const now = Date.now();
+    const cutoff = now - JOB_TTL_MS;
     for (const [id, job] of this.jobs.entries()) {
       const ts = Date.parse(job.updatedAt || job.createdAt || '');
       if (!isActiveStatus(job.status) && !Number.isNaN(ts) && ts < cutoff) {
@@ -575,6 +578,14 @@ export class AIJobManager {
         const j = finished[i];
         this.jobs.delete(j.jobId);
         this.idempotencyIndex.delete(this.indexKey(j.ownerKey, j.idempotencyKey));
+      }
+    }
+    for (const [bucketKey, timestamps] of this.rateBuckets.entries()) {
+      const active = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+      if (active.length === 0) {
+        this.rateBuckets.delete(bucketKey);
+      } else if (active.length !== timestamps.length) {
+        this.rateBuckets.set(bucketKey, active);
       }
     }
   }
@@ -594,24 +605,31 @@ export class AIJobManager {
       clearTimeout(this.persistTimer);
       this.persistTimer = null;
     }
-    try {
-      this.prune();
-      const dir = path.dirname(this.storageFile);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
+    if (this.writePending) return;
+    this.writePending = true;
+    this.writeQueue = this.writeQueue.then(() => this.drainWriteQueue());
+  }
+
+  private async drainWriteQueue(): Promise<void> {
+    while (this.writePending) {
+      this.writePending = false;
+      try {
+        this.prune();
+        const dir = path.dirname(this.storageFile);
+        const tmp = `${this.storageFile}.${process.pid}.tmp`;
+        const payload = JSON.stringify({
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          duplicatePrevented: this.duplicatePrevented,
+          recoveryReads: this.recoveryReads,
+          jobs: Array.from(this.jobs.values()),
+        });
+        await fs.promises.mkdir(dir, { recursive: true });
+        await fs.promises.writeFile(tmp, payload, { encoding: 'utf8', mode: 0o600 });
+        await fs.promises.rename(tmp, this.storageFile);
+      } catch {
+        // Read-only fallback: keep running cleanly in memory
       }
-      const tmp = `${this.storageFile}.${process.pid}.tmp`;
-      const payload = JSON.stringify({
-        version: 1,
-        updatedAt: new Date().toISOString(),
-        duplicatePrevented: this.duplicatePrevented,
-        recoveryReads: this.recoveryReads,
-        jobs: Array.from(this.jobs.values()),
-      });
-      fs.writeFileSync(tmp, payload, { encoding: 'utf8', mode: 0o600 });
-      fs.renameSync(tmp, this.storageFile);
-    } catch {
-      // Read-only fallback: keep running cleanly in memory
     }
   }
 

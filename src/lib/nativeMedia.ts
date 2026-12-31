@@ -41,6 +41,7 @@ interface NativeMediaPlugin {
     shared: boolean;
     fileName: string;
   }>;
+  setSecureScreen(opts: { enabled: boolean }): Promise<{ enabled: boolean }>;
 }
 
 const LevelUpMedia = registerPlugin<NativeMediaPlugin>('LevelUpMedia');
@@ -55,6 +56,31 @@ export function isNativeMediaAvailable(): boolean {
   } catch {
     return false;
   }
+}
+
+let secureScreenRefCount = 0;
+
+/**
+ * Dynamically enables Android FLAG_SECURE while a private vault screen is mounted,
+ * allowing normal screenshots on Home, Tasks, Plan, Stats, and Settings.
+ */
+export function acquireSecureScreen(): () => void {
+  if (!isNativeMediaAvailable()) {
+    return () => {};
+  }
+  secureScreenRefCount += 1;
+  if (secureScreenRefCount === 1) {
+    void LevelUpMedia.setSecureScreen({ enabled: true }).catch(() => {});
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    secureScreenRefCount = Math.max(0, secureScreenRefCount - 1);
+    if (secureScreenRefCount === 0) {
+      void LevelUpMedia.setSecureScreen({ enabled: false }).catch(() => {});
+    }
+  };
 }
 
 export function buildCardFileName(
