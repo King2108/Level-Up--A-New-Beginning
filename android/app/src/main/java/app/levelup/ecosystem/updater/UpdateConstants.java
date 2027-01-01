@@ -28,7 +28,8 @@ public final class UpdateConstants {
     public static final long MAX_APK_BYTES = 250L * 1024L * 1024L;
     public static final long DEFAULT_REMIND_DELAY_MS = 6L * 60L * 60L * 1000L; // 6 hours
     public static final int MAX_REDIRECTS = 6;
-    public static final int MAX_DOWNLOAD_RETRIES = 4;
+    public static final int MAX_DOWNLOAD_RETRIES = 10;
+    public static final int MAX_IN_WORKER_RECONNECTS = 8;
 
     private static final Set<String> TRUSTED_HOSTS = new HashSet<>(Arrays.asList(
             "github.com",

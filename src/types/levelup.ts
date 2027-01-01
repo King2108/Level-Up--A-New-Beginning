@@ -1393,6 +1393,7 @@ export interface PostureIndicator {
   status: PostureIndicatorStatus;
   metricLabel: string;
   observation: string;
+  cue?: string;
   confidence: number;
   recommendedExerciseIds: string[];
 }
@@ -1407,13 +1408,24 @@ export interface PostureScanRecord {
   missingLandmarks: string[];
   warnings: string[];
   landmarks: PostureLandmarkSnapshot[];
+  dominantSide?: 'left' | 'right';
+  framingQuality?: 'good' | 'too_close' | 'too_far' | 'tilted' | 'incomplete';
+  framingNote?: string;
+  alignmentBalancePct?: number;
+  focusAreas?: string[];
   metrics: {
     shoulderTiltDeg?: number;
+    headTiltDeg?: number;
     hipTiltDeg?: number;
     trunkLeanDeg?: number;
     forwardHeadOffsetRatio?: number;
+    earShoulderAngleDeg?: number;
+    plumbLineOffsetPct?: number;
+    shoulderHipWidthRatio?: number;
+    pelvicKneeOffsetPct?: number;
     kneeSymmetryDeltaPct?: number;
     ankleSymmetryDeltaPct?: number;
+    kneeAngleDeg?: number;
   };
   indicators: PostureIndicator[];
   summary: string;
@@ -1431,20 +1443,37 @@ export type OutfitOccasion =
   | 'everyday'
   | 'special_occasion';
 
+export interface OutfitPaletteSwatch {
+  name: string;
+  hex: string;
+  zone?: 'top' | 'mid' | 'bottom' | 'accent';
+}
+
 export interface OutfitScanRecord {
   id: string;
   createdAt: string;
   occasion: OutfitOccasion;
   source: 'camera' | 'gallery';
   visibleItems: string[];
+  occasionFit?: string;
+  harmonyType?: string;
+  paletteSwatches?: OutfitPaletteSwatch[];
+  contrastLabel?: string;
   colorAnalysis: string;
   fitAndProportions: string;
+  silhouetteBalance?: string;
   layeringAndAccessories: string;
+  fabricAndTextureNotes?: string;
+  footwearAndGroomingNote?: string;
+  seasonAndWeatherFit?: string;
   whatWorksWell: string[];
   improvements: string[];
+  quickUpgrades?: string[];
+  colorPairingIdeas?: string[];
   alternativeIdeas: string[];
+  missingOrUncertain?: string[];
   imageQualityNote?: string;
-  processedVia: 'server_ai';
+  processedVia: 'server_ai' | 'local_offline';
   hasStoredPhoto?: boolean;
   notes?: string;
 }

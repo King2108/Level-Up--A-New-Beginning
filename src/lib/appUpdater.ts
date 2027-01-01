@@ -262,7 +262,7 @@ function mergeNativeSnapshot(snap: NativeUpdaterSnapshot, opts?: { forceShowBann
     message = snap.errorMessage || 'Queued for background download…';
   } else if (snap.status === 'downloading') {
     mappedStatus = 'downloading';
-    message = undefined;
+    message = snap.errorMessage || undefined;
   } else if (snap.status === 'verifying') {
     mappedStatus = 'verifying';
     message = 'Verifying package identity, version, and signing certificate…';
@@ -303,7 +303,15 @@ function mergeNativeSnapshot(snap: NativeUpdaterSnapshot, opts?: { forceShowBann
     remoteVersionCode: hasCandidate ? snap.versionCode : clearStale ? undefined : currentState.remoteVersionCode,
     remoteBuildId: hasCandidate ? snap.buildId : clearStale ? undefined : currentState.remoteBuildId,
     releaseNotes: hasCandidate ? snap.releaseNotes || currentState.releaseNotes : clearStale ? undefined : currentState.releaseNotes,
-    structuredReleaseNotes: hasCandidate ? currentState.structuredReleaseNotes : clearStale ? undefined : currentState.structuredReleaseNotes,
+    structuredReleaseNotes: hasCandidate
+      ? currentState.structuredReleaseNotes?.versionCode &&
+        snap.versionCode &&
+        currentState.structuredReleaseNotes.versionCode !== snap.versionCode
+        ? undefined
+        : currentState.structuredReleaseNotes
+      : clearStale
+        ? undefined
+        : currentState.structuredReleaseNotes,
     apkUrl: hasCandidate ? snap.apkUrl : clearStale ? undefined : currentState.apkUrl,
     sha256: hasCandidate ? snap.sha256 || currentState.sha256 : clearStale ? undefined : currentState.sha256,
     sizeBytes: hasCandidate ? snap.sizeBytes || currentState.sizeBytes : clearStale ? undefined : currentState.sizeBytes,
@@ -484,7 +492,11 @@ async function fetchRemoteManifest(manifestUrl: string): Promise<RemoteVersionMa
             base.packageName = meta.packageName.trim();
           }
           if (typeof meta.releaseNotes === 'string' && meta.releaseNotes.trim()) {
-            base.releaseNotes = meta.releaseNotes.trim().slice(0, 220);
+            const cleaned = meta.releaseNotes.trim();
+            base.releaseNotes =
+              cleaned.length > 420
+                ? `${cleaned.slice(0, 417).replace(/\s+\S*$/, '')}…`
+                : cleaned;
           }
           if (typeof meta.buildId === 'string' && meta.buildId.trim()) {
             base.buildId = meta.buildId.trim();

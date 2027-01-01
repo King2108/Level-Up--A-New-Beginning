@@ -638,18 +638,44 @@ export function analyzePostureFromLandmarks(
   const nowIso = new Date().toISOString();
   const warnings: string[] = [];
   const missingLandmarks: string[] = [];
+  const focusAreas: string[] = [];
 
-  const requiredIds = [
-    POSE_LM.NOSE,
-    POSE_LM.LEFT_SHOULDER,
-    POSE_LM.RIGHT_SHOULDER,
-    POSE_LM.LEFT_HIP,
-    POSE_LM.RIGHT_HIP,
-    POSE_LM.LEFT_KNEE,
-    POSE_LM.RIGHT_KNEE,
-    POSE_LM.LEFT_ANKLE,
-    POSE_LM.RIGHT_ANKLE,
-  ];
+  const lShoulder = landmarks[POSE_LM.LEFT_SHOULDER];
+  const rShoulder = landmarks[POSE_LM.RIGHT_SHOULDER];
+  const lHip = landmarks[POSE_LM.LEFT_HIP];
+  const rHip = landmarks[POSE_LM.RIGHT_HIP];
+  const lKnee = landmarks[POSE_LM.LEFT_KNEE];
+  const rKnee = landmarks[POSE_LM.RIGHT_KNEE];
+  const lAnkle = landmarks[POSE_LM.LEFT_ANKLE];
+  const rAnkle = landmarks[POSE_LM.RIGHT_ANKLE];
+  const nose = landmarks[POSE_LM.NOSE];
+  const lEar = landmarks[POSE_LM.LEFT_EAR];
+  const rEar = landmarks[POSE_LM.RIGHT_EAR];
+
+  // For side view, select ONE consistent dominant anatomical side so left/right points are never mixed
+  const leftSideIds = [POSE_LM.LEFT_EAR, POSE_LM.LEFT_SHOULDER, POSE_LM.LEFT_HIP, POSE_LM.LEFT_KNEE, POSE_LM.LEFT_ANKLE];
+  const rightSideIds = [POSE_LM.RIGHT_EAR, POSE_LM.RIGHT_SHOULDER, POSE_LM.RIGHT_HIP, POSE_LM.RIGHT_KNEE, POSE_LM.RIGHT_ANKLE];
+  const sideScore = (ids: number[]) =>
+    ids.reduce((sum, id) => sum + (isVisible(landmarks[id], 0.35) ? (landmarks[id]?.visibility ?? 0.5) : 0), 0);
+  const dominantSide: 'left' | 'right' = sideScore(leftSideIds) >= sideScore(rightSideIds) ? 'left' : 'right';
+
+  // Use view-appropriate required landmarks so a well-framed side view is never penalized for far-side occlusion
+  const requiredIds =
+    viewMode === 'front'
+      ? [
+          POSE_LM.NOSE,
+          POSE_LM.LEFT_SHOULDER,
+          POSE_LM.RIGHT_SHOULDER,
+          POSE_LM.LEFT_HIP,
+          POSE_LM.RIGHT_HIP,
+          POSE_LM.LEFT_KNEE,
+          POSE_LM.RIGHT_KNEE,
+          POSE_LM.LEFT_ANKLE,
+          POSE_LM.RIGHT_ANKLE,
+        ]
+      : dominantSide === 'left'
+        ? leftSideIds
+        : rightSideIds;
 
   for (const id of requiredIds) {
     if (!isVisible(landmarks[id], POSTURE_MIN_VIS)) {
@@ -664,10 +690,12 @@ export function analyzePostureFromLandmarks(
     Math.max(0, Number(avgConfidence(requiredIds.map((id) => landmarks[id])).toFixed(2)))
   );
 
+  const minNeededForModerate = viewMode === 'front' ? 4 : 3;
+  const maxMissingForHigh = viewMode === 'front' ? 2 : 1;
   const confidenceLevel: PostureConfidenceLevel =
-    overallConfidence >= 0.78 && missingLandmarks.length <= 2
+    overallConfidence >= 0.76 && missingLandmarks.length <= maxMissingForHigh
       ? 'high'
-      : overallConfidence >= 0.52 && visibleCount >= 4
+      : overallConfidence >= 0.5 && visibleCount >= minNeededForModerate
         ? 'moderate'
         : 'low';
 
@@ -680,53 +708,80 @@ export function analyzePostureFromLandmarks(
     warnings.push('Overall pose confidence is low. Try stepping back 2m into bright, even lighting with a plain background.');
   }
 
+  // Camera framing & vertical span check
+  const visibleAll = requiredIds.map((id) => landmarks[id]).filter((p): p is RawLandmark => isVisible(p, POSTURE_MIN_VIS));
+  let framingQuality: PostureScanRecord['framingQuality'] = 'good';
+  let framingNote = 'Full body sits cleanly inside the camera frame with balanced margin.';
+  if (visibleAll.length < minNeededForModerate) {
+    framingQuality = 'incomplete';
+    framingNote = 'Too few body points visible—step back so head through ankles are clearly inside frame.';
+  } else {
+    const ys = visibleAll.map((p) => p.y);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanY = maxY - minY;
+    if (minY < 0.04 || maxY > 0.96 || spanY > 0.9) {
+      framingQuality = 'too_close';
+      framingNote = 'You appear very close to the edges—step back ~0.5m for more accurate joint angles.';
+      warnings.push(framingNote);
+    } else if (spanY < 0.45 && visibleAll.length >= (viewMode === 'front' ? 7 : 4)) {
+      framingQuality = 'too_far';
+      framingNote = 'You appear fairly small in frame—move slightly closer to sharpen landmark precision.';
+      warnings.push(framingNote);
+    }
+  }
+
   const indicators: PostureIndicator[] = [];
   const metrics: PostureScanRecord['metrics'] = {};
   const recommendedExerciseSet = new Set<string>();
 
-  const lShoulder = landmarks[POSE_LM.LEFT_SHOULDER];
-  const rShoulder = landmarks[POSE_LM.RIGHT_SHOULDER];
-  const lHip = landmarks[POSE_LM.LEFT_HIP];
-  const rHip = landmarks[POSE_LM.RIGHT_HIP];
-  const lKnee = landmarks[POSE_LM.LEFT_KNEE];
-  const rKnee = landmarks[POSE_LM.RIGHT_KNEE];
-  const lAnkle = landmarks[POSE_LM.LEFT_ANKLE];
-  const rAnkle = landmarks[POSE_LM.RIGHT_ANKLE];
-  const nose = landmarks[POSE_LM.NOSE];
-  const lEar = landmarks[POSE_LM.LEFT_EAR];
-  const rEar = landmarks[POSE_LM.RIGHT_EAR];
-
   if (viewMode === 'front') {
-    // 1. Head alignment (front)
+    // 1. Head centering & lateral head tilt (front)
+    if (isVisible(lEar, POSTURE_MIN_VIS) && isVisible(rEar, POSTURE_MIN_VIS)) {
+      const earDx = Math.abs(rEar.x - lEar.x);
+      const earDy = rEar.y - lEar.y;
+      metrics.headTiltDeg = Number(Math.abs((Math.atan2(earDy, Math.max(0.03, earDx)) * 180) / Math.PI).toFixed(1));
+    }
+
     if (isVisible(nose, POSTURE_MIN_VIS) && isVisible(lShoulder, POSTURE_MIN_VIS) && isVisible(rShoulder, POSTURE_MIN_VIS)) {
       const shoulderMidX = (lShoulder.x + rShoulder.x) / 2;
       const shoulderWidth = Math.max(0.08, Math.abs(rShoulder.x - lShoulder.x));
       const headOffsetRatio = Math.abs(nose.x - shoulderMidX) / shoulderWidth;
+      const headTiltDeg = metrics.headTiltDeg ?? 0;
       const conf = Number(avgConfidence([nose, lShoulder, rShoulder]).toFixed(2));
       const status =
-        headOffsetRatio <= 0.1
+        headOffsetRatio <= 0.1 && headTiltDeg <= 3.5
           ? 'balanced'
-          : headOffsetRatio <= 0.2
+          : headOffsetRatio <= 0.2 && headTiltDeg <= 7
             ? 'slight_variation'
             : 'notable_variation';
       const exIds = status === 'balanced' ? ['ex_neck_side_stretch'] : ['ex_neck_side_stretch', 'ex_wall_angels'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Head & neck centering');
       indicators.push({
         key: 'head_position',
-        label: 'Head Centering',
+        label: 'Head Centering & Tilt',
         status,
-        metricLabel: status === 'balanced' ? 'Centered over midline' : `${Math.round(headOffsetRatio * 100)}% lateral offset`,
+        metricLabel:
+          metrics.headTiltDeg !== undefined
+            ? `${status === 'balanced' ? 'Centered' : `${Math.round(headOffsetRatio * 100)}% shift`} · ~${metrics.headTiltDeg}° tilt`
+            : status === 'balanced'
+              ? 'Centered over midline'
+              : `${Math.round(headOffsetRatio * 100)}% lateral offset`,
         observation:
           status === 'balanced'
-            ? 'Head appears reasonably centered above the shoulder midpoint.'
-            : 'Head appears slightly shifted to one side relative to the shoulder line (verify camera levelness).',
+            ? 'Head appears reasonably centered and level above the shoulder midpoint.'
+            : 'Head appears slightly shifted or tilted relative to the shoulder line (verify camera levelness and neutral gaze).',
+        cue: status === 'balanced'
+          ? 'Keep chin level and gaze straight ahead during desk work.'
+          : 'Gently lengthen the back of your neck and look straight at eye level every hour.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
     } else {
       indicators.push({
         key: 'head_position',
-        label: 'Head Centering',
+        label: 'Head Centering & Tilt',
         status: 'unavailable',
         metricLabel: 'Landmarks not visible',
         observation: 'Head or both shoulders were not cleanly detected.',
@@ -738,8 +793,8 @@ export function analyzePostureFromLandmarks(
     // 2. Shoulder alignment
     if (isVisible(lShoulder, POSTURE_MIN_VIS) && isVisible(rShoulder, POSTURE_MIN_VIS)) {
       const dx = Math.abs(rShoulder.x - lShoulder.x);
-      const dy = rShoulder.y - lShoulder.y; // + means right shoulder appears lower in image
-      const tiltDeg = Number((Math.abs((Math.atan2(dy, Math.max(0.05, dx)) * 180) / Math.PI)).toFixed(1));
+      const dy = rShoulder.y - lShoulder.y;
+      const tiltDeg = Number(Math.abs((Math.atan2(dy, Math.max(0.05, dx)) * 180) / Math.PI).toFixed(1));
       metrics.shoulderTiltDeg = tiltDeg;
       const conf = Number(avgConfidence([lShoulder, rShoulder]).toFixed(2));
       const higherSide = dy > 0.012 ? 'left shoulder appears slightly higher' : dy < -0.012 ? 'right shoulder appears slightly higher' : 'shoulders appear level';
@@ -748,6 +803,7 @@ export function analyzePostureFromLandmarks(
         ? ['ex_shoulder_rolls', 'ex_wall_slides']
         : ['ex_wall_angels', 'ex_scapular_retraction', 'ex_doorway_chest_stretch'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Shoulder height symmetry');
       indicators.push({
         key: 'shoulder_alignment',
         label: 'Shoulder Alignment',
@@ -756,7 +812,10 @@ export function analyzePostureFromLandmarks(
         observation:
           status === 'balanced'
             ? 'Shoulder height looks generally balanced within normal stance variation.'
-            : `Possible shoulder height difference: ${higherSide} (~${tiltDeg}°). Upper-back mobility work may help symmetry.`,
+            : `Possible shoulder height difference: ${higherSide} (~${tiltDeg}°). Notice bag-carrying or leaning habits on one side.`,
+        cue: status === 'balanced'
+          ? 'Keep shoulders relaxed down and wide away from the ears.'
+          : 'Alternate backpack/bag sides and perform slow scapular squeezes between study/work blocks.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -772,27 +831,39 @@ export function analyzePostureFromLandmarks(
       });
     }
 
-    // 3. Hip alignment
+    // 3. Hip alignment & shoulder-to-hip framing proportion
     if (isVisible(lHip, POSTURE_MIN_VIS) && isVisible(rHip, POSTURE_MIN_VIS)) {
       const dx = Math.abs(rHip.x - lHip.x);
       const dy = rHip.y - lHip.y;
-      const tiltDeg = Number((Math.abs((Math.atan2(dy, Math.max(0.04, dx)) * 180) / Math.PI)).toFixed(1));
+      const tiltDeg = Number(Math.abs((Math.atan2(dy, Math.max(0.04, dx)) * 180) / Math.PI).toFixed(1));
       metrics.hipTiltDeg = tiltDeg;
+      if (isVisible(lShoulder, POSTURE_MIN_VIS) && isVisible(rShoulder, POSTURE_MIN_VIS)) {
+        const sW = Math.abs(rShoulder.x - lShoulder.x);
+        const hW = Math.max(0.04, dx);
+        metrics.shoulderHipWidthRatio = Number((sW / hW).toFixed(2));
+      }
       const conf = Number(avgConfidence([lHip, rHip]).toFixed(2));
       const status = tiltDeg <= 2.8 ? 'balanced' : tiltDeg <= 6 ? 'slight_variation' : 'notable_variation';
       const exIds = status === 'balanced'
         ? ['ex_glute_bridge_pose']
         : ['ex_glute_bridge_pose', 'ex_hip_90_90', 'ex_dead_bug'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Pelvic level & stance balance');
       indicators.push({
         key: 'hip_alignment',
         label: 'Hip Alignment',
         status,
-        metricLabel: `~${tiltDeg}° tilt`,
+        metricLabel:
+          metrics.shoulderHipWidthRatio !== undefined
+            ? `~${tiltDeg}° tilt · ${metrics.shoulderHipWidthRatio}x ratio`
+            : `~${tiltDeg}° tilt`,
         observation:
           status === 'balanced'
             ? 'Pelvic landmarks appear generally level from this angle.'
-            : `A slight hip level variation (~${tiltDeg}°) appears visible. Note that weight shift on one leg often causes this.`,
+            : `A slight hip level variation (~${tiltDeg}°) appears visible. Weight shift on one leg often causes this.`,
+        cue: status === 'balanced'
+          ? 'Distribute standing weight evenly across both feet.'
+          : 'Avoid locking one knee or resting weight exclusively on one hip while standing.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -808,7 +879,7 @@ export function analyzePostureFromLandmarks(
       });
     }
 
-    // 4. Trunk lateral centering
+    // 4. Trunk lateral centering + camera tilt cross-check
     if (isVisible(lShoulder, POSTURE_MIN_VIS) && isVisible(rShoulder, POSTURE_MIN_VIS) && isVisible(lHip, POSTURE_MIN_VIS) && isVisible(rHip, POSTURE_MIN_VIS)) {
       const sMidX = (lShoulder.x + rShoulder.x) / 2;
       const sMidY = (lShoulder.y + rShoulder.y) / 2;
@@ -816,10 +887,25 @@ export function analyzePostureFromLandmarks(
       const hMidY = (lHip.y + rHip.y) / 2;
       const leanDeg = Number(Math.abs((Math.atan2(sMidX - hMidX, Math.max(0.05, hMidY - sMidY)) * 180) / Math.PI).toFixed(1));
       metrics.trunkLeanDeg = leanDeg;
+
+      if (
+        framingQuality === 'good' &&
+        typeof metrics.shoulderTiltDeg === 'number' &&
+        typeof metrics.hipTiltDeg === 'number' &&
+        metrics.shoulderTiltDeg >= 4.5 &&
+        metrics.hipTiltDeg >= 4.5 &&
+        Math.sign(rShoulder.y - lShoulder.y) === Math.sign(rHip.y - lHip.y)
+      ) {
+        framingQuality = 'tilted';
+        framingNote = 'Both shoulders and hips tilt the same direction—your phone may be tilted slightly sideways.';
+        warnings.push(framingNote);
+      }
+
       const conf = Number(avgConfidence([lShoulder, rShoulder, lHip, rHip]).toFixed(2));
       const status = leanDeg <= 3 ? 'balanced' : leanDeg <= 6.5 ? 'slight_variation' : 'notable_variation';
       const exIds = ['ex_bird_dog', 'ex_plank', 'ex_thoracic_rotation'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Torso vertical stacking');
       indicators.push({
         key: 'trunk_alignment',
         label: 'Torso Vertical Line',
@@ -829,6 +915,9 @@ export function analyzePostureFromLandmarks(
           status === 'balanced'
             ? 'Torso midline appears stacked squarely above the pelvis.'
             : `Torso appears to lean slightly (~${leanDeg}°) relative to pelvis.`,
+        cue: status === 'balanced'
+          ? 'Keep ribcage stacked softly over pelvis while breathing.'
+          : 'Practice balanced anti-lateral-lean core drills like side planks and bird dogs.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -844,16 +933,22 @@ export function analyzePostureFromLandmarks(
       });
     }
 
-    // 5. Knee & 6. Ankle symmetry
+    // 5. Knee tracking & pelvic-knee alignment
     if (isVisible(lKnee, POSTURE_MIN_VIS) && isVisible(rKnee, POSTURE_MIN_VIS) && isVisible(lHip, POSTURE_MIN_VIS) && isVisible(rHip, POSTURE_MIN_VIS)) {
       const hipW = Math.max(0.06, Math.abs(rHip.x - lHip.x));
       const kneeW = Math.abs(rKnee.x - lKnee.x);
       const ratioPct = Math.round(((kneeW - hipW) / hipW) * 100);
       metrics.kneeSymmetryDeltaPct = ratioPct;
+      if (isVisible(lAnkle, POSTURE_MIN_VIS) && isVisible(rAnkle, POSTURE_MIN_VIS)) {
+        const lMidAnkOffset = Math.abs(lKnee.x - (lHip.x + lAnkle.x) / 2) / hipW;
+        const rMidAnkOffset = Math.abs(rKnee.x - (rHip.x + rAnkle.x) / 2) / hipW;
+        metrics.pelvicKneeOffsetPct = Math.round(((lMidAnkOffset + rMidAnkOffset) / 2) * 100);
+      }
       const conf = Number(avgConfidence([lKnee, rKnee]).toFixed(2));
       const status = Math.abs(ratioPct) <= 22 ? 'balanced' : 'slight_variation';
       const exIds = ['ex_glute_bridge_pose', 'ex_bodyweight_squat'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Lower-limb knee tracking');
       indicators.push({
         key: 'knee_alignment',
         label: 'Knee Tracking & Spacing',
@@ -865,6 +960,7 @@ export function analyzePostureFromLandmarks(
             : ratioPct < -22
               ? 'Knees appear slightly narrower than hip width in this stance.'
               : 'Knees appear wider than hip width in this stance.',
+        cue: 'Keep knees gently tracking over your second/third toe during standing and squats.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -880,6 +976,7 @@ export function analyzePostureFromLandmarks(
       });
     }
 
+    // 6. Ankle symmetry
     if (isVisible(lAnkle, POSTURE_MIN_VIS) && isVisible(rAnkle, POSTURE_MIN_VIS)) {
       const dyPct = Math.round(Math.abs(lAnkle.y - rAnkle.y) * 100);
       metrics.ankleSymmetryDeltaPct = dyPct;
@@ -896,6 +993,7 @@ export function analyzePostureFromLandmarks(
           status === 'balanced'
             ? 'Feet and ankles appear evenly grounded.'
             : 'One foot may be staggered slightly ahead of the other, which affects hip readings.',
+        cue: 'Before capturing, stand barefoot or in flat shoes with feet hip-width apart and level.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -911,33 +1009,47 @@ export function analyzePostureFromLandmarks(
       });
     }
   } else {
-    // SIDE VIEW ANALYSIS (ear -> shoulder -> hip -> knee -> ankle plumb-line awareness)
-    const sideEar = isVisible(lEar, POSTURE_MIN_VIS) && (!isVisible(rEar, POSTURE_MIN_VIS) || (lEar.visibility || 0) >= (rEar.visibility || 0)) ? lEar : rEar;
-    const sideShoulder = isVisible(lShoulder, POSTURE_MIN_VIS) && (!isVisible(rShoulder, POSTURE_MIN_VIS) || (lShoulder.visibility || 0) >= (rShoulder.visibility || 0)) ? lShoulder : rShoulder;
-    const sideHip = isVisible(lHip, POSTURE_MIN_VIS) && (!isVisible(rHip, POSTURE_MIN_VIS) || (lHip.visibility || 0) >= (rHip.visibility || 0)) ? lHip : rHip;
-    const sideKnee = isVisible(lKnee, POSTURE_MIN_VIS) && (!isVisible(rKnee, POSTURE_MIN_VIS) || (lKnee.visibility || 0) >= (rKnee.visibility || 0)) ? lKnee : rKnee;
-    const sideAnkle = isVisible(lAnkle, POSTURE_MIN_VIS) && (!isVisible(rAnkle, POSTURE_MIN_VIS) || (lAnkle.visibility || 0) >= (rAnkle.visibility || 0)) ? lAnkle : rAnkle;
+    // SIDE VIEW ANALYSIS — strictly on the single dominant visible anatomical side
+    const sideEar = dominantSide === 'left' ? lEar : rEar;
+    const sideShoulder = dominantSide === 'left' ? lShoulder : rShoulder;
+    const sideHip = dominantSide === 'left' ? lHip : rHip;
+    const sideKnee = dominantSide === 'left' ? lKnee : rKnee;
+    const sideAnkle = dominantSide === 'left' ? lAnkle : rAnkle;
 
     const headRef = isVisible(sideEar, POSTURE_MIN_VIS) ? sideEar : nose;
     if (isVisible(headRef, POSTURE_MIN_VIS) && isVisible(sideShoulder, POSTURE_MIN_VIS) && isVisible(sideHip, POSTURE_MIN_VIS)) {
       const torsoLen = Math.max(0.1, Math.hypot(sideShoulder.x - sideHip.x, sideShoulder.y - sideHip.y));
       const headForwardRatio = Number((Math.abs(headRef.x - sideShoulder.x) / torsoLen).toFixed(2));
+      const earDx = Math.abs(headRef.x - sideShoulder.x);
+      const earDy = Math.max(0.01, Math.abs(sideShoulder.y - headRef.y));
+      // Angle from vertical plumb upward to ear (0° = ear stacked directly above shoulder)
+      const earShoulderAngleDeg = Number(((Math.atan2(earDx, earDy) * 180) / Math.PI).toFixed(1));
       metrics.forwardHeadOffsetRatio = headForwardRatio;
+      metrics.earShoulderAngleDeg = earShoulderAngleDeg;
       const conf = Number(avgConfidence([headRef, sideShoulder]).toFixed(2));
-      const status = headForwardRatio <= 0.12 ? 'balanced' : headForwardRatio <= 0.24 ? 'slight_variation' : 'notable_variation';
+      const status =
+        headForwardRatio <= 0.12 && earShoulderAngleDeg <= 14
+          ? 'balanced'
+          : headForwardRatio <= 0.24 && earShoulderAngleDeg <= 26
+            ? 'slight_variation'
+            : 'notable_variation';
       const exIds = status === 'balanced'
         ? ['ex_wall_angels', 'ex_neck_side_stretch']
         : ['ex_wall_angels', 'ex_scapular_retraction', 'ex_doorway_chest_stretch', 'ex_neck_side_stretch'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Forward head carriage');
       indicators.push({
         key: 'head_position',
         label: 'Head & Neck Carriage (Side)',
         status,
-        metricLabel: `${Math.round(headForwardRatio * 100)}% torso offset`,
+        metricLabel: `~${earShoulderAngleDeg}° angle · ${Math.round(headForwardRatio * 100)}% offset`,
         observation:
           status === 'balanced'
             ? 'Ear/head appears well stacked over the shoulder point.'
-            : 'Possible forward-head carry relative to shoulder alignment; gentle thoracic and upper-back mobility exercises may support comfort.',
+            : `Possible forward-head carry (~${earShoulderAngleDeg}° from vertical relative to shoulder). Gentle chin tucks and upper-back mobility support comfort.`,
+        cue: status === 'balanced'
+          ? 'Keep ears stacked lightly over shoulders while reading or typing.'
+          : 'Try 5 gentle chin tucks whenever you look down at a phone or laptop for long stretches.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -962,6 +1074,7 @@ export function analyzePostureFromLandmarks(
       const status = trunkLeanDeg <= 4 ? 'balanced' : trunkLeanDeg <= 8.5 ? 'slight_variation' : 'notable_variation';
       const exIds = ['ex_cat_cow', 'ex_thread_the_needle', 'ex_plank', 'ex_hip_flexor_stretch'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Upper torso vertical stack');
       indicators.push({
         key: 'trunk_alignment',
         label: 'Upper Trunk Stack (Side)',
@@ -971,6 +1084,9 @@ export function analyzePostureFromLandmarks(
           status === 'balanced'
             ? 'Shoulder and hip appear aligned along a vertical plumb line.'
             : `Torso appears slightly angled (~${trunkLeanDeg}°) relative to the pelvis. Core bracing and hip mobility work may assist balance.`,
+        cue: status === 'balanced'
+          ? 'Maintain tall ribs-over-hips alignment with soft glute engagement.'
+          : 'Gently exhale to stack your lower ribs down over your pelvis instead of flaring forward.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -986,12 +1102,43 @@ export function analyzePostureFromLandmarks(
       });
     }
 
+    // Full sagittal plumb-line deviation (ear -> shoulder -> hip -> ankle)
+    if (isVisible(headRef, POSTURE_MIN_VIS) && isVisible(sideShoulder, POSTURE_MIN_VIS) && isVisible(sideHip, POSTURE_MIN_VIS) && isVisible(sideAnkle, POSTURE_MIN_VIS)) {
+      const bodySpanY = Math.max(0.25, Math.abs(sideAnkle.y - headRef.y));
+      const avgX = (headRef.x + sideShoulder.x + sideHip.x + sideAnkle.x) / 4;
+      const maxDev = Math.max(
+        Math.abs(headRef.x - avgX),
+        Math.abs(sideShoulder.x - avgX),
+        Math.abs(sideHip.x - avgX),
+        Math.abs(sideAnkle.x - avgX)
+      );
+      const plumbPct = Math.round((maxDev / bodySpanY) * 100);
+      metrics.plumbLineOffsetPct = plumbPct;
+      const status = plumbPct <= 5 ? 'balanced' : plumbPct <= 10 ? 'slight_variation' : 'notable_variation';
+      if (status !== 'balanced') focusAreas.push('Full-body plumb line');
+      indicators.push({
+        key: 'ankle_alignment',
+        label: 'Full-Body Plumb Line (Side)',
+        status,
+        metricLabel: `${plumbPct}% max drift`,
+        observation:
+          status === 'balanced'
+            ? 'Ear, shoulder, hip, and ankle line up closely along one vertical axis.'
+            : `Greatest horizontal drift along your ear-shoulder-hip-ankle line is ~${plumbPct}% of standing height.`,
+        cue: 'Imagine a light vertical string running softly from the crown of your head through the middle of your foot.',
+        confidence: Number(avgConfidence([headRef, sideShoulder, sideHip, sideAnkle]).toFixed(2)),
+        recommendedExerciseIds: ['ex_wall_angels', 'ex_plank'],
+      });
+    }
+
     if (isVisible(sideHip, POSTURE_MIN_VIS) && isVisible(sideKnee, POSTURE_MIN_VIS) && isVisible(sideAnkle, POSTURE_MIN_VIS)) {
       const kneeAngle = Math.round(angleBetweenDeg(sideHip, sideKnee, sideAnkle));
+      metrics.kneeAngleDeg = kneeAngle;
       const conf = Number(avgConfidence([sideHip, sideKnee, sideAnkle]).toFixed(2));
       const status = kneeAngle >= 166 ? 'balanced' : 'slight_variation';
       const exIds = ['ex_ankle_dorsiflexion', 'ex_hamstring_stretch', 'ex_standing_quad_stretch'];
       exIds.forEach((e) => recommendedExerciseSet.add(e));
+      if (status !== 'balanced') focusAreas.push('Standing knee extension');
       indicators.push({
         key: 'knee_alignment',
         label: 'Knee Stack (Side)',
@@ -1001,6 +1148,7 @@ export function analyzePostureFromLandmarks(
           status === 'balanced'
             ? 'Lower limb alignment appears naturally extended without excessive bend.'
             : `Knees appear slightly bent (~${kneeAngle}°) during standing capture.`,
+        cue: 'Stand tall with relaxed, unlocked knees directly beneath your hips.',
         confidence: conf,
         recommendedExerciseIds: exIds,
       });
@@ -1017,21 +1165,26 @@ export function analyzePostureFromLandmarks(
     }
   }
 
-  // Overall cautious summary (strictly non-diagnostic)
+  // Overall cautious summary & transparent visual alignment balance index (0–100)
   const measured = indicators.filter((i) => i.status !== 'unavailable');
   const balancedCount = measured.filter((i) => i.status === 'balanced').length;
+  const slightCount = measured.filter((i) => i.status === 'slight_variation').length;
   const variationCount = measured.filter((i) => i.status === 'slight_variation' || i.status === 'notable_variation').length;
+  const alignmentBalancePct =
+    measured.length > 0
+      ? Math.round(((balancedCount * 100 + slightCount * 68) / (measured.length * 100)) * 100)
+      : undefined;
 
   let summary = '';
   if (measured.length === 0) {
     summary = 'Not enough body landmarks were clearly visible to form reliable posture observations. Try better lighting and full-body framing.';
   } else if (variationCount === 0) {
-    summary = `Across ${measured.length} observable alignment checks (${viewMode} view), posture landmarks appear generally balanced under current camera conditions.`;
+    summary = `Across ${measured.length} observable alignment checks (${viewMode} view${viewMode === 'side' ? `, ${dominantSide} profile` : ''}), posture landmarks appear generally balanced (${alignmentBalancePct}% balance index) under current camera conditions.`;
   } else {
-    summary = `Observed ${variationCount} mild alignment variation${variationCount > 1 ? 's' : ''} and ${balancedCount} balanced indicator${balancedCount === 1 ? '' : 's'} (${viewMode} view). These are visual pose estimates—not medical assessments—and linked mobility exercises below may help general movement awareness.`;
+    summary = `Observed ${variationCount} mild alignment variation${variationCount > 1 ? 's' : ''} and ${balancedCount} balanced indicator${balancedCount === 1 ? '' : 's'} (${viewMode} view${viewMode === 'side' ? `, ${dominantSide} profile` : ''}, ${alignmentBalancePct}% visual balance index). These are non-medical visual estimates—linked mobility exercises below support everyday movement awareness.`;
   }
 
-  const visibilitySummary = `${visibleCount}/${requiredIds.length} core body landmarks detected (${confidenceLevel} confidence)`;
+  const visibilitySummary = `${visibleCount}/${requiredIds.length} ${viewMode === 'side' ? `${dominantSide}-side` : 'core'} landmarks detected (${confidenceLevel} confidence)`;
 
   return {
     id: makeId('pos'),
@@ -1043,6 +1196,11 @@ export function analyzePostureFromLandmarks(
     missingLandmarks,
     warnings,
     landmarks: keyLms,
+    dominantSide: viewMode === 'side' ? dominantSide : undefined,
+    framingQuality,
+    framingNote,
+    alignmentBalancePct,
+    focusAreas: Array.from(new Set(focusAreas)),
     metrics,
     indicators,
     summary,
@@ -1069,6 +1227,34 @@ export function comparePostureScans(
   }
 
   const changes: PostureComparisonSummary['changes'] = [];
+  if (typeof earlier.alignmentBalancePct === 'number' && typeof latest.alignmentBalancePct === 'number') {
+    const diff = latest.alignmentBalancePct - earlier.alignmentBalancePct;
+    changes.push({
+      label: 'Visual Balance Index',
+      earlierVal: `${earlier.alignmentBalancePct}%`,
+      latestVal: `${latest.alignmentBalancePct}%`,
+      note:
+        Math.abs(diff) <= 3
+          ? 'Consistent overall alignment'
+          : diff > 0
+            ? `Up +${diff}% across measured checks`
+            : `Down ${diff}% (check camera height & lighting)`,
+    });
+  }
+  if (typeof earlier.metrics.headTiltDeg === 'number' && typeof latest.metrics.headTiltDeg === 'number') {
+    const diff = Number((latest.metrics.headTiltDeg - earlier.metrics.headTiltDeg).toFixed(1));
+    changes.push({
+      label: 'Head Tilt Estimate',
+      earlierVal: `~${earlier.metrics.headTiltDeg}°`,
+      latestVal: `~${latest.metrics.headTiltDeg}°`,
+      note:
+        Math.abs(diff) < 1
+          ? 'Appears similar between captures'
+          : diff < 0
+            ? `Leveler by ~${Math.abs(diff)}°`
+            : `Shifted +${diff}° from earlier scan`,
+    });
+  }
   if (typeof earlier.metrics.shoulderTiltDeg === 'number' && typeof latest.metrics.shoulderTiltDeg === 'number') {
     const diff = Number((latest.metrics.shoulderTiltDeg - earlier.metrics.shoulderTiltDeg).toFixed(1));
     changes.push({
@@ -1109,6 +1295,34 @@ export function comparePostureScans(
           : diff < 0
             ? `Closer to vertical by ~${Math.abs(diff)}°`
             : `Angled ~${diff}° more than earlier capture`,
+    });
+  }
+  if (typeof earlier.metrics.earShoulderAngleDeg === 'number' && typeof latest.metrics.earShoulderAngleDeg === 'number') {
+    const diff = Number((latest.metrics.earShoulderAngleDeg - earlier.metrics.earShoulderAngleDeg).toFixed(1));
+    changes.push({
+      label: 'Ear-Shoulder Angle (Side)',
+      earlierVal: `~${earlier.metrics.earShoulderAngleDeg}°`,
+      latestVal: `~${latest.metrics.earShoulderAngleDeg}°`,
+      note:
+        Math.abs(diff) < 1.5
+          ? 'Steady head carriage angle'
+          : diff < 0
+            ? `Closer to vertical by ~${Math.abs(diff)}°`
+            : `Angled ~${diff}° further forward`,
+    });
+  }
+  if (typeof earlier.metrics.plumbLineOffsetPct === 'number' && typeof latest.metrics.plumbLineOffsetPct === 'number') {
+    const diff = latest.metrics.plumbLineOffsetPct - earlier.metrics.plumbLineOffsetPct;
+    changes.push({
+      label: 'Plumb-Line Drift (Side)',
+      earlierVal: `${earlier.metrics.plumbLineOffsetPct}%`,
+      latestVal: `${latest.metrics.plumbLineOffsetPct}%`,
+      note:
+        Math.abs(diff) <= 1
+          ? 'Consistent vertical stack'
+          : diff < 0
+            ? `Narrowed drift by ${Math.abs(diff)}%`
+            : `Drift increased by ${diff}%`,
     });
   }
   if (typeof earlier.metrics.forwardHeadOffsetRatio === 'number' && typeof latest.metrics.forwardHeadOffsetRatio === 'number') {

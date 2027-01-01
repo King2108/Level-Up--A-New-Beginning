@@ -39,6 +39,7 @@ import {
   LandmarkSmoother,
   type RawLandmark,
 } from '../lib/poseAnalysis';
+import { analyzeOutfitColorsOffline } from '../lib/outfitColorAnalyzer';
 import {
   compressImageToJpegDataUrl,
   drawPoseOverlay,
@@ -147,6 +148,19 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
     []
   );
 
+  // Keep active result synced if the currently viewed scan is deleted from History
+  useEffect(() => {
+    if (activePostureResult && !postureScans.some((s) => s.id === activePostureResult.id)) {
+      setActivePostureResult(postureScans[0] || null);
+    }
+  }, [activePostureResult, postureScans]);
+
+  useEffect(() => {
+    if (activeOutfitResult && !outfitScans.some((s) => s.id === activeOutfitResult.id)) {
+      setActiveOutfitResult(outfitScans[0] || null);
+    }
+  }, [activeOutfitResult, outfitScans]);
+
   const stopCamera = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
@@ -183,6 +197,7 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
     setCameraError(null);
     setLightingHint(null);
     setCameraLoading(true);
+    latestLandmarksRef.current = null;
     smootherRef.current.reset();
 
     async function initCam() {
@@ -455,12 +470,23 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
         occasion,
         source: outfitSource,
         visibleItems: Array.isArray(payload.visibleItems) ? payload.visibleItems : [],
+        occasionFit: typeof payload.occasionFit === 'string' ? payload.occasionFit : undefined,
+        harmonyType: typeof payload.harmonyType === 'string' ? payload.harmonyType : undefined,
+        paletteSwatches: Array.isArray(payload.paletteSwatches) ? payload.paletteSwatches : undefined,
+        contrastLabel: typeof payload.contrastLabel === 'string' ? payload.contrastLabel : undefined,
         colorAnalysis: String(payload.colorAnalysis || ''),
         fitAndProportions: String(payload.fitAndProportions || ''),
+        silhouetteBalance: typeof payload.silhouetteBalance === 'string' ? payload.silhouetteBalance : undefined,
         layeringAndAccessories: String(payload.layeringAndAccessories || ''),
+        fabricAndTextureNotes: typeof payload.fabricAndTextureNotes === 'string' ? payload.fabricAndTextureNotes : undefined,
+        footwearAndGroomingNote: typeof payload.footwearAndGroomingNote === 'string' ? payload.footwearAndGroomingNote : undefined,
+        seasonAndWeatherFit: typeof payload.seasonAndWeatherFit === 'string' ? payload.seasonAndWeatherFit : undefined,
         whatWorksWell: Array.isArray(payload.whatWorksWell) ? payload.whatWorksWell : [],
         improvements: Array.isArray(payload.improvements) ? payload.improvements : [],
+        quickUpgrades: Array.isArray(payload.quickUpgrades) ? payload.quickUpgrades : undefined,
+        colorPairingIdeas: Array.isArray(payload.colorPairingIdeas) ? payload.colorPairingIdeas : undefined,
         alternativeIdeas: Array.isArray(payload.alternativeIdeas) ? payload.alternativeIdeas : [],
+        missingOrUncertain: Array.isArray(payload.missingOrUncertain) ? payload.missingOrUncertain : undefined,
         imageQualityNote: typeof payload.imageQualityNote === 'string' ? payload.imageQualityNote : undefined,
         processedVia: 'server_ai',
         hasStoredPhoto: settings.storePhotosLocally,
@@ -474,6 +500,29 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
           ? err.message
           : 'Outfit AI service could not be reached. Please try again when online.'
       );
+    } finally {
+      setOutfitLoading(false);
+    }
+  };
+
+  const handleRunOfflineOutfitCheck = async () => {
+    if (!outfitPreviewUrl) {
+      setOutfitError('Capture or choose an outfit photo first.');
+      return;
+    }
+    setOutfitLoading(true);
+    setOutfitError(null);
+    try {
+      const img = await loadImageElement(outfitPreviewUrl);
+      const localRecord = analyzeOutfitColorsOffline(img, occasion, outfitSource);
+      const record: OutfitScanRecord = {
+        ...localRecord,
+        hasStoredPhoto: settings.storePhotosLocally,
+      };
+      onSaveOutfitScan(record, settings.storePhotosLocally ? outfitPreviewUrl : undefined);
+      setActiveOutfitResult(record);
+    } catch (err) {
+      setOutfitError(err instanceof Error ? err.message : 'Offline color check failed.');
     } finally {
       setOutfitLoading(false);
     }
@@ -704,6 +753,62 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                 {activePostureResult.summary}
               </p>
 
+              {/* Key Posture Data Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                {typeof activePostureResult.alignmentBalancePct === 'number' && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Visual Balance</div>
+                    <div className="font-mono-num text-base font-bold text-[var(--accent-2)] mt-0.5">
+                      {activePostureResult.alignmentBalancePct}%
+                    </div>
+                  </div>
+                )}
+                <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3">
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                    {activePostureResult.viewMode === 'side' ? 'Profile Side' : 'Landmarks'}
+                  </div>
+                  <div className="font-semibold text-sm text-[var(--fg)] capitalize mt-0.5">
+                    {activePostureResult.viewMode === 'side'
+                      ? activePostureResult.dominantSide || 'Auto'
+                      : activePostureResult.visibilitySummary.split(' ')[0]}
+                  </div>
+                </div>
+                {activePostureResult.framingQuality && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Camera Framing</div>
+                    <div
+                      className={`text-sm font-semibold capitalize mt-0.5 ${
+                        activePostureResult.framingQuality === 'good' ? 'text-emerald-400' : 'text-amber-300'
+                      }`}
+                    >
+                      {activePostureResult.framingQuality.replace('_', ' ')}
+                    </div>
+                  </div>
+                )}
+                {typeof activePostureResult.metrics.earShoulderAngleDeg === 'number' ? (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Head Angle</div>
+                    <div className="font-mono-num text-base font-bold text-[var(--fg)] mt-0.5">
+                      ~{activePostureResult.metrics.earShoulderAngleDeg}°
+                    </div>
+                  </div>
+                ) : typeof activePostureResult.metrics.shoulderHipWidthRatio === 'number' ? (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--muted)]">Shoulder / Hip</div>
+                    <div className="font-mono-num text-base font-bold text-[var(--fg)] mt-0.5">
+                      {activePostureResult.metrics.shoulderHipWidthRatio}×
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {activePostureResult.focusAreas && activePostureResult.focusAreas.length > 0 && (
+                <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 p-3 text-xs">
+                  <span className="font-semibold text-[var(--accent)]">Primary Focus Areas: </span>
+                  <span className="text-[var(--fg)]/90">{activePostureResult.focusAreas.join(' · ')}</span>
+                </div>
+              )}
+
               {activePostureResult.warnings.length > 0 && (
                 <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-1">
                   {activePostureResult.warnings.map((w, idx) => (
@@ -738,6 +843,11 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                     <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                       {ind.observation}
                     </p>
+                    {ind.cue && (
+                      <p className="text-[11px] text-[var(--accent-2)] leading-relaxed pt-1 border-t border-[var(--border)]/60">
+                        Daily cue: {ind.cue}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -928,7 +1038,16 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                       className="min-h-[38px] px-3.5 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4" />
-                      {outfitLoading ? 'Analyzing Outfit...' : 'Analyze Outfit'}
+                      {outfitLoading ? 'Analyzing…' : 'Full AI Outfit Scan'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={outfitLoading}
+                      onClick={() => void handleRunOfflineOutfitCheck()}
+                      className="min-h-[38px] px-3.5 rounded-xl border border-[var(--accent)]/45 bg-[var(--surface)] text-xs font-semibold text-[var(--fg)] flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    >
+                      <ScanLine className="w-3.5 h-3.5 text-[var(--accent)]" />
+                      Offline Color Check
                     </button>
                     <button
                       type="button"
@@ -957,9 +1076,12 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                   <div className="text-[11px] uppercase tracking-wider text-[var(--accent-2)] font-semibold">
                     Outfit Style Breakdown ·{' '}
                     {OCCASION_OPTIONS.find((o) => o.value === activeOutfitResult.occasion)?.label}
+                    {activeOutfitResult.processedVia === 'local_offline' ? ' · Offline Palette' : ' · AI Vision'}
                   </div>
                   <div className="text-xs text-[var(--muted)] mt-0.5">
                     {new Date(activeOutfitResult.createdAt).toLocaleString()}
+                    {activeOutfitResult.harmonyType ? ` · ${activeOutfitResult.harmonyType}` : ''}
+                    {activeOutfitResult.contrastLabel ? ` · ${activeOutfitResult.contrastLabel}` : ''}
                   </div>
                 </div>
                 {activeOutfitResult.imageQualityNote && (
@@ -968,6 +1090,38 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                   </span>
                 )}
               </div>
+
+              {activeOutfitResult.occasionFit && (
+                <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent)]/30 p-3 text-xs text-[var(--fg)] leading-relaxed">
+                  <span className="font-semibold text-[var(--accent)]">Occasion Fit: </span>
+                  {activeOutfitResult.occasionFit}
+                </div>
+              )}
+
+              {activeOutfitResult.paletteSwatches && activeOutfitResult.paletteSwatches.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-[var(--fg)]">Detected Color Palette</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                    {activeOutfitResult.paletteSwatches.map((sw, idx) => (
+                      <div
+                        key={`${sw.hex}-${idx}`}
+                        className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-2 flex items-center gap-2"
+                      >
+                        <span
+                          className="w-7 h-7 rounded-lg border border-white/15 shrink-0"
+                          style={{ backgroundColor: sw.hex }}
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-semibold text-[var(--fg)] truncate">{sw.name}</div>
+                          <div className="text-[10px] font-mono-num text-[var(--muted)]">
+                            {sw.zone ? `${sw.zone} · ` : ''}{sw.hex}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {activeOutfitResult.visibleItems.length > 0 && (
                 <div className="text-xs">
@@ -1017,6 +1171,60 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                     {activeOutfitResult.layeringAndAccessories}
                   </p>
                 </div>
+                {activeOutfitResult.silhouetteBalance && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 space-y-1">
+                    <div className="font-semibold text-[var(--fg)]">Silhouette Balance</div>
+                    <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                      {activeOutfitResult.silhouetteBalance}
+                    </p>
+                  </div>
+                )}
+                {activeOutfitResult.fabricAndTextureNotes && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 space-y-1">
+                    <div className="font-semibold text-[var(--fg)]">Texture & Fabric</div>
+                    <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                      {activeOutfitResult.fabricAndTextureNotes}
+                    </p>
+                  </div>
+                )}
+                {activeOutfitResult.footwearAndGroomingNote && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 space-y-1">
+                    <div className="font-semibold text-[var(--fg)]">Footwear & Finishing</div>
+                    <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                      {activeOutfitResult.footwearAndGroomingNote}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {activeOutfitResult.seasonAndWeatherFit && (
+                <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] px-3.5 py-2.5 text-[11px] text-[var(--muted)]">
+                  <span className="font-semibold text-[var(--fg)]">Weather & Season Fit: </span>
+                  {activeOutfitResult.seasonAndWeatherFit}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {activeOutfitResult.quickUpgrades && activeOutfitResult.quickUpgrades.length > 0 && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3.5 text-xs space-y-1">
+                    <div className="font-semibold text-[var(--fg)]">Instant Zero-Cost Upgrades</div>
+                    <ul className="space-y-1 text-[11px] text-[var(--muted)] list-disc pl-4">
+                      {activeOutfitResult.quickUpgrades.map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {activeOutfitResult.colorPairingIdeas && activeOutfitResult.colorPairingIdeas.length > 0 && (
+                  <div className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3.5 text-xs space-y-1">
+                    <div className="font-semibold text-[var(--fg)]">Smart Color Pairing Swaps</div>
+                    <ul className="space-y-1 text-[11px] text-[var(--muted)] list-disc pl-4">
+                      {activeOutfitResult.colorPairingIdeas.map((tip, idx) => (
+                        <li key={idx}>{tip}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               {activeOutfitResult.alternativeIdeas.length > 0 && (
@@ -1028,6 +1236,12 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                     ))}
                   </ul>
                 </div>
+              )}
+
+              {activeOutfitResult.missingOrUncertain && activeOutfitResult.missingOrUncertain.length > 0 && (
+                <p className="text-[11px] text-[var(--muted)]">
+                  Not clearly visible: {activeOutfitResult.missingOrUncertain.join(' · ')}
+                </p>
               )}
             </div>
           )}

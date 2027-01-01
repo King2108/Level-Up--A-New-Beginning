@@ -220,15 +220,28 @@ export function verifyParsedProgressOutput(
  */
 export function verifyOutfitScanOutput(raw: Record<string, unknown>): {
   visibleItems: string[];
+  occasionFit: string;
+  harmonyType: string;
+  paletteSwatches: { name: string; hex: string; zone?: 'top' | 'mid' | 'bottom' | 'accent' }[];
+  contrastLabel: string;
   colorAnalysis: string;
   fitAndProportions: string;
+  silhouetteBalance: string;
   layeringAndAccessories: string;
+  fabricAndTextureNotes: string;
+  footwearAndGroomingNote: string;
+  seasonAndWeatherFit: string;
   whatWorksWell: string[];
   improvements: string[];
+  quickUpgrades: string[];
+  colorPairingIdeas: string[];
   alternativeIdeas: string[];
+  missingOrUncertain: string[];
   imageQualityNote: string;
 } {
   const RATING_RE = /\b(\d+(?:\.\d+)?\s*\/\s*10|attractiveness|weight|body\s*fat|bmi|obese|skinny)\b/i;
+  const HEX_RE = /^#[0-9a-f]{6}$/i;
+  const VALID_ZONES = new Set(['top', 'mid', 'bottom', 'accent']);
 
   const cleanList = (val: unknown, maxItems: number, maxLen: number): string[] => {
     if (!Array.isArray(val)) return [];
@@ -243,14 +256,43 @@ export function verifyOutfitScanOutput(raw: Record<string, unknown>): {
     return RATING_RE.test(s) ? 'Focused strictly on visible clothing, fit, and color balance.' : s;
   };
 
+  const cleanSwatches = (val: unknown): { name: string; hex: string; zone?: 'top' | 'mid' | 'bottom' | 'accent' }[] => {
+    if (!Array.isArray(val)) return [];
+    const out: { name: string; hex: string; zone?: 'top' | 'mid' | 'bottom' | 'accent' }[] = [];
+    for (const item of val) {
+      if (!item || typeof item !== 'object') continue;
+      const obj = item as Record<string, unknown>;
+      const name = sanitizeUntrustedText(obj.name, 40);
+      const hex = typeof obj.hex === 'string' && HEX_RE.test(obj.hex.trim()) ? obj.hex.trim().toUpperCase() : '';
+      const rawZone = typeof obj.zone === 'string' ? obj.zone.trim().toLowerCase() : '';
+      const zone = VALID_ZONES.has(rawZone) ? (rawZone as 'top' | 'mid' | 'bottom' | 'accent') : undefined;
+      if (name && hex) {
+        out.push(zone ? { name, hex, zone } : { name, hex });
+      }
+      if (out.length >= 6) break;
+    }
+    return out;
+  };
+
   return {
     visibleItems: cleanList(raw.visibleItems, 14, 80),
-    colorAnalysis: cleanStr(raw.colorAnalysis, 420),
-    fitAndProportions: cleanStr(raw.fitAndProportions, 420),
-    layeringAndAccessories: cleanStr(raw.layeringAndAccessories, 360),
-    whatWorksWell: cleanList(raw.whatWorksWell, 8, 160),
-    improvements: cleanList(raw.improvements, 8, 180),
+    occasionFit: cleanStr(raw.occasionFit, 260),
+    harmonyType: cleanStr(raw.harmonyType, 60),
+    paletteSwatches: cleanSwatches(raw.paletteSwatches),
+    contrastLabel: cleanStr(raw.contrastLabel, 60),
+    colorAnalysis: cleanStr(raw.colorAnalysis, 480),
+    fitAndProportions: cleanStr(raw.fitAndProportions, 480),
+    silhouetteBalance: cleanStr(raw.silhouetteBalance, 360),
+    layeringAndAccessories: cleanStr(raw.layeringAndAccessories, 400),
+    fabricAndTextureNotes: cleanStr(raw.fabricAndTextureNotes, 320),
+    footwearAndGroomingNote: cleanStr(raw.footwearAndGroomingNote, 320),
+    seasonAndWeatherFit: cleanStr(raw.seasonAndWeatherFit, 260),
+    whatWorksWell: cleanList(raw.whatWorksWell, 8, 180),
+    improvements: cleanList(raw.improvements, 8, 200),
+    quickUpgrades: cleanList(raw.quickUpgrades, 5, 160),
+    colorPairingIdeas: cleanList(raw.colorPairingIdeas, 5, 160),
     alternativeIdeas: cleanList(raw.alternativeIdeas, 6, 180),
+    missingOrUncertain: cleanList(raw.missingOrUncertain, 6, 140),
     imageQualityNote: cleanStr(raw.imageQualityNote, 260),
   };
 }

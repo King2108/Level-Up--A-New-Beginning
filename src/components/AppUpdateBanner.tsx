@@ -112,6 +112,7 @@ export const AppUpdateBanner: React.FC<AppUpdateBannerProps> = ({
         ? `Verified and scheduled for ${formatMidnightTime(update.scheduledAtMs)}. You can also install now.`
         : 'Download complete and verified. Tap Update Now to confirm installation in Android.';
     }
+    if (isDownloading && update.message) return update.message;
     if (isQueued) {
       return update.message || 'Waiting for a connection to download securely in the background…';
     }

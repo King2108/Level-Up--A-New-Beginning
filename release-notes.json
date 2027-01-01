@@ -1,28 +1,51 @@
 {
   "current": {
-    "title": "Offline-First AI Brain, Local RAG & Knowledge Foundation",
-    "date": "2026-12-30",
-    "summary": "Upgrades LEVEL UP AI with a real zero-cost on-device LLM engine (Apache 2.0 MediaPipe Tasks GenAI + Qwen2.5 1.5B/0.5B), a complete Domains A–H personal-development and LEVEL UP knowledge foundation, local BM25/TF-IDF RAG retrieval, and privacy-gated personal development trend intelligence.",
+    "title": "Daily Spark 2.0, Timetable Import & Mobile Chat Fixes",
+    "date": "2027-01-01",
+    "summary": "Introduces Daily Spark 2.0 with 30 unique quotes and dedicated animations, rebuilds timetable import for natural-language schedules and offline OCR, fixes the mobile chat keyboard layout, and generates accurate What's New notes automatically for every release.",
     "newFeatures": [
-      "Real on-device AI inference on Android via MediaPipe Tasks GenAI (Qwen2.5 1.5B Instruct Q8 4K and Qwen2.5 0.5B Instruct Q8 1.2K, both Apache 2.0) with automatic GPU-to-CPU fallback.",
-      "Local Knowledge Library v2.0.0 (18 structured articles, ~21 KB) covering Physical Development, Discipline & Behaviour, Academic & Intellectual, Reading & Knowledge, Productivity & Life, Psychology & Growth, Long-Term Development, and verified LEVEL UP System Rules.",
-      "Offline BM25/TF-IDF local RAG retriever and SHA-256-verified versioned knowledge pack updater (auto-update off by default, never retrains weights on personal chats).",
-      "Local AI & Offline Models manager inside LEVEL UP AI with device RAM/storage/chipset checks, Wi-Fi-only default, mobile-data confirmation, resumable background downloads, SHA-256 verification, performance profiles, backend selection, measured tok/s metrics, Knowledge Library controls, and Apache 2.0 zero-cost disclosure."
+      "Daily Spark 2.0: 30 original quotes across 10 emotional categories, each paired 1-to-1 with its own dedicated semantic animation, Replay, read-only Prev/Next browsing, and reduced-motion static fallbacks.",
+      "On-device OCR fallback (Tesseract.js) for reading timetable screenshots directly in the standalone Android APK without requiring a backend URL or API key.",
+      "Exact lecture task naming format: imported classes now preview and save as \"lecture name (room number)\" at their allotted time with an explicit confirmation step."
     ],
     "improvements": [
-      "Permission-gated personal development context builder tracking 7-day vs prior 7-day trends, separating BTech/GATE academics from recreational reading, avoiding repeating completed today tasks, and keeping Secret Chamber/Urge Control completely isolated.",
-      "Local-first query routing with automatic fallback from failed online requests straight to the installed local model, plus honest capability indicators and per-message Local AI / Online AI / offline knowledge tags."
+      "Rebuilt Paste Text timetable recognition to parse full natural-language paragraphs, mixed time ranges and single times, weekday transitions, room tags in brackets, and lunch break filtering while merging identical recurring slots across days.",
+      "Weekly Consistency now displays a welcoming Fresh start state instead of 0/7 active days, highlights today without penalizing future days, and treats recorded rest days as legitimate.",
+      "Daily Spark card stays clean and focused after removing the collapsible storyboard panel, and the chat header no longer truncates its title on narrow phones."
     ],
     "bugFixes": [
-      "Fixed multi-device cloud sync silently dropping Discipline records and notification history/dismissal stats during merges.",
-      "Fixed false Update Available banners on matching versionCode builds and Capacitor getLong() returning 0 for small JSON integers.",
-      "Fixed stale updater schedule clearing, \"vthis release\" banner typo, and singular \"1 day\" streak label on Home."
+      "Fixed the chat typing bar being hidden behind the mobile soft keyboard and bottom navigation bar on Android.",
+      "Fixed GitHub Actions APK builds repeating stale MediaPipe/Qwen2.5 release notes on every new version — What's New now builds directly from the actual commits of each release.",
+      "Fixed MainActivity onStart/onStop visibility mismatch that caused Android APK builds to fail."
     ],
     "technicalChanges": [
-      "High-efficiency on-device AI runtime with resumable background downloads and automatic memory release when idle."
+      "Added automatic commit-based release-notes generation in GitHub Actions so every future APK release shows its real changes."
     ]
   },
   "history": [
+    {
+      "version": "1.0.6",
+      "versionCode": 6,
+      "date": "2026-12-30",
+      "title": "Offline-First AI Brain, Local RAG & Knowledge Foundation",
+      "summary": "Upgraded LEVEL UP AI with an on-device LLM engine (MediaPipe Tasks GenAI + Qwen2.5 1.5B/0.5B), personal-development knowledge library, local BM25/TF-IDF RAG retrieval, and privacy-gated trend intelligence.",
+      "newFeatures": [
+        "On-device AI inference on Android via MediaPipe Tasks GenAI (Qwen2.5 1.5B Instruct Q8 and Qwen2.5 0.5B Instruct Q8, Apache 2.0) with automatic GPU-to-CPU fallback.",
+        "Local Knowledge Library v2.0.0 covering Physical Development, Discipline, Academics, Reading, Productivity, Psychology, and LEVEL UP System Rules.",
+        "Offline BM25/TF-IDF local RAG retriever and SHA-256-verified knowledge pack updater."
+      ],
+      "improvements": [
+        "Permission-gated personal development context builder keeping Secret Chamber and Urge Control isolated.",
+        "Local-first query routing with automatic fallback from failed online requests to the installed local model."
+      ],
+      "bugFixes": [
+        "Fixed multi-device cloud sync dropping Discipline records and notification history during merges.",
+        "Fixed false Update Available banners on matching versionCode builds."
+      ],
+      "technicalChanges": [
+        "Added resumable background model downloads and automatic idle memory release."
+      ]
+    },
     {
       "version": "1.0.5",
       "versionCode": 5,

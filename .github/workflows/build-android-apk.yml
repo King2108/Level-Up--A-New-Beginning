@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Privacy & repository hygiene gate
         shell: bash
@@ -264,6 +266,12 @@ jobs:
             "$APKSIGNER" verify LEVEL-UP-android.apk
             SIGNING_CERT_SHA256=$("$APKSIGNER" verify --print-certs LEVEL-UP-android.apk 2>/dev/null | grep -m1 'SHA-256 digest:' | awk '{print $NF}' | tr '[:upper:]' '[:lower:]' || true)
           fi
+          PREV_TAG=$(git tag --list 'v*' --sort=-v:refname 2>/dev/null | grep -vx "${{ steps.ver.outputs.tag }}" | head -n 1 || true)
+          if [ -n "$PREV_TAG" ]; then
+            COMMIT_SUBJECTS=$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=%s -n 25 2>/dev/null || true)
+          else
+            COMMIT_SUBJECTS=$(git log --no-merges --pretty=%s -n 12 2>/dev/null || true)
+          fi
           node -e '
             const fs = require("fs");
             const sha256 = process.argv[1];
@@ -274,6 +282,8 @@ jobs:
             const lastCommitMsg = process.argv[6];
             const signingMode = process.argv[7];
             const signingCertSha256 = process.argv[8];
+            const rawCommits = process.argv[9] || "";
+            const prevTag = process.argv[10] || "";
             const data = JSON.parse(fs.readFileSync("dist/version.json", "utf8"));
             data.sha256 = sha256;
             data.sizeBytes = sizeBytes;
@@ -283,17 +293,12 @@ jobs:
               data.signingCertSha256 = signingCertSha256;
             }
 
-            let current = null;
+            let fileCurrent = null;
             let history = [];
             try {
               const rn = JSON.parse(fs.readFileSync("release-notes.json", "utf8"));
               if (rn && rn.current) {
-                current = {
-                  ...rn.current,
-                  version: verName,
-                  versionCode: verCode,
-                  date: rn.current.date || new Date().toISOString().slice(0, 10),
-                };
+                fileCurrent = rn.current;
               }
               if (rn && Array.isArray(rn.history)) {
                 history = rn.history;
@@ -302,13 +307,107 @@ jobs:
               // Fallback cleanly without blocking APK build if release-notes.json is absent
             }
 
+            const cleanCommit = (msg) =>
+              msg
+                .replace(/^(feat|fix|perf|refactor|style|ui|docs|chore|ci|build|test)(\([^)]*\))?!?:\s*/i, "")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            const capitalize = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+
+            const buildFromCommits = () => {
+              const newFeatures = [];
+              const improvements = [];
+              const bugFixes = [];
+              const technicalChanges = [];
+              const seen = new Set();
+
+              const lines = rawCommits
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .filter(Boolean);
+
+              for (const line of lines) {
+                // Skip automated bot/noise commits
+                if (/^(merge |wip\b|trigger build|bump version)/i.test(line)) continue;
+                const lower = line.toLowerCase();
+                const cleaned = capitalize(cleanCommit(line));
+                if (!cleaned) continue;
+                const key = cleaned.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+
+                if (/^feat(\([^)]*\))?!?:/i.test(line) || /\b(add|added|introduce|new)\b/i.test(lower.slice(0, 28))) {
+                  newFeatures.push(cleaned);
+                } else if (/^fix(\([^)]*\))?!?:/i.test(line) || /\b(fix|fixed|repair|resolve|prevent)\b/i.test(lower.slice(0, 28))) {
+                  bugFixes.push(cleaned);
+                } else if (/^(perf|refactor|style|ui)(\([^)]*\))?!?:/i.test(line) || /\b(improv|updat|refin|clean|remov|simplif|renam|optimiz)/i.test(lower.slice(0, 32))) {
+                  improvements.push(cleaned);
+                } else if (/^(ci|build|chore|docs|test)(\([^)]*\))?!?:/i.test(line)) {
+                  technicalChanges.push(cleaned);
+                } else {
+                  improvements.push(cleaned);
+                }
+              }
+
+              const hasAny =
+                newFeatures.length + improvements.length + bugFixes.length + technicalChanges.length > 0;
+              if (!hasAny) return null;
+
+              const headline =
+                newFeatures[0] || bugFixes[0] || improvements[0] || capitalize(cleanCommit(lastCommitMsg));
+              const totalCount =
+                newFeatures.length + improvements.length + bugFixes.length;
+              const summaryParts = [];
+              if (headline) summaryParts.push(headline + (/[.!?]$/.test(headline) ? "" : "."));
+              if (totalCount > 1) {
+                summaryParts.push(
+                  `Includes ${totalCount} updates${prevTag ? ` since ${prevTag}` : ""} in this release.`
+                );
+              }
+
+              return {
+                version: verName,
+                versionCode: verCode,
+                date: new Date().toISOString().slice(0, 10),
+                title: `LEVEL UP v${verName}`,
+                summary: summaryParts.join(" ") || capitalize(cleanCommit(lastCommitMsg)) || "Latest updates and fixes.",
+                newFeatures: newFeatures.slice(0, 10),
+                improvements: improvements.slice(0, 10),
+                bugFixes: bugFixes.slice(0, 10),
+                technicalChanges: technicalChanges.slice(0, 8),
+              };
+            };
+
+            // Only trust release-notes.json current if its versionCode explicitly matches this build;
+            // otherwise generate truthful notes directly from the real git commits since the last tag.
+            let current = null;
+            if (fileCurrent && Number(fileCurrent.versionCode) === verCode) {
+              current = {
+                ...fileCurrent,
+                version: verName,
+                versionCode: verCode,
+                date: fileCurrent.date || new Date().toISOString().slice(0, 10),
+              };
+            } else {
+              current = buildFromCommits();
+            }
+
+            if (!current && fileCurrent && fileCurrent.date === new Date().toISOString().slice(0, 10)) {
+              current = {
+                ...fileCurrent,
+                version: verName,
+                versionCode: verCode,
+              };
+            }
+
             if (!current) {
               current = {
                 version: verName,
                 versionCode: verCode,
                 date: new Date().toISOString().slice(0, 10),
                 title: `LEVEL UP v${verName}`,
-                summary: lastCommitMsg || "Latest improvements and reliability fixes.",
+                summary: capitalize(cleanCommit(lastCommitMsg)) || "Latest improvements and reliability fixes.",
                 newFeatures: [],
                 improvements: [],
                 bugFixes: [],
@@ -318,7 +417,7 @@ jobs:
 
             data.releaseNotes = current.summary;
             data.structuredReleaseNotes = current;
-            data.releaseHistory = [current, ...history].slice(0, 15);
+            data.releaseHistory = [current, ...history.filter((h) => Number(h.versionCode) !== verCode)].slice(0, 15);
             fs.writeFileSync("version.json", JSON.stringify(data, null, 2));
 
             const lines = [];
@@ -340,7 +439,7 @@ jobs:
             lines.push("---");
             lines.push(`Built from commit \`${commitSha.slice(0, 7)}\` · SHA-256: \`${sha256}\``);
             fs.writeFileSync("RELEASE_NOTES.md", lines.join("\n"), "utf8");
-          ' "$SHA256" "$SIZE_BYTES" "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" "${{ github.sha }}" "$LAST_COMMIT_MSG" "$SIGNING_MODE" "$SIGNING_CERT_SHA256"
+          ' "$SHA256" "$SIZE_BYTES" "${{ steps.ver.outputs.name }}" "${{ steps.ver.outputs.code }}" "${{ github.sha }}" "$LAST_COMMIT_MSG" "$SIGNING_MODE" "$SIGNING_CERT_SHA256" "$COMMIT_SUBJECTS" "$PREV_TAG"
           ls -lh LEVEL-UP-android.apk version.json RELEASE_NOTES.md
           cat version.json
           {

@@ -52,16 +52,37 @@ public final class UpdateNotifications {
                 && NotificationManagerCompat.from(context).areNotificationsEnabled();
     }
 
-    public static void showProgress(Context context, String version, int pct, long downloadedBytes, long totalBytes) {
-        if (!hasNotificationPermission(context)) return;
+    public static android.app.Notification buildProgressNotification(
+            Context context,
+            String version,
+            int pct,
+            long downloadedBytes,
+            long totalBytes
+    ) {
+        return buildProgressNotification(context, version, pct, downloadedBytes, totalBytes, null);
+    }
+
+    public static android.app.Notification buildProgressNotification(
+            Context context,
+            String version,
+            int pct,
+            long downloadedBytes,
+            long totalBytes,
+            String overrideText
+    ) {
         ensureChannels(context);
 
         String label = version != null && !version.isEmpty() ? "LEVEL UP v" + version : "LEVEL UP Update";
-        String sub = totalBytes > 0
-                ? formatMb(downloadedBytes) + " / " + formatMb(totalBytes) + " (" + pct + "%)"
-                : "Downloading update… " + formatMb(downloadedBytes);
+        String sub;
+        if (overrideText != null && !overrideText.trim().isEmpty()) {
+            sub = overrideText.trim();
+        } else if (totalBytes > 0) {
+            sub = formatMb(downloadedBytes) + " / " + formatMb(totalBytes) + " (" + pct + "%)";
+        } else {
+            sub = "Downloading update… " + formatMb(downloadedBytes);
+        }
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, UpdateConstants.CHANNEL_PROGRESS)
+        return new NotificationCompat.Builder(context, UpdateConstants.CHANNEL_PROGRESS)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle("Downloading " + label)
                 .setContentText(sub)
@@ -69,9 +90,26 @@ public final class UpdateNotifications {
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setProgress(100, Math.max(0, Math.min(100, pct)), totalBytes <= 0)
-                .setContentIntent(createOpenUpdateIntent(context));
+                .setContentIntent(createOpenUpdateIntent(context))
+                .build();
+    }
 
-        NotificationManagerCompat.from(context).notify(UpdateConstants.NOTIF_ID_PROGRESS, builder.build());
+    public static void showProgress(Context context, String version, int pct, long downloadedBytes, long totalBytes) {
+        showProgress(context, version, pct, downloadedBytes, totalBytes, null);
+    }
+
+    public static void showProgress(
+            Context context,
+            String version,
+            int pct,
+            long downloadedBytes,
+            long totalBytes,
+            String overrideText
+    ) {
+        if (!hasNotificationPermission(context)) return;
+        android.app.Notification notification =
+                buildProgressNotification(context, version, pct, downloadedBytes, totalBytes, overrideText);
+        NotificationManagerCompat.from(context).notify(UpdateConstants.NOTIF_ID_PROGRESS, notification);
     }
 
     public static void cancelProgress(Context context) {

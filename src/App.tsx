@@ -2793,8 +2793,6 @@ export default function App() {
             onOpenNotificationCentre={() => setNotificationCentreOpen(true)}
             onRunNotificationCheck={() => runNotificationEvaluation({ manual: true })}
             onOpenWellbeing={() => handleNavigate('wellbeing')}
-            onOpenWakeUp={() => handleNavigate('wakeup')}
-            onOpenBodyScans={() => handleNavigate('scans')}
             appUpdate={appUpdate}
             onCheckAppUpdate={() => void checkForAppUpdate()}
             onApplyAppUpdate={() => void applyAppUpdate(appUpdate)}

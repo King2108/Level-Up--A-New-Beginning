@@ -37,6 +37,7 @@ public final class UpdateStorage {
     private static final String KEY_NOTIFY_ON_UPDATE = "pref_notify_on_update";
     private static final String KEY_MANIFEST_URL = "manifest_url";
     private static final String KEY_LAST_NOTIFIED_CODE = "last_notified_version_code";
+    private static final String KEY_USER_CANCELLED = "user_cancelled";
 
     public interface Listener {
         void onChanged();
@@ -114,6 +115,7 @@ public final class UpdateStorage {
             ed.putLong(KEY_REMIND_AFTER_MS, 0L);
             ed.putBoolean(KEY_PENDING_INSTALL_PROMPT, false);
         }
+        ed.putBoolean(KEY_USER_CANCELLED, false);
         ed.putLong(KEY_LAST_UPDATED_MS, System.currentTimeMillis());
         ed.apply();
         notifyListener();
@@ -219,6 +221,7 @@ public final class UpdateStorage {
                 .putLong(KEY_SCHEDULED_AT_MS, 0L)
                 .putLong(KEY_REMIND_AFTER_MS, 0L)
                 .putBoolean(KEY_PENDING_INSTALL_PROMPT, false)
+                .putBoolean(KEY_USER_CANCELLED, false)
                 .putLong(KEY_LAST_UPDATED_MS, System.currentTimeMillis())
                 .apply();
         notifyListener();
@@ -273,6 +276,7 @@ public final class UpdateStorage {
     public boolean isNotifyOnUpdate() { return prefs.getBoolean(KEY_NOTIFY_ON_UPDATE, true); }
     public String getManifestUrl() { return prefs.getString(KEY_MANIFEST_URL, ""); }
     public long getLastNotifiedVersionCode() { return prefs.getLong(KEY_LAST_NOTIFIED_CODE, 0L); }
+    public boolean isUserCancelled() { return prefs.getBoolean(KEY_USER_CANCELLED, false); }
 
     public void setManifestUrl(String url) {
         prefs.edit().putString(KEY_MANIFEST_URL, safe(url).trim()).apply();
@@ -280,6 +284,10 @@ public final class UpdateStorage {
 
     public void setLastNotifiedVersionCode(long versionCode) {
         prefs.edit().putLong(KEY_LAST_NOTIFIED_CODE, versionCode).apply();
+    }
+
+    public void setUserCancelled(boolean cancelled) {
+        prefs.edit().putBoolean(KEY_USER_CANCELLED, cancelled).apply();
     }
 
     public JSObject toJSObject() {

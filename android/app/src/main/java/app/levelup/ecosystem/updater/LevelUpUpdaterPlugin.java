@@ -13,6 +13,8 @@ import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.OutOfQuotaPolicy;
+import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -23,6 +25,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.io.File;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -58,6 +61,11 @@ public class LevelUpUpdaterPlugin extends Plugin {
         storage.cleanupOlderFiles(ctx, installedCode);
         if (storage.getVersionCode() > 0L && storage.getVersionCode() <= installedCode) {
             storage.resetAfterUpgrade();
+        } else if (("downloading".equals(storage.getStatus()) || "queued".equals(storage.getStatus()))
+                && !storage.isVerified()
+                && !storage.isUserCancelled()
+                && !isDownloadWorkerActiveOrEnqueued(ctx)) {
+            storage.updateStatus("cancelled", "Download paused by system. Tap Resume Update to continue.");
         }
         UpdateStorage.setListener(() -> {
             if (getBridge() != null) {
@@ -154,10 +162,10 @@ public class LevelUpUpdaterPlugin extends Plugin {
             }
         }
 
-        // Prevent duplicate concurrent download of the same version
-        String currentStatus = storage.getStatus();
-        boolean sameRunning = ("downloading".equals(currentStatus) || "queued".equals(currentStatus))
-                && storage.getVersionCode() == versionCode;
+        // Check whether a download worker for this exact version is genuinely RUNNING right now
+        // (avoids keeping a stuck/dead WorkManager entry when user taps Update Now / Resume)
+        boolean sameRunning = storage.getVersionCode() == versionCode && isDownloadWorkerRunning(ctx);
+        storage.setUserCancelled(false);
         enqueueDownload(ctx, storage, mode, sameRunning ? ExistingWorkPolicy.KEEP : ExistingWorkPolicy.REPLACE);
         if (!sameRunning) {
             storage.updateStatus("queued", "Preparing secure background download…");
@@ -168,9 +176,10 @@ public class LevelUpUpdaterPlugin extends Plugin {
     @PluginMethod
     public void cancelDownload(PluginCall call) {
         Context ctx = getContext();
+        UpdateStorage storage = new UpdateStorage(ctx);
+        storage.setUserCancelled(true);
         WorkManager.getInstance(ctx).cancelUniqueWork(UpdateConstants.WORK_DOWNLOAD);
         UpdateNotifications.cancelProgress(ctx);
-        UpdateStorage storage = new UpdateStorage(ctx);
         if (!storage.isVerified()) {
             storage.updateStatus("cancelled", "Download paused. Saved progress can be resumed anytime.");
         }
@@ -234,6 +243,7 @@ public class LevelUpUpdaterPlugin extends Plugin {
             }
         }
         if (!alreadyVerified) {
+            storage.setUserCancelled(false);
             enqueueDownload(ctx, storage, "prefetch", ExistingWorkPolicy.KEEP);
             storage.updateStatus("queued", "Scheduled for midnight — downloading ahead of time when online.");
         }
@@ -266,10 +276,11 @@ public class LevelUpUpdaterPlugin extends Plugin {
     @PluginMethod
     public void deleteDownloadedApk(PluginCall call) {
         Context ctx = getContext();
+        UpdateStorage storage = new UpdateStorage(ctx);
+        storage.setUserCancelled(true);
         WorkManager.getInstance(ctx).cancelUniqueWork(UpdateConstants.WORK_DOWNLOAD);
         WorkManager.getInstance(ctx).cancelUniqueWork(UpdateConstants.WORK_MIDNIGHT);
         UpdateNotifications.cancelProgress(ctx);
-        UpdateStorage storage = new UpdateStorage(ctx);
         storage.cleanupOlderFiles(ctx, Long.MAX_VALUE);
         storage.clearDownloadedState("idle", "");
         storage.setSchedule("none", 0L, 0L);
@@ -404,13 +415,49 @@ public class LevelUpUpdaterPlugin extends Plugin {
                 .putString(ApkDownloadWorker.KEY_MODE, mode)
                 .build();
 
-        OneTimeWorkRequest req = new OneTimeWorkRequest.Builder(ApkDownloadWorker.class)
+        OneTimeWorkRequest.Builder builder = new OneTimeWorkRequest.Builder(ApkDownloadWorker.class)
                 .setConstraints(constraints)
                 .setInputData(input)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
-                .build();
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 10L, TimeUnit.SECONDS);
 
-        WorkManager.getInstance(ctx).enqueueUniqueWork(UpdateConstants.WORK_DOWNLOAD, policy, req);
+        if ("immediate".equals(mode)) {
+            builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST);
+        }
+
+        WorkManager.getInstance(ctx).enqueueUniqueWork(UpdateConstants.WORK_DOWNLOAD, policy, builder.build());
+    }
+
+    private boolean isDownloadWorkerRunning(Context ctx) {
+        try {
+            List<WorkInfo> infos = WorkManager.getInstance(ctx)
+                    .getWorkInfosForUniqueWork(UpdateConstants.WORK_DOWNLOAD)
+                    .get(400L, TimeUnit.MILLISECONDS);
+            if (infos == null) return false;
+            for (WorkInfo info : infos) {
+                if (info.getState() == WorkInfo.State.RUNNING) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    private boolean isDownloadWorkerActiveOrEnqueued(Context ctx) {
+        try {
+            List<WorkInfo> infos = WorkManager.getInstance(ctx)
+                    .getWorkInfosForUniqueWork(UpdateConstants.WORK_DOWNLOAD)
+                    .get(400L, TimeUnit.MILLISECONDS);
+            if (infos == null) return false;
+            for (WorkInfo info : infos) {
+                WorkInfo.State st = info.getState();
+                if (st == WorkInfo.State.RUNNING || st == WorkInfo.State.ENQUEUED || st == WorkInfo.State.BLOCKED) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
     }
 
     private JSObject buildSnapshot() {

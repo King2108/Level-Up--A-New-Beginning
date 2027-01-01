@@ -768,13 +768,13 @@ CRITICAL RULES:
       const interaction = await ai.interactions.create({
         model: 'gemini-helium',
         store: false,
-        system_instruction: `You are a practical, constructive personal stylist analyzing a single user-submitted outfit photo for the selected occasion ("${occasion.replace('_', ' ')}").
+        system_instruction: `You are a sharp, practical, constructive personal stylist analyzing a single user-submitted outfit photo for the selected occasion ("${occasion.replace('_', ' ')}").
 MANDATORY GROUNDING & SAFETY RULES:
-- Describe ONLY clothing, footwear, accessories, fit, layering, and colors clearly visible in the photo. NEVER invent off-screen garments, brands, or hidden footwear.
-- If footwear or lower half is cropped/blurry/shadowed, state that clearly in imageQualityNote and base feedback solely on what is visible.
+- Describe ONLY clothing, footwear, accessories, textures, proportions, and colors clearly visible in the photo. NEVER invent off-screen garments, brands, or hidden footwear.
+- If footwear or lower half is cropped/blurry/shadowed, state that clearly in imageQualityNote and missingOrUncertain, and base feedback solely on what is visible.
 - NEVER rate personal attractiveness, judge body shape/weight, or infer sensitive personal attributes.
-- Keep advice constructive, practical, respectful, and tailored to the "${occasion.replace('_', ' ')}" occasion.
-- Give concrete, actionable tips (e.g., color balance, cuff/hem proportion, contrasting layer, cleaner shoe pairing).`,
+- Return accurate approximate hex color codes (#RRGGBB) for dominant visible garments in paletteSwatches.
+- Keep every recommendation concrete, honest, specific, and tailored to the "${occasion.replace('_', ' ')}" occasion (e.g., hem break, sleeve roll, color harmony, texture contrast, shoe pairing, layering).`,
         input: [
           {
             type: 'image',
@@ -783,7 +783,7 @@ MANDATORY GROUNDING & SAFETY RULES:
           },
           {
             type: 'text',
-            text: `Analyze this outfit strictly from the visible image for the occasion: "${occasion}". Fill every field of the JSON response concisely and honestly.`,
+            text: `Perform a thorough styling breakdown strictly from the visible image for the occasion: "${occasion}". Include dominant hex palette swatches, harmony type, contrast level, silhouette balance, texture notes, footwear/finishing note, weather suitability, 3 instant zero-cost quick upgrades, 3 smart color-pairing swaps, and honest notes on anything missing or cropped.`,
           },
         ],
         generation_config: { thinking_level: 'low' },
@@ -794,22 +794,55 @@ MANDATORY GROUNDING & SAFETY RULES:
             type: 'object',
             properties: {
               visibleItems: { type: 'array', items: { type: 'string' } },
+              occasionFit: { type: 'string' },
+              harmonyType: { type: 'string' },
+              paletteSwatches: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    name: { type: 'string' },
+                    hex: { type: 'string' },
+                    zone: { type: 'string' },
+                  },
+                  required: ['name', 'hex'],
+                },
+              },
+              contrastLabel: { type: 'string' },
               colorAnalysis: { type: 'string' },
               fitAndProportions: { type: 'string' },
+              silhouetteBalance: { type: 'string' },
               layeringAndAccessories: { type: 'string' },
+              fabricAndTextureNotes: { type: 'string' },
+              footwearAndGroomingNote: { type: 'string' },
+              seasonAndWeatherFit: { type: 'string' },
               whatWorksWell: { type: 'array', items: { type: 'string' } },
               improvements: { type: 'array', items: { type: 'string' } },
+              quickUpgrades: { type: 'array', items: { type: 'string' } },
+              colorPairingIdeas: { type: 'array', items: { type: 'string' } },
               alternativeIdeas: { type: 'array', items: { type: 'string' } },
+              missingOrUncertain: { type: 'array', items: { type: 'string' } },
               imageQualityNote: { type: 'string' },
             },
             required: [
               'visibleItems',
+              'occasionFit',
+              'harmonyType',
+              'paletteSwatches',
+              'contrastLabel',
               'colorAnalysis',
               'fitAndProportions',
+              'silhouetteBalance',
               'layeringAndAccessories',
+              'fabricAndTextureNotes',
+              'footwearAndGroomingNote',
+              'seasonAndWeatherFit',
               'whatWorksWell',
               'improvements',
+              'quickUpgrades',
+              'colorPairingIdeas',
               'alternativeIdeas',
+              'missingOrUncertain',
               'imageQualityNote',
             ],
           },

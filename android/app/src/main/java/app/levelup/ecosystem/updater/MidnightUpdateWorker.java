@@ -2,6 +2,7 @@ package app.levelup.ecosystem.updater;
 
 import android.content.Context;
 import androidx.annotation.NonNull;
+import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
 import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
@@ -11,6 +12,7 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 import java.io.File;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Fires around the user's scheduled midnight (12:00 AM) update window via WorkManager.
@@ -74,8 +76,10 @@ public class MidnightUpdateWorker extends Worker {
         OneTimeWorkRequest downloadReq = new OneTimeWorkRequest.Builder(ApkDownloadWorker.class)
                 .setConstraints(constraints)
                 .setInputData(input)
+                .setBackoffCriteria(BackoffPolicy.LINEAR, 10L, TimeUnit.SECONDS)
                 .build();
 
+        storage.setUserCancelled(false);
         storage.setSchedule("none", 0L, 0L);
         storage.updateStatus("queued", "Downloading your scheduled midnight update when online…");
         WorkManager.getInstance(ctx).enqueueUniqueWork(

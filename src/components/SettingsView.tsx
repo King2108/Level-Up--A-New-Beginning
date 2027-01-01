@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  AlarmClock,
   Bell,
   Check,
   Clock,
@@ -10,7 +9,6 @@ import {
   Lock,
   Plus,
   RefreshCw,
-  ScanLine,
   ShieldCheck,
   Smartphone,
   Trash2,
@@ -125,8 +123,6 @@ interface SettingsViewProps {
   onOpenNotificationCentre?: () => void;
   onRunNotificationCheck?: () => void;
   onOpenWellbeing?: () => void;
-  onOpenWakeUp?: () => void;
-  onOpenBodyScans?: () => void;
   appUpdate?: AppUpdateState;
   onCheckAppUpdate?: () => void;
   onApplyAppUpdate?: () => void;
@@ -162,8 +158,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenNotificationCentre,
   onRunNotificationCheck,
   onOpenWellbeing,
-  onOpenWakeUp,
-  onOpenBodyScans,
   appUpdate,
   onCheckAppUpdate,
   onApplyAppUpdate,
@@ -947,51 +941,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </p>
         )}
       </section>
-
-      {(onOpenWakeUp || onOpenBodyScans) && (
-        <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {onOpenWakeUp && (
-            <button
-              type="button"
-              onClick={onOpenWakeUp}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-4 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
-                  <AlarmClock className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[var(--fg)]">Wake-Up Missions</div>
-                  <div className="text-xs text-[var(--muted)]">
-                    Configure alarm sounds, difficulty &amp; backup missions
-                  </div>
-                </div>
-              </div>
-              <span className="text-xs font-medium text-[var(--accent)] shrink-0">Open →</span>
-            </button>
-          )}
-          {onOpenBodyScans && (
-            <button
-              type="button"
-              onClick={onOpenBodyScans}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]/70 p-4 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
-                  <ScanLine className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-[var(--fg)]">Body, Posture &amp; Outfit Scans</div>
-                  <div className="text-xs text-[var(--muted)]">
-                    Manage photo storage, AI consent &amp; scan deletion
-                  </div>
-                </div>
-              </div>
-              <span className="text-xs font-medium text-[var(--accent)] shrink-0">Open →</span>
-            </button>
-          )}
-        </section>
-      )}
 
       <PermissionsSettingsSection onStatusChange={setPermSnap} />
 
