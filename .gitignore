@@ -21,6 +21,11 @@ RELEASE_NOTES.md
 .aistudio/
 **/aistudio/
 **/assets/aistudio/
+public/assets/aistudio/
+Screenshot_*.jpg
+Screenshot_*.jpeg
+Screenshot_*.png
+Screenshot_*.webp
 applet_access_history*.json
 android/.gradle/
 android/app/build/

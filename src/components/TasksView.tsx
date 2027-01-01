@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import {
   CATEGORY_META,
+  type AttendanceStatus,
   type LevelUpState,
   type MainRoute,
   type RunType,
@@ -38,6 +39,7 @@ import {
   WORKSPACE_LABELS,
 } from '../types/levelup';
 import { classifyLocally, type ClassificationResult } from '../lib/classifier';
+import { getAttendanceForTask, isLectureTask } from '../lib/attendance';
 import { makeId, todayISO } from '../lib/storage';
 import { toLocalDateKey } from '../lib/streak';
 import { apiUrl, hasConfiguredApiBase } from '../lib/api';
@@ -56,6 +58,7 @@ interface TasksViewProps {
   onToggleComplete: (taskId: string) => void;
   onUndoComplete: (taskId: string) => void;
   onSetStatus: (taskId: string, status: TaskStatus) => void;
+  onMarkTaskAttendance?: (task: TaskItem, status: AttendanceStatus) => void;
   onDeleteTask: (taskId: string) => void;
   onOpenWorkspace: (ws: WorkspaceType, taskId?: string, runType?: RunType) => void;
   onOpenProgressLog?: () => void;
@@ -88,6 +91,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
   onToggleComplete,
   onUndoComplete,
   onSetStatus,
+  onMarkTaskAttendance,
   onDeleteTask,
   onOpenWorkspace,
   onOpenProgressLog,
@@ -372,7 +376,33 @@ export const TasksView: React.FC<TasksViewProps> = ({
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                  <div className="flex flex-wrap items-center justify-end gap-1.5 self-end sm:self-center shrink-0">
+                    {onMarkTaskAttendance && isLectureTask(t) && (() => {
+                      const currentAtt = getAttendanceForTask(state.attendanceRecords || [], t);
+                      return (
+                        <div className="flex items-center gap-0.5 rounded-lg bg-[var(--surface-2)]/70 p-0.5" role="group" aria-label="Attendance">
+                          {([
+                            { id: 'present', label: 'P', title: 'Present', active: 'bg-[var(--emerald)] text-black' },
+                            { id: 'absent', label: 'A', title: 'Absent', active: 'bg-[var(--danger)] text-white' },
+                            { id: 'cancelled', label: 'C', title: 'Cancelled', active: 'bg-[var(--gold)] text-black' },
+                          ] as const).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              title={opt.title}
+                              onClick={() => onMarkTaskAttendance(t, opt.id)}
+                              className={`min-w-[26px] min-h-[28px] px-1 rounded-md text-[10.5px] font-bold cursor-pointer transition-colors ${
+                                currentAtt === opt.id
+                                  ? opt.active
+                                  : 'text-[var(--muted)] hover:text-[var(--fg)]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
                     {!isDone && (
                       <button
                         type="button"

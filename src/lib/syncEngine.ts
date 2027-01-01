@@ -6,6 +6,9 @@ import { CURRENT_SCHEMA_VERSION, normalizeState } from './storage';
 import { buildStreakRecordSnapshot } from './streak';
 import { normalizePersonalMemory } from './personalMemory';
 import { normalizeBodyMeasurements } from './bodyMeasurements';
+import { normalizeAttendanceRecords, normalizeAttendanceTargetPct } from './attendance';
+import { normalizeExamDeadlines } from './examDeadlines';
+import { normalizeAutoPlanPrefs } from './freeSlotPlanner';
 
 function recordTs(item: unknown): number {
   if (!item || typeof item !== 'object') return 0;
@@ -72,6 +75,8 @@ export function countStateRecords(state: LevelUpState): number {
     (state.discipline?.appUsageLogs?.length || 0) +
     (state.discipline?.focusSessions?.length || 0) +
     (state.discipline?.routineLogs?.length || 0) +
+    (state.attendanceRecords?.length || 0) +
+    (state.examDeadlines?.length || 0) +
     Object.keys(state.wellbeing?.dailyHistory || {}).length
   );
 }
@@ -340,6 +345,20 @@ export function mergeLevelUpStates(
     personalMemory: normalizePersonalMemory(
       mergeById(local.personalMemory || [], remote.personalMemory || [])
     ),
+    attendanceRecords: normalizeAttendanceRecords(
+      mergeById(local.attendanceRecords || [], remote.attendanceRecords || [])
+    ),
+    attendanceTargetPct: normalizeAttendanceTargetPct(
+      localNewer ? local.attendanceTargetPct : remote.attendanceTargetPct
+    ),
+    examDeadlines: normalizeExamDeadlines(
+      mergeById(local.examDeadlines || [], remote.examDeadlines || [])
+    ),
+    autoPlanPrefs: (() => {
+      const lTs = new Date(local.autoPlanPrefs?.updatedAt || 0).getTime() || 0;
+      const rTs = new Date(remote.autoPlanPrefs?.updatedAt || 0).getTime() || 0;
+      return normalizeAutoPlanPrefs(lTs >= rTs ? local.autoPlanPrefs : remote.autoPlanPrefs);
+    })(),
     streakRecord: {
       bestStreak: Math.max(local.streakRecord?.bestStreak || 0, remote.streakRecord?.bestStreak || 0),
       qualifiedDays: Array.from(

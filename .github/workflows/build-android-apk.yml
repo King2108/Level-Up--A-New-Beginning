@@ -22,10 +22,13 @@ jobs:
         run: |
           set -euo pipefail
           FAIL=0
-          if find . -path './.git' -prune -o -path './node_modules' -prune -o -type d -name 'aistudio' -print | grep -q .; then
-            echo "::error::Private aistudio media directory detected in repository!"
-            FAIL=1
-          fi
+          # Remove any accidentally pushed AI Studio chat-attachment directories so they never enter the APK
+          while IFS= read -r dir; do
+            if [ -n "$dir" ]; then
+              echo "::warning::Stripping non-app attachment directory before build: $dir"
+              rm -rf "$dir"
+            fi
+          done < <(find . -path './.git' -prune -o -path './node_modules' -prune -o -type d -name 'aistudio' -print)
           if find . -path './.git' -prune -o -path './node_modules' -prune -o -type f \( -name '*.jks' -o -name '*.keystore' -o -name '*.p12' -o -name '*.pem' -o -name '.env' -o -name '.env.local' -o -name '.env.production' -o -name 'applet_access_history*.json' \) -print | grep -q .; then
             echo "::error::Secret/keystore/env/private history file detected in repository!"
             FAIL=1

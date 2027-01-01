@@ -69,7 +69,10 @@ export interface TaskItem {
   scheduledDate: string; // YYYY-MM-DD
   scheduledTime?: string; // HH:mm
   recurrence?: 'none' | 'daily' | 'weekdays' | 'weekly';
+  daysOfWeek?: number[]; // 0=Sun..6=Sat for exact repeating lecture schedules
+  recurringSeriesId?: string; // Links spawned daily instances back to the recurring series
   alarmEnabled?: boolean;
+  attendanceStatus?: AttendanceStatus;
   classificationReason?: string;
   startedAt?: string;
   abandonedAt?: string;
@@ -452,6 +455,7 @@ export interface AlarmEntry {
   time: string; // HH:mm
   date?: string; // YYYY-MM-DD if one-time
   recurrence: 'none' | 'daily' | 'weekdays' | 'weekly';
+  daysOfWeek?: number[]; // 0=Sun..6=Sat
   sound: 'pulse' | 'bell' | 'rise';
   vibrate: boolean;
   snoozeMinutes: number;
@@ -874,9 +878,55 @@ export interface LevelUpState {
   bodyScanSettings?: BodyScanSettings;
   bodyMeasurements?: BodyMeasurementEntry[];
   personalMemory?: PersonalMemoryEntry[];
+  attendanceRecords?: AttendanceRecord[];
+  attendanceTargetPct?: number;
+  examDeadlines?: ExamDeadline[];
+  autoPlanPrefs?: AutoPlanPreferences;
   settings: AppSettings;
   reviewNotes: Record<string, string>;
   hasLoadedSample?: boolean;
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'cancelled';
+
+export interface AttendanceRecord {
+  id: string;
+  subject: string;
+  date: string; // YYYY-MM-DD
+  time?: string; // HH:mm
+  status: AttendanceStatus;
+  taskId?: string;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ExamDeadlineKind = 'exam' | 'gate' | 'assignment' | 'project';
+
+export interface ExamDeadline {
+  id: string;
+  title: string;
+  subject?: string;
+  kind: ExamDeadlineKind;
+  examDate: string; // YYYY-MM-DD
+  totalUnits: number;
+  completedUnits: number;
+  unitLabel: string; // e.g., chapters, topics, modules, papers
+  dailyTargetOverride?: number;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AutoPlanPreferences {
+  dayStartTime: string; // HH:mm
+  dayEndTime: string; // HH:mm
+  bufferMin: number;
+  includeGate: boolean;
+  includeBtech: boolean;
+  includeWorkout: boolean;
+  includeReading: boolean;
+  updatedAt: string;
 }
 
 export interface BodyMeasurementEntry {

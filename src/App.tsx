@@ -6,12 +6,15 @@ import { Award, WifiOff } from 'lucide-react';
 import {
   type AlarmEntry,
   type AppSettings,
+  type AttendanceStatus,
+  type AutoPlanPreferences,
   type BodyScanSettings,
   type BookRecord,
   type CalisthenicsLog,
   type ChatMessage,
   type DailyHabitLog,
   type DisciplineState,
+  type ExamDeadline,
   type ExerciseDefinition,
   type FlexibleGoal,
   type GateMockTest,
@@ -42,6 +45,7 @@ import {
   type WellbeingConfig,
   type WorkspaceType,
   type PersonalMemoryEntry,
+  CATEGORY_META,
   WORKSPACE_LABELS,
 } from './types/levelup';
 import {
@@ -61,6 +65,14 @@ import {
   saveStateToDb,
 } from './lib/localDb';
 import { countStateRecords } from './lib/syncEngine';
+import { alarmMatchesDay, expandRecurringTasksForDate } from './lib/timetableImport';
+import {
+  normalizeAttendanceTargetPct,
+  removeAttendanceRecordForTask,
+  upsertAttendanceRecord,
+} from './lib/attendance';
+import { normalizeExamDeadlines } from './lib/examDeadlines';
+import { findSingleFreeSlotForBlock, normalizeAutoPlanPrefs } from './lib/freeSlotPlanner';
 import {
   auth,
   fetchCloudBackup,
@@ -439,6 +451,19 @@ export default function App() {
       }));
     }
   }, [dbHydrated, activeDayKey, state.weeklyWorkoutPlan?.id, state.weeklyWorkoutPlan?.updatedAt]);
+
+  // Automatically materialize today's recurring college lectures / timetable tasks once per local day
+  const lastRecurringSyncDayRef = useRef<string>('');
+  useEffect(() => {
+    if (!dbHydrated) return;
+    if (lastRecurringSyncDayRef.current === activeDayKey) return;
+    lastRecurringSyncDayRef.current = activeDayKey;
+    setState((prev) => {
+      const expanded = expandRecurringTasksForDate(prev.tasks, activeDayKey, makeId);
+      if (expanded.addedCount === 0) return prev;
+      return { ...prev, tasks: expanded.nextTasks };
+    });
+  }, [dbHydrated, activeDayKey]);
 
   // Firebase Auth listener & startup connection check
   useEffect(() => {
@@ -1075,8 +1100,7 @@ export default function App() {
         if (!alarm.enabled || alarm.time !== hhmm) continue;
         const triggerKey = `${todayKey}_${hhmm}`;
         if (alarm.lastTriggeredKey === triggerKey) continue;
-        if (alarm.recurrence === 'none' && alarm.date && alarm.date !== todayKey) continue;
-        if (alarm.recurrence === 'weekdays' && (dayOfWeek === 0 || dayOfWeek === 6)) continue;
+        if (!alarmMatchesDay(alarm, todayKey, dayOfWeek)) continue;
 
         // Mark triggered so it doesn't loop in the same minute
         setState((prev) => ({
@@ -1324,6 +1348,7 @@ export default function App() {
                 time: task.scheduledTime,
                 date: task.scheduledDate,
                 recurrence: task.recurrence || 'none',
+                ...(task.daysOfWeek && task.daysOfWeek.length > 0 ? { daysOfWeek: [...task.daysOfWeek] } : {}),
                 sound: prev.settings.alarmSound,
                 vibrate: prev.settings.alarmVibrate,
                 snoozeMinutes: prev.settings.alarmSnoozeMin,
@@ -1334,6 +1359,233 @@ export default function App() {
       return { ...prev, tasks: [task, ...prev.tasks], alarms };
     });
     setToast({ title: 'Activity saved', body: `${task.title} added to your schedule.` });
+  };
+
+  const handleImportTimetableTasks = (incomingTasks: TaskItem[], createAlarms: boolean) => {
+    if (incomingTasks.length === 0) return;
+    let addedCount = 0;
+    let todayCount = 0;
+    const todayKey = todayISO();
+    mutate((prev) => {
+      const nextTasks = [...prev.tasks];
+      const nextAlarms = [...prev.alarms];
+      for (const task of incomingTasks) {
+        const dup = nextTasks.some(
+          (t) =>
+            t.title.trim().toLowerCase() === task.title.trim().toLowerCase() &&
+            (t.scheduledTime || '') === (task.scheduledTime || '') &&
+            (toLocalDateKey(t.scheduledDate) === toLocalDateKey(task.scheduledDate) ||
+              (task.daysOfWeek &&
+                task.daysOfWeek.length > 0 &&
+                JSON.stringify(t.daysOfWeek || []) === JSON.stringify(task.daysOfWeek)))
+        );
+        if (dup) continue;
+        nextTasks.unshift(task);
+        addedCount++;
+        if (createAlarms && task.scheduledTime) {
+          nextAlarms.push({
+            id: makeId('alm'),
+            taskId: task.id,
+            label: task.title,
+            time: task.scheduledTime,
+            date: task.scheduledDate,
+            recurrence: task.recurrence || 'none',
+            ...(task.daysOfWeek && task.daysOfWeek.length > 0
+              ? { daysOfWeek: [...task.daysOfWeek] }
+              : {}),
+            sound: prev.settings.alarmSound,
+            vibrate: prev.settings.alarmVibrate,
+            snoozeMinutes: prev.settings.alarmSnoozeMin,
+            enabled: true,
+          } satisfies AlarmEntry);
+        }
+      }
+      // Immediately expand any matching lectures for today so they show up in Tasks -> Today right away
+      const expanded = expandRecurringTasksForDate(nextTasks, todayKey, makeId);
+      todayCount = expanded.nextTasks.filter(
+        (t) => toLocalDateKey(t.scheduledDate) === todayKey && t.status !== 'completed'
+      ).length;
+      return {
+        ...prev,
+        tasks: expanded.nextTasks,
+        alarms: nextAlarms,
+      };
+    });
+    if (addedCount > 0) {
+      setToast({
+        title: 'Timetable added',
+        body: `${addedCount} lecture${addedCount === 1 ? '' : 's'} saved. Matching classes appear automatically in Today's Tasks (${todayCount} active today).`,
+      });
+    } else {
+      setToast({
+        title: 'Already scheduled',
+        body: 'All detected lectures are already in your timetable.',
+      });
+    }
+  };
+
+  const handleMarkTaskAttendance = (task: TaskItem, status: AttendanceStatus) => {
+    mutate((prev) => {
+      const togglingOff = task.attendanceStatus === status;
+      const nowIso = new Date().toISOString();
+      const nextTasks = prev.tasks.map((t) =>
+        t.id === task.id
+          ? { ...t, attendanceStatus: togglingOff ? undefined : status, updatedAt: nowIso }
+          : t
+      );
+      const nextAttendance = togglingOff
+        ? removeAttendanceRecordForTask(prev.attendanceRecords || [], task.id)
+        : upsertAttendanceRecord(
+            prev.attendanceRecords || [],
+            {
+              subject: task.title,
+              date: task.scheduledDate,
+              time: task.scheduledTime,
+              status,
+              taskId: task.id,
+            },
+            makeId
+          );
+      return {
+        ...prev,
+        tasks: nextTasks,
+        attendanceRecords: nextAttendance,
+      };
+    });
+  };
+
+  const handleLogManualAttendance = (entry: {
+    subject: string;
+    date: string;
+    time?: string;
+    status: AttendanceStatus;
+    note?: string;
+  }) => {
+    mutate((prev) => ({
+      ...prev,
+      attendanceRecords: upsertAttendanceRecord(prev.attendanceRecords || [], entry, makeId),
+    }));
+    setToast({
+      title: 'Attendance logged',
+      body: `${entry.subject} marked ${entry.status}.`,
+    });
+  };
+
+  const handleDeleteAttendanceRecord = (recordId: string) => {
+    mutate((prev) => {
+      const target = (prev.attendanceRecords || []).find((r) => r.id === recordId);
+      const nextRecords = (prev.attendanceRecords || []).filter((r) => r.id !== recordId);
+      const nextTasks = target?.taskId
+        ? prev.tasks.map((t) =>
+            t.id === target.taskId
+              ? { ...t, attendanceStatus: undefined, updatedAt: new Date().toISOString() }
+              : t
+          )
+        : prev.tasks;
+      return {
+        ...prev,
+        attendanceRecords: nextRecords,
+        tasks: nextTasks,
+      };
+    });
+  };
+
+  const handleSetAttendanceTargetPct = (pct: number) => {
+    const safe = normalizeAttendanceTargetPct(pct);
+    mutate((prev) => ({ ...prev, attendanceTargetPct: safe }));
+  };
+
+  const handleSaveExamDeadline = (exam: ExamDeadline) => {
+    mutate((prev) => {
+      const existing = prev.examDeadlines || [];
+      const exists = existing.some((e) => e.id === exam.id);
+      const updated = exists
+        ? existing.map((e) => (e.id === exam.id ? exam : e))
+        : [exam, ...existing];
+      return { ...prev, examDeadlines: normalizeExamDeadlines(updated) };
+    });
+  };
+
+  const handleDeleteExamDeadline = (examId: string) => {
+    mutate((prev) => ({
+      ...prev,
+      examDeadlines: (prev.examDeadlines || []).filter((e) => e.id !== examId),
+    }));
+  };
+
+  const handleUpdateAutoPlanPrefs = (prefs: AutoPlanPreferences) => {
+    mutate((prev) => ({ ...prev, autoPlanPrefs: normalizeAutoPlanPrefs(prefs) }));
+  };
+
+  const handleAddScheduledBatch = (incomingTasks: TaskItem[], createAlarms: boolean) => {
+    if (incomingTasks.length === 0) return;
+    mutate((prev) => {
+      const nextTasks = [...prev.tasks];
+      const nextAlarms = [...prev.alarms];
+      for (const task of incomingTasks) {
+        const dup = nextTasks.some(
+          (t) =>
+            t.title.trim().toLowerCase() === task.title.trim().toLowerCase() &&
+            toLocalDateKey(t.scheduledDate) === toLocalDateKey(task.scheduledDate) &&
+            (t.scheduledTime || '') === (task.scheduledTime || '')
+        );
+        if (dup) continue;
+        nextTasks.unshift(task);
+        if (createAlarms && task.scheduledTime) {
+          nextAlarms.push({
+            id: makeId('alm'),
+            taskId: task.id,
+            label: task.title,
+            time: task.scheduledTime,
+            date: task.scheduledDate,
+            recurrence: 'none',
+            sound: prev.settings.alarmSound,
+            vibrate: prev.settings.alarmVibrate,
+            snoozeMinutes: prev.settings.alarmSnoozeMin,
+            enabled: true,
+          } satisfies AlarmEntry);
+        }
+      }
+      return { ...prev, tasks: nextTasks, alarms: nextAlarms };
+    });
+    setToast({
+      title: 'Schedule updated',
+      body: `Added ${incomingTasks.length} block${incomingTasks.length === 1 ? '' : 's'} into open slots.`,
+    });
+  };
+
+  const handleScheduleExamStudyToday = (exam: ExamDeadline) => {
+    const todayKey = todayISO();
+    const slot = findSingleFreeSlotForBlock(state.tasks, todayKey, 60, state.autoPlanPrefs);
+    if (!slot) {
+      setToast({
+        title: 'No open slot today',
+        body: 'Free up at least 20 minutes in Daily Schedule or widen your day bounds.',
+      });
+      return;
+    }
+    const category = exam.kind === 'gate' ? 'gate_prep' : 'btech_study';
+    const nowIso = new Date().toISOString();
+    const task: TaskItem = {
+      id: makeId('tsk'),
+      title: `${exam.title} prep`,
+      category,
+      workspaceType: CATEGORY_META[category].workspace,
+      status: 'pending',
+      targetMinutes: slot.durationMin,
+      scheduledDate: todayKey,
+      scheduledTime: slot.startTime,
+      recurrence: 'none',
+      alarmEnabled: false,
+      notes: `Auto-slotted for ${exam.title} (${exam.examDate})`,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    handleAddTask(task, false);
+    setToast({
+      title: 'Study block scheduled',
+      body: `${exam.title} prep added at ${slot.startTime}–${slot.endTime} (${slot.durationMin}m).`,
+    });
   };
 
   const handleToggleComplete = (taskId: string) => {
@@ -2199,6 +2451,7 @@ export default function App() {
             onToggleComplete={handleToggleComplete}
             onUndoComplete={handleUndoComplete}
             onSetStatus={handleSetStatus}
+            onMarkTaskAttendance={handleMarkTaskAttendance}
             onDeleteTask={(id) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, id);
@@ -2221,6 +2474,15 @@ export default function App() {
           <PlanningView
             state={state}
             onAddDailyTask={handleAddTask}
+            onImportTimetableTasks={handleImportTimetableTasks}
+            onAddScheduledBatch={handleAddScheduledBatch}
+            onLogAttendance={handleLogManualAttendance}
+            onDeleteAttendanceRecord={handleDeleteAttendanceRecord}
+            onSetAttendanceTargetPct={handleSetAttendanceTargetPct}
+            onSaveExamDeadline={handleSaveExamDeadline}
+            onDeleteExamDeadline={handleDeleteExamDeadline}
+            onScheduleExamStudyToday={handleScheduleExamStudyToday}
+            onUpdateAutoPlanPrefs={handleUpdateAutoPlanPrefs}
             onRescheduleTask={(taskId, date, time) =>
               mutate((prev) => ({
                 ...prev,

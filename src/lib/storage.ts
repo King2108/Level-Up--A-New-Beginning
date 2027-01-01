@@ -20,6 +20,13 @@ import {
 } from './wakeupEngine';
 import { normalizePersonalMemory } from './personalMemory';
 import { normalizeBodyMeasurements } from './bodyMeasurements';
+import {
+  DEFAULT_ATTENDANCE_TARGET_PCT,
+  normalizeAttendanceRecords,
+  normalizeAttendanceTargetPct,
+} from './attendance';
+import { normalizeExamDeadlines } from './examDeadlines';
+import { DEFAULT_AUTO_PLAN_PREFS, normalizeAutoPlanPrefs } from './freeSlotPlanner';
 
 export const CURRENT_SCHEMA_VERSION = 5;
 export const STORAGE_KEY = 'levelup_state_v1';
@@ -157,6 +164,10 @@ export function createInitialState(): LevelUpState {
     bodyScanSettings: createDefaultBodyScanSettings(),
     bodyMeasurements: [],
     personalMemory: [],
+    attendanceRecords: [],
+    attendanceTargetPct: DEFAULT_ATTENDANCE_TARGET_PCT,
+    examDeadlines: [],
+    autoPlanPrefs: { ...DEFAULT_AUTO_PLAN_PREFS, updatedAt: new Date().toISOString() },
     settings: { ...DEFAULT_SETTINGS },
     reviewNotes: {},
   };
@@ -239,6 +250,10 @@ export function normalizeState(raw: Partial<LevelUpState> | null | undefined): L
     bodyScanSettings: normalizeBodyScanSettings(raw.bodyScanSettings),
     bodyMeasurements: normalizeBodyMeasurements(raw.bodyMeasurements),
     personalMemory: normalizePersonalMemory(raw.personalMemory),
+    attendanceRecords: normalizeAttendanceRecords(raw.attendanceRecords),
+    attendanceTargetPct: normalizeAttendanceTargetPct(raw.attendanceTargetPct),
+    examDeadlines: normalizeExamDeadlines(raw.examDeadlines),
+    autoPlanPrefs: normalizeAutoPlanPrefs(raw.autoPlanPrefs),
     streakRecord: raw.streakRecord && typeof raw.streakRecord === 'object'
       ? {
           bestStreak:
