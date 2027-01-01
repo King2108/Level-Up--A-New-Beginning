@@ -183,7 +183,7 @@ export function classifyLocally(rawText: string): ClassificationResult {
       ...base,
     };
   }
-  if (/read|reading|book|chapter|novel|atomic\s*habits|pages|kindle|audiobook|article|essay/.test(lower)) {
+  if (/\b(?:read|reading|book|books|chapter|chapters|novel|atomic\s*habits|pages|kindle|audiobook|article|essay)\b/.test(lower)) {
     return {
       title: text,
       category: 'reading',

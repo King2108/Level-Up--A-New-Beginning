@@ -41,6 +41,8 @@ interface LocalAiSettingsModalProps {
   onClose: () => void;
   onStateUpdate: (next: LocalAiState) => void;
   isOnline: boolean;
+  onlineAiDisabled?: boolean;
+  onToggleOnlineAiDisabled?: () => void;
 }
 
 export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
@@ -48,6 +50,8 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
   onClose,
   onStateUpdate,
   isOnline,
+  onlineAiDisabled = false,
+  onToggleOnlineAiDisabled,
 }) => {
   const [busyAction, setBusyAction] = useState<string>('');
   const [message, setMessage] = useState<string>('');
@@ -544,7 +548,7 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
                       </div>
                       <div className="text-[11px] font-mono-num text-[var(--muted)] mt-0.5">
                         {formatBytes(spec.sizeBytes)} · {spec.quantization} · {spec.maxContextTokens}{' '}
-                        ctx
+                        ctx · {spec.license || 'Apache-2.0'} · Free
                       </div>
                     </div>
                   </div>
@@ -875,16 +879,35 @@ export const LocalAiSettingsModal: React.FC<LocalAiSettingsModalProps> = ({
             </div>
           </div>
 
+          {onToggleOnlineAiDisabled && (
+            <label className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/40 p-3 flex items-center justify-between gap-3 text-xs cursor-pointer">
+              <div>
+                <div className="text-[var(--fg)] font-medium">Disable Online Gemini AI completely</div>
+                <div className="text-[11px] text-[var(--muted)]">
+                  Optional privacy/data switch. Blocks all cloud AI calls &amp; Web Search even in Auto mode.
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={onlineAiDisabled}
+                onChange={onToggleOnlineAiDisabled}
+                className="w-4 h-4 accent-[var(--accent)] shrink-0"
+              />
+            </label>
+          )}
+
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-1 text-[11px] text-[var(--muted)] leading-relaxed">
-            <div className="text-[var(--fg)] font-semibold">Privacy &amp; Open Technology</div>
+            <div className="text-[var(--fg)] font-semibold">Privacy, Licensing &amp; Zero-Cost Guarantee</div>
             <p>
-              • Offline Intelligence: Runs high-efficiency open models directly on your device.
-              No cloud subscription or data connection is required for offline conversations.
+              • Open-Weight &amp; Free (₹0): Local Qwen2.5 models are redistributed under Apache-2.0
+              from official LiteRT Hugging Face repositories with SHA-256 checksum verification
+              before loading. No subscription, payment, or API key is required.
             </p>
             <p>
-              • Private Storage: Downloaded models and knowledge packs stay completely inside your
-              device storage. Sensitive personal logs and entries remain strictly isolated and are
-              never used for training.
+              • Private Storage &amp; No Paid Fallback: Downloaded models and knowledge packs stay
+              inside private device storage. Sensitive personal logs remain isolated and are never
+              used for training. If free online AI quota runs out, requests stop safely with zero
+              paid fallback.
             </p>
           </div>
         </div>

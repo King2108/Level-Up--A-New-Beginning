@@ -37,8 +37,8 @@ export default defineConfig(() => {
           short_name: 'LEVEL UP',
           description:
             'Personal development ecosystem for study, GATE prep, reading, running, gym, planning, AI coaching, and private health tracking.',
-          theme_color: '#090A0F',
-          background_color: '#090A0F',
+          theme_color: '#08090C',
+          background_color: '#08090C',
           display: 'standalone',
           start_url: '/',
           scope: '/',
@@ -66,7 +66,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
-          globIgnores: ['**/version.json', '**/mediapipe/**', '**/assets/aistudio/**'],
+          globIgnores: ['**/version.json', '**/mediapipe/**', '**/ocr/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /\/version\.json$/],
           runtimeCaching: [
@@ -75,10 +75,28 @@ export default defineConfig(() => {
               handler: 'NetworkOnly',
             },
             {
+              urlPattern: /\/ocr\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'levelup-offline-ocr-cache',
+                expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
               urlPattern: /\/mediapipe\/.*/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'mediapipe-pose-cache',
+                expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 180 },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /^https:\/\/(cdn\.jsdelivr\.net\/npm\/@mediapipe|storage\.googleapis\.com\/mediapipe-models)\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'mediapipe-cdn-pose-cache',
                 expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 180 },
                 cacheableResponse: { statuses: [0, 200] },
               },
@@ -140,67 +158,18 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {
-              recursive: true,
-              force: true,
-              filter: (src) => !src.includes(`${path.sep}aistudio`) && !path.basename(src).startsWith('.'),
-            });
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
-          // Never allow conversation/workspace attachments from public/assets/aistudio into dist or APKs
-          if (fs.existsSync(distDir)) {
-            const distAistudio = path.join(distDir, 'assets', 'aistudio');
-            if (fs.existsSync(distAistudio)) {
-              fs.rmSync(distAistudio, { recursive: true, force: true });
-            }
-          }
-          // Ensure required MediaPipe vision WASM binaries exist in dist/mediapipe/wasm
-          const mpSrcDir = path.resolve(import.meta.dirname, 'node_modules/@mediapipe/tasks-vision/wasm');
-          const mpDistDir = path.resolve(distDir, 'mediapipe/wasm');
-          if (fs.existsSync(distDir) && fs.existsSync(mpSrcDir)) {
-            fs.mkdirSync(mpDistDir, { recursive: true });
-            for (const name of [
-              'vision_wasm_internal.js',
-              'vision_wasm_internal.wasm',
-              'vision_wasm_module_internal.js',
-              'vision_wasm_module_internal.wasm',
-            ]) {
-              const s = path.join(mpSrcDir, name);
-              const d = path.join(mpDistDir, name);
-              if (fs.existsSync(s) && (!fs.existsSync(d) || fs.statSync(d).size !== fs.statSync(s).size)) {
-                fs.copyFileSync(s, d);
-              }
-            }
-          }
-        },
-      },
-      {
-        name: 'strip-aistudio-chat-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) return;
-          const distChatAssets = path.resolve(import.meta.dirname, 'dist', 'assets', 'aistudio');
-          if (fs.existsSync(distChatAssets)) {
-            fs.rmSync(distChatAssets, { recursive: true, force: true });
+          // Never bundle chat attachment screenshots into production web or Android APK builds
+          const aistudioAssets = path.resolve(distDir, 'assets/aistudio');
+          if (fs.existsSync(aistudioAssets)) {
+            fs.rmSync(aistudioAssets, { recursive: true, force: true });
           }
         },
       },
     ],
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
-    },
-    build: {
-      chunkSizeWarningLimit: 900,
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (!id.includes('node_modules')) return;
-            if (id.includes('firebase')) return 'vendor-firebase';
-            if (id.includes('@mediapipe')) return 'vendor-mediapipe';
-            if (id.includes('lucide-react')) return 'vendor-icons';
-            if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
-          },
-        },
-      },
     },
     resolve: {
       dedupe: ['react', 'react-dom'],
@@ -209,7 +178,6 @@ export default defineConfig(() => {
       },
     },
     server: {
-      allowedHosts: true as const,
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

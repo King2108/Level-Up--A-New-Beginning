@@ -9,7 +9,6 @@ import {
   CloudOff,
   Cpu,
   Edit3,
-  ExternalLink,
   Globe,
   History,
   Loader2,
@@ -20,7 +19,9 @@ import {
   Sparkles,
   Square,
   Trash2,
+  WifiOff,
   X,
+  ExternalLink,
 } from 'lucide-react';
 import {
   KNOWLEDGE_BASE,
@@ -32,12 +33,25 @@ import { AIMarkdown } from '../lib/aiMarkdown';
 import {
   buildLocalLlmPrompt,
   createUnsupportedLocalAiState,
-  decideQueryRoute,
   getPerformanceProfileSettings,
   localAiBridge,
   queryAsksAboutLevelUpDocs,
   type LocalAiState,
 } from '../lib/localAi';
+import {
+  evaluateLocalAnswerQuality,
+  formatEngineBadge,
+  loadPersistedEngineMode,
+  loadPersistedOnlineAiDisabled,
+  loadPersistedWebSearchEnabled,
+  orchestrateQuery,
+  sanitizeCitations,
+  savePersistedEngineMode,
+  savePersistedOnlineAiDisabled,
+  savePersistedWebSearchEnabled,
+  type QueryComplexity,
+} from '../lib/aiOrchestrator';
+import { buildUnifiedAIContext } from '../lib/aiContextPipeline';
 import { LocalAiSettingsModal } from './LocalAiSettingsModal';
 import { retrieveRelevantKnowledge } from '../lib/localRag';
 import { useBackInterceptor } from '../lib/backNavigation';
@@ -53,8 +67,8 @@ import {
   upsertAssistantMessage,
 } from '../lib/aiJobs';
 import type {
+  AIEngineMode,
   AIGenerationJob,
-  AIWebSource,
   AIConversation,
   AIConversationSyncStatus,
   ChatMessage,
@@ -62,14 +76,12 @@ import type {
   LocalAIJobRecord,
 } from '../types/levelup';
 import { makeId } from '../lib/storage';
-import { useKeyboardViewport } from '../lib/useKeyboardViewport';
 import {
   buildConversationPreview,
   createNewConversation,
   formatRelativeTimestamp,
   generateConversationTitle,
   mergeAIConversations,
-  sanitizeSafeWebUrl,
 } from '../lib/aiHistory';
 import {
   clearAITombstoneFromDb,
@@ -98,7 +110,6 @@ interface AICompanionViewProps {
 type GenerationUIStage =
   | 'idle'
   | 'thinking'
-  | 'searching'
   | 'generating'
   | 'receiving'
   | 'completed'
@@ -107,35 +118,12 @@ type GenerationUIStage =
 
 const STAGE_LABEL: Record<Exclude<GenerationUIStage, 'idle'>, string> = {
   thinking: 'Thinking...',
-  searching: 'Searching the web...',
   generating: 'Generating response...',
   receiving: 'Receiving response...',
   completed: 'Response completed',
   interrupted: 'Connection interrupted',
   retrying: 'Retrying...',
 };
-
-const WEB_SEARCH_PREF_KEY = 'levelup_ai_web_search_v1';
-type WebSearchPref = 'on' | 'off' | null;
-
-function readInitialWebSearchPref(): WebSearchPref {
-  try {
-    const val = localStorage.getItem(WEB_SEARCH_PREF_KEY);
-    return val === 'on' || val === 'off' ? val : null;
-  } catch {
-    return null;
-  }
-}
-
-function getSourceDomainLabel(source: AIWebSource): string {
-  const title = source.title.trim();
-  if (title && !/^https?:\/\//i.test(title)) return title;
-  try {
-    return new URL(source.url).hostname.replace(/^www\./i, '');
-  } catch {
-    return title || source.url;
-  }
-}
 
 function SyncBadge({
   status,
@@ -181,9 +169,9 @@ function SyncBadge({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-[var(--muted)]" title="Saved locally">
-      <CloudOff className="w-3 h-3 shrink-0" />
-      {!compact && <span className="hidden sm:inline">Saved locally</span>}
+    <span className="inline-flex items-center gap-1 text-[10px] text-[var(--muted)]">
+      <CloudOff className="w-3 h-3" />
+      {!compact && <span>Saved locally</span>}
     </span>
   );
 }
@@ -215,9 +203,39 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     }
     return false;
   });
+  const [engineMode, setEngineMode] = useState<AIEngineMode>(() => loadPersistedEngineMode());
+  const [webSearchEnabled, setWebSearchEnabled] = useState<boolean>(() => loadPersistedWebSearchEnabled());
+  const [onlineAiDisabled, setOnlineAiDisabled] = useState<boolean>(() => loadPersistedOnlineAiDisabled());
   const [localAiState, setLocalAiState] = useState<LocalAiState>(() =>
     createUnsupportedLocalAiState()
   );
+
+  const handleSelectEngineMode = useCallback((next: AIEngineMode) => {
+    setEngineMode(next);
+    savePersistedEngineMode(next);
+    setError('');
+  }, []);
+
+  const handleToggleWebSearch = useCallback(() => {
+    setWebSearchEnabled((prev) => {
+      const next = !prev;
+      savePersistedWebSearchEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleOnlineAiDisabled = useCallback(() => {
+    setOnlineAiDisabled((prev) => {
+      const next = !prev;
+      savePersistedOnlineAiDisabled(next);
+      if (next && engineMode === 'online') {
+        setEngineMode('offline');
+        savePersistedEngineMode('offline');
+      }
+      setError('');
+      return next;
+    });
+  }, [engineMode]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -228,11 +246,8 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   // Per-conversation background job state & live streaming UI stage
   const [jobRecords, setJobRecords] = useState<Record<string, LocalAIJobRecord>>({});
   const [stageByConv, setStageByConv] = useState<Record<string, GenerationUIStage>>({});
-  const [streamingByConv, setStreamingByConv] = useState<
-    Record<string, { messageId: string; content: string; jobId: string; sources?: AIWebSource[] }>
-  >({});
+  const [streamingByConv, setStreamingByConv] = useState<Record<string, { messageId: string; content: string; jobId: string }>>({});
   const [activeLocalReqId, setActiveLocalReqId] = useState<string>('');
-  const [webSearchPref, setWebSearchPref] = useState<WebSearchPref>(readInitialWebSearchPref);
 
   const localReqMetaRef = useRef<
     Map<
@@ -240,8 +255,18 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       {
         conversationId: string;
         assistantMessageId: string;
+        userMessageId: string;
+        userText: string;
         modelName: string;
+        engineMode: AIEngineMode;
         liveCaveat: boolean;
+        canEscalateToOnline: boolean;
+        complexity: QueryComplexity;
+        localRagInsufficient: boolean;
+        contextSummary: string;
+        knowledgeExcerpts: string;
+        requiredToolNumbers: string[];
+        toolsUsed: string[];
         buffer: string;
         createdAt: string;
         backendUsed: string;
@@ -249,10 +274,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     >
   >(new Map());
   const localAiStateRef = useRef<LocalAiState>(localAiState);
-  const { viewportHeight, isKeyboardOpen } = useKeyboardViewport();
-  const [mobileChatHeight, setMobileChatHeight] = useState<number | null>(null);
-  const rootContainerRef = useRef<HTMLDivElement | null>(null);
-  const composerInputRef = useRef<HTMLInputElement | null>(null);
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const syncedUidRef = useRef<string | null>(null);
@@ -265,6 +286,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   const jobRecordsRef = useRef<Record<string, LocalAIJobRecord>>({});
   const activeIdRef = useRef<string>('');
   const isOnlineRef = useRef<boolean>(isOnline);
+  const onlineAiDisabledRef = useRef<boolean>(onlineAiDisabled);
   const notifyEnabledRef = useRef<boolean>(state.settings.aiCompletionNotifications !== false);
 
   useEffect(() => {
@@ -279,6 +301,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   useEffect(() => {
     isOnlineRef.current = isOnline;
   }, [isOnline]);
+  useEffect(() => {
+    onlineAiDisabledRef.current = onlineAiDisabled;
+  }, [onlineAiDisabled]);
   useEffect(() => {
     notifyEnabledRef.current = state.settings.aiCompletionNotifications !== false;
   }, [state.settings.aiCompletionNotifications]);
@@ -295,7 +320,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     () => localAiState.catalog.find((m) => m.id === localAiState.installedModelId) || null,
     [localAiState.catalog, localAiState.installedModelId]
   );
-  const canUseOnlineBackend = isOnline && hasConfiguredApiBase();
+  const canUseOnlineBackend = isOnline && hasConfiguredApiBase() && !onlineAiDisabled;
 
   const setConvStage = useCallback((convId: string, stage: GenerationUIStage) => {
     setStageByConv((prev) => {
@@ -387,7 +412,12 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       const existingConv = conversationsRef.current.find((c) => c.id === convId);
       if (!existingConv) return;
 
-      const updated = applyJobToConversationObject(existingConv, job);
+      const updated = applyJobToConversationObject(existingConv, job, {
+        engineMode: localMeta?.engineMode,
+        engineLabel: localMeta?.engineLabel,
+        escalatedFrom: localMeta?.escalatedFrom,
+        toolsUsed: localMeta?.toolsUsed,
+      });
       setStreamingByConv((prev) => {
         if (!prev[convId]) return prev;
         const copy = { ...prev };
@@ -450,17 +480,10 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       streamControllersRef.current.set(jobId, controller);
 
       let localBuffer = job.content || '';
-      let localSources: AIWebSource[] | undefined =
-        job.sources && job.sources.length > 0 ? job.sources : undefined;
       if (localBuffer.length > 0) {
         setStreamingByConv((prev) => ({
           ...prev,
-          [convId]: {
-            messageId: job.assistantMessageId,
-            content: localBuffer,
-            jobId,
-            sources: localSources,
-          },
+          [convId]: { messageId: job.assistantMessageId, content: localBuffer, jobId },
         }));
         setConvStage(convId, 'receiving');
       } else {
@@ -484,7 +507,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               ...meta,
               status: 'streaming',
               content,
-              sources: localSources,
               updatedAt: new Date().toISOString(),
             });
           }
@@ -496,8 +518,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               createdAt: job.createdAt || new Date().toISOString(),
               jobId,
               status: 'streaming',
-              source: 'online_server',
-              sources: localSources,
             });
             void saveAIConversationToDb({
               ...conv,
@@ -518,24 +538,13 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           {
             onSnapshot: (snap) => {
               localBuffer = snap.content || localBuffer;
-              if (snap.sources && snap.sources.length > 0) {
-                localSources = snap.sources;
-              }
-              if (snap.content || (localSources && localSources.length > 0)) {
+              if (snap.content) {
                 setStreamingByConv((prev) => ({
                   ...prev,
-                  [convId]: {
-                    messageId: snap.assistantMessageId,
-                    content: localBuffer,
-                    jobId,
-                    sources: localSources,
-                  },
+                  [convId]: { messageId: snap.assistantMessageId, content: localBuffer, jobId },
                 }));
               }
-              if (snap.searchingWeb) {
-                clearThinkingTimer(jobId);
-                setConvStage(convId, 'searching');
-              } else if (snap.status === 'streaming') {
+              if (snap.status === 'streaming') {
                 clearThinkingTimer(jobId);
                 setConvStage(convId, 'receiving');
               } else if (snap.status === 'processing') {
@@ -543,22 +552,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               }
             },
             onStatus: (statusJob) => {
-              if (statusJob.sources && statusJob.sources.length > 0) {
-                localSources = statusJob.sources;
-                setStreamingByConv((prev) => ({
-                  ...prev,
-                  [convId]: {
-                    messageId: statusJob.assistantMessageId || job.assistantMessageId,
-                    content: localBuffer,
-                    jobId,
-                    sources: localSources,
-                  },
-                }));
-              }
-              if (statusJob.searchingWeb) {
-                clearThinkingTimer(jobId);
-                setConvStage(convId, 'searching');
-              } else if (statusJob.status === 'processing' && !localBuffer) {
+              if (statusJob.status === 'processing' && !localBuffer) {
                 setConvStage(convId, 'generating');
               }
             },
@@ -572,7 +566,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                   messageId: evt.assistantMessageId || job.assistantMessageId,
                   content: localBuffer,
                   jobId,
-                  sources: localSources,
                 },
               }));
               persistPartialThrottled(localBuffer);
@@ -657,12 +650,21 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       knowledgeExcerpts: string;
       retry?: boolean;
       existingJobId?: string;
-      webSearch?: boolean;
+      engineMode?: AIEngineMode;
+      searchEnabled?: boolean;
+      escalatedFrom?: string;
+      toolsUsed?: string[];
+      allowLocalFallback?: boolean;
     }) => {
       const { conversation, userMessageId, assistantMessageId, idempotencyKey, retry } = params;
-      const webSearch = params.webSearch !== false;
       const convId = conversation.id;
       const nowIso = new Date().toISOString();
+      const modeUsed = params.engineMode || engineMode;
+      const searchUsed = Boolean(params.searchEnabled);
+      const allowLocalFallback =
+        typeof params.allowLocalFallback === 'boolean'
+          ? params.allowLocalFallback
+          : modeUsed === 'auto';
 
       setError('');
       setConvStage(convId, retry ? 'retrying' : 'thinking');
@@ -676,12 +678,15 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         assistantMessageId,
         status: 'queued',
         content: '',
-        webSearch,
         contextSummary: params.contextSummary,
         knowledgeExcerpts: params.knowledgeExcerpts,
         createdAt: nowIso,
         updatedAt: nowIso,
         needsSubmit: true,
+        engineMode: modeUsed,
+        searchEnabled: searchUsed,
+        escalatedFrom: params.escalatedFrom,
+        toolsUsed: params.toolsUsed,
       };
       await upsertLocalJobRecord(pendingPlaceholder);
 
@@ -697,13 +702,23 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           contextSummary: params.contextSummary,
           knowledgeExcerpts: params.knowledgeExcerpts,
           retry,
-          webSearch,
+          searchEnabled: searchUsed,
+          escalatedFrom: params.escalatedFrom,
+          toolsUsed: params.toolsUsed,
         });
 
         // Replace temporary local key if server minted a real jobId
         if (pendingPlaceholder.jobId !== job.jobId) {
           await removeLocalJobRecord(pendingPlaceholder.jobId);
         }
+
+        const badge = formatEngineBadge({
+          source: 'online_server',
+          engineMode: modeUsed,
+          modelName: job.metrics?.model || 'gemini-helium',
+          escalatedFrom: params.escalatedFrom,
+          searchUsed: Boolean(job.searchUsed ?? searchUsed),
+        });
 
         const savedRec: LocalAIJobRecord = {
           jobId: job.jobId,
@@ -714,8 +729,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           assistantMessageId: job.assistantMessageId,
           status: job.status,
           content: job.content,
-          sources: job.sources,
-          webSearch,
           error: job.error,
           errorCode: job.errorCode,
           contextSummary: params.contextSummary,
@@ -723,6 +736,13 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           createdAt: job.createdAt,
           updatedAt: job.updatedAt,
           needsSubmit: false,
+          engineMode: modeUsed,
+          engineLabel: badge,
+          searchEnabled: searchUsed,
+          searchUsed: Boolean(job.searchUsed ?? searchUsed),
+          escalatedFrom: params.escalatedFrom,
+          toolsUsed: params.toolsUsed,
+          citations: job.citations,
         };
         await upsertLocalJobRecord(savedRec);
 
@@ -732,10 +752,13 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           await finalizeJobIntoConversation(job, savedRec, true);
         }
       } catch (err) {
-        // Seamless local-first fallback: if online server failed and local model is installed, answer locally!
+        // Only fall back to local inference in AUTO mode — NEVER silently fake an ONLINE reply locally!
         const locState = localAiStateRef.current;
         const canFallbackLocal =
-          locState.supported && Boolean(locState.installedModelId) && locState.verified !== false;
+          allowLocalFallback &&
+          locState.supported &&
+          Boolean(locState.installedModelId) &&
+          locState.verified !== false;
         if (canFallbackLocal && !activeLocalReqId) {
           const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
           const reqId = makeId('lreq');
@@ -753,8 +776,18 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           localReqMetaRef.current.set(reqId, {
             conversationId: convId,
             assistantMessageId,
-            modelName: spec?.shortName || 'Local AI',
+            userMessageId,
+            userText: lastUserText,
+            modelName: spec?.shortName || 'Qwen2.5',
+            engineMode: 'auto',
             liveCaveat: true,
+            canEscalateToOnline: false,
+            complexity: 'moderate',
+            localRagInsufficient: false,
+            contextSummary: params.contextSummary,
+            knowledgeExcerpts: params.knowledgeExcerpts,
+            requiredToolNumbers: [],
+            toolsUsed: params.toolsUsed || [],
             buffer: '',
             createdAt,
             backendUsed: locState.loadedBackend || '',
@@ -782,7 +815,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
         const msg =
           isNativeApp() && !hasConfiguredApiBase()
-            ? 'Install the local AI model (CPU icon above) to chat completely offline on your device. Your message is saved safely.'
+            ? modeUsed === 'online'
+              ? 'ONLINE mode cannot connect because no online AI backend URL is configured in this Android build. Switch to AUTO or OFFLINE (with an installed Qwen model).'
+              : 'No online AI backend URL is configured in this Android build. Install a local Qwen model (CPU icon) to chat offline, or configure VITE_API_BASE_URL for Gemini.'
             : err instanceof Error
             ? err.message
             : 'Could not reach LEVEL UP AI. Your message is safely saved — tap Retry to try again.';
@@ -801,7 +836,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         void syncConversationToCloud(conversation);
       }
     },
-    [activeLocalReqId, attachToJobStream, finalizeJobIntoConversation, ownerUid, removeLocalJobRecord, setConvStage, syncConversationToCloud, upsertLocalJobRecord, user]
+    [activeLocalReqId, attachToJobStream, engineMode, finalizeJobIntoConversation, ownerUid, removeLocalJobRecord, setConvStage, syncConversationToCloud, upsertLocalJobRecord, user]
   );
 
   // Subscribe to native on-device LLM state, download progress, and streaming tokens
@@ -924,11 +959,51 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         }
 
         const rawFinal = (evt.text || meta.buffer || '').trim();
+        const quality =
+          !evt.cancelled &&
+          meta.canEscalateToOnline &&
+          !onlineAiDisabledRef.current &&
+          isOnlineRef.current &&
+          hasConfiguredApiBase()
+            ? evaluateLocalAnswerQuality({
+                query: meta.userText,
+                answer: rawFinal,
+                complexity: meta.complexity,
+                needsLiveSearch: meta.liveCaveat,
+                localRagInsufficient: meta.localRagInsufficient,
+                requiredToolNumbers: meta.requiredToolNumbers,
+              })
+            : { shouldEscalate: false, reasons: [] };
+
+        if (quality.shouldEscalate && conv) {
+          // Quality-based AUTO escalation to Gemini Helium preserving full context & honest badge
+          void dispatchJob({
+            conversation: conv,
+            userMessageId: meta.userMessageId,
+            assistantMessageId: meta.assistantMessageId,
+            idempotencyKey: `esc_${meta.userMessageId}`,
+            messagesForPrompt: conv.messages,
+            contextSummary: meta.contextSummary,
+            knowledgeExcerpts: meta.knowledgeExcerpts,
+            engineMode: 'auto',
+            searchEnabled: meta.liveCaveat,
+            escalatedFrom: meta.modelName,
+            toolsUsed: meta.toolsUsed,
+            allowLocalFallback: false,
+          });
+          return;
+        }
+
         const finalText = meta.liveCaveat && rawFinal
-          ? `${rawFinal}\n\n*Note: Live web access is unavailable right now, so this answer came from your on-device ${meta.modelName} model.*`
+          ? `${rawFinal}\n\n*Note: Online search is unavailable right now, so this answer came from your on-device ${meta.modelName} model.*`
           : rawFinal || 'I could not generate a response locally. Please try rephrasing.';
 
         if (conv) {
+          const badge = formatEngineBadge({
+            source: 'local_llm',
+            engineMode: meta.engineMode,
+            modelName: meta.modelName,
+          });
           const completedMsg: ChatMessage = {
             id: meta.assistantMessageId,
             role: 'assistant',
@@ -938,6 +1013,10 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             source: 'local_llm',
             modelName: meta.modelName,
             backendUsed: evt.backendUsed || meta.backendUsed || undefined,
+            engineMode: meta.engineMode,
+            engineLabel: badge,
+            toolsUsed: meta.toolsUsed.length > 0 ? meta.toolsUsed : undefined,
+            insufficientKnowledge: meta.localRagInsufficient || undefined,
             metrics: {
               loadTimeMs: evt.loadTimeMs,
               firstTokenMs: evt.firstTokenMs,
@@ -976,16 +1055,23 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         void h.remove();
       }
     };
-  }, [onUpdateHistory, ownerUid, persistConversationLocally, setConvStage, syncConversationToCloud]);
+  }, [dispatchJob, onUpdateHistory, ownerUid, persistConversationLocally, setConvStage, syncConversationToCloud]);
 
   const runLocalInference = useCallback(
     async (params: {
       conversation: AIConversation;
+      userMessageId: string;
       userText: string;
       assistantMessageId: string;
       contextSummary: string;
       knowledgeExcerpts: string;
       liveCaveat: boolean;
+      engineMode: AIEngineMode;
+      canEscalateToOnline: boolean;
+      complexity: QueryComplexity;
+      localRagInsufficient: boolean;
+      requiredToolNumbers: string[];
+      toolsUsed: string[];
     }) => {
       const locState = localAiStateRef.current;
       const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
@@ -1003,8 +1089,18 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       localReqMetaRef.current.set(reqId, {
         conversationId: params.conversation.id,
         assistantMessageId: params.assistantMessageId,
-        modelName: spec?.shortName || 'Local AI',
+        userMessageId: params.userMessageId,
+        userText: params.userText,
+        modelName: spec?.shortName || 'Qwen2.5',
+        engineMode: params.engineMode,
         liveCaveat: params.liveCaveat,
+        canEscalateToOnline: params.canEscalateToOnline,
+        complexity: params.complexity,
+        localRagInsufficient: params.localRagInsufficient,
+        contextSummary: params.contextSummary,
+        knowledgeExcerpts: params.knowledgeExcerpts,
+        requiredToolNumbers: params.requiredToolNumbers,
+        toolsUsed: params.toolsUsed,
         buffer: '',
         createdAt: new Date().toISOString(),
         backendUsed: locState.loadedBackend || '',
@@ -1317,7 +1413,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
   const activeIsBusy =
     activeStage === 'thinking' ||
-    activeStage === 'searching' ||
     activeStage === 'generating' ||
     activeStage === 'receiving' ||
     activeStage === 'retrying';
@@ -1331,63 +1426,17 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       createdAt: new Date().toISOString(),
       jobId: activeStream.jobId,
       status: 'streaming',
-      source: activeLocalReqId ? 'local_llm' : 'online_server',
-      sources: activeStream.sources,
     });
-  }, [activeConversation, activeStream, activeLocalReqId]);
-
-  const effectiveWebSearchActive =
-    canUseOnlineBackend &&
-    (webSearchPref === 'on' || (webSearchPref === null && !localModelReady));
-
-  const toggleWebSearch = () => {
-    setWebSearchPref((curr) => {
-      let next: WebSearchPref;
-      if (localModelReady) {
-        next = curr === 'on' ? 'off' : 'on';
-      } else {
-        const currentlyOn = curr !== 'off';
-        next = currentlyOn ? 'off' : 'on';
-      }
-      try {
-        localStorage.setItem(WEB_SEARCH_PREF_KEY, next);
-      } catch {
-        // ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  useEffect(() => {
-    const updateHeight = () => {
-      if (typeof window === 'undefined' || window.innerWidth >= 1024) {
-        setMobileChatHeight(null);
-        return;
-      }
-      const el = rootContainerRef.current;
-      const top = el ? Math.max(0, el.getBoundingClientRect().top) : 64;
-      // When keyboard is open, bottom nav is hidden so the composer sits right above the keyboard.
-      const bottomReserve = isKeyboardOpen ? 8 : 78;
-      const available = Math.max(220, Math.floor(viewportHeight - top - bottomReserve));
-      setMobileChatHeight(available);
-    };
-    updateHeight();
-    const t = window.setTimeout(updateHeight, 80);
-    window.addEventListener('resize', updateHeight);
-    return () => {
-      window.clearTimeout(t);
-      window.removeEventListener('resize', updateHeight);
-    };
-  }, [viewportHeight, isKeyboardOpen]);
+  }, [activeConversation, activeStream]);
 
   useEffect(() => {
     const el = messagesScrollRef.current;
     if (!el) return;
     el.scrollTo({
       top: el.scrollHeight,
-      behavior: activeStream || isKeyboardOpen ? 'auto' : 'smooth',
+      behavior: activeStream ? 'auto' : 'smooth',
     });
-  }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy, isKeyboardOpen]);
+  }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy]);
 
   const buildAuthorizedContext = (compact = false): string =>
     buildPersonalDevelopmentContext(state, { compact });
@@ -1527,7 +1576,6 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       knowledgeExcerpts: kbText,
       retry: true,
       existingJobId: job.needsSubmit ? job.jobId : job.jobId,
-      webSearch: job.webSearch !== false,
     });
   };
 
@@ -1577,124 +1625,166 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     );
     const isCompactCtx = (localSpec?.maxContextTokens || 4096) <= 1500;
     const isAppHelp = queryAsksAboutLevelUpDocs(text);
-    const ragResult = retrieveRelevantKnowledge(text, {
-      maxResults: isCompactCtx ? 2 : 3,
-      maxChars: isAppHelp ? (isCompactCtx ? 650 : 1600) : isCompactCtx ? 520 : 1200,
-    });
-    const matched = ragResult.articles.length > 0 ? ragResult.articles : matchKnowledgeForQuery(text);
-    const kbText =
-      ragResult.formattedContext ||
-      matched
-        .map((k) => `[${k.domain} — ${k.title}] ${k.summary} Key points: ${k.takeaways.join(' | ')}`)
-        .join('\n');
+    const hasBackend = hasConfiguredApiBase();
 
-    const ctxSummary = buildAuthorizedContext(isCompactCtx);
-    const route = decideQueryRoute({
+    // Shared unified context pipeline (BM25 + offline semantic RAG + deterministic tools + privacy gating)
+    const localPipeline = buildUnifiedAIContext({
+      query: text,
+      state,
+      compact: isCompactCtx,
+      includeAppDocs: isAppHelp,
+      target: 'local',
+    });
+    const onlinePipeline = buildUnifiedAIContext({
+      query: text,
+      state,
+      compact: false,
+      includeAppDocs: isAppHelp,
+      target: 'online',
+    });
+
+    const plan = orchestrateQuery({
       text,
+      mode: engineMode,
       isOnline,
-      hasOnlineBackend: hasConfiguredApiBase(),
+      hasOnlineBackend: hasBackend,
       localModelReady,
-      preferOnline: webSearchPref === 'on',
+      localModelLoaded: localAiStateRef.current.modelLoaded,
+      localModelName: localSpec?.shortName,
+      webSearchEnabled,
+      onlineAiDisabled,
+      hasPersonalContext: Boolean(onlinePipeline.personalContext.trim()),
+      localRagStrong: !localPipeline.rag.insufficientInfo && localPipeline.rag.articles.length > 0,
+      localRagInsufficient: localPipeline.rag.insufficientInfo,
+      toolsMatched: localPipeline.tools.map((t) => t.toolId),
     });
 
-    if (route === 'local_llm' || route === 'local_llm_live_caveat') {
+    if (plan.action === 'local_llm') {
       await runLocalInference({
         conversation: withUser,
+        userMessageId: userMsg.id,
         userText: text,
         assistantMessageId,
-        contextSummary: ctxSummary,
-        knowledgeExcerpts: kbText,
-        liveCaveat: route === 'local_llm_live_caveat',
+        contextSummary: localPipeline.personalContext,
+        knowledgeExcerpts: localPipeline.fencedKnowledgeBlock,
+        liveCaveat: plan.needsLiveSearch,
+        engineMode: plan.mode,
+        canEscalateToOnline: plan.canEscalateToOnline,
+        complexity: plan.complexity,
+        localRagInsufficient: localPipeline.rag.insufficientInfo,
+        requiredToolNumbers: localPipeline.tools.flatMap((t) => t.keyNumbers),
+        toolsUsed: localPipeline.tools.map((t) => t.toolId),
       });
       return;
     }
 
-    if (route === 'offline_kb_uninstalled') {
-      const appArticles = matched.filter((a) => a.domainKey === 'levelup_system');
-      if (isAppHelp && appArticles.length > 0) {
-        const formattedGuide = appArticles
+    if (plan.action === 'online_gemini') {
+      await dispatchJob({
+        conversation: withUser,
+        userMessageId: userMsg.id,
+        assistantMessageId,
+        idempotencyKey,
+        messagesForPrompt: nextMessages,
+        contextSummary: onlinePipeline.personalContext,
+        knowledgeExcerpts: onlinePipeline.fencedKnowledgeBlock,
+        engineMode: plan.mode,
+        searchEnabled: plan.useGoogleSearch,
+        toolsUsed: onlinePipeline.tools.map((t) => t.toolId),
+        allowLocalFallback: plan.allowLocalFallback,
+      });
+      return;
+    }
+
+    // Honest Knowledge Library / unavailable path — NEVER misblames missing local model when backend URL is missing!
+    const matched =
+      localPipeline.rag.articles.length > 0 ? localPipeline.rag.articles : [];
+    const appArticles = matched.filter((a) => a.domainKey === 'levelup_system');
+
+    if (plan.action === 'unavailable_offline' && (matched.length > 0 && (isAppHelp && appArticles.length > 0 || !localPipeline.rag.insufficientInfo))) {
+      const displayArts = appArticles.length > 0 ? appArticles : matched;
+      const formattedGuide =
+        displayArts
           .slice(0, 2)
           .map(
             (art) =>
               `**${art.title}**\n${art.summary}\n${art.takeaways.map((t) => `- ${t}`).join('\n')}`
           )
-          .join('\n\n');
-        const guideMsg: ChatMessage = {
-          id: assistantMessageId,
-          role: 'assistant',
-          content: formattedGuide,
-          createdAt: new Date().toISOString(),
-          offline: true,
-          source: 'offline_kb',
-        };
-        const withGuide: AIConversation = {
-          ...withUser,
-          messages: [...nextMessages, guideMsg],
-          messageCount: nextMessages.length + 1,
-          preview: buildConversationPreview([...nextMessages, guideMsg]),
-          updatedAt: guideMsg.createdAt,
-          syncStatus: 'local',
-        };
-        await persistConversationLocally(withGuide);
-        onUpdateHistory(withGuide.messages);
-        return;
-      }
-
-      const dl = localAiStateRef.current.download;
-      const dlSpec = localAiStateRef.current.catalog.find((m) => m.id === dl.modelId);
-      const dlName = dlSpec?.shortName || 'local AI model';
-      const missingNativeModel = isNativeApp() && localAiState.supported && !localModelReady;
-      const missingNativeBackend = isOnline && isNativeApp() && !hasConfiguredApiBase();
-
-      let honestText: string;
-      if (dl.status === 'downloading' || dl.status === 'verifying' || dl.status === 'queued') {
-        honestText =
-          dl.status === 'verifying'
-            ? `Your **${dlName}** model is verifying right now (**${dl.progressPct}%**), so I can't read or answer questions yet. As soon as verification finishes, send your message again and I'll reply locally.`
-            : `Your **${dlName}** model is still downloading (**${dl.progressPct}%**), so no AI engine is running yet to understand this question. Tap the **CPU icon** above to check progress — once it finishes, I'll answer directly on your device.`;
-      } else if (dl.status === 'paused') {
-        honestText = `Your **${dlName}** download is currently paused at **${dl.progressPct}%**, so no AI model is active yet to understand this question. Tap the **CPU icon** above and tap **Resume** (your downloaded progress is saved).`;
-      } else if (dl.status === 'failed') {
-        honestText = `The **${dlName}** download stopped before finishing${dl.error ? ` (${dl.error})` : ''}, so no AI model is active yet. Tap the **CPU icon** above to retry downloading — your message is saved safely.`;
-      } else if (missingNativeModel) {
-        honestText = `No AI model is installed yet, so I can't understand or answer this message right now. Tap the **CPU icon** above to install **Qwen2.5 1.5B** (balanced) or **Qwen2.5 0.5B** (compact) for real offline AI chat — your message is saved safely.\n\nYou can also browse app guides anytime using the **Knowledge** button above.`;
-      } else if (missingNativeBackend) {
-        honestText = `Online AI isn't connected right now, and no local model is installed to read your question. Tap the **CPU icon** above to install a local model for real offline chat — your message is saved safely.`;
-      } else {
-        honestText = `You're currently offline and no on-device model is available in this browser, so I can't answer this right now. Your message is saved safely and you can browse the **Knowledge** drawer above anytime.`;
-      }
-
-      const offlineMsg: ChatMessage = {
+          .join('\n\n') +
+        `\n\n*Retrieved directly from your offline Knowledge Library (${engineMode.toUpperCase()} mode — no language model ran for this reply).*`;
+      const guideMsg: ChatMessage = {
         id: assistantMessageId,
         role: 'assistant',
-        content: honestText,
+        content: formattedGuide,
         createdAt: new Date().toISOString(),
         offline: true,
         source: 'offline_kb',
+        engineMode: plan.mode,
+        engineLabel: formatEngineBadge({ source: 'offline_kb', engineMode: plan.mode }),
+        insufficientKnowledge: localPipeline.rag.insufficientInfo || undefined,
       };
-      const withOffline: AIConversation = {
+      const withGuide: AIConversation = {
         ...withUser,
-        messages: [...nextMessages, offlineMsg],
+        messages: [...nextMessages, guideMsg],
         messageCount: nextMessages.length + 1,
-        preview: buildConversationPreview([...nextMessages, offlineMsg]),
-        updatedAt: offlineMsg.createdAt,
+        preview: buildConversationPreview([...nextMessages, guideMsg]),
+        updatedAt: guideMsg.createdAt,
         syncStatus: 'local',
       };
-      await persistConversationLocally(withOffline);
-      onUpdateHistory(withOffline.messages);
+      await persistConversationLocally(withGuide);
+      onUpdateHistory(withGuide.messages);
       return;
     }
 
-    await dispatchJob({
-      conversation: withUser,
-      userMessageId: userMsg.id,
-      assistantMessageId,
-      idempotencyKey,
-      messagesForPrompt: nextMessages,
-      contextSummary: ctxSummary,
-      knowledgeExcerpts: kbText,
-      webSearch: webSearchPref !== 'off',
-    });
+    const dl = localAiStateRef.current.download;
+    const dlSpec = localAiStateRef.current.catalog.find((m) => m.id === dl.modelId);
+    const dlName = dlSpec?.shortName || 'local AI model';
+
+    let honestText: string;
+    if (plan.action === 'unavailable_online') {
+      honestText =
+        plan.unavailableReason === 'device_offline'
+          ? '**ONLINE mode cannot run while offline.** Reconnect to the internet or switch the mode selector above to **AUTO** or **OFFLINE**.'
+          : '**ONLINE mode requires a configured backend URL (`VITE_API_BASE_URL`).** This build does not have a live Gemini server URL connected, and ONLINE mode never disguises an offline reply as online. Switch to **AUTO** or **OFFLINE** to use your local Qwen model or Knowledge Library.';
+    } else if (dl.status === 'downloading' || dl.status === 'verifying' || dl.status === 'queued') {
+      honestText =
+        dl.status === 'verifying'
+          ? `Your **${dlName}** model is verifying (**${dl.progressPct}%**), so local inference isn't active yet. Your message is saved safely.`
+          : `Your **${dlName}** model is downloading (**${dl.progressPct}%**). Tap the **CPU icon** above to check progress — once installed, it runs completely offline.`;
+    } else if (dl.status === 'paused') {
+      honestText = `Your **${dlName}** download is paused at **${dl.progressPct}%**. Tap the **CPU icon** above and tap **Resume**.`;
+    } else if (dl.status === 'failed') {
+      honestText = `The **${dlName}** download failed${dl.error ? ` (${dl.error})` : ''}. Tap the **CPU icon** above to retry — your message is saved safely.`;
+    } else if (plan.unavailableReason === 'online_disabled') {
+      honestText = `**Online AI is turned off** in your controls, so no data was sent to Gemini and no online quota was used.\n\n- Install a local **Qwen2.5** model (**CPU icon** above) for full offline AI.\n- Or turn **Online AI** back on in the bar above whenever you want cloud answers.`;
+    } else if (plan.unavailableReason === 'missing_online_backend') {
+      honestText = `**Online AI is not configured in this build** (no \`VITE_API_BASE_URL\` backend connected), and **no local Qwen model is installed** yet.\n\n- Tap the **CPU icon** above to install **Qwen2.5 1.5B** (balanced) or **Qwen2.5 0.5B** (compact) for offline AI.\n- Or tap **Knowledge** above to search your offline Knowledge Library anytime.`;
+    } else if (plan.mode === 'offline' && plan.unavailableReason === 'missing_local_model') {
+      honestText = `**OFFLINE mode is active**, so nothing was sent online — but no local Qwen model is installed yet.\n\nTap the **CPU icon** above to install **Qwen2.5 1.5B** or **0.5B**, switch to **AUTO / ONLINE** if connected, or browse the **Knowledge** drawer above.`;
+    } else {
+      honestText = `You're offline and no local model is available right now. Your message is saved safely and you can browse the **Knowledge** drawer above anytime.`;
+    }
+
+    const offlineMsg: ChatMessage = {
+      id: assistantMessageId,
+      role: 'assistant',
+      content: honestText,
+      createdAt: new Date().toISOString(),
+      offline: true,
+      source: 'offline_kb',
+      engineMode: plan.mode,
+      engineLabel: formatEngineBadge({ source: 'offline_kb', engineMode: plan.mode }),
+      insufficientKnowledge: true,
+    };
+    const withOffline: AIConversation = {
+      ...withUser,
+      messages: [...nextMessages, offlineMsg],
+      messageCount: nextMessages.length + 1,
+      preview: buildConversationPreview([...nextMessages, offlineMsg]),
+      updatedAt: offlineMsg.createdAt,
+      syncStatus: 'local',
+    };
+    await persistConversationLocally(withOffline);
+    onUpdateHistory(withOffline.messages);
   };
 
   const filteredConversations = useMemo(() => {
@@ -1716,11 +1806,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     !activeIsBusy;
 
   return (
-    <div
-      ref={rootContainerRef}
-      style={mobileChatHeight !== null ? { height: `${mobileChatHeight}px` } : undefined}
-      className="relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-0 lg:min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise"
-    >
+    <div className="relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise">
       {/* LEVEL UP AI Chat Header */}
       <div className="px-3.5 sm:px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -1743,6 +1829,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             <button
               type="button"
               onClick={() => setShowLocalAiSettings(true)}
+              aria-live="polite"
               className="text-[11px] text-[var(--muted)] truncate text-left hover:text-[var(--fg)] cursor-pointer block max-w-full"
               title="Open Local AI & Offline Models"
             >
@@ -1758,15 +1845,29 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                 ? `Download paused · ${localAiState.download.progressPct}% · Tap to resume`
                 : localAiState.download.status === 'failed'
                 ? 'Download failed · Tap to retry'
+                : onlineAiDisabled
+                ? localModelReady
+                  ? `Online AI Off · ${activeLocalSpec?.shortName || 'Qwen'} (local only)`
+                  : 'Online AI Off · Knowledge Library only'
+                : engineMode === 'offline'
+                ? localModelReady
+                  ? `Offline · ${activeLocalSpec?.shortName || 'Qwen'} ${localAiState.modelLoaded ? '(loaded)' : '(ready)'}`
+                  : 'Offline · Knowledge Library only (no model)'
+                : engineMode === 'online'
+                ? canUseOnlineBackend
+                  ? `Online · Gemini Helium${webSearchEnabled ? ' + Search' : ''}`
+                  : !isOnline
+                  ? 'Online selected · Device offline'
+                  : 'Online selected · Backend URL missing'
                 : localModelReady && canUseOnlineBackend
-                ? `Local AI (${activeLocalSpec?.shortName || 'Ready'}) · Online enhanced`
+                ? `Auto · ${activeLocalSpec?.shortName || 'Qwen'} + Gemini`
                 : localModelReady
-                ? `Local AI — Offline capable (${activeLocalSpec?.shortName || 'Ready'})`
-                : localAiState.supported
-                ? 'Local model unavailable · Tap to install'
+                ? `Auto · ${activeLocalSpec?.shortName || 'Qwen'} (on-device)`
                 : canUseOnlineBackend
-                ? 'Online enhanced · Permanent chat history'
-                : 'Offline mode · Local model unavailable'}
+                ? `Auto · Gemini Helium${webSearchEnabled ? ' + Search' : ''}`
+                : !hasConfiguredApiBase()
+                ? 'No online backend · No local model'
+                : 'Device offline · No local model'}
             </button>
           </div>
         </div>
@@ -1827,6 +1928,74 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Knowledge</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Compact AI Engine Mode Selector + Separate Web Search & Online AI Controls */}
+      <div className="px-3.5 sm:px-4 py-1.5 border-b border-[var(--border)] bg-[var(--surface-2)]/35 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div
+          role="radiogroup"
+          aria-label="AI Engine Mode"
+          className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 gap-0.5"
+        >
+          {([
+            { id: 'auto' as const, label: 'Auto', Icon: Sparkles, title: 'Intelligent hybrid routing (local first, Gemini when needed)' },
+            { id: 'offline' as const, label: 'Offline', Icon: WifiOff, title: 'Strict on-device mode (Qwen + Knowledge Library only)' },
+            { id: 'online' as const, label: 'Online', Icon: Cloud, title: 'Gemini Helium backend only' },
+          ]).map((opt) => {
+            const active = engineMode === opt.id;
+            const disabled = opt.id === 'online' && onlineAiDisabled;
+            const ModeIcon = opt.Icon;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                disabled={disabled}
+                aria-label={`${opt.label} AI mode`}
+                title={disabled ? 'Online AI is turned off. Re-enable it to use Online mode.' : opt.title}
+                onClick={() => handleSelectEngineMode(opt.id)}
+                className={`min-h-[30px] px-2.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                  active
+                    ? opt.id === 'offline'
+                      ? 'bg-emerald-600 text-white'
+                      : opt.id === 'online'
+                      ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                      : 'bg-[var(--accent-soft)] text-[var(--fg)] border border-[var(--accent)]/40'
+                    : 'text-[var(--muted)] hover:text-[var(--fg)]'
+                }`}
+              >
+                <ModeIcon className="w-3 h-3 shrink-0" aria-hidden="true" />
+                <span>{opt.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <button
+            type="button"
+            disabled={engineMode === 'offline' || onlineAiDisabled}
+            onClick={handleToggleWebSearch}
+            title={
+              onlineAiDisabled
+                ? 'Online AI is turned off'
+                : engineMode === 'offline'
+                ? 'Web Search is disabled in OFFLINE mode'
+                : 'Toggle Google Search grounding for Online AI (separate from Chat Sync)'
+            }
+            aria-label="Toggle Web Search grounding"
+            aria-pressed={engineMode !== 'offline' && !onlineAiDisabled && webSearchEnabled}
+            className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+              engineMode !== 'offline' && !onlineAiDisabled && webSearchEnabled
+                ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--fg)] font-medium'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]'
+            }`}
+          >
+            <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
+            <span>Search {engineMode !== 'offline' && !onlineAiDisabled && webSearchEnabled ? 'On' : 'Off'}</span>
           </button>
         </div>
       </div>
@@ -2106,37 +2275,29 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                   ) : (
                     <AIMarkdown content={m.content} />
                   )}
-                  {m.role === 'assistant' && m.sources && m.sources.length > 0 && (
-                    <div className="mt-2.5 pt-2 border-t border-[var(--border)]/70">
-                      <div className="text-[10px] font-medium text-[var(--muted)] flex items-center gap-1 mb-1.5">
-                        <Globe className="w-3 h-3" />
-                        <span>Sources</span>
+                  {m.role === 'assistant' && m.citations && m.citations.length > 0 && (
+                    <div className="mt-2 pt-2 border-t border-[var(--border)]/70 space-y-1">
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                        Sources
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {m.sources.map((src) => {
-                          const safeHref = sanitizeSafeWebUrl(src.url);
-                          if (!safeHref) return null;
-                          return (
-                            <a
-                              key={safeHref}
-                              href={safeHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 max-w-full px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)]/80 hover:border-[var(--accent)]/50 text-[11px] text-[var(--fg)] transition-colors"
-                              title={safeHref}
-                            >
-                              <span className="truncate max-w-[180px] sm:max-w-[220px]">
-                                {getSourceDomainLabel(src)}
-                              </span>
-                              <ExternalLink className="w-2.5 h-2.5 text-[var(--muted)] shrink-0" />
-                            </a>
-                          );
-                        })}
+                      <div className="flex flex-col gap-1">
+                        {sanitizeCitations(m.citations).map((c) => (
+                          <a
+                            key={c.url}
+                            href={c.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] text-[var(--accent-2)] hover:underline truncate"
+                          >
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{c.title || c.url}</span>
+                          </a>
+                        ))}
                       </div>
                     </div>
                   )}
                   <div
-                    className={`text-[10px] mt-1.5 flex items-center gap-1.5 ${
+                    className={`text-[10px] mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 ${
                       m.role === 'user' ? 'opacity-75' : 'text-[var(--muted)]'
                     }`}
                   >
@@ -2148,18 +2309,24 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
                         minute: '2-digit',
                       })}
                     </span>
-                    {m.source === 'local_llm' && (
-                      <span className="text-emerald-300/90">
-                        · Local AI{m.backendUsed ? ` (${m.backendUsed})` : ''}
+                    {m.role === 'assistant' && (
+                      <span
+                        className={
+                          m.source === 'local_llm'
+                            ? 'text-emerald-300/95 font-medium'
+                            : m.source === 'online_server'
+                            ? 'text-[var(--accent-2)] font-medium'
+                            : 'text-[var(--muted)] font-medium'
+                        }
+                      >
+                        · {m.engineLabel || formatEngineBadge({
+                          source: m.source,
+                          engineMode: m.engineMode,
+                          modelName: m.modelName,
+                          escalatedFrom: m.escalatedFrom,
+                          searchUsed: m.searchUsed,
+                        })}
                       </span>
-                    )}
-                    {m.source === 'online_server' && (
-                      <span className="text-[var(--accent-2)]">
-                        · Online AI{m.webSearchUsed || (m.sources && m.sources.length > 0) ? ' · Web' : ''}
-                      </span>
-                    )}
-                    {(m.offline || m.source === 'offline_kb') && m.source !== 'local_llm' && (
-                      <span>· offline knowledge</span>
                     )}
                     {isStreamingMsg && (
                       <span className="text-[var(--accent-2)]">· Receiving response...</span>
@@ -2239,57 +2406,16 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         onSubmit={(e) => void handleSend(e)}
         className="p-2.5 sm:p-3 border-t border-[var(--border)] flex gap-2 shrink-0 bg-[var(--surface)]"
       >
-        <button
-          type="button"
-          onClick={toggleWebSearch}
-          disabled={!canUseOnlineBackend}
-          aria-pressed={effectiveWebSearchActive}
-          aria-label={
-            !canUseOnlineBackend
-              ? 'Web search unavailable offline'
-              : effectiveWebSearchActive
-              ? 'Web search on'
-              : webSearchPref === 'off'
-              ? 'Web search off'
-              : 'Web search auto'
-          }
-          title={
-            !canUseOnlineBackend
-              ? 'Web search requires an online connection'
-              : effectiveWebSearchActive
-              ? 'Web search ON — click to turn off'
-              : webSearchPref === 'off'
-              ? 'Web search OFF — click to turn on'
-              : 'Web search Auto (live questions search the web) — click to force online'
-          }
-          className={`min-w-[40px] min-h-[40px] px-2.5 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
-            effectiveWebSearchActive
-              ? 'bg-[var(--accent-soft)] border-[var(--accent)]/40 text-[var(--accent)]'
-              : 'bg-[var(--surface-2)]/60 border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)]'
-          }`}
-        >
-          <Globe className="w-4 h-4" />
-          <span className="hidden sm:inline">Web</span>
-        </button>
         <input
-          ref={composerInputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onFocus={() => {
-            window.setTimeout(() => {
-              messagesScrollRef.current?.scrollTo({ top: messagesScrollRef.current.scrollHeight, behavior: 'auto' });
-            }, 180);
-          }}
-          enterKeyHint="send"
           placeholder={
             localModelReady && !canUseOnlineBackend
               ? 'Message local LEVEL UP AI (offline)...'
-              : effectiveWebSearchActive
-              ? 'Ask anything (web search enabled)...'
               : 'Message LEVEL UP AI...'
           }
-          className="flex-1 min-w-0 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[15px] sm:text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+          className="flex-1 min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
         />
         {activeIsBusy && (activeLocalReqId || (activeJobForConv && !activeJobForConv.needsSubmit)) ? (
           <button
@@ -2319,6 +2445,8 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           onClose={() => setShowLocalAiSettings(false)}
           onStateUpdate={setLocalAiState}
           isOnline={isOnline}
+          onlineAiDisabled={onlineAiDisabled}
+          onToggleOnlineAiDisabled={handleToggleOnlineAiDisabled}
         />
       )}
     </div>

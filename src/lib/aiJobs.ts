@@ -3,7 +3,6 @@ import { apiUrl } from './api';
 import type {
   AIGenerationJob,
   AIJobStatus,
-  AIWebSource,
   AIConversation,
   ChatMessage,
   LocalAIJobRecord,
@@ -76,7 +75,28 @@ export interface SubmitAIJobPayload {
   contextSummary: string;
   knowledgeExcerpts: string;
   retry?: boolean;
-  webSearch?: boolean;
+  searchEnabled?: boolean;
+  escalatedFrom?: string;
+  toolsUsed?: string[];
+}
+
+export interface AICapabilities {
+  onlineConfigured: boolean;
+  model: string;
+  googleSearchSupported: boolean;
+  thinkingLevels: string[];
+  xhighSupported: boolean;
+  authRequired: boolean;
+}
+
+export async function fetchAICapabilities(): Promise<AICapabilities | null> {
+  try {
+    const res = await fetch(apiUrl('/api/ai/capabilities'), { cache: 'no-store' });
+    if (!res.ok) return null;
+    return (await res.json()) as AICapabilities;
+  } catch {
+    return null;
+  }
 }
 
 export async function submitAIJob(
@@ -312,16 +332,18 @@ export function upsertAssistantMessage(
     status?: ChatMessage['status'];
     error?: string;
     source?: ChatMessage['source'];
-    sources?: AIWebSource[];
-    webSearchUsed?: boolean;
+    modelName?: string;
+    engineMode?: ChatMessage['engineMode'];
+    engineLabel?: string;
+    escalatedFrom?: string;
+    searchUsed?: boolean;
+    citations?: ChatMessage['citations'];
+    thinkingLevel?: ChatMessage['thinkingLevel'];
+    toolsUsed?: string[];
   }
 ): ChatMessage[] {
   const idx = messages.findIndex((m) => m.id === patch.id);
   const prev = idx >= 0 ? messages[idx] : undefined;
-  const resolvedSource = patch.source ?? prev?.source;
-  const resolvedSources =
-    patch.sources && patch.sources.length > 0 ? patch.sources : prev?.sources;
-  const resolvedWebSearchUsed = patch.webSearchUsed ?? prev?.webSearchUsed;
   const nextMsg: ChatMessage = {
     id: patch.id,
     role: 'assistant',
@@ -330,9 +352,15 @@ export function upsertAssistantMessage(
     ...(patch.jobId ? { jobId: patch.jobId } : {}),
     ...(patch.status ? { status: patch.status } : {}),
     ...(patch.error ? { error: patch.error } : {}),
-    ...(resolvedSource ? { source: resolvedSource } : {}),
-    ...(resolvedSources && resolvedSources.length > 0 ? { sources: resolvedSources } : {}),
-    ...(resolvedWebSearchUsed ? { webSearchUsed: true } : {}),
+    ...(patch.source ? { source: patch.source } : prev?.source ? { source: prev.source } : {}),
+    ...(patch.modelName ? { modelName: patch.modelName } : prev?.modelName ? { modelName: prev.modelName } : {}),
+    ...(patch.engineMode ? { engineMode: patch.engineMode } : prev?.engineMode ? { engineMode: prev.engineMode } : {}),
+    ...(patch.engineLabel ? { engineLabel: patch.engineLabel } : prev?.engineLabel ? { engineLabel: prev.engineLabel } : {}),
+    ...(patch.escalatedFrom ? { escalatedFrom: patch.escalatedFrom } : prev?.escalatedFrom ? { escalatedFrom: prev.escalatedFrom } : {}),
+    ...(typeof patch.searchUsed === 'boolean' ? { searchUsed: patch.searchUsed } : typeof prev?.searchUsed === 'boolean' ? { searchUsed: prev.searchUsed } : {}),
+    ...(patch.citations && patch.citations.length > 0 ? { citations: patch.citations } : prev?.citations ? { citations: prev.citations } : {}),
+    ...(patch.thinkingLevel ? { thinkingLevel: patch.thinkingLevel } : prev?.thinkingLevel ? { thinkingLevel: prev.thinkingLevel } : {}),
+    ...(patch.toolsUsed && patch.toolsUsed.length > 0 ? { toolsUsed: patch.toolsUsed } : prev?.toolsUsed ? { toolsUsed: prev.toolsUsed } : {}),
   };
   if (idx >= 0) {
     const copy = [...messages];
@@ -350,13 +378,20 @@ export function applyJobToConversationObject(
     | 'assistantMessageId'
     | 'status'
     | 'content'
-    | 'sources'
-    | 'metrics'
     | 'error'
     | 'createdAt'
     | 'completedAt'
     | 'updatedAt'
-  >
+    | 'citations'
+    | 'searchUsed'
+    | 'metrics'
+  >,
+  meta?: {
+    engineMode?: ChatMessage['engineMode'];
+    engineLabel?: string;
+    escalatedFrom?: string;
+    toolsUsed?: string[];
+  }
 ): AIConversation {
   const msgStatus: ChatMessage['status'] =
     job.status === 'completed'
@@ -369,6 +404,16 @@ export function applyJobToConversationObject(
       ? 'streaming'
       : 'sending';
 
+  const searchUsed = Boolean(job.searchUsed ?? job.metrics?.searchUsed);
+  const escalatedFrom = meta?.escalatedFrom || job.metrics?.escalatedFrom;
+  const modelName = job.metrics?.model || 'gemini-helium';
+  const engineMode = meta?.engineMode || (escalatedFrom ? 'auto' : 'online');
+  const engineLabel =
+    meta?.engineLabel ||
+    `${escalatedFrom ? 'AUTO · Escalated to Gemini' : `${engineMode === 'auto' ? 'AUTO' : 'ONLINE'} · Gemini Helium`}${
+      searchUsed ? ' · Google Search' : ''
+    }`;
+
   const updatedMessages = upsertAssistantMessage(conv.messages, {
     id: job.assistantMessageId,
     content: job.content,
@@ -377,8 +422,14 @@ export function applyJobToConversationObject(
     status: msgStatus,
     error: job.error,
     source: 'online_server',
-    sources: job.sources,
-    webSearchUsed: Boolean(job.metrics?.webSearchUsed || (job.sources && job.sources.length > 0)),
+    modelName,
+    engineMode,
+    engineLabel,
+    escalatedFrom,
+    searchUsed,
+    citations: job.citations,
+    thinkingLevel: job.metrics?.thinkingLevel,
+    toolsUsed: meta?.toolsUsed || job.metrics?.toolsUsed,
   });
 
   return {

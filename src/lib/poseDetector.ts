@@ -9,9 +9,16 @@ let sharedImageLandmarker: PoseLandmarker | null = null;
 let loadingVideoPromise: Promise<PoseLandmarker> | null = null;
 let loadingImagePromise: Promise<PoseLandmarker> | null = null;
 
-async function createLandmarker(runningMode: PoseRuntimeMode): Promise<PoseLandmarker> {
-  const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm');
-  const modelAssetPath = '/mediapipe/models/pose_landmarker_lite.task';
+const MEDIAPIPE_WASM_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/wasm';
+const MEDIAPIPE_MODEL_CDN =
+  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+async function initPoseWithDelegate(
+  runningMode: PoseRuntimeMode,
+  wasmBasePath: string,
+  modelAssetPath: string
+): Promise<PoseLandmarker> {
+  const vision = await FilesetResolver.forVisionTasks(wasmBasePath);
   try {
     return await PoseLandmarker.createFromOptions(vision, {
       baseOptions: {
@@ -37,6 +44,19 @@ async function createLandmarker(runningMode: PoseRuntimeMode): Promise<PoseLandm
       minPosePresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
     });
+  }
+}
+
+async function createLandmarker(runningMode: PoseRuntimeMode): Promise<PoseLandmarker> {
+  try {
+    return await initPoseWithDelegate(
+      runningMode,
+      '/mediapipe/wasm',
+      '/mediapipe/models/pose_landmarker_lite.task'
+    );
+  } catch {
+    // Slim Android APKs omit the 33 MB Pose WASM/model binaries; fetch & cache on demand on first scan
+    return await initPoseWithDelegate(runningMode, MEDIAPIPE_WASM_CDN, MEDIAPIPE_MODEL_CDN);
   }
 }
 

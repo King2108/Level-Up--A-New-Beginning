@@ -1,132 +1,44 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  Bell,
-  CalendarPlus,
-  CheckCircle2,
-  ClipboardPaste,
-  ImagePlus,
-  Loader2,
-  Plus,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { AlertTriangle, Bell, CalendarPlus, CheckCircle2, ImagePlus, Plus, Trash2, Upload } from 'lucide-react';
 import {
   CATEGORY_META,
-  type AttendanceStatus,
-  type AutoPlanPreferences,
-  type ExamDeadline,
   type FlexibleGoal,
   type LevelUpState,
   type TaskCategory,
   type TaskItem,
 } from '../types/levelup';
 import { getISOWeekKey, getMonthKey, makeId, todayISO } from '../lib/storage';
-import { toLocalDateKey } from '../lib/streak';
-import { isLectureTask } from '../lib/attendance';
-import { apiUrl, hasConfiguredApiBase } from '../lib/api';
-import { buildAIRequestHeaders } from '../lib/aiJobs';
-import { auth } from '../lib/firebase';
 import {
   buildTaskFromImportedEntry,
-  deriveRecurrenceFromDays,
-  formatDaysShort,
-  formatImportedTaskTitle,
-  getNextOccurrenceDate,
   parseIcsTimetable,
-  parseTimetableText,
-  verifyTimetableEntries,
-  weekdayForDateKey,
   type ImportedScheduleEntry,
 } from '../lib/timetableImport';
-import { scanTimetableImageLocally } from '../lib/timetableOcr';
 import { OptionSelect } from './OptionSelect';
 import { SectionHeader } from './BrandMark';
-import { AttendancePanel } from './AttendancePanel';
-import { ExamsPanel } from './ExamsPanel';
-import { FreeSlotPlannerCard } from './FreeSlotPlannerCard';
+import { ScreenshotTaskModal } from './ScreenshotTaskModal';
 
 interface PlanningViewProps {
   state: LevelUpState;
+  isOnline?: boolean;
   onAddDailyTask: (task: TaskItem, withAlarm: boolean) => void;
-  onImportTimetableTasks?: (tasks: TaskItem[], withAlarms: boolean) => void;
-  onAddScheduledBatch?: (tasks: TaskItem[], withAlarms: boolean) => void;
   onRescheduleTask: (taskId: string, date: string, time: string) => void;
   onSaveGoal: (goal: FlexibleGoal) => void;
   onDeleteGoal: (goalId: string) => void;
   onSaveReviewNote: (periodKey: string, note: string) => void;
-  onLogAttendance?: (entry: {
-    subject: string;
-    date: string;
-    time?: string;
-    status: AttendanceStatus;
-    note?: string;
-  }) => void;
-  onDeleteAttendanceRecord?: (recordId: string) => void;
-  onSetAttendanceTargetPct?: (pct: number) => void;
-  onSaveExamDeadline?: (exam: ExamDeadline) => void;
-  onDeleteExamDeadline?: (examId: string) => void;
-  onScheduleExamStudyToday?: (exam: ExamDeadline) => void;
-  onUpdateAutoPlanPrefs?: (prefs: AutoPlanPreferences) => void;
-}
-
-async function compressTimetableImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxDim = 1600;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w >= h) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
-          }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Could not prepare image for reading.'));
-          return;
-        }
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, w, h);
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
-      };
-      img.onerror = () => reject(new Error('Could not open that image file.'));
-      img.src = typeof reader.result === 'string' ? reader.result : '';
-    };
-    reader.onerror = () => reject(new Error('Could not read that image file.'));
-    reader.readAsDataURL(file);
-  });
+  onOpenTasksView?: () => void;
 }
 
 export const PlanningView: React.FC<PlanningViewProps> = ({
   state,
+  isOnline = typeof navigator !== 'undefined' ? navigator.onLine : false,
   onAddDailyTask,
-  onImportTimetableTasks,
-  onAddScheduledBatch,
   onRescheduleTask,
   onSaveGoal,
   onDeleteGoal,
   onSaveReviewNote,
-  onLogAttendance,
-  onDeleteAttendanceRecord,
-  onSetAttendanceTargetPct,
-  onSaveExamDeadline,
-  onDeleteExamDeadline,
-  onScheduleExamStudyToday,
-  onUpdateAutoPlanPrefs,
+  onOpenTasksView,
 }) => {
-  const [level, setLevel] = useState<'daily' | 'weekly' | 'monthly' | 'attendance' | 'exams'>('daily');
+  const [level, setLevel] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [selectedDate, setSelectedDate] = useState(todayISO());
   const currentWeek = getISOWeekKey();
   const currentMonth = getMonthKey();
@@ -145,229 +57,28 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   const [gTarget, setGTarget] = useState('3');
   const [gUnit, setGUnit] = useState('sessions');
 
-  // College Timetable import state (Screenshot / JPG, .ics, or Paste Text)
+  // College Timetable / .ics Calendar Import & Screenshot-to-Task state
   const [importOpen, setImportOpen] = useState(false);
-  const [importMode, setImportMode] = useState<'image' | 'ics' | 'text'>('image');
+  const [screenshotModalOpen, setScreenshotModalOpen] = useState(false);
   const [importPreview, setImportPreview] = useState<ImportedScheduleEntry[]>([]);
   const [importAlarm, setImportAlarm] = useState(true);
-  const [importRepeatWeekly, setImportRepeatWeekly] = useState(true);
-  const [autoAddOnScan, setAutoAddOnScan] = useState(false);
-  const [fallbackDaysMode, setFallbackDaysMode] = useState<'weekdays' | 'selected' | 'daily'>('weekdays');
-  const [scanConsent, setScanConsent] = useState(false);
-  const [scanningImage, setScanningImage] = useState(false);
-  const [scanStatusLabel, setScanStatusLabel] = useState('');
-  const [pasteText, setPasteText] = useState('');
   const [importMsg, setImportMsg] = useState('');
-  const [importErr, setImportErr] = useState('');
   const icsInputRef = useRef<HTMLInputElement>(null);
-  const imgInputRef = useRef<HTMLInputElement>(null);
-
-  const applyFallbackDaysIfMissing = (entries: ImportedScheduleEntry[]): ImportedScheduleEntry[] => {
-    const selectedWd = weekdayForDateKey(selectedDate);
-    const fallbackDays =
-      fallbackDaysMode === 'daily'
-        ? [0, 1, 2, 3, 4, 5, 6]
-        : fallbackDaysMode === 'selected' && selectedWd !== null
-        ? [selectedWd]
-        : [1, 2, 3, 4, 5];
-
-    return entries.map((entry) => {
-      if ((entry.daysOfWeek && entry.daysOfWeek.length > 0) || !importRepeatWeekly) {
-        return entry;
-      }
-      const recurrence = deriveRecurrenceFromDays(fallbackDays, 'weekdays');
-      return {
-        ...entry,
-        daysOfWeek: fallbackDays,
-        recurrence,
-        date: getNextOccurrenceDate(fallbackDays, recurrence, todayISO()),
-      };
-    });
-  };
-
-  const commitEntries = (entries: ImportedScheduleEntry[]) => {
-    if (entries.length === 0) return;
-    const tasksToCreate = entries.map((entry) =>
-      buildTaskFromImportedEntry(entry, importAlarm, {
-        repeatWeekly: importRepeatWeekly,
-        referenceDate: todayISO(),
-      })
-    );
-    if (onImportTimetableTasks) {
-      onImportTimetableTasks(tasksToCreate, importAlarm);
-    } else {
-      for (const task of tasksToCreate) {
-        onAddDailyTask(task, importAlarm);
-      }
-    }
-    setImportPreview([]);
-    setImportErr('');
-    setImportMsg(
-      `Added ${tasksToCreate.length} lecture${tasksToCreate.length === 1 ? '' : 's'} — ${
-        importRepeatWeekly ? 'repeating automatically on matching days.' : 'scheduled once.'
-      }`
-    );
-  };
-
-  const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    setImportErr('');
-    setImportMsg('');
-
-    if (!scanConsent) {
-      setImportErr('Tick the consent box above before uploading your timetable image.');
-      return;
-    }
-    if (!hasConfiguredApiBase()) {
-      setImportErr('Online timetable reader is unavailable right now. Use Paste Text or .ics offline.');
-      return;
-    }
-
-    setScanningImage(true);
-    setScanStatusLabel('Preparing image...');
-    try {
-      const dataUrl = await compressTimetableImage(file);
-
-      // 1) Try online AI vision reader when a backend server is configured
-      let onlineEntries: ImportedScheduleEntry[] | null = null;
-      let onlineNote = '';
-      if (hasConfiguredApiBase()) {
-        try {
-          setScanStatusLabel('Scanning with AI vision...');
-          const headers = await buildAIRequestHeaders(auth.currentUser);
-          const res = await fetch(apiUrl('/api/ai/parse-timetable'), {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              dataUrl,
-              consentConfirmed: true,
-              referenceDate: todayISO(),
-            }),
-          });
-          const data = (await res.json().catch(() => ({}))) as {
-            entries?: ImportedScheduleEntry[];
-            note?: string;
-            error?: string;
-          };
-          if (res.ok) {
-            onlineEntries = verifyTimetableEntries(data.entries || [], todayISO()).entries;
-            onlineNote = data.note || '';
-          } else if (res.status !== 503 && res.status !== 404 && res.status !== 502) {
-            throw new Error(data.error || 'Could not read timetable image.');
-          }
-        } catch (onlineErr) {
-          // Fall back to local OCR below if the online endpoint cannot be reached
-          if (onlineErr instanceof Error && /consent|invalid|too large/i.test(onlineErr.message)) {
-            throw onlineErr;
-          }
-        }
-      }
-
-      if (onlineEntries !== null) {
-        const normalized = applyFallbackDaysIfMissing(onlineEntries);
-        if (normalized.length === 0) {
-          setImportPreview([]);
-          setImportErr(onlineNote || 'No lecture slots detected. Try a sharper, cropped screenshot.');
-          return;
-        }
-        if (autoAddOnScan) {
-          commitEntries(normalized);
-          if (onlineNote) {
-            setImportMsg((prev) => `${prev} (${onlineNote})`);
-          }
-        } else {
-          setImportPreview(normalized);
-          setImportMsg(
-            `Detected ${normalized.length} lecture slot${normalized.length === 1 ? '' : 's'}${
-              onlineNote ? ` — ${onlineNote}` : ' — review and tap Add All.'
-            }`
-          );
-        }
-        return;
-      }
-
-      // 2) Real client-side OCR fallback (works directly in standalone APK without backend URL or API key)
-      const ocr = await scanTimetableImageLocally(dataUrl, todayISO(), (label, pct) => {
-        setScanStatusLabel(`${label} ${pct > 0 && pct < 100 ? `(${pct}%)` : ''}`.trim());
-      });
-      const verifiedOcr = verifyTimetableEntries(ocr.entries, todayISO());
-      const normalizedOcr = applyFallbackDaysIfMissing(verifiedOcr.entries);
-
-      if (normalizedOcr.length > 0) {
-        if (autoAddOnScan) {
-          commitEntries(normalizedOcr);
-          setImportMsg((prev) => `${prev} (read via on-device OCR — verify times if needed)`);
-        } else {
-          setImportPreview(normalizedOcr);
-          setImportMsg(
-            `Detected ${normalizedOcr.length} lecture slot${normalizedOcr.length === 1 ? '' : 's'} via on-device OCR — review and tap Add All.`
-          );
-        }
-      } else if (ocr.rawText.trim().length > 0) {
-        setPasteText(ocr.rawText);
-        setImportMode('text');
-        setImportPreview([]);
-        setImportMsg(
-          'Text extracted from your screenshot. Grid tables can need quick cleanup — check the lines below (like "Mon 09:00-10:00 Subject") and tap Detect Lecture Slots.'
-        );
-      } else {
-        setImportPreview([]);
-        setImportErr(
-          'Could not read text from that image. Try a sharper, cropped screenshot or use Paste Text / .ics.'
-        );
-      }
-    } catch (err) {
-      setImportErr(err instanceof Error ? err.message : 'Could not scan timetable image.');
-    } finally {
-      setScanningImage(false);
-      setScanStatusLabel('');
-    }
-  };
-
-  const handleParseText = () => {
-    setImportErr('');
-    setImportMsg('');
-    const parsed = parseTimetableText(pasteText, todayISO());
-    const normalized = applyFallbackDaysIfMissing(parsed);
-    if (normalized.length === 0) {
-      setImportPreview([]);
-      setImportErr(
-        'No time slots found. Try formats like "Mon 09:00-10:00 Data Structures" or "Monday: 9:00-10:00 Math, 10:00-11:00 Physics".'
-      );
-      return;
-    }
-    if (autoAddOnScan) {
-      commitEntries(normalized);
-      setPasteText('');
-    } else {
-      setImportPreview(normalized);
-      setImportMsg(`Detected ${normalized.length} lecture slot${normalized.length === 1 ? '' : 's'} — review and tap Add All.`);
-    }
-  };
 
   const handleIcsFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImportErr('');
     const reader = new FileReader();
     reader.onload = () => {
       const text = typeof reader.result === 'string' ? reader.result : '';
       const parsed = parseIcsTimetable(text);
       if (parsed.length === 0) {
-        setImportMsg('');
-        setImportErr('No calendar events found in that file.');
+        setImportMsg('No calendar events found in that file.');
         setImportPreview([]);
       } else {
         setImportPreview(parsed);
-        setImportMsg(`Found ${parsed.length} event${parsed.length === 1 ? '' : 's'} — review and tap Add All.`);
+        setImportMsg(`Found ${parsed.length} event${parsed.length === 1 ? '' : 's'} — review and tap Import.`);
       }
-    };
-    reader.onerror = () => {
-      setImportMsg('');
-      setImportErr('Could not read that calendar file.');
-      setImportPreview([]);
     };
     reader.readAsText(file);
     e.target.value = '';
@@ -375,13 +86,26 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
 
   const handleCommitImport = () => {
     if (importPreview.length === 0) return;
-    commitEntries(importPreview);
+    let added = 0;
+    for (const entry of importPreview) {
+      const exists = state.tasks.some(
+        (t) =>
+          t.title.trim().toLowerCase() === entry.title.trim().toLowerCase() &&
+          t.scheduledDate === entry.date &&
+          t.scheduledTime === entry.startTime
+      );
+      if (exists) continue;
+      onAddDailyTask(buildTaskFromImportedEntry(entry, importAlarm), importAlarm);
+      added++;
+    }
+    setImportPreview([]);
+    setImportMsg(added > 0 ? `Imported ${added} class${added === 1 ? '' : 'es'} into Plan.` : 'All events were already in Plan.');
   };
 
   const dailyTasks = useMemo(
     () =>
       state.tasks
-        .filter((t) => toLocalDateKey(t.scheduledDate) === selectedDate)
+        .filter((t) => t.scheduledDate === selectedDate)
         .sort((a, b) => (a.scheduledTime || '99:99').localeCompare(b.scheduledTime || '99:99')),
     [state.tasks, selectedDate]
   );
@@ -389,31 +113,17 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   // Detect simple time overlap conflicts on the selected day
   const conflicts = useMemo(() => {
     const msgs: string[] = [];
-    const timed = dailyTasks.filter(
-      (t) => !!t.scheduledTime && t.status !== 'missed' && t.status !== 'completed'
-    );
-    const parseMinutes = (raw?: string): number | null => {
-      if (!raw) return null;
-      const parts = raw.split(':');
-      if (parts.length !== 2) return null;
-      const h = Number(parts[0]);
-      const m = Number(parts[1]);
-      if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) {
-        return null;
-      }
-      return h * 60 + m;
-    };
+    const timed = dailyTasks.filter((t) => !!t.scheduledTime);
     for (let i = 0; i < timed.length; i++) {
       for (let j = i + 1; j < timed.length; j++) {
         const a = timed[i];
         const b = timed[j];
-        const aStart = parseMinutes(a.scheduledTime);
-        const bStart = parseMinutes(b.scheduledTime);
-        if (aStart === null || bStart === null) continue;
-        const aDur = Number.isFinite(a.targetMinutes) && (a.targetMinutes || 0) > 0 ? a.targetMinutes! : 30;
-        const bDur = Number.isFinite(b.targetMinutes) && (b.targetMinutes || 0) > 0 ? b.targetMinutes! : 30;
-        const aEnd = aStart + aDur;
-        const bEnd = bStart + bDur;
+        const [ah, am] = (a.scheduledTime || '00:00').split(':').map(Number);
+        const [bh, bm] = (b.scheduledTime || '00:00').split(':').map(Number);
+        const aStart = ah * 60 + am;
+        const aEnd = aStart + (a.targetMinutes || 30);
+        const bStart = bh * 60 + bm;
+        const bEnd = bStart + (b.targetMinutes || 30);
         if (Math.max(aStart, bStart) < Math.min(aEnd, bEnd)) {
           msgs.push(`Overlap between “${a.title}” (${a.scheduledTime}) and “${b.title}” (${b.scheduledTime}).`);
         }
@@ -473,20 +183,19 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
       <SectionHeader
         kicker="Time Architecture"
         title="Planning Centre"
+        subtitle="Three independent layers — weekly and monthly goals are never duplicated into daily tasks."
       />
 
       {/* Independent Level Switcher */}
       <div
         role="tablist"
         aria-label="Planning layers"
-        className="grid grid-cols-5 gap-1 p-1 rounded-xl lu-plate w-full max-w-full overflow-hidden sm:w-fit sm:inline-grid"
+        className="grid grid-cols-3 gap-1 p-1 rounded-xl lu-plate w-full max-w-full overflow-hidden sm:w-fit sm:inline-grid"
       >
         {([
-          { id: 'daily', title: 'Daily', sub: '' },
-          { id: 'weekly', title: 'Weekly', sub: currentWeek },
-          { id: 'monthly', title: 'Monthly', sub: currentMonth },
-          { id: 'attendance', title: 'Attend', sub: '' },
-          { id: 'exams', title: 'Exams', sub: '' },
+          { id: 'daily', title: 'Daily Schedule', sub: '' },
+          { id: 'weekly', title: 'Weekly Goals', sub: currentWeek },
+          { id: 'monthly', title: 'Monthly Goals', sub: currentMonth },
         ] as const).map((t) => (
           <button
             key={t.id}
@@ -494,14 +203,14 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             type="button"
             aria-selected={level === t.id}
             onClick={() => setLevel(t.id)}
-            className={`min-w-0 min-h-[42px] h-full px-1 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium leading-tight text-center flex flex-col items-center justify-center cursor-pointer transition-colors ${
+            className={`min-w-0 min-h-[44px] h-full px-1.5 sm:px-4 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium leading-tight text-center flex flex-col items-center justify-center cursor-pointer transition-colors break-words ${
               level === t.id ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold' : 'text-[var(--muted)] hover:text-[var(--fg)]'
             }`}
           >
-            <span className="max-w-full truncate">{t.title}</span>
+            <span className="max-w-full">{t.title}</span>
             {t.sub && (
               <span
-                className={`hidden sm:block text-[9.5px] font-mono-num leading-tight mt-0.5 max-w-full truncate ${
+                className={`text-[9.5px] sm:text-[10px] font-mono-num leading-tight mt-0.5 max-w-full truncate ${
                   level === t.id ? 'opacity-80' : 'text-[var(--muted)]/80'
                 }`}
               >
@@ -593,7 +302,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             </div>
           </form>
 
-          {/* Collapsible College Timetable Auto-Import (Screenshot / JPG / .ics / Text) */}
+          {/* Collapsible College Timetable / .ics Calendar Import */}
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
             <button
               type="button"
@@ -602,241 +311,87 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
             >
               <span className="flex items-center gap-2 text-xs font-semibold text-[var(--fg)]">
                 <CalendarPlus className="w-4 h-4 text-[var(--accent)]" />
-                College Timetable Import (Screenshot / JPG / .ics)
+                Import Screenshot, Timetable or Calendar (.ics)
               </span>
               <span className="text-[11px] text-[var(--muted)]">{importOpen ? 'Hide' : 'Open'}</span>
             </button>
             {importOpen && (
-              <div className="px-3.5 pb-3.5 pt-2.5 border-t border-[var(--border)] space-y-3 text-xs">
-                {/* Mode switcher */}
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--surface-2)]/60 border border-[var(--border)]">
-                  {([
-                    { id: 'image', label: 'Photo / JPG', icon: ImagePlus },
-                    { id: 'text', label: 'Paste Text', icon: ClipboardPaste },
-                    { id: 'ics', label: '.ics File', icon: Upload },
-                  ] as const).map((m) => {
-                    const Icon = m.icon;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => {
-                          setImportMode(m.id);
-                          setImportErr('');
-                          setImportMsg('');
-                        }}
-                        className={`min-h-[34px] px-2 rounded-md text-[11px] font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                          importMode === m.id
-                            ? 'bg-[var(--accent)] text-[var(--accent-fg)] font-semibold'
-                            : 'text-[var(--muted)] hover:text-[var(--fg)]'
-                        }`}
-                      >
-                        <Icon className="w-3.5 h-3.5" />
-                        <span>{m.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Shared auto-schedule options */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-[var(--muted)]">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={importRepeatWeekly}
-                      onChange={(e) => setImportRepeatWeekly(e.target.checked)}
-                      className="accent-[var(--accent)]"
-                    />
-                    <span className="text-[var(--fg)]">Auto-repeat weekly in Tasks</span>
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={autoAddOnScan}
-                      onChange={(e) => setAutoAddOnScan(e.target.checked)}
-                      className="accent-[var(--accent)]"
-                    />
-                    <span>Auto-add after scan</span>
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--border)] space-y-2.5 text-xs">
+                <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                  Upload any <strong className="text-[var(--fg)]">screenshot</strong> (timetable, study plan, to-do list, workout, reading, exams) or an <strong className="text-[var(--fg)]">.ics</strong> calendar file. Everything works offline on your device.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setScreenshotModalOpen(true)}
+                    className="min-h-[36px] px-3 rounded-lg bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5" /> Scan Screenshot / Paste Text
+                  </button>
+                  <input
+                    ref={icsInputRef}
+                    type="file"
+                    accept=".ics,text/calendar"
+                    onChange={handleIcsFile}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => icsInputRef.current?.click()}
+                    className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" /> Choose .ics file
+                  </button>
+                  <label className="inline-flex items-center gap-1.5 text-[var(--muted)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={importAlarm}
                       onChange={(e) => setImportAlarm(e.target.checked)}
                       className="accent-[var(--accent)]"
                     />
-                    <Bell className="w-3.5 h-3.5" />
-                    <span>Set alarms</span>
+                    <Bell className="w-3.5 h-3.5" /> Set alarms
                   </label>
                 </div>
 
-                {/* Image / Screenshot Mode */}
-                {importMode === 'image' && (
-                  <div className="space-y-2.5">
-                    <label className="flex items-start gap-2 text-[11px] text-[var(--muted)] cursor-pointer leading-snug">
-                      <input
-                        type="checkbox"
-                        checked={scanConsent}
-                        onChange={(e) => setScanConsent(e.target.checked)}
-                        className="accent-[var(--accent)] mt-0.5 shrink-0"
-                      />
-                      <span>
-                        Allow one-time reading of this timetable image to extract lecture slots (never stored on the server).
-                      </span>
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] text-[var(--muted)]">If no days shown:</span>
-                      <OptionSelect<'weekdays' | 'selected' | 'daily'>
-                        fitContent
-                        value={fallbackDaysMode}
-                        title="Default days when image omits weekdays"
-                        onChange={setFallbackDaysMode}
-                        options={[
-                          { value: 'weekdays', label: 'Mon–Fri' },
-                          { value: 'selected', label: 'Selected day' },
-                          { value: 'daily', label: 'Every day' },
-                        ]}
-                        triggerClassName="min-h-[32px] px-2.5 bg-[var(--surface-2)] text-[11px]"
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        ref={imgInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={(e) => void handleImageFile(e)}
-                        className="hidden"
-                      />
-                      <button
-                        type="button"
-                        disabled={scanningImage || !scanConsent}
-                        onClick={() => imgInputRef.current?.click()}
-                        className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-45"
-                      >
-                        {scanningImage ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        ) : (
-                          <ImagePlus className="w-3.5 h-3.5" />
-                        )}
-                        <span>
-                          {scanningImage
-                            ? scanStatusLabel || 'Reading timetable...'
-                            : 'Upload Screenshot / JPG'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
+                {importMsg && (
+                  <p className="text-[11px] text-[var(--emerald)]">{importMsg}</p>
                 )}
-
-                {/* Paste Text Mode (100% offline) */}
-                {importMode === 'text' && (
-                  <div className="space-y-2">
-                    <textarea
-                      value={pasteText}
-                      onChange={(e) => setPasteText(e.target.value)}
-                      rows={4}
-                      placeholder={'Mon-Fri 09:00-10:00 Engineering Math\nMon,Wed,Fri 10:15-11:15 Data Structures\nTue 14:00-16:00 DBMS Lab'}
-                      className="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-xs text-[var(--fg)] font-mono-num"
-                    />
-                    <button
-                      type="button"
-                      disabled={!pasteText.trim()}
-                      onClick={handleParseText}
-                      className="min-h-[36px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer disabled:opacity-45"
-                    >
-                      Detect Lecture Slots
-                    </button>
-                  </div>
-                )}
-
-                {/* .ics File Mode (100% offline) */}
-                {importMode === 'ics' && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      ref={icsInputRef}
-                      type="file"
-                      accept=".ics,text/calendar"
-                      onChange={handleIcsFile}
-                      className="hidden"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => icsInputRef.current?.click()}
-                      className="min-h-[36px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--fg)] text-xs font-medium flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-3.5 h-3.5" /> Choose .ics file
-                    </button>
-                  </div>
-                )}
-
-                {importErr && <p className="text-[11px] text-[var(--danger)]">{importErr}</p>}
-                {importMsg && <p className="text-[11px] text-[var(--emerald)]">{importMsg}</p>}
 
                 {importPreview.length > 0 && (
-                  <div className="space-y-2.5">
-                    <div className="text-[11px] font-medium text-[var(--fg)]">
-                      Confirm these {importPreview.length} lecture task{importPreview.length === 1 ? '' : 's'} (task name · allotted time):
-                    </div>
-                    <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/40">
+                  <div className="space-y-2">
+                    <div className="max-h-44 overflow-y-auto divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/40">
                       {importPreview.map((ev) => (
                         <div key={ev.id} className="px-2.5 py-2 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-xs font-medium text-[var(--fg)] truncate">
-                              {formatImportedTaskTitle(ev.title, ev.room)}
-                            </div>
+                            <div className="text-xs font-medium text-[var(--fg)] truncate">{ev.title}</div>
                             <div className="text-[10.5px] text-[var(--muted)] font-mono-num">
-                              {ev.startTime}
-                              {ev.endTime ? `–${ev.endTime}` : ''} · {ev.durationMin}m ·{' '}
-                              {formatDaysShort(ev.daysOfWeek, ev.recurrence)}
+                              {ev.date} · {ev.startTime} · {ev.durationMin}m
+                              {ev.recurrence !== 'none' ? ` · ${ev.recurrence}` : ''}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => setImportPreview((prev) => prev.filter((x) => x.id !== ev.id))}
-                            aria-label={`Remove ${formatImportedTaskTitle(ev.title, ev.room)}`}
-                            className="p-1 text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer shrink-0"
+                            aria-label="Remove event"
+                            className="p-1 text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleCommitImport}
-                        className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
-                      >
-                        Confirm & Create {importPreview.length} Task{importPreview.length === 1 ? '' : 's'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setImportPreview([]);
-                          setImportMsg('');
-                          setImportErr('');
-                        }}
-                        className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)] text-xs cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCommitImport}
+                      className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
+                    >
+                      Import {importPreview.length} to Plan
+                    </button>
                   </div>
                 )}
               </div>
             )}
           </div>
-
-          {onAddScheduledBatch && onUpdateAutoPlanPrefs && (
-            <FreeSlotPlannerCard
-              selectedDate={selectedDate}
-              tasks={state.tasks}
-              exams={state.examDeadlines || []}
-              prefs={state.autoPlanPrefs}
-              onUpdatePrefs={onUpdateAutoPlanPrefs}
-              onAddBatchTasks={onAddScheduledBatch}
-            />
-          )}
 
           {conflicts.length > 0 && (
             <div className="rounded-xl border border-[var(--gold)]/40 bg-[var(--surface)] p-3.5 space-y-1">
@@ -1049,27 +604,16 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
         );
       })()}
 
-      {level === 'attendance' && (
-        <AttendancePanel
-          records={state.attendanceRecords || []}
-          targetPct={state.attendanceTargetPct ?? 75}
-          knownSubjects={Array.from(
-            new Set(state.tasks.filter((t) => isLectureTask(t)).map((t) => t.title.trim()).filter(Boolean))
-          )}
-          onSetTargetPct={(pct) => onSetAttendanceTargetPct?.(pct)}
-          onLogAttendance={(entry) => onLogAttendance?.(entry)}
-          onDeleteRecord={(recordId) => onDeleteAttendanceRecord?.(recordId)}
-        />
-      )}
-
-      {level === 'exams' && (
-        <ExamsPanel
-          exams={state.examDeadlines || []}
-          onSaveExam={(exam) => onSaveExamDeadline?.(exam)}
-          onDeleteExam={(examId) => onDeleteExamDeadline?.(examId)}
-          onScheduleStudyToday={(exam) => onScheduleExamStudyToday?.(exam)}
-        />
-      )}
+      <ScreenshotTaskModal
+        open={screenshotModalOpen}
+        isOnline={isOnline}
+        existingTasks={state.tasks}
+        defaultDate={selectedDate}
+        sourceLabel="Plan"
+        onClose={() => setScreenshotModalOpen(false)}
+        onAddTask={(task, alarm) => onAddDailyTask(task, Boolean(alarm))}
+        onOpenTasksView={onOpenTasksView}
+      />
     </div>
   );
 };

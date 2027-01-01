@@ -295,5 +295,79 @@ export function buildPersonalDevelopmentContext(
     }
   }
 
+  // Five-Pillar Personal Development Synthesis (only from authorized data — never guesses missing pillars)
+  if (!compact) {
+    const pillars: string[] = [];
+    const todayHabit = state.habits?.[today];
+
+    if (state.settings.aiShareFitness) {
+      const hasSleep = Boolean(todayHabit && typeof todayHabit.sleepHours === 'number' && todayHabit.sleepHours > 0);
+      const runsCount = state.runs.filter((r) => {
+        const d = toLocalDateKey(r.createdAt);
+        return d && d >= sevenDaysAgo && d <= today;
+      }).length;
+      const gymCount = state.gymSessions.filter((g) => {
+        const d = toLocalDateKey(g.createdAt);
+        return d && d >= sevenDaysAgo && d <= today;
+      }).length;
+      pillars.push(
+        `Physical [Verified]: ${runsCount} run(s), ${gymCount} gym session(s) in 7d${
+          hasSleep ? `, sleep ${todayHabit!.sleepHours}h [User-provided]` : ', sleep [Unknown]'
+        }.`
+      );
+    }
+
+    if (state.settings.aiShareWellbeing) {
+      const recentMed = (state.meditations || []).filter((m) => {
+        const d = toLocalDateKey(m.createdAt);
+        return d && d >= sevenDaysAgo && d <= today;
+      }).length;
+      pillars.push(`Mental [Verified]: ${recentMed} breathing/meditation session(s) in 7d.`);
+    }
+
+    if (state.settings.aiShareSchedule) {
+      const streakInfo = (() => {
+        try {
+          return computeStreakAnalytics(state);
+        } catch {
+          return null;
+        }
+      })();
+      if (streakInfo) {
+        pillars.push(
+          `Discipline [Verified]: ${streakInfo.weeklyActiveDays}/7 active days, streak ${streakInfo.currentStreak}d.`
+        );
+      }
+    }
+
+    if (state.settings.aiShareWellbeing && (state.journals || []).length > 0) {
+      const j7 = state.journals.filter((j) => {
+        const d = toLocalDateKey(j.date || j.createdAt);
+        return d && d >= sevenDaysAgo && d <= today;
+      }).length;
+      pillars.push(`Self-awareness [Verified]: ${j7} reflection entry/entries in 7d (journal text excluded for privacy).`);
+    }
+
+    if (state.settings.aiShareStudy) {
+      const s7 = state.studyRecords.filter((r) => {
+        const d = toLocalDateKey(r.date || r.createdAt);
+        return d && d >= sevenDaysAgo && d <= today;
+      });
+      const hrs = (s7.reduce((sum, r) => sum + (r.durationMin || 0), 0) / 60).toFixed(1);
+      pillars.push(`Intelligence [Verified]: ${hrs}h BTech study in 7d connecting learning, planning & execution.`);
+    }
+
+    // Cross-domain non-shaming observation [Inferred]
+    if (state.settings.aiShareFitness && state.settings.aiShareWellbeing && todayHabit?.sleepHours && todayHabit.sleepHours < 6) {
+      pillars.push(
+        `Cross-domain [Inferred]: recent short sleep (${todayHabit.sleepHours}h) can temporarily lower gym power and focus — rest or lighter pacing is smart, never a failure.`
+      );
+    }
+
+    if (pillars.length > 0) {
+      sections.push(`Five-Pillar Overview:\n${pillars.join('\n')}`);
+    }
+  }
+
   return sections.join('\n');
 }

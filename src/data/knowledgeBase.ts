@@ -1,6 +1,4 @@
-import { DAILY_SPARK_CATALOG } from './dailySparkQuotes';
-
-export const KNOWLEDGE_BASE_VERSION = '2.2.0';
+export const KNOWLEDGE_BASE_VERSION = '3.0.0';
 
 export type KnowledgeDomainKey =
   | 'physical'
@@ -22,6 +20,12 @@ export interface KnowledgeArticle {
   keywords: string[];
   sourceNote: string;
   version?: string;
+  keyConcepts?: string[];
+  examples?: string[];
+  formulas?: string[];
+  references?: string[];
+  reviewDate?: string;
+  warnings?: string[];
 }
 
 export const KNOWLEDGE_DOMAIN_LABELS: Record<KnowledgeDomainKey, string> = {
@@ -617,6 +621,169 @@ export const KNOWLEDGE_BASE: KnowledgeArticle[] = [
     sourceNote: 'Verified from AndroidManifest.xml, LevelUpWidgetProvider.java, LevelUpQuickTileService.java, MorningRolloverModal.tsx, and WellbeingMonitorEngine.java.',
     version: '2.2.0',
   },
+  {
+    id: 'acad-eng-math-gate-formulas',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Engineering Mathematics & GATE Core Reference',
+    summary:
+      'High-yield foundations across linear algebra, calculus, ODEs, transforms, and probability used throughout BTech coursework and GATE.',
+    takeaways: [
+      'Linear Algebra: eigenvalues satisfy det(A - lambda*I) = 0; trace(A) = sum of eigenvalues and det(A) = product of eigenvalues. Rank-nullity: rank(A) + nullity(A) = number of columns.',
+      'Transforms: Laplace handles initial-value linear ODEs and stability (poles in LHP); Fourier series/transforms analyze frequency spectra of periodic/aperiodic signals.',
+      'Probability & Statistics: use Bayes theorem to update beliefs from observed evidence; distinguish independent events P(A intersect B) = P(A)P(B) from mutually exclusive events.',
+      'For GATE mocks, categorize every wrong answer as concept gap, formula recall slip, misread condition, or time pressure.',
+    ],
+    keywords: [
+      'eigenvalue', 'determinant', 'trace', 'rank', 'nullity', 'laplace', 'fourier',
+      'bayes', 'probability', 'ode', 'differential equation', 'calculus', 'gate formula',
+      'engineering math', 'matrix', 'integral', 'vector calculus', 'formula',
+    ],
+    keyConcepts: ['rank-nullity theorem', 'eigenvalues & eigenvectors', 'Laplace transform', 'Bayes theorem', 'mean value theorem'],
+    formulas: [
+      'det(A - λI) = 0; trace(A) = Σλᵢ; det(A) = Πλᵢ',
+      'P(A|B) = P(B|A)P(A) / P(B)',
+      'rank(A) + nullity(A) = n',
+    ],
+    examples: ['For a 2x2 matrix [[3, 1], [0, 5]], eigenvalues are 3 and 5, trace = 8, determinant = 15.'],
+    references: ['Kreyszig — Advanced Engineering Mathematics', 'MIT OCW 18.06 Linear Algebra', 'Standard GATE Engineering Mathematics Syllabus'],
+    sourceNote: 'Standard undergraduate engineering mathematics reference.',
+    reviewDate: '2027-01-01',
+    version: '3.0.0',
+  },
+  {
+    id: 'acad-physics-foundations',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Physics Fundamentals: Mechanics, Thermodynamics & EM',
+    summary:
+      'Solve physics problems reliably using conservation laws, free-body diagrams, dimensional checks, and limiting-case verification.',
+    takeaways: [
+      'Start mechanics problems with a clean free-body diagram and coordinate axes; check whether energy or momentum is conserved before grinding kinematics.',
+      'Thermodynamics: track system boundaries and sign conventions explicitly (heat in, work out). First Law: delta U = Q - W; Second Law limits maximum Carnot efficiency.',
+      'Electromagnetism & circuits: verify units (V, A, ohm, F, H, Wb) and test limiting cases (t -> 0, t -> infinity, R -> 0, omega -> infinity).',
+    ],
+    keywords: [
+      'physics', 'mechanics', 'kinematics', 'newton', 'energy', 'momentum', 'torque',
+      'thermodynamics', 'entropy', 'carnot', 'electromagnetism', 'maxwell', 'circuit',
+      'waves', 'optics', 'quantum', 'units', 'dimensions', 'free body diagram',
+    ],
+    keyConcepts: ['conservation of energy', 'conservation of momentum', 'First & Second Laws of Thermodynamics', 'dimensional analysis'],
+    formulas: [
+      'F_net = dp/dt; K = (1/2)mv²',
+      'ΔU = Q - W; η_Carnot = 1 - T_c/T_h (Kelvin)',
+      'V = IR; P = VI = I²R',
+    ],
+    examples: ['Always convert Celsius to Kelvin before plugging temperatures into Carnot efficiency (T_c/T_h).'],
+    references: ['Halliday, Resnick & Walker — Fundamentals of Physics', 'I.E. Irodov / H.C. Verma problem-solving methodology'],
+    sourceNote: 'Core undergraduate physics reference.',
+    reviewDate: '2027-01-01',
+    version: '3.0.0',
+  },
+  {
+    id: 'acad-chemistry-foundations',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Chemistry Fundamentals: Stoichiometry, Equilibrium & Organic Logic',
+    summary:
+      'Master general and engineering chemistry through balanced equations, mole ratios, thermodynamics, and electron-flow reasoning.',
+    takeaways: [
+      'Stoichiometry: balance first, convert quantities to moles, identify the limiting reagent, then compute theoretical vs percent yield.',
+      'Equilibrium & acids/bases: compare reaction quotient Q against equilibrium constant K to predict reaction direction; apply Le Chatelier principle calmly.',
+      'Organic chemistry: track electronegativity, resonance, sterics, and nucleophile -> electrophile arrows instead of memorizing isolated reactions.',
+    ],
+    keywords: [
+      'chemistry', 'stoichiometry', 'molarity', 'mole', 'limiting reagent', 'equilibrium',
+      'ph', 'acid', 'base', 'le chatelier', 'organic', 'reaction', 'thermochemistry',
+      'enthalpy', 'gibbs', 'electrochemistry', 'nernst', 'ideal gas',
+    ],
+    keyConcepts: ['limiting reagent', 'Gibbs free energy', 'Le Chatelier principle', 'nucleophile/electrophile'],
+    formulas: [
+      'PV = nRT; M = n / V_liters',
+      'ΔG = ΔH - TΔS (spontaneous when ΔG < 0)',
+      'pH = -log10[H⁺]',
+    ],
+    examples: ['If Q < K at a given temperature, the forward reaction proceeds to reach equilibrium.'],
+    references: ['OpenStax Chemistry 2e', 'Atkins — Physical Chemistry fundamentals'],
+    sourceNote: 'Core general & engineering chemistry reference.',
+    reviewDate: '2027-01-01',
+    version: '3.0.0',
+  },
+  {
+    id: 'acad-btech-cs-core',
+    domainKey: 'academic',
+    domain: 'Academic & Intellectual',
+    title: 'Computer Science Core: DSA, OS, DBMS & Networks',
+    summary:
+      'Core mental models for technical interviews, university exams, and GATE CS across algorithms, operating systems, databases, and networking.',
+    takeaways: [
+      'DSA: recognize invariants first (sorted array -> binary search, optimal substructure + overlapping subproblems -> DP, shortest unweighted path -> BFS). Always state Big-O time and space.',
+      'OS: master process vs thread, CPU scheduling trade-offs, deadlock conditions (Coffman 4), virtual memory paging/TLB, and synchronization primitives (mutex vs semaphore).',
+      'DBMS: practice SQL joins/aggregations, normalization (1NF–BCNF), ACID properties, B+ tree indexing, and conflict serializability.',
+      'Networks: trace packets cleanly through OSI/TCP-IP layers, CIDR subnetting, TCP 3-way handshake, congestion control, and DNS/HTTP.',
+    ],
+    keywords: [
+      'dsa', 'algorithm', 'big o', 'complexity', 'dynamic programming', 'bfs', 'dfs',
+      'binary search', 'operating system', 'os', 'deadlock', 'paging', 'mutex', 'semaphore',
+      'dbms', 'sql', 'acid', 'normalization', 'bcnf', 'networks', 'tcp', 'udp', 'dns', 'http',
+    ],
+    keyConcepts: ['Big-O analysis', 'ACID transactions', 'deadlock prevention', 'virtual memory', 'TCP reliability'],
+    formulas: ['Binary search: T(n) = T(n/2) + O(1) => O(log n)', 'Merge sort: T(n) = 2T(n/2) + O(n) => O(n log n)'],
+    examples: ['Checking whether a transaction schedule is conflict-serializable reduces to checking for cycles in its precedence graph.'],
+    references: ['CLRS — Introduction to Algorithms', 'Silberschatz — Operating System Concepts', 'Kurose & Ross — Computer Networking'],
+    sourceNote: 'Core undergraduate CS/GATE reference.',
+    reviewDate: '2027-01-01',
+    version: '3.0.0',
+  },
+  {
+    id: 'phys-calisthenics-safety',
+    domainKey: 'physical',
+    domain: 'Physical Development',
+    title: 'Calisthenics Progression, Volume Landmarks & Safety Signals',
+    summary:
+      'Build push-ups, pull-ups, and bodyweight strength cleanly using leverage progressions, full control, and realistic joint recovery.',
+    takeaways: [
+      'Progress bodyweight moves by changing leverage (incline -> floor -> deficit/archer push-ups; dead hang -> band/negative -> strict pull-ups) before adding external weight.',
+      'Stop a set when rep speed collapses or shoulders/elbows shift out of control (leave 1–2 reps in reserve on most sets).',
+      'Respect tendon adaptation: connective tissue adapts slower than muscle; avoid doubling weekly push-up/pull-up volume overnight.',
+    ],
+    keywords: [
+      'calisthenics', 'pushup', 'push-ups', 'pullup', 'pull-ups', 'bodyweight',
+      'chinup', 'dip', 'tendon', 'elbow', 'shoulder', 'overuse', 'form', 'progression',
+    ],
+    keyConcepts: ['leverage progression', 'reps in reserve (RIR)', 'tendon adaptation'],
+    formulas: ['Total bodyweight reps = sum(sets); weekly volume change guideline <= 10-15%'],
+    warnings: ['Sharp joint pain, numbness, tingling, or swelling that worsens under load is an injury warning sign — stop and consult a qualified medical professional or physiotherapist.'],
+    references: ['NSCA Resistance Training Guidelines', 'Progressive calisthenics principles'],
+    sourceNote: 'Evidence-informed bodyweight training & safety reference (non-clinical).',
+    reviewDate: '2027-01-01',
+    version: '3.0.0',
+  },
+  {
+    id: 'lu-hybrid-ai-modes-search',
+    domainKey: 'levelup_system',
+    domain: 'LEVEL UP System Rules',
+    title: 'Hybrid AI Modes (AUTO / OFFLINE / ONLINE), Web Search & Specialist Tools',
+    summary:
+      'Understand exactly which AI engine answers your message, when Google Search is used, and how LEVEL UP keeps your private data protected.',
+    takeaways: [
+      'AUTO mode: chooses intelligently between your on-device Qwen model and online Gemini Helium, escalating to Gemini only when online is configured, connected, and the task needs live web info or deeper reasoning.',
+      'OFFLINE mode: strictly uses your installed on-device Qwen model and the local Knowledge Library — never sends your message to cloud AI or Google Search.',
+      'ONLINE mode: strictly uses Gemini Helium over HTTPS (with Google Search grounding if you enable the Web Search toggle or ask for current web info). Never pretends a local reply came from online AI.',
+      'Every assistant response displays an honest engine badge (e.g. OFFLINE · Qwen2.5 1.5B, ONLINE · Gemini Helium, ONLINE · Gemini Helium · Google Search, AUTO · Escalated to Gemini, or OFFLINE · Knowledge Library).',
+      'Note: Chat Cloud Sync (in Account Centre / Sync badge) is completely separate from Web Search and Online AI.',
+    ],
+    keywords: [
+      'auto mode', 'offline mode', 'online mode', 'engine selector', 'gemini helium',
+      'google search', 'web search', 'citations', 'sources', 'escalated', 'badge',
+      'hybrid ai', 'specialist tools', 'no ai model', 'backend url', 'privacy',
+    ],
+    keyConcepts: ['AUTO / OFFLINE / ONLINE modes', 'per-response engine badges', 'Web Search vs Chat Sync', 'deterministic specialist tools'],
+    warnings: ['On Android APK, Online AI requires a configured VITE_API_BASE_URL backend and internet access. Offline AI requires installing a Qwen2.5 model from the CPU icon.'],
+    sourceNote: 'Verified from aiOrchestrator.ts, specialistTools.ts, localRag.ts, server/aiJobs.ts, and AICompanionView.tsx.',
+    reviewDate: '2027-01-01',
+    version: '3.0.0',
+  },
 ];
 
 export interface SparkQuote {
@@ -628,14 +795,88 @@ export interface SparkQuote {
   timeHint: 'any' | 'morning' | 'afternoon' | 'evening' | 'night';
 }
 
-export const SPARK_QUOTES: SparkQuote[] = DAILY_SPARK_CATALOG.map((q) => ({
-  id: q.id,
-  text: q.text,
-  author: q.attribution ?? 'LEVEL UP',
-  theme: q.legacyTheme,
-  animationLabel: q.animationLabel,
-  timeHint: q.timeHint,
-}));
+export const SPARK_QUOTES: SparkQuote[] = [
+  {
+    id: 'q1',
+    text: 'Small steps repeated calmly outlast every burst of intensity.',
+    author: 'LEVEL UP Journal',
+    theme: 'climbing',
+    animationLabel: 'Steady ascent',
+    timeHint: 'morning',
+  },
+  {
+    id: 'q2',
+    text: 'Consistency is forged on ordinary days when nobody is watching.',
+    author: 'LEVEL UP Journal',
+    theme: 'running',
+    animationLabel: 'Momentum stride',
+    timeHint: 'any',
+  },
+  {
+    id: 'q3',
+    text: 'Pause to breathe, reset your pace, and rise steadier than yesterday.',
+    author: 'LEVEL UP Journal',
+    theme: 'rising',
+    animationLabel: 'Breath & rise',
+    timeHint: 'afternoon',
+  },
+  {
+    id: 'q4',
+    text: 'Real strength includes protecting your sleep, your peace, and the people you love.',
+    author: 'LEVEL UP Journal',
+    theme: 'calm',
+    animationLabel: 'Still tide & moon',
+    timeHint: 'night',
+  },
+  {
+    id: 'q5',
+    text: 'Every honest rep, page, and focused hour compounds silently into mastery.',
+    author: 'LEVEL UP Journal',
+    theme: 'achievement',
+    animationLabel: 'Embers to mastery',
+    timeHint: 'evening',
+  },
+  {
+    id: 'q6',
+    text: 'Measure yourself against the person you were last month—nothing else matters.',
+    author: 'LEVEL UP Journal',
+    theme: 'climbing',
+    animationLabel: 'Climbing higher',
+    timeHint: 'any',
+  },
+  {
+    id: 'q7',
+    text: 'Start with two honest minutes; momentum carries the rest.',
+    author: 'LEVEL UP Journal',
+    theme: 'running',
+    animationLabel: 'Forward surge',
+    timeHint: 'morning',
+  },
+  {
+    id: 'q8',
+    text: 'Even a quiet rest day belongs to a disciplined life.',
+    author: 'LEVEL UP Journal',
+    theme: 'calm',
+    animationLabel: 'Quiet canopy',
+    timeHint: 'evening',
+  },
+  {
+    id: 'q9',
+    text: 'Your focus is rare energy—give it to what actually moves your life forward.',
+    author: 'LEVEL UP Journal',
+    theme: 'rising',
+    animationLabel: 'Rising light',
+    timeHint: 'any',
+  },
+  {
+    id: 'q10',
+    text: 'Celebrate earned milestones, then lace up again tomorrow.',
+    author: 'LEVEL UP Journal',
+    theme: 'achievement',
+    animationLabel: 'Summit flare',
+    timeHint: 'any',
+  },
+];
 
 export function matchKnowledgeForQuery(query: string): KnowledgeArticle[] {
   const lower = query.toLowerCase();

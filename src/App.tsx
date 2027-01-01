@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { isNativeApp } from './lib/api';
@@ -6,15 +6,12 @@ import { Award, WifiOff } from 'lucide-react';
 import {
   type AlarmEntry,
   type AppSettings,
-  type AttendanceStatus,
-  type AutoPlanPreferences,
   type BodyScanSettings,
   type BookRecord,
   type CalisthenicsLog,
   type ChatMessage,
   type DailyHabitLog,
   type DisciplineState,
-  type ExamDeadline,
   type ExerciseDefinition,
   type FlexibleGoal,
   type GateMockTest,
@@ -26,7 +23,6 @@ import {
   type MainRoute,
   type MeditationSession,
   type OutfitScanRecord,
-  type BodyMeasurementEntry,
   type PostureScanRecord,
   type ProgressLogEntry,
   type RecoverySnapshot,
@@ -44,13 +40,10 @@ import {
   type WakeUpSettings,
   type WellbeingConfig,
   type WorkspaceType,
-  type PersonalMemoryEntry,
-  CATEGORY_META,
   WORKSPACE_LABELS,
 } from './types/levelup';
 import {
   createDefaultBodyScanSettings,
-  createSnapshot,
   getISOWeekKey,
   getMonthKey,
   loadState,
@@ -58,21 +51,12 @@ import {
   normalizeState,
   todayISO,
 } from './lib/storage';
-import { isLikelyLevelUpBackup } from './lib/backupCrypto';
 import {
   bootLoadDatabase,
   flushLocalMirrorNow,
   saveStateToDb,
 } from './lib/localDb';
 import { countStateRecords } from './lib/syncEngine';
-import { alarmMatchesDay, expandRecurringTasksForDate } from './lib/timetableImport';
-import {
-  normalizeAttendanceTargetPct,
-  removeAttendanceRecordForTask,
-  upsertAttendanceRecord,
-} from './lib/attendance';
-import { normalizeExamDeadlines } from './lib/examDeadlines';
-import { findSingleFreeSlotForBlock, normalizeAutoPlanPrefs } from './lib/freeSlotPlanner';
 import {
   auth,
   fetchCloudBackup,
@@ -101,45 +85,45 @@ import {
 } from './lib/usageStats';
 import { playAlarmTone, vibratePattern } from './lib/sound';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
-import { useKeyboardViewport } from './lib/useKeyboardViewport';
 import { Header } from './components/Header';
 import { DesktopSidebar, MobileBottomNav } from './components/Navigation';
 import { HomeView } from './components/HomeView';
-import type { CardSeed } from './components/ActivityCardStudio';
-const TasksView = lazy(() => import('./components/TasksView').then((m) => ({ default: m.TasksView })));
-const PlanningView = lazy(() => import('./components/PlanningView').then((m) => ({ default: m.PlanningView })));
-const DisciplineView = lazy(() => import('./components/DisciplineView').then((m) => ({ default: m.DisciplineView })));
-const WellbeingView = lazy(() => import('./components/WellbeingView').then((m) => ({ default: m.WellbeingView })));
-const AICompanionView = lazy(() => import('./components/AICompanionView').then((m) => ({ default: m.AICompanionView })));
-const StatisticsView = lazy(() => import('./components/StatisticsView').then((m) => ({ default: m.StatisticsView })));
-const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
-const RunningWorkspace = lazy(() => import('./components/workspaces/RunningWorkspace').then((m) => ({ default: m.RunningWorkspace })));
-const GymWorkspace = lazy(() => import('./components/workspaces/GymWorkspace').then((m) => ({ default: m.GymWorkspace })));
-const StudyWorkspace = lazy(() => import('./components/workspaces/StudyGateReadingWorkspaces').then((m) => ({ default: m.StudyWorkspace })));
-const GateWorkspace = lazy(() => import('./components/workspaces/StudyGateReadingWorkspaces').then((m) => ({ default: m.GateWorkspace })));
-const ReadingWorkspace = lazy(() => import('./components/workspaces/StudyGateReadingWorkspaces').then((m) => ({ default: m.ReadingWorkspace })));
-const HealthWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.HealthWorkspace })));
-const JournalWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.JournalWorkspace })));
-const MeditationWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.MeditationWorkspace })));
-const SocialWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.SocialWorkspace })));
-const ActivityCardStudio = lazy(() => import('./components/ActivityCardStudio').then((m) => ({ default: m.ActivityCardStudio })));
-const ProgressLogModal = lazy(() => import('./components/ProgressLogModal').then((m) => ({ default: m.ProgressLogModal })));
-const AccountCentreModal = lazy(() => import('./components/AccountCentreModal').then((m) => ({ default: m.AccountCentreModal })));
+import { TasksView } from './components/TasksView';
+import { PlanningView } from './components/PlanningView';
+import { DisciplineView } from './components/DisciplineView';
+import { WellbeingView } from './components/WellbeingView';
+import { AICompanionView } from './components/AICompanionView';
+import { StatisticsView } from './components/StatisticsView';
+import { SettingsView } from './components/SettingsView';
+import { RunningWorkspace } from './components/workspaces/RunningWorkspace';
+import { GymWorkspace } from './components/workspaces/GymWorkspace';
+import {
+  GateWorkspace,
+  ReadingWorkspace,
+  StudyWorkspace,
+} from './components/workspaces/StudyGateReadingWorkspaces';
+import {
+  HealthWorkspace,
+  JournalWorkspace,
+  MeditationWorkspace,
+  SocialWorkspace,
+} from './components/workspaces/WellbeingSocialWorkspaces';
+import { ActivityCardStudio, type CardSeed } from './components/ActivityCardStudio';
+import { ProgressLogModal } from './components/ProgressLogModal';
+import { AccountCentreModal } from './components/AccountCentreModal';
 import { AlarmOverlay } from './components/AlarmOverlay';
-const SecretChamber = lazy(() => import('./components/SecretChamber').then((m) => ({ default: m.SecretChamber })));
-const NotificationCentreModal = lazy(() => import('./components/NotificationCentreModal').then((m) => ({ default: m.NotificationCentreModal })));
-const WakeUpMissionsView = lazy(() => import('./components/WakeUpMissionsView').then((m) => ({ default: m.WakeUpMissionsView })));
-const WakeUpMissionOverlay = lazy(() => import('./components/WakeUpMissionOverlay').then((m) => ({ default: m.WakeUpMissionOverlay })));
-const BodyScansView = lazy(() => import('./components/BodyScansView').then((m) => ({ default: m.BodyScansView })));
-const ExerciseGuidelinesModal = lazy(() => import('./components/workspaces/ExerciseGuidelinesModal').then((m) => ({ default: m.ExerciseGuidelinesModal })));
+import { SecretChamber } from './components/SecretChamber';
+import { NotificationCentreModal } from './components/NotificationCentreModal';
+import { WakeUpMissionsView } from './components/WakeUpMissionsView';
+import { WakeUpMissionOverlay } from './components/WakeUpMissionOverlay';
+import { BodyScansView } from './components/BodyScansView';
+import { ExerciseGuidelinesModal } from './components/workspaces/ExerciseGuidelinesModal';
 import {
   createDefaultWakeUpSettings,
-  deriveWakeUpSelectionContext,
   selectRandomizedMission,
   shouldTriggerAlarmNow,
 } from './lib/wakeupEngine';
 import {
-  isNativeAlarmAvailable,
   nativeDeleteWakeUpAlarm,
   nativeGetActiveTrigger,
   nativeSyncAllWakeUpAlarms,
@@ -238,7 +222,6 @@ export default function App() {
   const [syncError, setSyncError] = useState('');
   const [pendingConflict, setPendingConflict] = useState<CloudBackupDoc | null>(null);
   const isOnline = useOnlineStatus();
-  const { isKeyboardOpen } = useKeyboardViewport();
   const isFirstRender = useRef(true);
   const syncInFlightRef = useRef(false);
   const checkedUidRef = useRef<string | null>(null);
@@ -450,19 +433,6 @@ export default function App() {
       }));
     }
   }, [dbHydrated, activeDayKey, state.weeklyWorkoutPlan?.id, state.weeklyWorkoutPlan?.updatedAt]);
-
-  // Automatically materialize today's recurring college lectures / timetable tasks once per local day
-  const lastRecurringSyncDayRef = useRef<string>('');
-  useEffect(() => {
-    if (!dbHydrated) return;
-    if (lastRecurringSyncDayRef.current === activeDayKey) return;
-    lastRecurringSyncDayRef.current = activeDayKey;
-    setState((prev) => {
-      const expanded = expandRecurringTasksForDate(prev.tasks, activeDayKey, makeId);
-      if (expanded.addedCount === 0) return prev;
-      return { ...prev, tasks: expanded.nextTasks };
-    });
-  }, [dbHydrated, activeDayKey]);
 
   // Firebase Auth listener & startup connection check
   useEffect(() => {
@@ -684,28 +654,19 @@ export default function App() {
     }
   }, [state.settings.theme, state.settings.accent, state.settings.fontScale, state.settings.reduceMotion]);
 
-  // Persist local-first state into IndexedDB (and mirror) coalesced so rapid taps/sliders stay instant
+  // Persist local-first state into IndexedDB (and mirror) on every change after hydration
   useEffect(() => {
     if (!dbHydrated) return;
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-    const id = window.setTimeout(() => {
-      void saveStateToDb(stateRef.current);
-    }, 60);
-    return () => window.clearTimeout(id);
+    saveStateToDb(state);
   }, [state, dbHydrated]);
 
   useEffect(() => {
     if (!dbHydrated) return;
-    const flush = () => {
-      void saveStateToDb(stateRef.current);
-      flushLocalMirrorNow(stateRef.current);
-      if (user && dirtySinceSyncRef.current && isNativeBackgroundAvailable()) {
-        void queueNativePendingBackup(user.uid, stateRef.current);
-      }
-    };
+    const flush = () => flushLocalMirrorNow(stateRef.current);
     const onVisibility = () => {
       if (document.visibilityState === 'hidden') flush();
     };
@@ -715,7 +676,7 @@ export default function App() {
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [dbHydrated, user]);
+  }, [dbHydrated]);
 
   // Automatic debounced background cloud backup when signed in & online
   useEffect(() => {
@@ -727,23 +688,17 @@ export default function App() {
     }
     if (!isOnline) {
       setSyncStatus('pending');
-      if (!isNativeBackgroundAvailable()) return;
-      const offlineQueueTimer = window.setTimeout(() => {
-        if (dirtySinceSyncRef.current) {
-          void queueNativePendingBackup(user.uid, stateRef.current);
-        }
-      }, 1500);
-      return () => window.clearTimeout(offlineQueueTimer);
+      if (isNativeBackgroundAvailable()) {
+        void queueNativePendingBackup(user.uid, stateRef.current);
+      }
+      return;
     }
 
     setSyncStatus('pending');
-    const nativeQueueTimer = isNativeBackgroundAvailable()
-      ? window.setTimeout(() => {
-          if (dirtySinceSyncRef.current && !syncInFlightRef.current) {
-            void queueNativePendingBackup(user.uid, stateRef.current);
-          }
-        }, 1500)
-      : undefined;
+    if (isNativeBackgroundAvailable()) {
+      // Queue immediately so edits made right before closing the app still upload in the background
+      void queueNativePendingBackup(user.uid, stateRef.current);
+    }
     const timer = window.setTimeout(async () => {
       if (syncInFlightRef.current) return;
       syncInFlightRef.current = true;
@@ -776,10 +731,7 @@ export default function App() {
       }
     }, 2500);
 
-    return () => {
-      if (nativeQueueTimer !== undefined) window.clearTimeout(nativeQueueTimer);
-      window.clearTimeout(timer);
-    };
+    return () => window.clearTimeout(timer);
   }, [state.version, user, isOnline, dbHydrated, pendingConflict, state.ownerUid]);
 
   // Auto-hide toast
@@ -807,15 +759,7 @@ export default function App() {
         if (prev && prev.alarm.id === found.id) return prev;
         return {
           alarm: found,
-          mission: selectRandomizedMission(
-            found,
-            Math.random,
-            deriveWakeUpSelectionContext({
-              gymSessions: current.gymSessions,
-              calisthenicsLogs: current.calisthenicsLogs,
-              wakeUpHistory: current.wakeUpHistory,
-            })
-          ),
+          mission: selectRandomizedMission(found),
           triggeredAtIso: new Date(triggeredAtMs || Date.now()).toISOString(),
         };
       });
@@ -1049,14 +993,12 @@ export default function App() {
       const todayKey = todayISO();
       const dayOfWeek = now.getDay();
 
-      // Check Wake-Up Mission alarms in JS foreground scheduler ONLY on web/browsers.
-      // On native Android, AlarmManager + AlarmReceiver + AlarmForegroundService owns delivery.
-      if (!activeWakeUp && !isNativeAlarmAvailable()) {
+      // Check Wake-Up Mission alarms first (web fallback / foreground execution)
+      if (!activeWakeUp) {
         for (const wAlarm of state.wakeUpAlarms || []) {
           const triggerKey = shouldTriggerAlarmNow(wAlarm, now);
           if (!triggerKey) continue;
           const isOneTime = wAlarm.repeatDays.length === 0;
-          const wasSnoozed = triggerKey.startsWith('snooze_');
           setState((prev) => ({
             ...prev,
             wakeUpAlarms: (prev.wakeUpAlarms || []).map((a) =>
@@ -1064,8 +1006,6 @@ export default function App() {
                 ? {
                     ...a,
                     lastTriggeredKey: triggerKey,
-                    snoozeUntilMs: undefined,
-                    snoozeCount: wasSnoozed ? a.snoozeCount ?? 0 : 0,
                     enabled: isOneTime ? false : a.enabled,
                     state: 'ringing',
                     updatedAt: new Date().toISOString(),
@@ -1074,20 +1014,8 @@ export default function App() {
             ),
           }));
           setActiveWakeUp({
-            alarm: {
-              ...wAlarm,
-              snoozeUntilMs: undefined,
-              snoozeCount: wasSnoozed ? wAlarm.snoozeCount ?? 0 : 0,
-            },
-            mission: selectRandomizedMission(
-              wAlarm,
-              Math.random,
-              deriveWakeUpSelectionContext({
-                gymSessions: state.gymSessions,
-                calisthenicsLogs: state.calisthenicsLogs,
-                wakeUpHistory: state.wakeUpHistory,
-              })
-            ),
+            alarm: wAlarm,
+            mission: selectRandomizedMission(wAlarm),
             triggeredAtIso: now.toISOString(),
           });
           break;
@@ -1095,22 +1023,18 @@ export default function App() {
       }
 
       if (activeAlarm) return;
-      const nowMs = now.getTime();
       for (const alarm of state.alarms) {
-        if (!alarm.enabled) continue;
-        const snoozeDue = typeof alarm.snoozeUntilMs === 'number' && nowMs >= alarm.snoozeUntilMs;
-        const scheduledDue = alarm.time === hhmm && alarmMatchesDay(alarm, todayKey, dayOfWeek);
-        if (!snoozeDue && !scheduledDue) continue;
-        const triggerKey = snoozeDue ? `snooze_${alarm.snoozeUntilMs}` : `${todayKey}_${hhmm}`;
+        if (!alarm.enabled || alarm.time !== hhmm) continue;
+        const triggerKey = `${todayKey}_${hhmm}`;
         if (alarm.lastTriggeredKey === triggerKey) continue;
+        if (alarm.recurrence === 'none' && alarm.date && alarm.date !== todayKey) continue;
+        if (alarm.recurrence === 'weekdays' && (dayOfWeek === 0 || dayOfWeek === 6)) continue;
 
-        // Mark triggered so it doesn't loop in the same minute; clear one-off snooze cleanly
+        // Mark triggered so it doesn't loop in the same minute
         setState((prev) => ({
           ...prev,
           alarms: prev.alarms.map((a) =>
-            a.id === alarm.id
-              ? { ...a, lastTriggeredKey: triggerKey, snoozeUntilMs: undefined }
-              : a
+            a.id === alarm.id ? { ...a, lastTriggeredKey: triggerKey } : a
           ),
         }));
         setActiveAlarm(alarm);
@@ -1295,7 +1219,6 @@ export default function App() {
 
   const mutate = (updater: (prev: LevelUpState) => LevelUpState) => {
     dirtySinceSyncRef.current = true;
-    let notifyAch: { key: string; title: string; message: string; recoveryNote: string } | null = null;
     setState((prev) => {
       const updated = updater(prev);
       const stamped: LevelUpState = {
@@ -1314,40 +1237,29 @@ export default function App() {
           stamped.settings.quietHoursEnabled &&
           isInQuietHours(stamped.settings.quietStart, stamped.settings.quietEnd);
         if (stamped.settings.achievementNotifications && !quiet) {
-          notifyAch = {
-            key: newAch[0].key,
-            title: newAch[0].title,
-            message: newAch[0].message,
-            recoveryNote: newAch[0].recoveryNote,
-          };
+          setToast({ title: newAch[0].title, body: newAch[0].recoveryNote });
+          if (isNativeBackgroundAvailable()) {
+            void postNativeNotification({
+              category: 'achievements',
+              title: `LEVEL UP — ${newAch[0].title}`,
+              body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
+              route: 'stats',
+              dedupeKey: `ach_${newAch[0].key}`,
+              priority: 'normal',
+            });
+          } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            try {
+              new Notification(`LEVEL UP — ${newAch[0].title}`, {
+                body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
+                icon: '/pwa-192x192.png',
+              });
+            } catch {
+              // Ignore notification failures on restricted browsers
+            }
+          }
         }
       }
       return stamped;
-    });
-    // Emit toast & OS notification strictly outside the React state updater
-    queueMicrotask(() => {
-      if (!notifyAch) return;
-      const ach = notifyAch;
-      setToast({ title: ach.title, body: ach.recoveryNote });
-      if (isNativeBackgroundAvailable()) {
-        void postNativeNotification({
-          category: 'achievements',
-          title: `LEVEL UP — ${ach.title}`,
-          body: `${ach.message} ${ach.recoveryNote}`,
-          route: 'stats',
-          dedupeKey: `ach_${ach.key}`,
-          priority: 'normal',
-        });
-      } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try {
-          new Notification(`LEVEL UP — ${ach.title}`, {
-            body: `${ach.message} ${ach.recoveryNote}`,
-            icon: '/pwa-192x192.png',
-          });
-        } catch {
-          // Ignore notification failures on restricted browsers
-        }
-      }
     });
   };
 
@@ -1364,7 +1276,6 @@ export default function App() {
                 time: task.scheduledTime,
                 date: task.scheduledDate,
                 recurrence: task.recurrence || 'none',
-                ...(task.daysOfWeek && task.daysOfWeek.length > 0 ? { daysOfWeek: [...task.daysOfWeek] } : {}),
                 sound: prev.settings.alarmSound,
                 vibrate: prev.settings.alarmVibrate,
                 snoozeMinutes: prev.settings.alarmSnoozeMin,
@@ -1375,233 +1286,6 @@ export default function App() {
       return { ...prev, tasks: [task, ...prev.tasks], alarms };
     });
     setToast({ title: 'Activity saved', body: `${task.title} added to your schedule.` });
-  };
-
-  const handleImportTimetableTasks = (incomingTasks: TaskItem[], createAlarms: boolean) => {
-    if (incomingTasks.length === 0) return;
-    let addedCount = 0;
-    let todayCount = 0;
-    const todayKey = todayISO();
-    mutate((prev) => {
-      const nextTasks = [...prev.tasks];
-      const nextAlarms = [...prev.alarms];
-      for (const task of incomingTasks) {
-        const dup = nextTasks.some(
-          (t) =>
-            t.title.trim().toLowerCase() === task.title.trim().toLowerCase() &&
-            (t.scheduledTime || '') === (task.scheduledTime || '') &&
-            (toLocalDateKey(t.scheduledDate) === toLocalDateKey(task.scheduledDate) ||
-              (task.daysOfWeek &&
-                task.daysOfWeek.length > 0 &&
-                JSON.stringify(t.daysOfWeek || []) === JSON.stringify(task.daysOfWeek)))
-        );
-        if (dup) continue;
-        nextTasks.unshift(task);
-        addedCount++;
-        if (createAlarms && task.scheduledTime) {
-          nextAlarms.push({
-            id: makeId('alm'),
-            taskId: task.id,
-            label: task.title,
-            time: task.scheduledTime,
-            date: task.scheduledDate,
-            recurrence: task.recurrence || 'none',
-            ...(task.daysOfWeek && task.daysOfWeek.length > 0
-              ? { daysOfWeek: [...task.daysOfWeek] }
-              : {}),
-            sound: prev.settings.alarmSound,
-            vibrate: prev.settings.alarmVibrate,
-            snoozeMinutes: prev.settings.alarmSnoozeMin,
-            enabled: true,
-          } satisfies AlarmEntry);
-        }
-      }
-      // Immediately expand any matching lectures for today so they show up in Tasks -> Today right away
-      const expanded = expandRecurringTasksForDate(nextTasks, todayKey, makeId);
-      todayCount = expanded.nextTasks.filter(
-        (t) => toLocalDateKey(t.scheduledDate) === todayKey && t.status !== 'completed'
-      ).length;
-      return {
-        ...prev,
-        tasks: expanded.nextTasks,
-        alarms: nextAlarms,
-      };
-    });
-    if (addedCount > 0) {
-      setToast({
-        title: 'Timetable added',
-        body: `${addedCount} lecture${addedCount === 1 ? '' : 's'} saved. Matching classes appear automatically in Today's Tasks (${todayCount} active today).`,
-      });
-    } else {
-      setToast({
-        title: 'Already scheduled',
-        body: 'All detected lectures are already in your timetable.',
-      });
-    }
-  };
-
-  const handleMarkTaskAttendance = (task: TaskItem, status: AttendanceStatus) => {
-    mutate((prev) => {
-      const togglingOff = task.attendanceStatus === status;
-      const nowIso = new Date().toISOString();
-      const nextTasks = prev.tasks.map((t) =>
-        t.id === task.id
-          ? { ...t, attendanceStatus: togglingOff ? undefined : status, updatedAt: nowIso }
-          : t
-      );
-      const nextAttendance = togglingOff
-        ? removeAttendanceRecordForTask(prev.attendanceRecords || [], task.id)
-        : upsertAttendanceRecord(
-            prev.attendanceRecords || [],
-            {
-              subject: task.title,
-              date: task.scheduledDate,
-              time: task.scheduledTime,
-              status,
-              taskId: task.id,
-            },
-            makeId
-          );
-      return {
-        ...prev,
-        tasks: nextTasks,
-        attendanceRecords: nextAttendance,
-      };
-    });
-  };
-
-  const handleLogManualAttendance = (entry: {
-    subject: string;
-    date: string;
-    time?: string;
-    status: AttendanceStatus;
-    note?: string;
-  }) => {
-    mutate((prev) => ({
-      ...prev,
-      attendanceRecords: upsertAttendanceRecord(prev.attendanceRecords || [], entry, makeId),
-    }));
-    setToast({
-      title: 'Attendance logged',
-      body: `${entry.subject} marked ${entry.status}.`,
-    });
-  };
-
-  const handleDeleteAttendanceRecord = (recordId: string) => {
-    mutate((prev) => {
-      const target = (prev.attendanceRecords || []).find((r) => r.id === recordId);
-      const nextRecords = (prev.attendanceRecords || []).filter((r) => r.id !== recordId);
-      const nextTasks = target?.taskId
-        ? prev.tasks.map((t) =>
-            t.id === target.taskId
-              ? { ...t, attendanceStatus: undefined, updatedAt: new Date().toISOString() }
-              : t
-          )
-        : prev.tasks;
-      return {
-        ...prev,
-        attendanceRecords: nextRecords,
-        tasks: nextTasks,
-      };
-    });
-  };
-
-  const handleSetAttendanceTargetPct = (pct: number) => {
-    const safe = normalizeAttendanceTargetPct(pct);
-    mutate((prev) => ({ ...prev, attendanceTargetPct: safe }));
-  };
-
-  const handleSaveExamDeadline = (exam: ExamDeadline) => {
-    mutate((prev) => {
-      const existing = prev.examDeadlines || [];
-      const exists = existing.some((e) => e.id === exam.id);
-      const updated = exists
-        ? existing.map((e) => (e.id === exam.id ? exam : e))
-        : [exam, ...existing];
-      return { ...prev, examDeadlines: normalizeExamDeadlines(updated) };
-    });
-  };
-
-  const handleDeleteExamDeadline = (examId: string) => {
-    mutate((prev) => ({
-      ...prev,
-      examDeadlines: (prev.examDeadlines || []).filter((e) => e.id !== examId),
-    }));
-  };
-
-  const handleUpdateAutoPlanPrefs = (prefs: AutoPlanPreferences) => {
-    mutate((prev) => ({ ...prev, autoPlanPrefs: normalizeAutoPlanPrefs(prefs) }));
-  };
-
-  const handleAddScheduledBatch = (incomingTasks: TaskItem[], createAlarms: boolean) => {
-    if (incomingTasks.length === 0) return;
-    mutate((prev) => {
-      const nextTasks = [...prev.tasks];
-      const nextAlarms = [...prev.alarms];
-      for (const task of incomingTasks) {
-        const dup = nextTasks.some(
-          (t) =>
-            t.title.trim().toLowerCase() === task.title.trim().toLowerCase() &&
-            toLocalDateKey(t.scheduledDate) === toLocalDateKey(task.scheduledDate) &&
-            (t.scheduledTime || '') === (task.scheduledTime || '')
-        );
-        if (dup) continue;
-        nextTasks.unshift(task);
-        if (createAlarms && task.scheduledTime) {
-          nextAlarms.push({
-            id: makeId('alm'),
-            taskId: task.id,
-            label: task.title,
-            time: task.scheduledTime,
-            date: task.scheduledDate,
-            recurrence: 'none',
-            sound: prev.settings.alarmSound,
-            vibrate: prev.settings.alarmVibrate,
-            snoozeMinutes: prev.settings.alarmSnoozeMin,
-            enabled: true,
-          } satisfies AlarmEntry);
-        }
-      }
-      return { ...prev, tasks: nextTasks, alarms: nextAlarms };
-    });
-    setToast({
-      title: 'Schedule updated',
-      body: `Added ${incomingTasks.length} block${incomingTasks.length === 1 ? '' : 's'} into open slots.`,
-    });
-  };
-
-  const handleScheduleExamStudyToday = (exam: ExamDeadline) => {
-    const todayKey = todayISO();
-    const slot = findSingleFreeSlotForBlock(state.tasks, todayKey, 60, state.autoPlanPrefs);
-    if (!slot) {
-      setToast({
-        title: 'No open slot today',
-        body: 'Free up at least 20 minutes in Daily Schedule or widen your day bounds.',
-      });
-      return;
-    }
-    const category = exam.kind === 'gate' ? 'gate_prep' : 'btech_study';
-    const nowIso = new Date().toISOString();
-    const task: TaskItem = {
-      id: makeId('tsk'),
-      title: `${exam.title} prep`,
-      category,
-      workspaceType: CATEGORY_META[category].workspace,
-      status: 'pending',
-      targetMinutes: slot.durationMin,
-      scheduledDate: todayKey,
-      scheduledTime: slot.startTime,
-      recurrence: 'none',
-      alarmEnabled: false,
-      notes: `Auto-slotted for ${exam.title} (${exam.examDate})`,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-    handleAddTask(task, false);
-    setToast({
-      title: 'Study block scheduled',
-      body: `${exam.title} prep added at ${slot.startTime}–${slot.endTime} (${slot.durationMin}m).`,
-    });
   };
 
   const handleToggleComplete = (taskId: string) => {
@@ -1716,8 +1400,7 @@ export default function App() {
     const unitMeters = state.settings.distanceUnit === 'mi' ? 1609.344 : 1000;
     const dist = run.distanceM / unitMeters;
     const pace = dist > 0 ? run.movingSec / dist : 0;
-    const paceTotalSec = pace > 0 ? Math.round(pace) : 0;
-    const paceStr = paceTotalSec > 0 ? `${Math.floor(paceTotalSec / 60)}:${String(paceTotalSec % 60).padStart(2, '0')}` : '--:--';
+    const paceStr = pace > 0 ? `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')}` : '--:--';
     setCardSeed({
       template: run.runType === 'sprint' || run.runType === 'interval' ? 'sprinting' : 'running',
       sourceKind: 'run',
@@ -2467,7 +2150,6 @@ export default function App() {
             onToggleComplete={handleToggleComplete}
             onUndoComplete={handleUndoComplete}
             onSetStatus={handleSetStatus}
-            onMarkTaskAttendance={handleMarkTaskAttendance}
             onDeleteTask={(id) =>
               mutate((prev) => {
                 const cleaned = removeTaskAutoStubs(prev, id);
@@ -2489,16 +2171,9 @@ export default function App() {
         return (
           <PlanningView
             state={state}
+            isOnline={isOnline}
             onAddDailyTask={handleAddTask}
-            onImportTimetableTasks={handleImportTimetableTasks}
-            onAddScheduledBatch={handleAddScheduledBatch}
-            onLogAttendance={handleLogManualAttendance}
-            onDeleteAttendanceRecord={handleDeleteAttendanceRecord}
-            onSetAttendanceTargetPct={handleSetAttendanceTargetPct}
-            onSaveExamDeadline={handleSaveExamDeadline}
-            onDeleteExamDeadline={handleDeleteExamDeadline}
-            onScheduleExamStudyToday={handleScheduleExamStudyToday}
-            onUpdateAutoPlanPrefs={handleUpdateAutoPlanPrefs}
+            onOpenTasksView={() => handleNavigate('tasks')}
             onRescheduleTask={(taskId, date, time) =>
               mutate((prev) => ({
                 ...prev,
@@ -2657,18 +2332,9 @@ export default function App() {
               });
             }}
             onTestAlarmTrigger={(alarm: WakeUpAlarm) => {
-              const current = stateRef.current;
               setActiveWakeUp({
                 alarm,
-                mission: selectRandomizedMission(
-                  alarm,
-                  Math.random,
-                  deriveWakeUpSelectionContext({
-                    gymSessions: current.gymSessions,
-                    calisthenicsLogs: current.calisthenicsLogs,
-                    wakeUpHistory: current.wakeUpHistory,
-                  })
-                ),
+                mission: selectRandomizedMission(alarm),
                 triggeredAtIso: new Date().toISOString(),
               });
             }}
@@ -2738,21 +2404,6 @@ export default function App() {
             onUpdateSettings={(next: BodyScanSettings) =>
               mutate((prev) => ({ ...prev, bodyScanSettings: next }))
             }
-            onSaveBodyMeasurement={(entry: BodyMeasurementEntry) => {
-              mutate((prev) => {
-                const others = (prev.bodyMeasurements || []).filter((item) => item.id !== entry.id);
-                return {
-                  ...prev,
-                  bodyMeasurements: [entry, ...others].slice(0, 500),
-                };
-              });
-            }}
-            onDeleteBodyMeasurement={(entryId: string) => {
-              mutate((prev) => ({
-                ...prev,
-                bodyMeasurements: (prev.bodyMeasurements || []).filter((item) => item.id !== entryId),
-              }));
-            }}
             onOpenExercise={(ex: ExerciseDefinition) => setGuidelinesExercise(ex)}
           />
         );
@@ -2793,6 +2444,11 @@ export default function App() {
             onOpenNotificationCentre={() => setNotificationCentreOpen(true)}
             onRunNotificationCheck={() => runNotificationEvaluation({ manual: true })}
             onOpenWellbeing={() => handleNavigate('wellbeing')}
+            onOpenWakeUp={() => handleNavigate('wakeup')}
+            onOpenBodyScans={() => handleNavigate('scans')}
+            onUpdatePersonalMemory={(entries) =>
+              mutate((prev) => ({ ...prev, personalMemory: entries }))
+            }
             appUpdate={appUpdate}
             onCheckAppUpdate={() => void checkForAppUpdate()}
             onApplyAppUpdate={() => void applyAppUpdate(appUpdate)}
@@ -2810,34 +2466,14 @@ export default function App() {
               const a = document.createElement('a');
               a.href = url;
               a.download = `levelup-backup-${todayISO()}.json`;
-              document.body.appendChild(a);
               a.click();
-              document.body.removeChild(a);
-              window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-            }}
-            onUpdatePersonalMemory={(nextMemory: PersonalMemoryEntry[]) => {
-              mutate((prev) => ({
-                ...prev,
-                personalMemory: nextMemory,
-              }));
+              URL.revokeObjectURL(url);
             }}
             onImportAll={(rawJson) => {
               try {
-                const parsed: unknown = JSON.parse(rawJson);
-                if (!isLikelyLevelUpBackup(parsed)) {
-                  setToast({
-                    title: 'Import rejected',
-                    body: 'Selected file does not look like a valid LEVEL UP backup. Existing data was not changed.',
-                  });
-                  return;
-                }
-                createSnapshot(stateRef.current, 'Pre-import safety snapshot');
+                const parsed = JSON.parse(rawJson) as Partial<LevelUpState>;
                 dirtySinceSyncRef.current = true;
                 setState(normalizeState(parsed));
-                setToast({
-                  title: 'Backup restored',
-                  body: 'A safety snapshot of your previous data was saved locally before restoring.',
-                });
               } catch {
                 setToast({ title: 'Import failed', body: 'Selected file is not valid LEVEL UP JSON backup data.' });
               }
@@ -2866,20 +2502,12 @@ export default function App() {
       <div className="flex flex-1 min-h-0">
         <DesktopSidebar route={route} onNavigate={handleNavigate} />
 
-        <main
-          className={`flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-3.5 sm:px-5 lg:px-7 ${
-            isKeyboardOpen
-              ? 'py-2 pb-2'
-              : 'py-3.5 sm:py-5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]'
-          } lg:py-5 lg:pb-8`}
-        >
-          <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
-            {renderMainContent()}
-          </Suspense>
+        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-3.5 sm:px-5 lg:px-7 py-3.5 sm:py-5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
+          {renderMainContent()}
         </main>
       </div>
 
-      {!isKeyboardOpen && <MobileBottomNav route={route} onNavigate={handleNavigate} />}
+      <MobileBottomNav route={route} onNavigate={handleNavigate} />
 
       <AppUpdateBanner
         update={appUpdate}
@@ -2902,7 +2530,7 @@ export default function App() {
             ? appUpdate.structuredReleaseNotes || {
                 version: appUpdate.remoteVersion,
                 versionCode: appUpdate.remoteVersionCode,
-                date: todayISO(),
+                date: new Date().toISOString().slice(0, 10),
                 title: appUpdate.remoteVersion
                   ? `LEVEL UP v${appUpdate.remoteVersion}`
                   : 'LEVEL UP Update',
@@ -3055,36 +2683,22 @@ export default function App() {
         <AlarmOverlay
           alarm={activeAlarm}
           onSnooze={() => {
-            const snoozeUntilMs = Date.now() + activeAlarm.snoozeMinutes * 60000;
-            const next = new Date(snoozeUntilMs);
+            const next = new Date(Date.now() + activeAlarm.snoozeMinutes * 60000);
             const nextHHMM = `${String(next.getHours()).padStart(2, '0')}:${String(next.getMinutes()).padStart(2, '0')}`;
             mutate((prev) => ({
               ...prev,
               alarms: prev.alarms.map((a) =>
-                a.id === activeAlarm.id ? { ...a, snoozeUntilMs, lastTriggeredKey: undefined } : a
-              ),
-            }));
-            setActiveAlarm(null);
-            setToast({
-              title: 'Alarm snoozed',
-              body: `Rings again at ${nextHHMM}. Regular schedule preserved.`,
-            });
-          }}
-          onDismiss={() => {
-            mutate((prev) => ({
-              ...prev,
-              alarms: prev.alarms.map((a) =>
-                a.id === activeAlarm.id ? { ...a, snoozeUntilMs: undefined } : a
+                a.id === activeAlarm.id ? { ...a, time: nextHHMM, lastTriggeredKey: undefined } : a
               ),
             }));
             setActiveAlarm(null);
           }}
+          onDismiss={() => setActiveAlarm(null)}
         />
       )}
 
       {/* Active Wake-Up Mission Overlay (Independent Module 1) */}
       {activeWakeUp && (
-        <Suspense fallback={null}>
         <WakeUpMissionOverlay
           alarm={activeWakeUp.alarm}
           missionType={activeWakeUp.mission}
@@ -3099,8 +2713,6 @@ export default function App() {
                   ? {
                       ...a,
                       lastMissionType: record.missionType ?? a.lastMissionType,
-                      snoozeUntilMs: undefined,
-                      snoozeCount: 0,
                       state: a.enabled ? 'scheduled' : 'mission_completed',
                       updatedAt: new Date().toISOString(),
                     }
@@ -3108,11 +2720,10 @@ export default function App() {
               ),
             }));
           }}
-          onSnooze={(alarmId: string, nextSnoozeCount: number) => {
+          onSnooze={(alarmId: string) => {
             const target = (state.wakeUpAlarms || []).find((a) => a.id === alarmId);
             const mins = target?.snoozeMinutes ?? 5;
-            const snoozeUntilMs = Date.now() + mins * 60000;
-            const snoozeAt = new Date(snoozeUntilMs);
+            const snoozeAt = new Date(Date.now() + mins * 60000);
             const nextHHMM = `${String(snoozeAt.getHours()).padStart(2, '0')}:${String(snoozeAt.getMinutes()).padStart(2, '0')}`;
             mutate((prev) => ({
               ...prev,
@@ -3120,10 +2731,8 @@ export default function App() {
                 a.id === alarmId
                   ? {
                       ...a,
+                      time: nextHHMM,
                       enabled: true,
-                      snoozeUntilMs,
-                      snoozeCount: nextSnoozeCount,
-                      nextTriggerAtMs: snoozeUntilMs,
                       lastTriggeredKey: undefined,
                       state: 'scheduled',
                       updatedAt: new Date().toISOString(),
@@ -3134,7 +2743,7 @@ export default function App() {
             setActiveWakeUp(null);
             setToast({
               title: 'Wake-Up Alarm Snoozed',
-              body: `Alarm snoozed until ${nextHHMM} (${mins} min). Regular schedule preserved.`,
+              body: `Alarm rescheduled for ${nextHHMM} (${mins} min).`,
             });
           }}
           onEmergencyDismiss={(record: WakeUpHistoryRecord) => {
@@ -3145,8 +2754,6 @@ export default function App() {
                 a.id === record.alarmId
                   ? {
                       ...a,
-                      snoozeUntilMs: undefined,
-                      snoozeCount: 0,
                       state: a.enabled ? 'scheduled' : 'emergency_dismissal',
                       updatedAt: new Date().toISOString(),
                     }
@@ -3216,29 +2823,23 @@ export default function App() {
           }}
           onDone={() => setActiveWakeUp(null)}
         />
-        </Suspense>
       )}
 
       {/* Exercise Guidelines Modal (opened from Posture Scan exercise links) */}
-      {guidelinesExercise && (
-        <Suspense fallback={null}>
-        <ExerciseGuidelinesModal
-          exercise={guidelinesExercise}
-          globalStyle={state.settings.exerciseIllustrationStyle || 'hybrid'}
-          onChangeGlobalStyle={(style) =>
-            mutate((prev) => ({
-              ...prev,
-              settings: { ...prev.settings, exerciseIllustrationStyle: style },
-            }))
-          }
-          onClose={() => setGuidelinesExercise(null)}
-        />
-        </Suspense>
-      )}
+      <ExerciseGuidelinesModal
+        exercise={guidelinesExercise}
+        globalStyle={state.settings.exerciseIllustrationStyle || 'hybrid'}
+        onChangeGlobalStyle={(style) =>
+          mutate((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, exerciseIllustrationStyle: style },
+          }))
+        }
+        onClose={() => setGuidelinesExercise(null)}
+      />
 
       {/* Shared Google Account Centre */}
       {accountOpen && (
-        <Suspense fallback={null}>
         <AccountCentreModal
           user={user}
           state={state}
@@ -3261,12 +2862,10 @@ export default function App() {
             setSyncError(errMsg || '');
           }}
         />
-        </Suspense>
       )}
 
       {/* Universal Notification Centre */}
       {notificationCentreOpen && (
-        <Suspense fallback={null}>
         <NotificationCentreModal
           records={state.notificationHistory || []}
           tasks={state.tasks}
@@ -3341,12 +2940,10 @@ export default function App() {
             }))
           }
         />
-        </Suspense>
       )}
 
       {/* Discreet Hidden Secret Chamber Entrance */}
       {secretGateOpen && (
-        <Suspense fallback={null}>
         <SecretChamber
           user={user}
           cloudConsent={state.settings.vaultBackupConsent}
@@ -3355,11 +2952,9 @@ export default function App() {
           }
           onClose={() => setSecretGateOpen(false)}
         />
-        </Suspense>
       )}
       {/* Independent Free-Form Progress Logger */}
       {progressLogOpen && (
-        <Suspense fallback={null}>
         <ProgressLogModal
           state={state}
           isOnline={isOnline}
@@ -3393,7 +2988,6 @@ export default function App() {
           }}
           onClose={() => setProgressLogOpen(false)}
         />
-        </Suspense>
       )}
     </div>
   );

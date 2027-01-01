@@ -14,6 +14,7 @@ import {
   Footprints,
   GraduationCap,
   Heart,
+  ImagePlus,
   Loader2,
   Moon,
   NotebookPen,
@@ -28,7 +29,6 @@ import {
 } from 'lucide-react';
 import {
   CATEGORY_META,
-  type AttendanceStatus,
   type LevelUpState,
   type MainRoute,
   type RunType,
@@ -39,17 +39,13 @@ import {
   WORKSPACE_LABELS,
 } from '../types/levelup';
 import { classifyLocally, type ClassificationResult } from '../lib/classifier';
-import { getAttendanceForTask, isLectureTask } from '../lib/attendance';
 import { makeId, todayISO } from '../lib/storage';
-import { toLocalDateKey } from '../lib/streak';
-import { apiUrl, hasConfiguredApiBase } from '../lib/api';
-import { buildAIRequestHeaders } from '../lib/aiJobs';
-import { auth } from '../lib/firebase';
+import { apiUrl } from '../lib/api';
 import { hasActiveWorkspaceDraft, type WorkspaceDraftKey } from '../lib/workspaceDrafts';
 import { getWeekdayKeyForDate, isPlanDayCompletedOnDate } from '../lib/workoutPlans';
 import { useBackInterceptor } from '../lib/backNavigation';
 import { OptionSelect } from './OptionSelect';
-import { SectionHeader } from './BrandMark';
+import { ScreenshotTaskModal } from './ScreenshotTaskModal';
 
 interface TasksViewProps {
   state: LevelUpState;
@@ -58,7 +54,6 @@ interface TasksViewProps {
   onToggleComplete: (taskId: string) => void;
   onUndoComplete: (taskId: string) => void;
   onSetStatus: (taskId: string, status: TaskStatus) => void;
-  onMarkTaskAttendance?: (task: TaskItem, status: AttendanceStatus) => void;
   onDeleteTask: (taskId: string) => void;
   onOpenWorkspace: (ws: WorkspaceType, taskId?: string, runType?: RunType) => void;
   onOpenProgressLog?: () => void;
@@ -91,7 +86,6 @@ export const TasksView: React.FC<TasksViewProps> = ({
   onToggleComplete,
   onUndoComplete,
   onSetStatus,
-  onMarkTaskAttendance,
   onDeleteTask,
   onOpenWorkspace,
   onOpenProgressLog,
@@ -106,17 +100,9 @@ export const TasksView: React.FC<TasksViewProps> = ({
   const [filter, setFilter] = useState<'today' | 'pending' | 'completed' | 'all'>('today');
   const [classifyError, setClassifyError] = useState('');
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
+  const [screenshotModalOpen, setScreenshotModalOpen] = useState(false);
   const draftEditedRef = React.useRef(false);
   const activeRefineAbortRef = React.useRef<AbortController | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (activeRefineAbortRef.current) {
-        activeRefineAbortRef.current.abort();
-        activeRefineAbortRef.current = null;
-      }
-    };
-  }, []);
 
   const detailTask = useMemo(
     () => (detailTaskId ? state.tasks.find((t) => t.id === detailTaskId) || null : null),
@@ -188,17 +174,16 @@ export const TasksView: React.FC<TasksViewProps> = ({
   };
 
   const refineWithOnlineAiInBackground = async (trimmed: string) => {
-    if (!isOnline || !hasConfiguredApiBase()) return;
+    if (!isOnline) return;
     cancelPendingRefine();
     const controller = new AbortController();
     activeRefineAbortRef.current = controller;
     setClassifying(true);
     const timeoutId = window.setTimeout(() => controller.abort(), 2500);
     try {
-      const headers = await buildAIRequestHeaders(auth.currentUser);
       const res = await fetch(apiUrl('/api/ai/classify'), {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: trimmed }),
         signal: controller.signal,
       });
@@ -276,7 +261,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
   const filteredTasks = useMemo(() => {
     return [...state.tasks]
       .filter((t) => {
-        if (filter === 'today') return toLocalDateKey(t.scheduledDate) === today;
+        if (filter === 'today') return t.scheduledDate === today;
         if (filter === 'pending') return t.status === 'pending' || t.status === 'in_progress';
         if (filter === 'completed') return t.status === 'completed';
         return true;
@@ -290,11 +275,6 @@ export const TasksView: React.FC<TasksViewProps> = ({
 
   return (
     <div className="space-y-3.5 animate-lu-rise">
-      <SectionHeader
-        kicker="Daily Execution"
-        title="Tasks Centre"
-      />
-
       {/* Tasks Filter Bar & List */}
       <section className="space-y-2.5">
 
@@ -376,33 +356,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
                     </button>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-end gap-1.5 self-end sm:self-center shrink-0">
-                    {onMarkTaskAttendance && isLectureTask(t) && (() => {
-                      const currentAtt = getAttendanceForTask(state.attendanceRecords || [], t);
-                      return (
-                        <div className="flex items-center gap-0.5 rounded-lg bg-[var(--surface-2)]/70 p-0.5" role="group" aria-label="Attendance">
-                          {([
-                            { id: 'present', label: 'P', title: 'Present', active: 'bg-[var(--emerald)] text-black' },
-                            { id: 'absent', label: 'A', title: 'Absent', active: 'bg-[var(--danger)] text-white' },
-                            { id: 'cancelled', label: 'C', title: 'Cancelled', active: 'bg-[var(--gold)] text-black' },
-                          ] as const).map((opt) => (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              title={opt.title}
-                              onClick={() => onMarkTaskAttendance(t, opt.id)}
-                              className={`min-w-[26px] min-h-[28px] px-1 rounded-md text-[10.5px] font-bold cursor-pointer transition-colors ${
-                                currentAtt === opt.id
-                                  ? opt.active
-                                  : 'text-[var(--muted)] hover:text-[var(--fg)]'
-                              }`}
-                            >
-                              {opt.label}
-                            </button>
-                          ))}
-                        </div>
-                      );
-                    })()}
+                  <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
                     {!isDone && (
                       <button
                         type="button"
@@ -454,8 +408,21 @@ export const TasksView: React.FC<TasksViewProps> = ({
 
       {/* Natural-Language Intelligent Task Input */}
       <section className="rounded-xl lu-plate-elevated p-3.5 sm:p-4 space-y-3">
-        <div className="space-y-0.5">
-          <h2 className="font-display text-base font-bold">Add Activity</h2>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="space-y-0.5 min-w-0 flex-1">
+            <h2 className="font-display text-base font-bold">Add Activity</h2>
+            <p className="text-xs text-[var(--muted)]">
+              Describe it naturally — e.g. “Read Atomic Habits for 30 minutes”, “5 km sprint workout”, “Call my mother”, or “Study Engineering Mathematics”.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setScreenshotModalOpen(true)}
+            className="min-h-[36px] px-3 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/70 hover:border-[var(--accent)]/60 text-xs font-medium text-[var(--fg)] flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <ImagePlus className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <span>Scan Screenshot</span>
+          </button>
         </div>
 
         <form onSubmit={handleInterpret} className="flex gap-2">
@@ -614,6 +581,9 @@ export const TasksView: React.FC<TasksViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Activity Workspaces</h2>
+            <p className="text-xs text-[var(--muted)]">
+              Open any dedicated workspace directly or launch one from a scheduled task above.
+            </p>
           </div>
           {onOpenProgressLog && (
             <button
@@ -861,6 +831,16 @@ export const TasksView: React.FC<TasksViewProps> = ({
           </div>
         );
       })()}
+
+      <ScreenshotTaskModal
+        open={screenshotModalOpen}
+        isOnline={isOnline}
+        existingTasks={state.tasks}
+        defaultDate={today}
+        sourceLabel="Tasks"
+        onClose={() => setScreenshotModalOpen(false)}
+        onAddTask={onAddTask}
+      />
     </div>
   );
 };

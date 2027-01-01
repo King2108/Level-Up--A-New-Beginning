@@ -69,15 +69,88 @@ export interface TaskItem {
   scheduledDate: string; // YYYY-MM-DD
   scheduledTime?: string; // HH:mm
   recurrence?: 'none' | 'daily' | 'weekdays' | 'weekly';
-  daysOfWeek?: number[]; // 0=Sun..6=Sat for exact repeating lecture schedules
-  recurringSeriesId?: string; // Links spawned daily instances back to the recurring series
-  alarmEnabled?: boolean;
+  daysOfWeek?: number[];
+  recurringSeriesId?: string;
   attendanceStatus?: AttendanceStatus;
+  alarmEnabled?: boolean;
   classificationReason?: string;
   startedAt?: string;
   abandonedAt?: string;
   completedAt?: string;
   previousStatus?: TaskStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AttendanceStatus = 'present' | 'absent' | 'cancelled';
+
+export interface AttendanceRecord {
+  id: string;
+  subject: string;
+  date: string; // YYYY-MM-DD
+  time?: string; // HH:mm
+  status: AttendanceStatus;
+  taskId?: string;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BodyMeasurementEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  weightKg?: number;
+  bodyFatPct?: number;
+  waistCm?: number;
+  chestCm?: number;
+  hipsCm?: number;
+  armsCm?: number;
+  thighsCm?: number;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ExamDeadlineKind = 'exam' | 'gate' | 'assignment' | 'project';
+
+export interface ExamDeadline {
+  id: string;
+  title: string;
+  subject?: string;
+  kind: ExamDeadlineKind;
+  examDate: string; // YYYY-MM-DD
+  totalUnits: number;
+  completedUnits: number;
+  unitLabel: string;
+  dailyTargetOverride?: number;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AutoPlanPreferences {
+  dayStartTime: string; // HH:mm
+  dayEndTime: string; // HH:mm
+  bufferMin: number;
+  includeGate: boolean;
+  includeBtech: boolean;
+  includeWorkout: boolean;
+  includeReading: boolean;
+  updatedAt: string;
+}
+
+export type PersonalMemoryCategory =
+  | 'correction'
+  | 'long_term_goal'
+  | 'preference'
+  | 'constraint'
+  | 'temporary';
+
+export interface PersonalMemoryEntry {
+  id: string;
+  category: PersonalMemoryCategory;
+  content: string;
+  expiresAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -455,13 +528,12 @@ export interface AlarmEntry {
   time: string; // HH:mm
   date?: string; // YYYY-MM-DD if one-time
   recurrence: 'none' | 'daily' | 'weekdays' | 'weekly';
-  daysOfWeek?: number[]; // 0=Sun..6=Sat
+  daysOfWeek?: number[];
   sound: 'pulse' | 'bell' | 'rise';
   vibrate: boolean;
   snoozeMinutes: number;
   enabled: boolean;
   lastTriggeredKey?: string;
-  snoozeUntilMs?: number;
 }
 
 export interface AchievementRecord {
@@ -494,21 +566,18 @@ export type AIJobStatus =
   | 'failed'
   | 'cancelled';
 
-export interface AIWebSource {
-  title: string;
-  url: string;
-}
-
 export interface AIJobMetrics {
   ttftMs?: number;
   totalMs?: number;
   model: string;
-  thinkingLevel: 'minimal' | 'low';
+  thinkingLevel: AIThinkingLevel;
   chunkCount: number;
   contextChars: number;
   historyCount: number;
   retried?: boolean;
-  webSearchUsed?: boolean;
+  searchUsed?: boolean;
+  escalatedFrom?: string;
+  toolsUsed?: string[];
 }
 
 export interface AIGenerationJob {
@@ -519,12 +588,10 @@ export interface AIGenerationJob {
   assistantMessageId: string;
   status: AIJobStatus;
   content: string;
-  sources?: AIWebSource[];
-  searchingWeb?: boolean;
-  searchQueries?: string[];
-  webSearchEnabled?: boolean;
   error?: string;
   errorCode?: string;
+  citations?: AICitation[];
+  searchUsed?: boolean;
   createdAt: string;
   updatedAt: string;
   startedAt?: string;
@@ -542,8 +609,6 @@ export interface LocalAIJobRecord {
   assistantMessageId: string;
   status: AIJobStatus;
   content: string;
-  sources?: AIWebSource[];
-  webSearch?: boolean;
   error?: string;
   errorCode?: string;
   contextSummary?: string;
@@ -553,6 +618,23 @@ export interface LocalAIJobRecord {
   notified?: boolean;
   /** True if POST /api/ai/chat/jobs has not succeeded yet (e.g. sent while offline/dropping) */
   needsSubmit?: boolean;
+  searchEnabled?: boolean;
+  escalatedFrom?: string;
+  engineMode?: AIEngineMode;
+  toolsUsed?: string[];
+  thinkingLevel?: AIThinkingLevel;
+  citations?: AICitation[];
+  searchUsed?: boolean;
+  engineLabel?: string;
+}
+
+export type AIEngineMode = 'auto' | 'offline' | 'online';
+
+export type AIThinkingLevel = 'minimal' | 'low' | 'medium' | 'high';
+
+export interface AICitation {
+  url: string;
+  title?: string;
 }
 
 export interface ChatMessage {
@@ -565,8 +647,6 @@ export interface ChatMessage {
   status?: 'sending' | 'streaming' | 'completed' | 'failed' | 'interrupted' | 'cancelled';
   error?: string;
   source?: 'local_llm' | 'online_server' | 'offline_kb';
-  sources?: AIWebSource[];
-  webSearchUsed?: boolean;
   modelName?: string;
   backendUsed?: string;
   metrics?: {
@@ -576,6 +656,29 @@ export interface ChatMessage {
     tokensPerSec?: number;
   };
   needsLiveInfoNote?: boolean;
+  /** Selected mode when this message was answered */
+  engineMode?: AIEngineMode;
+  /** Honest user-visible badge identifying the real engine that produced this reply */
+  engineLabel?: string;
+  /** Set when AUTO tried a local engine first and escalated to online Gemini */
+  escalatedFrom?: string;
+  escalatedReason?: string;
+  /** True only when live Google Search grounding was actually enabled and invoked */
+  searchUsed?: boolean;
+  /** Legacy alias synced to cloud chat history */
+  webSearchUsed?: boolean;
+  /** Real validated web citation links returned by Google Search grounding */
+  citations?: AICitation[];
+  /** Legacy alias for web citation links in cloud chat history */
+  sources?: AICitation[];
+  /** Adaptive reasoning level selected by Gemini Helium backend */
+  thinkingLevel?: AIThinkingLevel;
+  /** Deterministic LEVEL UP specialist tools attached as source of truth */
+  toolsUsed?: string[];
+  /** True when local knowledge retrieval found insufficient coverage */
+  insufficientKnowledge?: boolean;
+  /** Short distinction note separating retrieved facts from reasoning */
+  groundingNote?: string;
 }
 
 export type AIConversationSyncStatus = 'local' | 'syncing' | 'synced' | 'error';
@@ -633,6 +736,8 @@ export interface AppSettings {
   aiShareSchedule: boolean;
   aiShareFitness: boolean;
   aiShareStudy: boolean;
+  /** Separate opt-in for high-level sleep/wellbeing patterns (never Secret Chamber or Urge Control) */
+  aiShareWellbeing?: boolean;
   aiRecommendationTone: 'minimal' | 'balanced';
   weekStart: 'monday' | 'sunday';
   distanceUnit: 'km' | 'mi';
@@ -886,79 +991,6 @@ export interface LevelUpState {
   settings: AppSettings;
   reviewNotes: Record<string, string>;
   hasLoadedSample?: boolean;
-}
-
-export type AttendanceStatus = 'present' | 'absent' | 'cancelled';
-
-export interface AttendanceRecord {
-  id: string;
-  subject: string;
-  date: string; // YYYY-MM-DD
-  time?: string; // HH:mm
-  status: AttendanceStatus;
-  taskId?: string;
-  note?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type ExamDeadlineKind = 'exam' | 'gate' | 'assignment' | 'project';
-
-export interface ExamDeadline {
-  id: string;
-  title: string;
-  subject?: string;
-  kind: ExamDeadlineKind;
-  examDate: string; // YYYY-MM-DD
-  totalUnits: number;
-  completedUnits: number;
-  unitLabel: string; // e.g., chapters, topics, modules, papers
-  dailyTargetOverride?: number;
-  notes?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface AutoPlanPreferences {
-  dayStartTime: string; // HH:mm
-  dayEndTime: string; // HH:mm
-  bufferMin: number;
-  includeGate: boolean;
-  includeBtech: boolean;
-  includeWorkout: boolean;
-  includeReading: boolean;
-  updatedAt: string;
-}
-
-export interface BodyMeasurementEntry {
-  id: string;
-  date: string; // YYYY-MM-DD (local date)
-  weightKg?: number;
-  bodyFatPct?: number;
-  waistCm?: number;
-  chestCm?: number;
-  hipsCm?: number;
-  armsCm?: number;
-  thighsCm?: number;
-  note?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export type PersonalMemoryCategory =
-  | 'correction'
-  | 'long_term_goal'
-  | 'preference'
-  | 'constraint'
-  | 'temporary';
-
-export interface PersonalMemoryEntry {
-  id: string;
-  category: PersonalMemoryCategory;
-  content: string;
-  expiresAt?: string; // Optional YYYY-MM-DD local date for temporary notes
-  createdAt: string;
-  updatedAt: string;
 }
 
 // --- Wellbeing & Real Android Screen-Time Intelligence ---
@@ -1319,8 +1351,8 @@ export interface WakeUpAlarm {
   lastMissionType?: WakeUpMissionType;
   nextTriggerAtMs?: number;
   lastTriggeredKey?: string; // YYYY-MM-DD_HH:mm
-  snoozeUntilMs?: number; // Temporary one-time snooze epoch ms without mutating alarm.time
-  snoozeCount?: number; // Persisted snooze attempts for the current ringing cycle
+  snoozeUntilMs?: number;
+  snoozeCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -1409,23 +1441,23 @@ export interface PostureScanRecord {
   warnings: string[];
   landmarks: PostureLandmarkSnapshot[];
   dominantSide?: 'left' | 'right';
-  framingQuality?: 'good' | 'too_close' | 'too_far' | 'tilted' | 'incomplete';
+  framingQuality?: 'good' | 'incomplete' | 'too_close' | 'too_far' | 'tilted';
   framingNote?: string;
   alignmentBalancePct?: number;
   focusAreas?: string[];
   metrics: {
-    shoulderTiltDeg?: number;
     headTiltDeg?: number;
+    earShoulderAngleDeg?: number;
+    shoulderTiltDeg?: number;
+    shoulderHipWidthRatio?: number;
     hipTiltDeg?: number;
     trunkLeanDeg?: number;
     forwardHeadOffsetRatio?: number;
-    earShoulderAngleDeg?: number;
-    plumbLineOffsetPct?: number;
-    shoulderHipWidthRatio?: number;
     pelvicKneeOffsetPct?: number;
+    plumbLineOffsetPct?: number;
+    kneeAngleDeg?: number;
     kneeSymmetryDeltaPct?: number;
     ankleSymmetryDeltaPct?: number;
-    kneeAngleDeg?: number;
   };
   indicators: PostureIndicator[];
   summary: string;
@@ -1446,7 +1478,7 @@ export type OutfitOccasion =
 export interface OutfitPaletteSwatch {
   name: string;
   hex: string;
-  zone?: 'top' | 'mid' | 'bottom' | 'accent';
+  zone: 'top' | 'mid' | 'bottom' | string;
 }
 
 export interface OutfitScanRecord {

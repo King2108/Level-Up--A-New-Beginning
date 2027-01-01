@@ -123,6 +123,8 @@ interface SettingsViewProps {
   onOpenNotificationCentre?: () => void;
   onRunNotificationCheck?: () => void;
   onOpenWellbeing?: () => void;
+  onOpenWakeUp?: () => void;
+  onOpenBodyScans?: () => void;
   appUpdate?: AppUpdateState;
   onCheckAppUpdate?: () => void;
   onApplyAppUpdate?: () => void;
@@ -158,6 +160,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenNotificationCentre,
   onRunNotificationCheck,
   onOpenWellbeing,
+  onOpenWakeUp,
+  onOpenBodyScans,
   appUpdate,
   onCheckAppUpdate,
   onApplyAppUpdate,
