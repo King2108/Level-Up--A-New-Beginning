@@ -1,3 +1,5 @@
+import { DAILY_SPARK_CATALOG } from './dailySparkQuotes';
+
 export const KNOWLEDGE_BASE_VERSION = '2.2.0';
 
 export type KnowledgeDomainKey =
@@ -626,88 +628,14 @@ export interface SparkQuote {
   timeHint: 'any' | 'morning' | 'afternoon' | 'evening' | 'night';
 }
 
-export const SPARK_QUOTES: SparkQuote[] = [
-  {
-    id: 'q1',
-    text: 'Small steps repeated calmly outlast every burst of intensity.',
-    author: 'LEVEL UP Journal',
-    theme: 'climbing',
-    animationLabel: 'Steady ascent',
-    timeHint: 'morning',
-  },
-  {
-    id: 'q2',
-    text: 'Consistency is forged on ordinary days when nobody is watching.',
-    author: 'LEVEL UP Journal',
-    theme: 'running',
-    animationLabel: 'Momentum stride',
-    timeHint: 'any',
-  },
-  {
-    id: 'q3',
-    text: 'Pause to breathe, reset your pace, and rise steadier than yesterday.',
-    author: 'LEVEL UP Journal',
-    theme: 'rising',
-    animationLabel: 'Breath & rise',
-    timeHint: 'afternoon',
-  },
-  {
-    id: 'q4',
-    text: 'Real strength includes protecting your sleep, your peace, and the people you love.',
-    author: 'LEVEL UP Journal',
-    theme: 'calm',
-    animationLabel: 'Still tide & moon',
-    timeHint: 'night',
-  },
-  {
-    id: 'q5',
-    text: 'Every honest rep, page, and focused hour compounds silently into mastery.',
-    author: 'LEVEL UP Journal',
-    theme: 'achievement',
-    animationLabel: 'Embers to mastery',
-    timeHint: 'evening',
-  },
-  {
-    id: 'q6',
-    text: 'Measure yourself against the person you were last month—nothing else matters.',
-    author: 'LEVEL UP Journal',
-    theme: 'climbing',
-    animationLabel: 'Climbing higher',
-    timeHint: 'any',
-  },
-  {
-    id: 'q7',
-    text: 'Start with two honest minutes; momentum carries the rest.',
-    author: 'LEVEL UP Journal',
-    theme: 'running',
-    animationLabel: 'Forward surge',
-    timeHint: 'morning',
-  },
-  {
-    id: 'q8',
-    text: 'Even a quiet rest day belongs to a disciplined life.',
-    author: 'LEVEL UP Journal',
-    theme: 'calm',
-    animationLabel: 'Quiet canopy',
-    timeHint: 'evening',
-  },
-  {
-    id: 'q9',
-    text: 'Your focus is rare energy—give it to what actually moves your life forward.',
-    author: 'LEVEL UP Journal',
-    theme: 'rising',
-    animationLabel: 'Rising light',
-    timeHint: 'any',
-  },
-  {
-    id: 'q10',
-    text: 'Celebrate earned milestones, then lace up again tomorrow.',
-    author: 'LEVEL UP Journal',
-    theme: 'achievement',
-    animationLabel: 'Summit flare',
-    timeHint: 'any',
-  },
-];
+export const SPARK_QUOTES: SparkQuote[] = DAILY_SPARK_CATALOG.map((q) => ({
+  id: q.id,
+  text: q.text,
+  author: q.attribution ?? 'LEVEL UP',
+  theme: q.legacyTheme,
+  animationLabel: q.animationLabel,
+  timeHint: q.timeHint,
+}));
 
 export function matchKnowledgeForQuery(query: string): KnowledgeArticle[] {
   const lower = query.toLowerCase();

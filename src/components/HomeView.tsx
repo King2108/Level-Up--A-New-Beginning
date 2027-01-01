@@ -118,7 +118,11 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(({
   useEffect(() => {
     const id = window.setInterval(() => {
       const next = todayISO();
-      setDayKey((prev) => (prev === next ? prev : next));
+      setDayKey((prev) => {
+        if (prev === next) return prev;
+        setQuoteOffset(0);
+        return next;
+      });
     }, 30_000);
     return () => window.clearInterval(id);
   }, []);
@@ -238,42 +242,85 @@ export const HomeView: React.FC<HomeViewProps> = React.memo(({
         </div>
       </section>
 
-      {/* Daily Spark elevated above Weekly Consistency for immediate visibility */}
+      {/* Daily Spark 2.0 elevated above Weekly Consistency for immediate visibility */}
       <DailySpark
         state={state}
+        dayKey={dayKey}
         quoteOffset={quoteOffset}
+        onPrevQuote={() => setQuoteOffset((o) => o - 1)}
         onCycleQuote={() => setQuoteOffset((o) => o + 1)}
+        onResetToday={() => setQuoteOffset(0)}
       />
 
-      {/* Compact Weekly Consistency */}
+      {/* Compact Weekly Consistency — never treats rest days, future days, or empty starts as failure */}
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 sm:px-4 sm:py-3.5 space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-[var(--muted)]">Weekly Consistency</span>
           <span className="font-mono-num text-xs sm:text-sm font-medium text-[var(--fg)]">
-            {metrics.activeWeekDays}/7 days
+            {metrics.activeWeekDays === 0 && metrics.restWeekDays === 0 && metrics.recordedWeekDays === 0
+              ? 'Fresh start'
+              : metrics.activeWeekDays === 0 && metrics.restWeekDays > 0
+                ? `${metrics.restWeekDays} rest ${metrics.restWeekDays === 1 ? 'day' : 'days'}`
+                : `${metrics.activeWeekDays} active ${metrics.activeWeekDays === 1 ? 'day' : 'days'}${
+                    metrics.restWeekDays > 0 ? ` · ${metrics.restWeekDays} rest` : ''
+                  }`}
           </span>
         </div>
         <div className="grid grid-cols-7 gap-1.5">
-          {metrics.weekDays.map((day) => (
-            <div key={day.date} className="flex flex-col items-center gap-1">
-              <div
-                className="w-full h-5 sm:h-6 rounded-md border border-[var(--border)] overflow-hidden bg-[var(--surface-2)] flex items-end"
-                title={`${day.date}: ${day.pct}%`}
-              >
+          {metrics.weekDays.map((day) => {
+            const title = day.isFuture
+              ? `${day.date}: upcoming`
+              : day.active
+                ? `${day.date}: active (${day.pct}%)`
+                : day.isRestDay
+                  ? `${day.date}: rest & recovery`
+                  : day.hasActivity
+                    ? `${day.date}: in progress (${day.pct}%)`
+                    : `${day.date}: no activity logged`;
+            return (
+              <div key={day.date} className="flex flex-col items-center gap-1">
                 <div
-                  className="w-full transition-all duration-300"
-                  style={{
-                    height: `${day.active ? Math.max(25, day.pct) : 0}%`,
-                    background: day.active
-                      ? 'linear-gradient(180deg, var(--accent-2), var(--accent))'
-                      : 'transparent',
-                  }}
-                />
+                  className={`w-full h-5 sm:h-6 rounded-md border overflow-hidden bg-[var(--surface-2)] flex items-end ${
+                    day.isToday ? 'border-[var(--accent)]/60' : 'border-[var(--border)]'
+                  }`}
+                  title={title}
+                >
+                  <div
+                    className="w-full transition-all duration-300"
+                    style={{
+                      height: day.active
+                        ? `${Math.max(30, day.pct)}%`
+                        : day.isRestDay
+                          ? '38%'
+                          : day.hasActivity
+                            ? `${Math.max(20, day.pct)}%`
+                            : '0%',
+                      background: day.active
+                        ? 'linear-gradient(180deg, var(--accent-2), var(--accent))'
+                        : day.isRestDay
+                          ? 'rgba(16, 185, 129, 0.45)'
+                          : day.hasActivity
+                            ? 'rgba(249, 115, 22, 0.38)'
+                            : 'transparent',
+                    }}
+                  />
+                </div>
+                <span
+                  className={`text-[10px] ${
+                    day.isToday ? 'font-semibold text-[var(--fg)]' : 'text-[var(--muted)]'
+                  }`}
+                >
+                  {day.label}
+                </span>
               </div>
-              <span className="text-[10px] text-[var(--muted)]">{day.label}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
+        {metrics.activeWeekDays === 0 && metrics.recordedWeekDays === 0 && metrics.restWeekDays === 0 && (
+          <p className="text-[11px] text-[var(--muted)] leading-snug">
+            Your week is open — log any activity whenever you’re ready. Rest days always belong here.
+          </p>
+        )}
       </section>
 
       {/* Independent Quick Launchers: Wake-Up Missions & Body/Outfit Scans */}

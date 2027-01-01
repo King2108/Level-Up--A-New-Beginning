@@ -31,6 +31,7 @@ import {
   buildTaskFromImportedEntry,
   deriveRecurrenceFromDays,
   formatDaysShort,
+  formatImportedTaskTitle,
   getNextOccurrenceDate,
   parseIcsTimetable,
   parseTimetableText,
@@ -38,6 +39,7 @@ import {
   weekdayForDateKey,
   type ImportedScheduleEntry,
 } from '../lib/timetableImport';
+import { scanTimetableImageLocally } from '../lib/timetableOcr';
 import { OptionSelect } from './OptionSelect';
 import { SectionHeader } from './BrandMark';
 import { AttendancePanel } from './AttendancePanel';
@@ -149,10 +151,11 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   const [importPreview, setImportPreview] = useState<ImportedScheduleEntry[]>([]);
   const [importAlarm, setImportAlarm] = useState(true);
   const [importRepeatWeekly, setImportRepeatWeekly] = useState(true);
-  const [autoAddOnScan, setAutoAddOnScan] = useState(true);
+  const [autoAddOnScan, setAutoAddOnScan] = useState(false);
   const [fallbackDaysMode, setFallbackDaysMode] = useState<'weekdays' | 'selected' | 'daily'>('weekdays');
   const [scanConsent, setScanConsent] = useState(false);
   const [scanningImage, setScanningImage] = useState(false);
+  const [scanStatusLabel, setScanStatusLabel] = useState('');
   const [pasteText, setPasteText] = useState('');
   const [importMsg, setImportMsg] = useState('');
   const [importErr, setImportErr] = useState('');
@@ -223,50 +226,103 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
     }
 
     setScanningImage(true);
+    setScanStatusLabel('Preparing image...');
     try {
       const dataUrl = await compressTimetableImage(file);
-      const headers = await buildAIRequestHeaders(auth.currentUser);
-      const res = await fetch(apiUrl('/api/ai/parse-timetable'), {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          dataUrl,
-          consentConfirmed: true,
-          referenceDate: todayISO(),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        entries?: ImportedScheduleEntry[];
-        note?: string;
-        error?: string;
-      };
-      if (!res.ok) {
-        throw new Error(data.error || 'Could not read timetable image.');
+
+      // 1) Try online AI vision reader when a backend server is configured
+      let onlineEntries: ImportedScheduleEntry[] | null = null;
+      let onlineNote = '';
+      if (hasConfiguredApiBase()) {
+        try {
+          setScanStatusLabel('Scanning with AI vision...');
+          const headers = await buildAIRequestHeaders(auth.currentUser);
+          const res = await fetch(apiUrl('/api/ai/parse-timetable'), {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              dataUrl,
+              consentConfirmed: true,
+              referenceDate: todayISO(),
+            }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            entries?: ImportedScheduleEntry[];
+            note?: string;
+            error?: string;
+          };
+          if (res.ok) {
+            onlineEntries = verifyTimetableEntries(data.entries || [], todayISO()).entries;
+            onlineNote = data.note || '';
+          } else if (res.status !== 503 && res.status !== 404 && res.status !== 502) {
+            throw new Error(data.error || 'Could not read timetable image.');
+          }
+        } catch (onlineErr) {
+          // Fall back to local OCR below if the online endpoint cannot be reached
+          if (onlineErr instanceof Error && /consent|invalid|too large/i.test(onlineErr.message)) {
+            throw onlineErr;
+          }
+        }
       }
-      const verified = verifyTimetableEntries(data.entries || [], todayISO());
-      const normalized = applyFallbackDaysIfMissing(verified.entries);
-      if (normalized.length === 0) {
-        setImportPreview([]);
-        setImportErr(data.note || 'No lecture slots detected. Try a sharper, cropped screenshot.');
+
+      if (onlineEntries !== null) {
+        const normalized = applyFallbackDaysIfMissing(onlineEntries);
+        if (normalized.length === 0) {
+          setImportPreview([]);
+          setImportErr(onlineNote || 'No lecture slots detected. Try a sharper, cropped screenshot.');
+          return;
+        }
+        if (autoAddOnScan) {
+          commitEntries(normalized);
+          if (onlineNote) {
+            setImportMsg((prev) => `${prev} (${onlineNote})`);
+          }
+        } else {
+          setImportPreview(normalized);
+          setImportMsg(
+            `Detected ${normalized.length} lecture slot${normalized.length === 1 ? '' : 's'}${
+              onlineNote ? ` — ${onlineNote}` : ' — review and tap Add All.'
+            }`
+          );
+        }
         return;
       }
-      if (autoAddOnScan) {
-        commitEntries(normalized);
-        if (data.note) {
-          setImportMsg((prev) => `${prev} (${data.note})`);
+
+      // 2) Real client-side OCR fallback (works directly in standalone APK without backend URL or API key)
+      const ocr = await scanTimetableImageLocally(dataUrl, todayISO(), (label, pct) => {
+        setScanStatusLabel(`${label} ${pct > 0 && pct < 100 ? `(${pct}%)` : ''}`.trim());
+      });
+      const verifiedOcr = verifyTimetableEntries(ocr.entries, todayISO());
+      const normalizedOcr = applyFallbackDaysIfMissing(verifiedOcr.entries);
+
+      if (normalizedOcr.length > 0) {
+        if (autoAddOnScan) {
+          commitEntries(normalizedOcr);
+          setImportMsg((prev) => `${prev} (read via on-device OCR — verify times if needed)`);
+        } else {
+          setImportPreview(normalizedOcr);
+          setImportMsg(
+            `Detected ${normalizedOcr.length} lecture slot${normalizedOcr.length === 1 ? '' : 's'} via on-device OCR — review and tap Add All.`
+          );
         }
-      } else {
-        setImportPreview(normalized);
+      } else if (ocr.rawText.trim().length > 0) {
+        setPasteText(ocr.rawText);
+        setImportMode('text');
+        setImportPreview([]);
         setImportMsg(
-          `Detected ${normalized.length} lecture slot${normalized.length === 1 ? '' : 's'}${
-            data.note ? ` — ${data.note}` : ' — review and tap Add All.'
-          }`
+          'Text extracted from your screenshot. Grid tables can need quick cleanup — check the lines below (like "Mon 09:00-10:00 Subject") and tap Detect Lecture Slots.'
+        );
+      } else {
+        setImportPreview([]);
+        setImportErr(
+          'Could not read text from that image. Try a sharper, cropped screenshot or use Paste Text / .ics.'
         );
       }
     } catch (err) {
       setImportErr(err instanceof Error ? err.message : 'Could not scan timetable image.');
     } finally {
       setScanningImage(false);
+      setScanStatusLabel('');
     }
   };
 
@@ -277,7 +333,9 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
     const normalized = applyFallbackDaysIfMissing(parsed);
     if (normalized.length === 0) {
       setImportPreview([]);
-      setImportErr('No time slots found. Try lines like "Mon 09:00-10:00 Data Structures".');
+      setImportErr(
+        'No time slots found. Try formats like "Mon 09:00-10:00 Data Structures" or "Monday: 9:00-10:00 Math, 10:00-11:00 Physics".'
+      );
       return;
     }
     if (autoAddOnScan) {
@@ -660,7 +718,11 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                         ) : (
                           <ImagePlus className="w-3.5 h-3.5" />
                         )}
-                        <span>{scanningImage ? 'Reading timetable...' : 'Upload Screenshot / JPG'}</span>
+                        <span>
+                          {scanningImage
+                            ? scanStatusLabel || 'Reading timetable...'
+                            : 'Upload Screenshot / JPG'}
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -711,16 +773,16 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                 {importMsg && <p className="text-[11px] text-[var(--emerald)]">{importMsg}</p>}
 
                 {importPreview.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="max-h-52 overflow-y-auto divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/40">
+                  <div className="space-y-2.5">
+                    <div className="text-[11px] font-medium text-[var(--fg)]">
+                      Confirm these {importPreview.length} lecture task{importPreview.length === 1 ? '' : 's'} (task name · allotted time):
+                    </div>
+                    <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/40">
                       {importPreview.map((ev) => (
                         <div key={ev.id} className="px-2.5 py-2 flex items-center justify-between gap-2">
                           <div className="min-w-0">
                             <div className="text-xs font-medium text-[var(--fg)] truncate">
-                              {ev.title}
-                              {ev.room ? (
-                                <span className="text-[10.5px] text-[var(--muted)] font-normal"> · {ev.room}</span>
-                              ) : null}
+                              {formatImportedTaskTitle(ev.title, ev.room)}
                             </div>
                             <div className="text-[10.5px] text-[var(--muted)] font-mono-num">
                               {ev.startTime}
@@ -731,7 +793,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setImportPreview((prev) => prev.filter((x) => x.id !== ev.id))}
-                            aria-label="Remove event"
+                            aria-label={`Remove ${formatImportedTaskTitle(ev.title, ev.room)}`}
                             className="p-1 text-[var(--muted)] hover:text-[var(--danger)] cursor-pointer shrink-0"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -739,13 +801,26 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
                         </div>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      onClick={handleCommitImport}
-                      className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
-                    >
-                      Add All {importPreview.length} to Timetable
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCommitImport}
+                        className="min-h-[38px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] text-xs font-semibold cursor-pointer"
+                      >
+                        Confirm & Create {importPreview.length} Task{importPreview.length === 1 ? '' : 's'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImportPreview([]);
+                          setImportMsg('');
+                          setImportErr('');
+                        }}
+                        className="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--fg)] text-xs cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

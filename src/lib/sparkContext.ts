@@ -146,7 +146,9 @@ export function resolveSparkContext(
     sceneSummary =
       recentStudyCount >= 2
         ? `Steady learning energy across ${recentStudyCount} recent sessions`
-        : `${metrics.activeWeekDays}/7 active days this week`;
+        : metrics.activeWeekDays === 0
+        ? 'Fresh week ahead — every calm step counts'
+        : `${metrics.activeWeekDays} active ${metrics.activeWeekDays === 1 ? 'day' : 'days'} this week`;
   } else {
     scene = 'steady_climb';
     sceneTitle = 'Steady Climb';

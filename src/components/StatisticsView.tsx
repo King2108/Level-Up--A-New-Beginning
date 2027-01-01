@@ -578,7 +578,12 @@ export const StatisticsView: React.FC<StatisticsViewProps> = ({ state, onOpenCar
           <div className="flex items-center justify-between">
             <h3 className="font-display text-base font-semibold">7-Day Consistency</h3>
             <span className="text-xs font-mono-num text-[var(--muted)]">
-              {progress.activeWeekDays}/7 active · ~{Math.round(stats.timeInvestedMin / 60 * 10) / 10}h invested
+              {progress.activeWeekDays === 0 && progress.restWeekDays === 0
+                ? 'Fresh start'
+                : `${progress.activeWeekDays} active ${progress.activeWeekDays === 1 ? 'day' : 'days'}${
+                    progress.restWeekDays > 0 ? ` · ${progress.restWeekDays} rest` : ''
+                  }`}{' '}
+              · ~{Math.round((stats.timeInvestedMin / 60) * 10) / 10}h invested
             </span>
           </div>
           <div className="grid grid-cols-7 gap-2 items-end h-32 pt-3">

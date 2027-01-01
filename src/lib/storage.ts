@@ -475,25 +475,46 @@ export function computeProgressMetrics(state: LevelUpState, referenceDate = new 
   const dailyPct = totalToday === 0 ? 0 : Math.round((completedToday / totalToday) * 100);
   const qualifiedSet = new Set(streak.qualifiedDays);
 
-  // Last 7 local calendar days consistency strip
-  const weekDays: { label: string; date: string; active: boolean; pct: number }[] = [];
+  // Last 7 local calendar days consistency strip (today is rightmost; future days never counted as missed)
+  const weekDays: {
+    label: string;
+    date: string;
+    active: boolean;
+    hasActivity: boolean;
+    isRestDay: boolean;
+    isToday: boolean;
+    isFuture: boolean;
+    pct: number;
+  }[] = [];
   for (let i = 6; i >= 0; i--) {
     const key = addDaysToKey(today, -i);
     const [y, m, day] = key.split('-').map(Number);
     const localMidday = new Date(y, m - 1, day, 12, 0, 0);
     const dayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === key);
     const dayDone = dayTasks.filter((t) => t.status === 'completed').length;
+    const habit = state.habits?.[key];
+    const isRestDay = Boolean(
+      habit && typeof habit.recoveryNote === 'string' && habit.recoveryNote.trim().length > 0
+    );
     const active = qualifiedSet.has(key);
+    const hasActivity = active || dayDone > 0;
     const pct = dayTasks.length > 0 ? Math.round((dayDone / dayTasks.length) * 100) : 0;
     weekDays.push({
       label: localMidday.toLocaleDateString('en-US', { weekday: 'narrow' }),
       date: key,
       active,
+      hasActivity,
+      isRestDay,
+      isToday: key === today,
+      isFuture: key > today,
       pct,
     });
   }
 
   const activeWeekDays = weekDays.filter((d) => d.active).length;
+  const recordedWeekDays = weekDays.filter((d) => d.hasActivity).length;
+  const restWeekDays = weekDays.filter((d) => d.isRestDay).length;
+  const elapsedWeekDays = weekDays.filter((d) => !d.isFuture).length;
 
   return {
     today,
@@ -510,6 +531,9 @@ export function computeProgressMetrics(state: LevelUpState, referenceDate = new 
     nextMilestone: streak.nextMilestone,
     weekDays,
     activeWeekDays,
-    weeklyPct: Math.round((activeWeekDays / 7) * 100),
+    recordedWeekDays,
+    restWeekDays,
+    elapsedWeekDays,
+    weeklyPct: elapsedWeekDays > 0 ? Math.round((activeWeekDays / elapsedWeekDays) * 100) : 0,
   };
 }

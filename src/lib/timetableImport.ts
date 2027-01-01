@@ -347,13 +347,28 @@ export function parseIcsTimetable(rawText: string): ImportedScheduleEntry[] {
   return events.slice(0, 80);
 }
 
+const DAY_NAME_RE_SRC =
+  '(?:sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)';
+
+const TIME_TOKEN_SRC = '(?:\\d{1,2}[:.]\\d{2}\\s*(?:am|pm)?|\\d{1,2}\\s*(?:am|pm))';
+const TIME_RANGE_SRC =
+  `(?<![:\\d])(\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm)?)\\s*(?:-|–|—|~|to)\\s*(\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm)?)(?![:\\d])`;
+
+const SKIP_TITLE_RE =
+  /^(lunch|lunch break|break|short break|tea break|coffee break|recess|free|free period|blank|tiffin|empty|holiday|off|n\/a|none|-+)$/i;
+const SKIP_PHRASE_RE =
+  /\b(?:lunch(?:\s+break)?|short\s+break|tea\s+break|coffee\s+break|dinner\s+break|breakfast\s+break|recess|free\s+period|no\s+class(?:es)?|tiffin)\b/i;
+
 function parseDaysFromTextPrefix(segment: string): { days: number[]; remainder: string } {
   let rest = segment.trim();
   const days = new Set<number>();
 
-  // Range e.g. Mon-Fri or Mon to Fri
+  // Strip optional natural-language lead-in like "on ", "and on ", "every ", "for "
+  rest = rest.replace(/^(?:and\s+|then\s+|also\s+)?(?:on|every|for)\s+/i, '');
+
+  // Range e.g. Mon-Fri, Mon to Fri, Monday through Friday
   const rangeMatch = rest.match(
-    /^(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\s*(?:-|–|—|to)\s*(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b[:,\s]*/i
+    new RegExp(`^(${DAY_NAME_RE_SRC})\\s*(?:-|–|—|to|through|thru)\\s*(${DAY_NAME_RE_SRC})\\b[:.,\\-–—\\s]*`, 'i')
   );
   if (rangeMatch) {
     const start = DAY_TOKEN_MAP[rangeMatch[1].toLowerCase()];
@@ -371,19 +386,24 @@ function parseDaysFromTextPrefix(segment: string): { days: number[]; remainder: 
   }
 
   // Daily / Weekdays keywords
-  const kwMatch = rest.match(/^(daily|everyday|every day|weekdays)\b[:,\s]*/i);
+  const kwMatch = rest.match(/^(daily|everyday|every day|weekdays|weekends|all days)\b[:.,\-–—\s]*/i);
   if (kwMatch) {
     const kw = kwMatch[1].toLowerCase();
-    const list = kw === 'weekdays' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+    const list =
+      kw === 'weekdays'
+        ? [1, 2, 3, 4, 5]
+        : kw === 'weekends'
+        ? [0, 6]
+        : [0, 1, 2, 3, 4, 5, 6];
     return { days: list, remainder: rest.slice(kwMatch[0].length) };
   }
 
-  // Comma/slash separated list e.g. "Mon, Wed, Fri 09:00-10:00 DSA"
+  // Comma/slash/and separated list e.g. "Mon, Wed, Fri 09:00-10:00 DSA" or "Mon & Wed"
   const listMatch = rest.match(
-    /^((?:sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)(?:\s*[,/&]\s*(?:sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?))*)\b[:,\s]*/i
+    new RegExp(`^(${DAY_NAME_RE_SRC}(?:\\s*(?:,|/|&|\\band\\b)\\s*${DAY_NAME_RE_SRC})*)\\b[:.,\\-–—\\s]*`, 'i')
   );
   if (listMatch) {
-    const parts = listMatch[1].split(/[,/&]/);
+    const parts = listMatch[1].split(/,|\/|&|\band\b/i);
     for (const p of parts) {
       const code = DAY_TOKEN_MAP[p.trim().toLowerCase()];
       if (code !== undefined) days.add(code);
@@ -394,80 +414,306 @@ function parseDaysFromTextPrefix(segment: string): { days: number[]; remainder: 
   return { days: Array.from(days).sort((a, b) => a - b), remainder: rest };
 }
 
+function normalizePastedTimeToken(raw: string, inheritMeridiem?: 'am' | 'pm'): string | null {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/\./g, ':')
+    .replace(/\s+/g, '');
+  if (!cleaned) return null;
+
+  const hasMeridiem = /(am|pm)$/.test(cleaned);
+  let candidate = cleaned;
+  if (/^\d{1,2}$/.test(cleaned)) {
+    candidate = `${cleaned}:00${inheritMeridiem || ''}`;
+  } else if (/^\d{1,2}(am|pm)$/.test(cleaned)) {
+    candidate = cleaned.replace(/^(\d{1,2})(am|pm)$/, '$1:00$2');
+  } else if (!hasMeridiem && inheritMeridiem && /^\d{1,2}:\d{2}$/.test(cleaned)) {
+    const h = Number(cleaned.split(':')[0]);
+    if (h >= 1 && h <= 12) {
+      candidate = `${cleaned}${inheritMeridiem}`;
+    }
+  }
+  return normalizeTimeHHMM(candidate);
+}
+
 /**
- * Deterministic offline parser for pasted college timetables, e.g.:
- *   Mon 09:00-10:00 Engineering Mathematics
- *   Mon-Fri 10:00 AM - 11:00 AM Data Structures
- *   Wed, Fri 14:00-16:00 DBMS Lab
+ * Strips natural-language prose wrappers ("you have", "your only class is", "weekly schedule runs...")
+ * and trailing room codes so task titles stay crisp like "EC1000", "CY1170", or "Engineering Mathematics".
+ */
+function cleanSlotTitle(raw: string): { title: string; room?: string } {
+  let text = raw
+    .replace(/^[\s\-–—:|,;•·*]+|[\s\-–—:|,;•·*.]+$/g, '')
+    .trim();
+
+  // Strip stray leading numbered list markers like "1. " or "2) "
+  text = text.replace(/^\d{1,2}[.)]\s+/, '').trim();
+
+  // Strip prose lead-ins repeatedly in case they chain (e.g. "on Monday, you have EC1000 from")
+  const leadInRe =
+    /^(?:(?:and|then|also|with|plus|followed by)\s+|(?:on|every)\s+[a-z]+[,:\s]+|(?:your|the|my|our)\s+(?:weekly|daily|morning|afternoon|evening|only|first|next|last|other|remaining|scheduled)?\s*(?:schedule|timetable|class(?:es)?|lectures?|sessions?|courses?)?\s*(?:runs?|are|is|includes?|starts?|has|have)\s+|(?:you|we|i|students?)\s+(?:have|got|will have|take|attend)\s+|there\s+(?:is|are)\s+|(?:a\s+)?(?:daily|weekly)\s+|(?:at|from|on|in|for|starts?|begins?|class|lecture|session)\s+)/i;
+  for (let i = 0; i < 6; i++) {
+    const next = text.replace(leadInRe, '').replace(/^[\s\-–—:|,;•·*]+/, '').trim();
+    if (next === text) break;
+    text = next;
+  }
+
+  // Strip trailing connector prepositions like "from", "at", "starts at", "scheduled"
+  text = text
+    .replace(/\s+(?:from|at|on|in|to|then|and|starts?|begins?|scheduled|runs?|is|are|for)\s*$/i, '')
+    .replace(/^[\s\-–—:|,;•·*]+|[\s\-–—:|,;•·*.]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Extract optional room tag in parentheses or "Room X"
+  let room: string | undefined;
+  const parenRoom = text.match(/\(([^()]{1,32})\)\s*$/);
+  if (parenRoom) {
+    const inner = parenRoom[1].replace(/^(?:room|rm|hall)\s+/i, '').trim();
+    if (inner && /\d|\blab\b|\bhall\b|\broom\b|\blh\b|\blt\b/i.test(inner)) {
+      room = sanitizeText(inner, 32);
+      text = text.slice(0, parenRoom.index).trim();
+    }
+  } else {
+    const namedRoom = text.match(/\b(?:room|rm|hall)\s+([A-Z0-9][-A-Z0-9/ ]{0,16})\s*$/i);
+    if (namedRoom) {
+      room = sanitizeText(namedRoom[1], 32);
+      text = text.slice(0, namedRoom.index).trim();
+    }
+  }
+
+  text = text.replace(/^[\s\-–—:|,;•·*]+|[\s\-–—:|,;•·*.]+$/g, '').trim();
+
+  return {
+    title: sanitizeText(text, 90),
+    ...(room ? { room } : {}),
+  };
+}
+
+function resolveRangeTimes(
+  startRaw: string,
+  endRaw: string,
+  prevStartMin: number | null
+): { startNorm: string; endNorm?: string; durationMin: number } | null {
+  const endMeridiemMatch = endRaw.toLowerCase().match(/(am|pm)\s*$/);
+  const startMeridiemMatch = startRaw.toLowerCase().match(/(am|pm)\s*$/);
+  const endMeridiem = endMeridiemMatch ? (endMeridiemMatch[1] as 'am' | 'pm') : undefined;
+  const startMeridiem = startMeridiemMatch ? (startMeridiemMatch[1] as 'am' | 'pm') : undefined;
+
+  let startNorm = normalizePastedTimeToken(startRaw, !startMeridiem ? endMeridiem : undefined);
+  let endNorm = normalizePastedTimeToken(endRaw, !endMeridiem ? startMeridiem : undefined);
+  if (!startNorm) return null;
+
+  let startMin = timeToMinutes(startNorm)!;
+  let endMin = endNorm ? timeToMinutes(endNorm) : null;
+
+  // Handle "11-1pm" where inheriting pm onto 11 turns it into 23:00 (should be 11:00 to 13:00)
+  if (!startMeridiem && endMeridiem === 'pm' && endMin !== null && startMin >= endMin) {
+    const morningStart = normalizePastedTimeToken(startRaw, 'am');
+    if (morningStart) {
+      const morningMin = timeToMinutes(morningStart)!;
+      if (morningMin < endMin && endMin - morningMin <= 360) {
+        startNorm = morningStart;
+        startMin = morningMin;
+      }
+    }
+  }
+
+  // College timetable afternoon inference: bare hours 1:00–6:00 after a morning/noon slot are PM
+  if (!startMeridiem && !endMeridiem && startMin >= 60 && startMin < 7 * 60) {
+    if (prevStartMin !== null && prevStartMin >= 8 * 60 && startMin < 7 * 60) {
+      startMin += 12 * 60;
+      startNorm = `${String(Math.floor(startMin / 60)).padStart(2, '0')}:${String(startMin % 60).padStart(2, '0')}`;
+      if (endMin !== null && endMin < 12 * 60) {
+        endMin += 12 * 60;
+        endNorm = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+      }
+    }
+  }
+
+  // Handle bare wrap like "12:00-1:00"
+  if (endMin !== null && endMin <= startMin) {
+    if (endMin + 12 * 60 > startMin && endMin < 12 * 60) {
+      endMin += 12 * 60;
+      endNorm = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
+    } else {
+      endMin = null;
+      endNorm = null;
+    }
+  }
+
+  const durationMin =
+    endMin !== null ? Math.max(15, Math.min(360, endMin - startMin)) : 60;
+
+  return {
+    startNorm,
+    ...(endNorm ? { endNorm } : {}),
+    durationMin,
+  };
+}
+
+interface ParsedTimeToken {
+  matchStart: number;
+  matchEnd: number;
+  /** End index including any immediately following room tag like "(LAII009)" */
+  consumeEnd: number;
+  kind: 'range' | 'single';
+  startRaw: string;
+  endRaw?: string;
+  roomAfter?: string;
+}
+
+/**
+ * Finds BOTH time ranges ("from 8:00 AM to 10:55 AM", "9:00-10:00") AND single times
+ * ("at 11:05 AM", "1:15 PM") inside a clause in exact left-to-right order so mixed
+ * prose sentences never drop later classes.
+ */
+function findAllTimeTokens(clause: string): ParsedTimeToken[] {
+  const combinedRe = new RegExp(
+    `(?:\\bfrom\\s+)?${TIME_RANGE_SRC}|(?:\\bat\\s+)?(?<![:\\d-])(${TIME_TOKEN_SRC})(?![:\\d])`,
+    'gi'
+  );
+  const tokens: ParsedTimeToken[] = [];
+  for (const m of clause.matchAll(combinedRe)) {
+    const matchStart = m.index ?? 0;
+    const matchEnd = matchStart + m[0].length;
+
+    // Look immediately after the time token for a parenthesized room like "(LAII009)" or "(UG LAB)"
+    const tail = clause.slice(matchEnd);
+    const roomMatch = tail.match(/^\s*\(([^()]{1,32})\)/);
+    let roomAfter: string | undefined;
+    let consumeEnd = matchEnd;
+    if (roomMatch) {
+      const candidate = roomMatch[1].replace(/^(?:room|rm|hall)\s+/i, '').trim();
+      if (candidate && /\d|\blab\b|\bhall\b|\broom\b|\blh\b|\blt\b/i.test(candidate)) {
+        roomAfter = sanitizeText(candidate, 32);
+        consumeEnd = matchEnd + roomMatch[0].length;
+      }
+    }
+
+    if (m[1] && m[2]) {
+      tokens.push({
+        matchStart,
+        matchEnd,
+        consumeEnd,
+        kind: 'range',
+        startRaw: m[1],
+        endRaw: m[2],
+        roomAfter,
+      });
+    } else if (m[3]) {
+      tokens.push({
+        matchStart,
+        matchEnd,
+        consumeEnd,
+        kind: 'single',
+        startRaw: m[3],
+        roomAfter,
+      });
+    }
+  }
+  return tokens;
+}
+
+function preprocessTimetableParagraph(rawText: string): string[] {
+  let text = rawText
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    // Split obvious separators: bullets, pipes, semicolons
+    .replace(/[•·▪◦■]+/g, '\n')
+    .replace(/\s*\|\s*/g, '\n')
+    .replace(/\s*;\s*/g, '\n')
+    // Split right after a colon that follows AM/PM/time (e.g. "1:15 PM: on Monday...")
+    .replace(/(\b(?:am|pm))\s*:\s+/gi, '$1\n')
+    // Split before natural-language day clauses like "on Monday,", "and on Friday,", "every Tuesday:"
+    .replace(
+      new RegExp(`(?<!\\n)(?:,\\s*|\\.\\s*|\\s+)(?:and\\s+|then\\s+|also\\s+)?(?=(?:on|every)\\s+${DAY_NAME_RE_SRC}\\b)`, 'gi'),
+      '\n'
+    )
+    // Break before inline weekday headings like ". Tuesday: " or " Wed 09:00"
+    // while keeping "Mon-Fri", "Mon, Wed, Fri", and "Mon & Wed" intact!
+    .replace(
+      new RegExp(
+        `(?<![\\n,\\/&\\-–—])\\s+(?=(?:${DAY_NAME_RE_SRC})(?:\\s*(?:-|–|—|to|through|thru)\\s*${DAY_NAME_RE_SRC})?\\s*[:\\-]\\s*(?:\\d|${TIME_TOKEN_SRC}))`,
+        'gi'
+      ),
+      '\n'
+    )
+    .replace(
+      new RegExp(
+        `(?<=[a-zA-Z0-9).])\\s+(?=(?:${DAY_NAME_RE_SRC})(?:\\s*(?:,|/|&)\\s*${DAY_NAME_RE_SRC})*\\s+(?:\\d{1,2}[:.]\\d{2}|\\d{1,2}\\s*(?:am|pm)|\\d{1,2}\\s*(?:-|–|—|to)\\s*\\d{1,2}))`,
+        'gi'
+      ),
+      '\n'
+    )
+    // Break after sentence-ending periods right before a weekday heading
+    .replace(new RegExp(`\\.\\s+(?=${DAY_NAME_RE_SRC}\\b[:\\s])`, 'gi'), '\n')
+    // Put standalone "Monday: ..." inline heading on its own line
+    .replace(new RegExp(`^(${DAY_NAME_RE_SRC})\\s*:\\s*`, 'gim'), '$1:\n');
+
+  // Split comma-separated lists ONLY when followed by a time range/token (e.g. "Math, 10:00-11:00 Physics")
+  text = text.replace(
+    new RegExp(`,\\s*(?=${TIME_TOKEN_SRC}\\s*(?:-|–|—|~|to)\\s*\\d{1,2}|\\d{1,2}:\\d{2}|\\d{1,2}\\s*(?:am|pm)\\b)`, 'gi'),
+    '\n'
+  );
+
+  return text
+    .split('\n')
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+/**
+ * Deterministic offline parser for pasted college timetables — handles structured lines,
+ * compact multi-slot rows, AND full natural-language prose paragraphs with mixed ranges
+ * ("from 8:00 AM to 10:55 AM") and single times ("at 11:05 AM (LAII009)").
+ * Automatically merges identical (title + startTime + endTime + room) across weekdays.
  */
 export function parseTimetableText(
   rawText: string,
   defaultDateKey = todayISO()
 ): ImportedScheduleEntry[] {
-  const lines = rawText
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-
+  const lines = preprocessTimetableParagraph(rawText);
   const results: ImportedScheduleEntry[] = [];
+  const mergeMap = new Map<string, ImportedScheduleEntry>();
   let activeHeaderDays: number[] = [];
+  let prevStartMin: number | null = null;
 
-  for (const line of lines) {
-    // Check if the line is a standalone weekday heading like "Monday" or "Tuesday:"
-    const bareDayKey = line.replace(/[:\s]+$/, '').toLowerCase();
-    if (bareDayKey in DAY_TOKEN_MAP) {
-      activeHeaderDays = [DAY_TOKEN_MAP[bareDayKey]];
-      continue;
+  const pushEntry = (
+    rawTitle: string,
+    startNorm: string,
+    endNorm: string | undefined,
+    durationMin: number,
+    days: number[],
+    roomHint?: string,
+    skipCheckText?: string
+  ) => {
+    if (skipCheckText && SKIP_PHRASE_RE.test(skipCheckText)) return;
+
+    const { title, room } = cleanSlotTitle(rawTitle);
+    const finalRoom = roomHint || room;
+    if (!title || SKIP_TITLE_RE.test(title) || SKIP_PHRASE_RE.test(title)) return;
+    if (/^(time|slot|subject|day|timetable|schedule|period|date|monday|tuesday|wednesday|thursday|friday|saturday|sunday|classes?|lectures?)$/i.test(title)) {
+      return;
     }
 
-    const { days: prefixDays, remainder } = parseDaysFromTextPrefix(line);
-    const days = prefixDays.length > 0 ? prefixDays : activeHeaderDays;
+    const startMin = timeToMinutes(startNorm);
+    if (startMin !== null) prevStartMin = startMin;
 
-    const timeRange = remainder.match(
-      /(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:-|–|—|to)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/i
-    );
-    if (!timeRange) continue;
-
-    const startRaw = timeRange[1];
-    const endRaw = timeRange[2];
-    let startNorm = normalizeTimeHHMM(startRaw);
-    let endNorm = normalizeTimeHHMM(endRaw);
-    if (!startNorm) {
-      const bareHour = startRaw.trim();
-      if (/^\d{1,2}$/.test(bareHour)) startNorm = normalizeTimeHHMM(`${bareHour}:00`);
+    const mergeKey = `${title.toLowerCase()}|${startNorm}|${endNorm || ''}|${(finalRoom || '').toLowerCase()}`;
+    const existing = mergeMap.get(mergeKey);
+    if (existing && days.length > 0 && existing.daysOfWeek && existing.daysOfWeek.length > 0) {
+      const mergedDays = normalizeDaysOfWeek([...existing.daysOfWeek, ...days]);
+      existing.daysOfWeek = mergedDays;
+      existing.recurrence = deriveRecurrenceFromDays(mergedDays, 'weekly');
+      existing.date = getNextOccurrenceDate(mergedDays, existing.recurrence, defaultDateKey);
+      return;
     }
-    if (!endNorm) {
-      const bareHour = endRaw.trim();
-      if (/^\d{1,2}$/.test(bareHour)) endNorm = normalizeTimeHHMM(`${bareHour}:00`);
-    }
-    if (!startNorm) continue;
-
-    const startMin = timeToMinutes(startNorm)!;
-    let endMin = endNorm ? timeToMinutes(endNorm) : null;
-    if (endMin !== null && endMin <= startMin) {
-      // Handle bare AM/PM inference like "12:00-1:00"
-      if (endMin + 12 * 60 > startMin && endMin < 12 * 60) {
-        endMin += 12 * 60;
-        endNorm = `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}`;
-      } else {
-        endMin = null;
-      }
-    }
-    const durationMin =
-      endMin !== null ? Math.max(15, Math.min(360, endMin - startMin)) : 60;
-
-    const title = sanitizeText(
-      remainder.replace(timeRange[0], '').replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g, ''),
-      120
-    );
-    if (!title || /^(lunch|break|recess|free|blank|tiffin)$/i.test(title)) continue;
 
     const recurrence = days.length > 0 ? deriveRecurrenceFromDays(days, 'weekly') : 'none';
     const firstDate = getNextOccurrenceDate(days, recurrence, defaultDateKey);
 
-    results.push({
+    const entry: ImportedScheduleEntry = {
       id: makeId('imp'),
       title,
       date: firstDate,
@@ -475,12 +721,114 @@ export function parseTimetableText(
       ...(endNorm ? { endTime: endNorm } : {}),
       durationMin,
       recurrence,
-      ...(days.length > 0 ? { daysOfWeek: days } : {}),
+      ...(days.length > 0 ? { daysOfWeek: [...days] } : {}),
       category: inferCategoryFromTitle(title),
-    });
+      ...(finalRoom ? { room: finalRoom } : {}),
+    };
+    mergeMap.set(mergeKey, entry);
+    results.push(entry);
+  };
 
+  for (const line of lines) {
     if (results.length >= 80) break;
+
+    // Standalone weekday heading like "Monday" or "Tuesday:"
+    const bareDayKey = line.replace(/[:\s\-–—]+$/, '').toLowerCase();
+    if (bareDayKey in DAY_TOKEN_MAP) {
+      activeHeaderDays = [DAY_TOKEN_MAP[bareDayKey]];
+      prevStartMin = null;
+      continue;
+    }
+    if (bareDayKey === 'weekdays' || bareDayKey === 'mon-fri' || bareDayKey === 'monday-friday') {
+      activeHeaderDays = [1, 2, 3, 4, 5];
+      prevStartMin = null;
+      continue;
+    }
+    if (bareDayKey === 'daily' || bareDayKey === 'everyday' || bareDayKey === 'every day') {
+      activeHeaderDays = [0, 1, 2, 3, 4, 5, 6];
+      prevStartMin = null;
+      continue;
+    }
+
+    const { days: prefixDays, remainder } = parseDaysFromTextPrefix(line);
+    if (prefixDays.length > 0) {
+      activeHeaderDays = prefixDays;
+      prevStartMin = null;
+    }
+    const days = prefixDays.length > 0 ? prefixDays : activeHeaderDays;
+    if (!remainder.trim()) continue;
+
+    const tokens = findAllTimeTokens(remainder);
+    if (tokens.length === 0) continue;
+
+    // If this line is just a single-slot intro mentioning a break (e.g. "weekly schedule runs Monday through Friday with a daily lunch break from 12:00 PM to 1:15 PM"),
+    // skip it AND reset header days so intro "Monday through Friday" doesn't bleed onto Monday's classes.
+    if (tokens.length <= 1 && SKIP_PHRASE_RE.test(remainder)) {
+      if (/weekly\s+schedule|monday\s+(?:through|to|-)\s+friday/i.test(remainder)) {
+        activeHeaderDays = [];
+      }
+      continue;
+    }
+
+    // Decide whether titles sit BEFORE each time ("EC1000 at 11:05 AM (LAII009)")
+    // or AFTER each time ("09:00-10:00 Engineering Mathematics")
+    let titleComesBefore: boolean;
+    if (tokens.length === 1) {
+      const t = tokens[0];
+      const beforeClean = cleanSlotTitle(remainder.slice(0, t.matchStart)).title;
+      const afterClean = cleanSlotTitle(remainder.slice(t.consumeEnd)).title;
+      // Prefer "before" if the clause uses "at"/"from" prose OR if before text is meaningful and after is empty/short
+      const hasProsePrep = /\b(?:at|from)\s*$/i.test(remainder.slice(0, t.matchStart + 5));
+      titleComesBefore =
+        (hasProsePrep && beforeClean.length > 0) ||
+        (beforeClean.length > 0 && afterClean.length === 0) ||
+        beforeClean.length > afterClean.length;
+    } else {
+      const firstBefore = cleanSlotTitle(remainder.slice(0, tokens[0].matchStart)).title;
+      const lastAfter = cleanSlotTitle(remainder.slice(tokens[tokens.length - 1].consumeEnd)).title;
+      const usesAtFrom = /\b(?:at|from)\s+\d/i.test(remainder);
+      titleComesBefore = usesAtFrom || (firstBefore.length > 0 && lastAfter.length === 0);
+    }
+
+    for (let i = 0; i < tokens.length; i++) {
+      if (results.length >= 80) break;
+      const t = tokens[i];
+      let startNorm: string | null = null;
+      let endNorm: string | undefined;
+      let durationMin = 60;
+
+      if (t.kind === 'range' && t.endRaw) {
+        const resolved = resolveRangeTimes(t.startRaw, t.endRaw, prevStartMin);
+        if (!resolved) continue;
+        startNorm = resolved.startNorm;
+        endNorm = resolved.endNorm;
+        durationMin = resolved.durationMin;
+      } else {
+        startNorm = normalizePastedTimeToken(t.startRaw);
+        if (!startNorm) continue;
+        const sm = timeToMinutes(startNorm);
+        // Bare hour afternoon inference for single times following a morning slot
+        if (sm !== null && !/(am|pm)/i.test(t.startRaw) && sm >= 60 && sm < 7 * 60 && prevStartMin !== null && prevStartMin >= 8 * 60) {
+          const adj = sm + 12 * 60;
+          startNorm = `${String(Math.floor(adj / 60)).padStart(2, '0')}:${String(adj % 60).padStart(2, '0')}`;
+        }
+      }
+
+      const segmentRaw = titleComesBefore
+        ? remainder.slice(i > 0 ? tokens[i - 1].consumeEnd : 0, t.matchStart)
+        : remainder.slice(t.consumeEnd, i + 1 < tokens.length ? tokens[i + 1].matchStart : remainder.length);
+
+      pushEntry(segmentRaw, startNorm, endNorm, durationMin, days, t.roomAfter, segmentRaw);
+    }
   }
+
+  // Sort cleanly by earliest weekday, then start time
+  results.sort((a, b) => {
+    const aDay = a.daysOfWeek?.[0] ?? 9;
+    const bDay = b.daysOfWeek?.[0] ?? 9;
+    if (aDay !== bDay) return aDay - bDay;
+    return a.startTime.localeCompare(b.startTime) || a.title.localeCompare(b.title);
+  });
 
   return results;
 }
@@ -584,6 +932,22 @@ export function verifyTimetableEntries(
   return { entries, warnings };
 }
 
+/**
+ * Formats a timetable lecture task name cleanly as:
+ *   "lecture name (room number)"
+ * Avoids double-wrapping if the title already ends with "(room)".
+ */
+export function formatImportedTaskTitle(title: string, room?: string): string {
+  const cleanTitle = sanitizeText(title, 120);
+  const cleanRoom = sanitizeText(room, 40);
+  if (!cleanRoom) return cleanTitle;
+  const suffix = `(${cleanRoom})`;
+  if (cleanTitle.toLowerCase().endsWith(suffix.toLowerCase())) {
+    return cleanTitle;
+  }
+  return `${cleanTitle} (${cleanRoom})`;
+}
+
 export function buildTaskFromImportedEntry(
   entry: ImportedScheduleEntry,
   enableAlarm: boolean,
@@ -618,9 +982,11 @@ export function buildTaskFromImportedEntry(
       ? getNextOccurrenceDate(daysOfWeek, recurrence, baseDate)
       : toLocalDateKey(entry.date) || baseDate;
 
+  const taskTitle = formatImportedTaskTitle(entry.title, entry.room);
+
   return {
     id,
-    title: entry.title,
+    title: taskTitle,
     ...(entry.room ? { notes: `Room: ${entry.room}` } : {}),
     category: entry.category,
     workspaceType: CATEGORY_META[entry.category].workspace,

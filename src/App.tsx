@@ -101,6 +101,7 @@ import {
 } from './lib/usageStats';
 import { playAlarmTone, vibratePattern } from './lib/sound';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useKeyboardViewport } from './lib/useKeyboardViewport';
 import { Header } from './components/Header';
 import { DesktopSidebar, MobileBottomNav } from './components/Navigation';
 import { HomeView } from './components/HomeView';
@@ -237,6 +238,7 @@ export default function App() {
   const [syncError, setSyncError] = useState('');
   const [pendingConflict, setPendingConflict] = useState<CloudBackupDoc | null>(null);
   const isOnline = useOnlineStatus();
+  const { isKeyboardOpen } = useKeyboardViewport();
   const isFirstRender = useRef(true);
   const syncInFlightRef = useRef(false);
   const checkedUidRef = useRef<string | null>(null);
@@ -2866,14 +2868,20 @@ export default function App() {
       <div className="flex flex-1 min-h-0">
         <DesktopSidebar route={route} onNavigate={handleNavigate} />
 
-        <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-3.5 sm:px-5 lg:px-7 py-3.5 sm:py-5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
+        <main
+          className={`flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-3.5 sm:px-5 lg:px-7 ${
+            isKeyboardOpen
+              ? 'py-2 pb-2'
+              : 'py-3.5 sm:py-5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))]'
+          } lg:py-5 lg:pb-8`}
+        >
           <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
             {renderMainContent()}
           </Suspense>
         </main>
       </div>
 
-      <MobileBottomNav route={route} onNavigate={handleNavigate} />
+      {!isKeyboardOpen && <MobileBottomNav route={route} onNavigate={handleNavigate} />}
 
       <AppUpdateBanner
         update={appUpdate}

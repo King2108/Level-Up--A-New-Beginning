@@ -62,6 +62,7 @@ import type {
   LocalAIJobRecord,
 } from '../types/levelup';
 import { makeId } from '../lib/storage';
+import { useKeyboardViewport } from '../lib/useKeyboardViewport';
 import {
   buildConversationPreview,
   createNewConversation,
@@ -180,9 +181,9 @@ function SyncBadge({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] text-[var(--muted)]">
-      <CloudOff className="w-3 h-3" />
-      {!compact && <span>Saved locally</span>}
+    <span className="inline-flex items-center gap-1 text-[10px] text-[var(--muted)]" title="Saved locally">
+      <CloudOff className="w-3 h-3 shrink-0" />
+      {!compact && <span className="hidden sm:inline">Saved locally</span>}
     </span>
   );
 }
@@ -248,6 +249,10 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     >
   >(new Map());
   const localAiStateRef = useRef<LocalAiState>(localAiState);
+  const { viewportHeight, isKeyboardOpen } = useKeyboardViewport();
+  const [mobileChatHeight, setMobileChatHeight] = useState<number | null>(null);
+  const rootContainerRef = useRef<HTMLDivElement | null>(null);
+  const composerInputRef = useRef<HTMLInputElement | null>(null);
   const messagesScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollEndRef = useRef<HTMLDivElement | null>(null);
   const syncedUidRef = useRef<string | null>(null);
@@ -1354,13 +1359,35 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   };
 
   useEffect(() => {
+    const updateHeight = () => {
+      if (typeof window === 'undefined' || window.innerWidth >= 1024) {
+        setMobileChatHeight(null);
+        return;
+      }
+      const el = rootContainerRef.current;
+      const top = el ? Math.max(0, el.getBoundingClientRect().top) : 64;
+      // When keyboard is open, bottom nav is hidden so the composer sits right above the keyboard.
+      const bottomReserve = isKeyboardOpen ? 8 : 78;
+      const available = Math.max(220, Math.floor(viewportHeight - top - bottomReserve));
+      setMobileChatHeight(available);
+    };
+    updateHeight();
+    const t = window.setTimeout(updateHeight, 80);
+    window.addEventListener('resize', updateHeight);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('resize', updateHeight);
+    };
+  }, [viewportHeight, isKeyboardOpen]);
+
+  useEffect(() => {
     const el = messagesScrollRef.current;
     if (!el) return;
     el.scrollTo({
       top: el.scrollHeight,
-      behavior: activeStream ? 'auto' : 'smooth',
+      behavior: activeStream || isKeyboardOpen ? 'auto' : 'smooth',
     });
-  }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy]);
+  }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy, isKeyboardOpen]);
 
   const buildAuthorizedContext = (compact = false): string =>
     buildPersonalDevelopmentContext(state, { compact });
@@ -1689,7 +1716,11 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
     !activeIsBusy;
 
   return (
-    <div className="relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise">
+    <div
+      ref={rootContainerRef}
+      style={mobileChatHeight !== null ? { height: `${mobileChatHeight}px` } : undefined}
+      className="relative flex flex-col h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px)-5.5rem-env(safe-area-inset-bottom,0px)-1.5rem)] lg:h-[calc(100dvh-7rem)] min-h-0 lg:min-h-[420px] rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden animate-lu-rise"
+    >
       {/* LEVEL UP AI Chat Header */}
       <div className="px-3.5 sm:px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -2241,9 +2272,16 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
           <span className="hidden sm:inline">Web</span>
         </button>
         <input
+          ref={composerInputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          onFocus={() => {
+            window.setTimeout(() => {
+              messagesScrollRef.current?.scrollTo({ top: messagesScrollRef.current.scrollHeight, behavior: 'auto' });
+            }, 180);
+          }}
+          enterKeyHint="send"
           placeholder={
             localModelReady && !canUseOnlineBackend
               ? 'Message local LEVEL UP AI (offline)...'
@@ -2251,7 +2289,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
               ? 'Ask anything (web search enabled)...'
               : 'Message LEVEL UP AI...'
           }
-          className="flex-1 min-w-0 min-h-[40px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+          className="flex-1 min-w-0 min-h-[42px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/60 text-[15px] sm:text-sm text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
         />
         {activeIsBusy && (activeLocalReqId || (activeJobForConv && !activeJobForConv.needsSubmit)) ? (
           <button
