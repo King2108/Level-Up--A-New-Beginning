@@ -826,8 +826,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   const a = document.createElement('a');
                   a.href = url;
                   a.download = `levelup-backup-${todayISO()}.enc.json`;
+                  document.body.appendChild(a);
                   a.click();
-                  URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
                   setBackupPassphrase('');
                   setImportMsg({ text: 'Encrypted backup downloaded. Keep your passphrase safe — it cannot be recovered.' });
                 } catch (err) {
@@ -1236,6 +1238,33 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
         <span className="text-xs text-[var(--accent)] shrink-0">Manage →</span>
       </button>
+
+      {/* Dedicated tucked-away guide for notes removed from main screens */}
+      <details className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/70 p-3.5 sm:p-4 text-xs text-[var(--muted)]">
+        <summary className="cursor-pointer font-semibold text-[var(--fg)] select-none">
+          App Guide &amp; How Things Work
+        </summary>
+        <div className="mt-3 space-y-2.5 leading-relaxed border-t border-[var(--border)] pt-3">
+          <p>
+            <strong className="text-[var(--fg)]">Daily Spark Auto Mode:</strong> Automatically picks an animation style (Cinematic Aura, Stickman Evolution, Anime-inspired Evolution, Nature &amp; Calm, or Abstract Energy) based on your active days and activity momentum. You can lock a specific style above.
+          </p>
+          <p>
+            <strong className="text-[var(--fg)]">Streaks &amp; Weekly Consistency:</strong> Streaks advance when all scheduled tasks for the day reach 100% completion. Days stay open until midnight.
+          </p>
+          <p>
+            <strong className="text-[var(--fg)]">Planning Layers:</strong> Daily Schedule, Weekly Goals, and Monthly Goals stay independent — weekly and monthly goals are never duplicated into daily tasks.
+          </p>
+          <p>
+            <strong className="text-[var(--fg)]">Add Activity &amp; Workspaces:</strong> Describe tasks naturally (e.g., “Read Atomic Habits for 30 minutes”, “5 km sprint workout”, “Study Engineering Mathematics”) or launch any dedicated workspace directly.
+          </p>
+          <p>
+            <strong className="text-[var(--fg)]">Discipline Levels:</strong> Level 1 offers gentle awareness and summaries, Level 2 adds moderate friction and focus reminders, and Level 3 applies strong commitment locks.
+          </p>
+          <p>
+            <strong className="text-[var(--fg)]">Body Scans, Metrics &amp; Privacy:</strong> Posture landmark detection runs on-device with zero photo uploads. Body Scans and Metrics stay local unless you allow them in Body Scans → Privacy.
+          </p>
+        </div>
+      </details>
 
       <PermissionDialog
         open={notifDialogOpen}

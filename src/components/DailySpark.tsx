@@ -6,6 +6,7 @@ import {
   type ResolvedSparkContext,
   type SparkSceneId,
 } from '../lib/sparkContext';
+import { todayISO } from '../lib/storage';
 import type {
   LevelUpState,
   SparkBackground,
@@ -566,7 +567,8 @@ export const DailySpark: React.FC<DailySparkProps> = React.memo(({
         : 'night';
     const preferred = SPARK_QUOTES.filter((q) => q.timeHint === bucket || q.timeHint === 'any');
     const pool = preferred.length > 0 ? preferred : SPARK_QUOTES;
-    const dayIndex = Math.floor(Date.now() / 86400000);
+    const [year, month, day] = todayISO().split('-').map(Number);
+    const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
     return pool[(dayIndex + quoteOffset) % pool.length];
   }, [quoteOffset]);
 
@@ -625,11 +627,6 @@ export const DailySpark: React.FC<DailySparkProps> = React.memo(({
           <blockquote className="font-display text-lg sm:text-[1.35rem] font-semibold leading-snug text-[var(--fg)]">
             “{quote.text}”
           </blockquote>
-
-          <p className="text-xs text-[var(--muted)] leading-relaxed">
-            {ctx.sceneSummary}
-            {ctx.dynamicReason && !disabled && !reduced ? ` · ${ctx.dynamicReason}` : ''}
-          </p>
         </div>
 
         {/* Dedicated Live Animated Stage */}

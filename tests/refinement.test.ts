@@ -6,6 +6,11 @@ import {
   isEncryptedLevelUpBackup,
   isLikelyLevelUpBackup,
 } from '../src/lib/backupCrypto';
+import {
+  buildBodyMeasurementEntry,
+  computeBodyMeasurementSummary,
+  normalizeBodyMeasurements,
+} from '../src/lib/bodyMeasurements';
 import { computeProgressiveOverload } from '../src/lib/gymOverload';
 import { buildCardFileName, validateImageDataUrl } from '../src/lib/nativeMedia';
 import { buildPersonalDevelopmentContext } from '../src/lib/personalContext';
@@ -311,6 +316,15 @@ test('backupCrypto encrypts/decrypts round-trip, rejects wrong passphrase/tamper
 
   const tampered = { ...envelope, ciphertext: envelope.ciphertext.slice(0, -4) + 'AAAA' };
   await assert.rejects(() => decryptLevelUpBackup(tampered, 'strong-local-pass'), /Incorrect passphrase/);
+
+  const badBase64 = { ...envelope, salt: '%%%not-base64%%%' };
+  await assert.rejects(() => decryptLevelUpBackup(badBase64, 'strong-local-pass'), /corrupted encrypted backup/i);
+
+  const shortSalt = { ...envelope, salt: Buffer.alloc(8).toString('base64') };
+  await assert.rejects(() => decryptLevelUpBackup(shortSalt, 'strong-local-pass'), /corrupted encrypted backup/i);
+
+  const emptyCipher = { ...envelope, ciphertext: '' };
+  await assert.rejects(() => decryptLevelUpBackup(emptyCipher, 'strong-local-pass'), /corrupted encrypted backup/i);
 });
 
 test('nativeMedia builds clean local-date sequential filenames and validates image data URLs', () => {
@@ -335,4 +349,51 @@ test('nativeMedia builds clean local-date sequential filenames and validates ima
   assert.throws(() => validateImageDataUrl('https://example.com/card.png', 'image/png'), /invalid/);
   assert.throws(() => validateImageDataUrl('data:image/png;base64,AAAA', 'image/png'), /empty or incomplete/);
 });
+
+test('bodyMeasurements validates bounds, converts lb/kg, deduplicates, and computes honest deltas', () => {
+  let seq = 0;
+  const makeId = (p: string) => `${p}_${++seq}`;
+
+  const empty = buildBodyMeasurementEntry({ date: '2027-01-01' }, 'kg', makeId);
+  assert.match(empty.error || '', /at least one measurement/i);
+
+  const badWeight = buildBodyMeasurementEntry({ date: '2027-01-01', weight: '999' }, 'kg', makeId);
+  assert.match(badWeight.error || '', /between 20 and 350 kg/i);
+
+  const badWaist = buildBodyMeasurementEntry({ date: '2027-01-01', waistCm: '5' }, 'kg', makeId);
+  assert.match(badWaist.error || '', /Waist/i);
+
+  const e1 = buildBodyMeasurementEntry(
+    { date: '2027-01-01', weight: '72.0', waistCm: '82.0', note: 'Morning\nfasted' },
+    'kg',
+    makeId,
+    '2027-01-01T07:00:00.000Z'
+  ).entry!;
+  const e2 = buildBodyMeasurementEntry(
+    { date: '2027-01-08', weight: '156.5', waistCm: '80.5' }, // ~71.0 kg in lb
+    'lb',
+    makeId,
+    '2027-01-08T07:00:00.000Z'
+  ).entry!;
+  assert.equal(e1.note, 'Morning fasted');
+  assert.ok(e2.weightKg !== undefined && Math.abs(e2.weightKg - 71.0) <= 0.1);
+
+  const normalized = normalizeBodyMeasurements([
+    e1,
+    { ...e1, weightKg: 71.9, updatedAt: '2027-01-01T09:00:00.000Z' },
+    e2,
+    { id: 'bad', date: '2027-01-02', weightKg: -5, createdAt: '', updatedAt: '' },
+  ]);
+  assert.equal(normalized.length, 2);
+  assert.equal(normalized[0].date, '2027-01-08');
+  assert.equal(normalized[1].weightKg, 71.9);
+
+  const summary = computeBodyMeasurementSummary(normalized);
+  assert.equal(summary.totalEntries, 2);
+  assert.equal(summary.waistDeltaCm, -1.5);
+  assert.equal(summary.weightSeriesAsc.length, 2);
+  assert.equal(summary.weightSeriesAsc[0].date, '2027-01-01');
+  assert.equal(summary.weightSeriesAsc[1].date, '2027-01-08');
+});
+
 

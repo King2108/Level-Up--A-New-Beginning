@@ -228,8 +228,10 @@ export const AccountCentreModal: React.FC<AccountCentreModalProps> = ({
     const a = document.createElement('a');
     a.href = url;
     a.download = name;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   };
 
   const accountMismatch =

@@ -23,6 +23,7 @@ import {
   type MainRoute,
   type MeditationSession,
   type OutfitScanRecord,
+  type BodyMeasurementEntry,
   type PostureScanRecord,
   type ProgressLogEntry,
   type RecoverySnapshot,
@@ -2459,6 +2460,21 @@ export default function App() {
             onUpdateSettings={(next: BodyScanSettings) =>
               mutate((prev) => ({ ...prev, bodyScanSettings: next }))
             }
+            onSaveBodyMeasurement={(entry: BodyMeasurementEntry) => {
+              mutate((prev) => {
+                const others = (prev.bodyMeasurements || []).filter((item) => item.id !== entry.id);
+                return {
+                  ...prev,
+                  bodyMeasurements: [entry, ...others].slice(0, 500),
+                };
+              });
+            }}
+            onDeleteBodyMeasurement={(entryId: string) => {
+              mutate((prev) => ({
+                ...prev,
+                bodyMeasurements: (prev.bodyMeasurements || []).filter((item) => item.id !== entryId),
+              }));
+            }}
             onOpenExercise={(ex: ExerciseDefinition) => setGuidelinesExercise(ex)}
           />
         );
@@ -2518,8 +2534,10 @@ export default function App() {
               const a = document.createElement('a');
               a.href = url;
               a.download = `levelup-backup-${todayISO()}.json`;
+              document.body.appendChild(a);
               a.click();
-              URL.revokeObjectURL(url);
+              document.body.removeChild(a);
+              window.setTimeout(() => URL.revokeObjectURL(url), 1500);
             }}
             onUpdatePersonalMemory={(nextMemory: PersonalMemoryEntry[]) => {
               mutate((prev) => ({

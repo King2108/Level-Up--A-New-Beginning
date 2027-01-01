@@ -75,6 +75,10 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
         setImportMsg(`Found ${parsed.length} event${parsed.length === 1 ? '' : 's'} — review and tap Import.`);
       }
     };
+    reader.onerror = () => {
+      setImportMsg('Could not read that calendar file.');
+      setImportPreview([]);
+    };
     reader.readAsText(file);
     e.target.value = '';
   };
@@ -86,7 +90,7 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
       const exists = state.tasks.some(
         (t) =>
           t.title.trim().toLowerCase() === entry.title.trim().toLowerCase() &&
-          t.scheduledDate === entry.date &&
+          toLocalDateKey(t.scheduledDate) === entry.date &&
           t.scheduledTime === entry.startTime
       );
       if (exists) continue;
@@ -108,17 +112,31 @@ export const PlanningView: React.FC<PlanningViewProps> = ({
   // Detect simple time overlap conflicts on the selected day
   const conflicts = useMemo(() => {
     const msgs: string[] = [];
-    const timed = dailyTasks.filter((t) => !!t.scheduledTime && t.status !== 'missed');
+    const timed = dailyTasks.filter(
+      (t) => !!t.scheduledTime && t.status !== 'missed' && t.status !== 'completed'
+    );
+    const parseMinutes = (raw?: string): number | null => {
+      if (!raw) return null;
+      const parts = raw.split(':');
+      if (parts.length !== 2) return null;
+      const h = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+        return null;
+      }
+      return h * 60 + m;
+    };
     for (let i = 0; i < timed.length; i++) {
       for (let j = i + 1; j < timed.length; j++) {
         const a = timed[i];
         const b = timed[j];
-        const [ah, am] = (a.scheduledTime || '00:00').split(':').map(Number);
-        const [bh, bm] = (b.scheduledTime || '00:00').split(':').map(Number);
-        const aStart = ah * 60 + am;
-        const aEnd = aStart + (a.targetMinutes || 30);
-        const bStart = bh * 60 + bm;
-        const bEnd = bStart + (b.targetMinutes || 30);
+        const aStart = parseMinutes(a.scheduledTime);
+        const bStart = parseMinutes(b.scheduledTime);
+        if (aStart === null || bStart === null) continue;
+        const aDur = Number.isFinite(a.targetMinutes) && (a.targetMinutes || 0) > 0 ? a.targetMinutes! : 30;
+        const bDur = Number.isFinite(b.targetMinutes) && (b.targetMinutes || 0) > 0 ? b.targetMinutes! : 30;
+        const aEnd = aStart + aDur;
+        const bEnd = bStart + bDur;
         if (Math.max(aStart, bStart) < Math.min(aEnd, bEnd)) {
           msgs.push(`Overlap between “${a.title}” (${a.scheduledTime}) and “${b.title}” (${b.scheduledTime}).`);
         }

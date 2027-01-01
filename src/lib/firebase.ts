@@ -261,6 +261,7 @@ export async function pushCloudBackup(userId: string, state: LevelUpState): Prom
   if (state.bodyScanSettings?.excludeScansFromCloudSync !== false) {
     delete rawPayload.postureScans;
     delete rawPayload.outfitScans;
+    delete rawPayload.bodyMeasurements;
   }
   const safeVersion = Math.max(1, Math.floor(state.version || 1));
 

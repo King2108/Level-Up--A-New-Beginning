@@ -128,9 +128,19 @@ export async function decryptLevelUpBackup(
   if (!cleanPass) {
     throw new Error('Enter the passphrase used to encrypt this backup.');
   }
-  const salt = base64ToBytes(envelope.salt);
-  const iv = base64ToBytes(envelope.iv);
-  const ciphertext = base64ToBytes(envelope.ciphertext);
+  let salt: Uint8Array;
+  let iv: Uint8Array;
+  let ciphertext: Uint8Array;
+  try {
+    salt = base64ToBytes(envelope.salt);
+    iv = base64ToBytes(envelope.iv);
+    ciphertext = base64ToBytes(envelope.ciphertext);
+  } catch {
+    throw new Error('Incorrect passphrase or corrupted encrypted backup file.');
+  }
+  if (salt.byteLength !== 16 || iv.byteLength !== 12 || ciphertext.byteLength === 0) {
+    throw new Error('Incorrect passphrase or corrupted encrypted backup file.');
+  }
   const key = await deriveBackupKey(cleanPass, salt, envelope.iterations);
   let plainBuf: ArrayBuffer;
   try {
@@ -142,7 +152,12 @@ export async function decryptLevelUpBackup(
   } catch {
     throw new Error('Incorrect passphrase or corrupted encrypted backup file.');
   }
-  const parsed: unknown = JSON.parse(new TextDecoder().decode(plainBuf));
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+  } catch {
+    throw new Error('Decrypted file does not contain valid LEVEL UP backup data.');
+  }
   if (!isLikelyLevelUpBackup(parsed)) {
     throw new Error('Decrypted file does not contain valid LEVEL UP backup data.');
   }

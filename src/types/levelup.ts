@@ -872,10 +872,26 @@ export interface LevelUpState {
   postureScans?: PostureScanRecord[];
   outfitScans?: OutfitScanRecord[];
   bodyScanSettings?: BodyScanSettings;
+  bodyMeasurements?: BodyMeasurementEntry[];
   personalMemory?: PersonalMemoryEntry[];
   settings: AppSettings;
   reviewNotes: Record<string, string>;
   hasLoadedSample?: boolean;
+}
+
+export interface BodyMeasurementEntry {
+  id: string;
+  date: string; // YYYY-MM-DD (local date)
+  weightKg?: number;
+  bodyFatPct?: number;
+  waistCm?: number;
+  chestCm?: number;
+  hipsCm?: number;
+  armsCm?: number;
+  thighsCm?: number;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type PersonalMemoryCategory =

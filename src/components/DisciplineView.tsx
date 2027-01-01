@@ -210,9 +210,6 @@ export const DisciplineView: React.FC<DisciplineViewProps> = ({
                     ? 'Paused (User Override)'
                     : `${discipline.interventionMode === 'adaptive' ? 'Adaptive · ' : ''}Level ${discipline.activeLevel} — ${LEVEL_META[discipline.activeLevel].name}`}
                 </div>
-                <p className="text-xs text-[var(--muted)] mt-0.5">
-                  {LEVEL_META[discipline.activeLevel].tagline}
-                </p>
               </div>
               <div className="flex gap-1.5">
                 {([1, 2, 3] as DisciplineLevel[]).map((lvl) => (

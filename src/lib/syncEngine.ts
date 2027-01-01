@@ -5,6 +5,7 @@ import type { LevelUpState } from '../types/levelup';
 import { CURRENT_SCHEMA_VERSION, normalizeState } from './storage';
 import { buildStreakRecordSnapshot } from './streak';
 import { normalizePersonalMemory } from './personalMemory';
+import { normalizeBodyMeasurements } from './bodyMeasurements';
 
 function recordTs(item: unknown): number {
   if (!item || typeof item !== 'object') return 0;
@@ -331,6 +332,11 @@ export function mergeLevelUpStates(
           .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))
           .slice(0, 120)
       : local.outfitScans || [],
+    bodyMeasurements: syncBodyScans
+      ? normalizeBodyMeasurements(
+          mergeById(local.bodyMeasurements || [], remote.bodyMeasurements || [])
+        )
+      : normalizeBodyMeasurements(local.bodyMeasurements),
     personalMemory: normalizePersonalMemory(
       mergeById(local.personalMemory || [], remote.personalMemory || [])
     ),

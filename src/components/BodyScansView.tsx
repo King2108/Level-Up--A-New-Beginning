@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Lock,
   RefreshCw,
+  Ruler,
   ScanLine,
   Settings2,
   Shirt,
@@ -19,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import type {
+  BodyMeasurementEntry,
   BodyScanSettings,
   ExerciseDefinition,
   LevelUpState,
@@ -50,6 +52,7 @@ import { clearAllScanPhotos, loadScanPhoto } from '../lib/scanMediaDb';
 import { makeId, normalizeBodyScanSettings } from '../lib/storage';
 import { OptionSelect } from './OptionSelect';
 import { SectionHeader } from './BrandMark';
+import { BodyMetricsPanel } from './BodyMetricsPanel';
 
 interface BodyScansViewProps {
   state: LevelUpState;
@@ -61,9 +64,11 @@ interface BodyScansViewProps {
   onClearStoredPhotosOnly: () => void;
   onUpdateSettings: (next: BodyScanSettings) => void;
   onOpenExercise: (exercise: ExerciseDefinition) => void;
+  onSaveBodyMeasurement?: (entry: BodyMeasurementEntry) => void;
+  onDeleteBodyMeasurement?: (entryId: string) => void;
 }
 
-type ScansTab = 'posture' | 'outfit' | 'history' | 'settings';
+type ScansTab = 'posture' | 'outfit' | 'metrics' | 'history' | 'settings';
 
 const OCCASION_OPTIONS: { value: OutfitOccasion; label: string; description: string }[] = [
   { value: 'casual', label: 'Casual', description: 'Relaxed everyday styling and balance' },
@@ -85,6 +90,8 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
   onClearStoredPhotosOnly,
   onUpdateSettings,
   onOpenExercise,
+  onSaveBodyMeasurement,
+  onDeleteBodyMeasurement,
 }) => {
   const settings = useMemo(
     () => normalizeBodyScanSettings(state.bodyScanSettings),
@@ -511,6 +518,7 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
               [
                 { id: 'posture', label: 'Posture Scan', icon: ScanLine },
                 { id: 'outfit', label: 'Outfit Scan', icon: Shirt },
+                { id: 'metrics', label: 'Metrics', icon: Ruler },
                 { id: 'history', label: 'History', icon: History },
                 { id: 'settings', label: 'Privacy', icon: Settings2 },
               ] as const
@@ -546,9 +554,6 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
                 <h2 className="font-display text-base font-semibold text-[var(--fg)]">
                   Capture Setup (100% On-Device)
                 </h2>
-                <p className="text-xs text-[var(--muted)]">
-                  Posture landmark detection runs locally on your device with zero photo upload.
-                </p>
               </div>
               <div className="flex items-center gap-1.5 bg-[var(--surface-2)] border border-[var(--border)] rounded-xl p-1 self-start">
                 {(['front', 'side'] as PostureViewMode[]).map((m) => (
@@ -1364,6 +1369,15 @@ export const BodyScansView: React.FC<BodyScansViewProps> = ({
             </button>
           </div>
         </div>
+      )}
+
+      {tab === 'metrics' && onSaveBodyMeasurement && onDeleteBodyMeasurement && (
+        <BodyMetricsPanel
+          entries={state.bodyMeasurements || []}
+          weightUnit={state.settings.weightUnit}
+          onSaveEntry={onSaveBodyMeasurement}
+          onDeleteEntry={onDeleteBodyMeasurement}
+        />
       )}
     </div>
   );

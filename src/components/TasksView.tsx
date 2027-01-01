@@ -39,6 +39,7 @@ import {
 } from '../types/levelup';
 import { classifyLocally, type ClassificationResult } from '../lib/classifier';
 import { makeId, todayISO } from '../lib/storage';
+import { toLocalDateKey } from '../lib/streak';
 import { apiUrl, hasConfiguredApiBase } from '../lib/api';
 import { buildAIRequestHeaders } from '../lib/aiJobs';
 import { auth } from '../lib/firebase';
@@ -103,6 +104,15 @@ export const TasksView: React.FC<TasksViewProps> = ({
   const [detailTaskId, setDetailTaskId] = useState<string | null>(null);
   const draftEditedRef = React.useRef(false);
   const activeRefineAbortRef = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (activeRefineAbortRef.current) {
+        activeRefineAbortRef.current.abort();
+        activeRefineAbortRef.current = null;
+      }
+    };
+  }, []);
 
   const detailTask = useMemo(
     () => (detailTaskId ? state.tasks.find((t) => t.id === detailTaskId) || null : null),
@@ -262,7 +272,7 @@ export const TasksView: React.FC<TasksViewProps> = ({
   const filteredTasks = useMemo(() => {
     return [...state.tasks]
       .filter((t) => {
-        if (filter === 'today') return t.scheduledDate === today;
+        if (filter === 'today') return toLocalDateKey(t.scheduledDate) === today;
         if (filter === 'pending') return t.status === 'pending' || t.status === 'in_progress';
         if (filter === 'completed') return t.status === 'completed';
         return true;
@@ -416,9 +426,6 @@ export const TasksView: React.FC<TasksViewProps> = ({
       <section className="rounded-xl lu-plate-elevated p-3.5 sm:p-4 space-y-3">
         <div className="space-y-0.5">
           <h2 className="font-display text-base font-bold">Add Activity</h2>
-          <p className="text-xs text-[var(--muted)]">
-            Describe it naturally — e.g. “Read Atomic Habits for 30 minutes”, “5 km sprint workout”, “Call my mother”, or “Study Engineering Mathematics”.
-          </p>
         </div>
 
         <form onSubmit={handleInterpret} className="flex gap-2">
@@ -577,9 +584,6 @@ export const TasksView: React.FC<TasksViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-lg font-semibold text-[var(--fg)]">Activity Workspaces</h2>
-            <p className="text-xs text-[var(--muted)]">
-              Open any dedicated workspace directly or launch one from a scheduled task above.
-            </p>
           </div>
           {onOpenProgressLog && (
             <button

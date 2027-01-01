@@ -1294,8 +1294,10 @@ export const SecretChamber: React.FC<SecretChamberProps> = ({
                   const a = document.createElement('a');
                   a.href = url;
                   a.download = `levelup-private-${profile}.json`;
+                  document.body.appendChild(a);
                   a.click();
-                  URL.revokeObjectURL(url);
+                  document.body.removeChild(a);
+                  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
                 }}
                 className="min-h-[40px] px-4 rounded-xl bg-slate-800 text-xs text-slate-100 flex items-center gap-2 cursor-pointer"
               >

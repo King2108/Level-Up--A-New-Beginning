@@ -711,9 +711,6 @@ export const StatisticsView: React.FC<StatisticsViewProps> = ({ state, onOpenCar
               })}
             </div>
           </div>
-          <p className="text-xs text-[var(--muted)] leading-relaxed">
-            Streaks advance when all scheduled tasks for the day reach 100% completion. Days stay open until midnight with zero guilt.
-          </p>
         </div>
 
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">

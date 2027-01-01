@@ -52,6 +52,8 @@ import {
 } from '../lib/usageStats';
 import { analyzeWellbeing } from '../lib/wellbeingIntelligence';
 import { getEffectiveNotificationSettings } from '../lib/notifications';
+import { todayISO } from '../lib/storage';
+import { toLocalDateKey } from '../lib/streak';
 import { popTabHistory, pushTabHistory, useBackInterceptor } from '../lib/backNavigation';
 import { OptionSelect, type OptionSelectItem } from './OptionSelect';
 import { SectionHeader } from './BrandMark';
@@ -794,13 +796,21 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
               </section>
 
               {/* App List with User Categorization & Per-App Goal */}
+              {(() => {
+                const snapshotDateKey = toLocalDateKey(new Date(snapshot.collectedAt));
+                const isSnapshotFromToday = snapshotDateKey === todayISO();
+                const staleLabel = snapshotDateKey || 'prior day';
+                return (
               <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-display text-sm font-semibold text-[var(--fg)]">
                     Apps Measured ({snapshot.apps.length})
                   </h3>
                   <span className="text-[11px] text-[var(--muted)]">
-                    Updated {new Date(snapshot.collectedAt).toLocaleTimeString()}
+                    Updated{' '}
+                    {isSnapshotFromToday
+                      ? new Date(snapshot.collectedAt).toLocaleTimeString()
+                      : `${staleLabel} · ${new Date(snapshot.collectedAt).toLocaleTimeString()}`}
                   </span>
                 </div>
                 <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] overflow-hidden">
@@ -808,7 +818,9 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
                     const assignedCat: WellbeingAppCategory =
                       wb.appCategories?.[app.packageName] || 'unclassified';
                     const appGoal = wb.perAppGoalsMin?.[app.packageName] ?? 0;
-                    const usedMinToday = Math.round(app.todayForegroundMs / 60000);
+                    const usedMinToday = isSnapshotFromToday
+                      ? Math.round(app.todayForegroundMs / 60000)
+                      : 0;
                     return (
                       <div
                         key={app.packageName}
@@ -824,17 +836,19 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
                                 This app
                               </span>
                             )}
-                            {appGoal > 0 && usedMinToday >= appGoal && (
+                            {isSnapshotFromToday && appGoal > 0 && usedMinToday >= appGoal && (
                               <span className="text-[10px] text-amber-400 font-semibold">
                                 Goal reached
                               </span>
                             )}
                           </div>
                           <div className="text-[10.5px] text-[var(--muted)] font-mono-num">
-                            Today {formatDurationMs(app.todayForegroundMs)} · {snapshot.rangeDays}d{' '}
-                            {formatDurationMs(app.totalForegroundMs)}
+                            {isSnapshotFromToday
+                              ? `Today ${formatDurationMs(app.todayForegroundMs)}`
+                              : `Last (${staleLabel}) ${formatDurationMs(app.todayForegroundMs)}`}{' '}
+                            · {snapshot.rangeDays}d {formatDurationMs(app.totalForegroundMs)}
                             {snapshot.launchCountSource === 'events'
-                              ? ` · ${app.todayLaunchCount} open(s) today`
+                              ? ` · ${app.todayLaunchCount} open(s) ${isSnapshotFromToday ? 'today' : `on ${staleLabel}`}`
                               : ''}
                           </div>
                         </div>
@@ -864,13 +878,14 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
                               placeholder="off"
                               onChange={(e) => {
                                 const raw = e.target.value.trim();
+                                const parsed = Number(raw);
                                 const nextGoals = { ...(wb.perAppGoalsMin || {}) };
-                                if (!raw || Number(raw) <= 0) {
+                                if (!raw || !Number.isFinite(parsed) || parsed <= 0) {
                                   delete nextGoals[app.packageName];
                                 } else {
                                   nextGoals[app.packageName] = Math.min(
                                     720,
-                                    Math.round(Number(raw))
+                                    Math.round(parsed)
                                   );
                                 }
                                 updateWb({ perAppGoalsMin: nextGoals });
@@ -885,6 +900,8 @@ export const WellbeingView: React.FC<WellbeingViewProps> = ({
                   })}
                 </div>
               </section>
+                );
+              })()}
             </>
           )}
         </div>
