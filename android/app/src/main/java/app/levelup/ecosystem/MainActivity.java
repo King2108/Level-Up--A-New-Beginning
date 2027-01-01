@@ -78,13 +78,13 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onStart() {
+    public void onStart() {
         super.onStart();
         LocalAiEngine.getInstance().cancelIdleUnload();
     }
 
     @Override
-    protected void onStop() {
+    public void onStop() {
         super.onStop();
         // Gently release large native LLM buffers if user leaves the app idle for 45s
         LocalAiEngine.getInstance().scheduleIdleUnload(45_000L);
