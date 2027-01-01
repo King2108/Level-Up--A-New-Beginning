@@ -91,7 +91,7 @@ define(['./workbox-d667eb67'], (function (workbox) { 'use strict';
     "revision": "568519e32dca89ea288baec583199c92"
   }, {
     "url": "index.html",
-    "revision": "bb3c401a0cbcd81cba66632abe21f27c"
+    "revision": "7e2fa239ee664da336a0fd45ce1c2820"
   }, {
     "url": "icon.svg",
     "revision": "7669765e4be66db4046d5f5fc4ceb723"
@@ -108,25 +108,145 @@ define(['./workbox-d667eb67'], (function (workbox) { 'use strict';
     "url": "src/assets/images/activity_card_abstract_1798493702432.jpg",
     "revision": "6601ff492b1fe79dafa349ad99819a92"
   }, {
+    "url": "assets/workspaceDrafts-BjyRxwsV.js",
+    "revision": null
+  }, {
     "url": "assets/workbox-window.prod.es5-XocebZZQ.js",
     "revision": null
   }, {
-    "url": "assets/web-Dc08XngY.js",
+    "url": "assets/web-BzqQrzK-.js",
     "revision": null
   }, {
-    "url": "assets/web-CkHPoy6H.js",
+    "url": "assets/web-BPEDdLZ0.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-react-Bw5B40-U.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-mediapipe-cbiJ_HYC.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-icons-D7qgrP3T.js",
+    "revision": null
+  }, {
+    "url": "assets/vendor-firebase-CzbXQ1Ek.js",
+    "revision": null
+  }, {
+    "url": "assets/storage-B6MIIRv0.js",
     "revision": null
   }, {
     "url": "assets/status_chamber_aura_1798493701912-xHqr1X4g.jpg",
     "revision": null
   }, {
-    "url": "assets/index-c73-ItZz.css",
+    "url": "assets/rolldown-runtime-BLXQ4ufn.js",
     "revision": null
   }, {
-    "url": "assets/index-2q9VwECy.js",
+    "url": "assets/recommendations-B5rpeIXH.js",
+    "revision": null
+  }, {
+    "url": "assets/preload-helper-CcJL2XWe.js",
+    "revision": null
+  }, {
+    "url": "assets/poseDetector-Bnmp8X26.js",
+    "revision": null
+  }, {
+    "url": "assets/permissions-CKQBs1A0.js",
+    "revision": null
+  }, {
+    "url": "assets/nativeMedia-BUdww2b8.js",
+    "revision": null
+  }, {
+    "url": "assets/index-DXMaok2T.js",
+    "revision": null
+  }, {
+    "url": "assets/index-BStk9CSX.css",
+    "revision": null
+  }, {
+    "url": "assets/exerciseGuidelines-CLCQqHDg.js",
+    "revision": null
+  }, {
+    "url": "assets/dist-jfn2J_ZA.js",
+    "revision": null
+  }, {
+    "url": "assets/biometric-Cxo4fp8x.js",
+    "revision": null
+  }, {
+    "url": "assets/api-oec7FZYx.js",
     "revision": null
   }, {
     "url": "assets/activity_card_abstract_1798493702432-DJGPJ03e.jpg",
+    "revision": null
+  }, {
+    "url": "assets/WorkspaceShell-BwJykHKw.js",
+    "revision": null
+  }, {
+    "url": "assets/WellbeingView-Dp_owo3l.js",
+    "revision": null
+  }, {
+    "url": "assets/WellbeingSocialWorkspaces-MtWrA_-n.js",
+    "revision": null
+  }, {
+    "url": "assets/WakeUpMissionsView-C5Je2XCy.js",
+    "revision": null
+  }, {
+    "url": "assets/WakeUpMissionOverlay-CzhGRKSx.js",
+    "revision": null
+  }, {
+    "url": "assets/TasksView-DAKxxPwx.js",
+    "revision": null
+  }, {
+    "url": "assets/StudyGateReadingWorkspaces-CqceWxpl.js",
+    "revision": null
+  }, {
+    "url": "assets/StatisticsView-BOEnUM7-.js",
+    "revision": null
+  }, {
+    "url": "assets/SettingsView-4PYguhf2.js",
+    "revision": null
+  }, {
+    "url": "assets/SecretChamber-BZ_JwDSg.js",
+    "revision": null
+  }, {
+    "url": "assets/RunningWorkspace-CuIQMaCo.js",
+    "revision": null
+  }, {
+    "url": "assets/ProgressLogModal-C7oLXrIJ.js",
+    "revision": null
+  }, {
+    "url": "assets/PlanningView-UmdfBKYr.js",
+    "revision": null
+  }, {
+    "url": "assets/PermissionDialog-B5n3__Hn.js",
+    "revision": null
+  }, {
+    "url": "assets/OptionSelect-Be5phG0T.js",
+    "revision": null
+  }, {
+    "url": "assets/NotificationCentreModal-Dy5O2qjf.js",
+    "revision": null
+  }, {
+    "url": "assets/GymWorkspace-LzU55qlj.js",
+    "revision": null
+  }, {
+    "url": "assets/ExerciseGuidelinesModal-BBAdsggi.js",
+    "revision": null
+  }, {
+    "url": "assets/ExerciseDiagram-dumCVx2G.js",
+    "revision": null
+  }, {
+    "url": "assets/DisciplineView-rZEPcAhu.js",
+    "revision": null
+  }, {
+    "url": "assets/BodyScansView-C_6NxtS8.js",
+    "revision": null
+  }, {
+    "url": "assets/ActivityCardStudio-CY9aN8r6.js",
+    "revision": null
+  }, {
+    "url": "assets/AccountCentreModal-C7k2axDs.js",
+    "revision": null
+  }, {
+    "url": "assets/AICompanionView-D52267FF.js",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",

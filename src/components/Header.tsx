@@ -26,7 +26,7 @@ const SYNC_DOT_COLOR: Record<SyncStatus, string> = {
   conflict: 'bg-amber-500',
 };
 
-export const Header: React.FC<HeaderProps> = ({
+export const Header: React.FC<HeaderProps> = React.memo(({
   user,
   syncStatus = 'local_only',
   unreadNotifications = 0,
@@ -184,4 +184,6 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
     </header>
   );
-};
+});
+
+Header.displayName = 'Header';

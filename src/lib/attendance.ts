@@ -74,6 +74,7 @@ export function normalizeAttendanceStatus(raw: unknown): AttendanceStatus | null
 export function dedupeAttendanceRecords(records: AttendanceRecord[]): AttendanceRecord[] {
   const byTaskId = new Map<string, AttendanceRecord>();
   const bySlot = new Map<string, AttendanceRecord>();
+  const manualById = new Map<string, AttendanceRecord>();
 
   for (const r of records) {
     if (!r || typeof r !== 'object') continue;
@@ -104,27 +105,45 @@ export function dedupeAttendanceRecords(records: AttendanceRecord[]): Attendance
       continue;
     }
 
-    const slotKey = `${normalizeSubjectKey(clean.subject)}|${clean.date}|${clean.time || ''}`;
-    const existing = bySlot.get(slotKey);
+    if (clean.time) {
+      const slotKey = `${normalizeSubjectKey(clean.subject)}|${clean.date}|${clean.time}`;
+      const existing = bySlot.get(slotKey);
+      if (!existing || ts >= parseRecordTimestamp(existing)) {
+        bySlot.set(slotKey, clean);
+      }
+      continue;
+    }
+
+    // Untimed manual logs (e.g., two classes of the same subject in one day) dedupe strictly by id
+    const existing = manualById.get(clean.id);
     if (!existing || ts >= parseRecordTimestamp(existing)) {
-      bySlot.set(slotKey, clean);
+      manualById.set(clean.id, clean);
     }
   }
 
-  // Also ensure a taskId-backed entry wins over an identical manual slot key
-  const merged = new Map<string, AttendanceRecord>();
+  // Ensure a taskId-backed entry wins over an identical timed manual slot key
+  const mergedTimed = new Map<string, AttendanceRecord>();
   for (const [slotKey, rec] of bySlot.entries()) {
-    merged.set(slotKey, rec);
+    mergedTimed.set(slotKey, rec);
   }
+  const untimedTaskRecords: AttendanceRecord[] = [];
   for (const rec of byTaskId.values()) {
-    const slotKey = `${normalizeSubjectKey(rec.subject)}|${rec.date}|${rec.time || ''}`;
-    const existing = merged.get(slotKey);
-    if (!existing || parseRecordTimestamp(rec) >= parseRecordTimestamp(existing)) {
-      merged.set(slotKey, rec);
+    if (rec.time) {
+      const slotKey = `${normalizeSubjectKey(rec.subject)}|${rec.date}|${rec.time}`;
+      const existing = mergedTimed.get(slotKey);
+      if (!existing || parseRecordTimestamp(rec) >= parseRecordTimestamp(existing)) {
+        mergedTimed.set(slotKey, rec);
+      }
+    } else {
+      untimedTaskRecords.push(rec);
     }
   }
 
-  return Array.from(merged.values()).sort((a, b) => {
+  return [
+    ...Array.from(mergedTimed.values()),
+    ...untimedTaskRecords,
+    ...Array.from(manualById.values()),
+  ].sort((a, b) => {
     const d = b.date.localeCompare(a.date);
     if (d !== 0) return d;
     const t = (b.time || '').localeCompare(a.time || '');
@@ -299,13 +318,14 @@ export function upsertAttendanceRecord(
   const subjectKey = normalizeSubjectKey(subject);
   const existingIdx = records.findIndex((r) => {
     if (entry.taskId && r.taskId && r.taskId === entry.taskId) return true;
-    return (
-      !r.taskId &&
-      !entry.taskId &&
-      normalizeSubjectKey(r.subject) === subjectKey &&
-      r.date === date &&
-      (r.time || undefined) === cleanTime
-    );
+    if (cleanTime && !r.taskId && !entry.taskId) {
+      return (
+        normalizeSubjectKey(r.subject) === subjectKey &&
+        r.date === date &&
+        r.time === cleanTime
+      );
+    }
+    return false;
   });
 
   if (existingIdx >= 0) {

@@ -194,6 +194,9 @@ html[data-scale="large"] {
     overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -202,6 +205,7 @@ html[data-scale="large"] {
     color: var(--fg);
     overflow-x: clip;
     overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
     letter-spacing: 0;
   }
 
@@ -231,6 +235,18 @@ html[data-scale="large"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-duration: 140ms;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.975);
+  }
 }
 
 /* Signature LEVEL UP architectural surface & hairline system */
@@ -254,7 +270,7 @@ html[data-scale="large"] {
 }
 
 .lu-tactile {
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, background-color 150ms ease;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, background-color 150ms ease;
 }
 
 .lu-tactile:hover {
@@ -262,19 +278,41 @@ html[data-scale="large"] {
 }
 
 .lu-tactile:active {
-  transform: scale(0.992);
+  transform: scale(0.985);
+}
+
+/* Smooth momentum scrolling for nested panels */
+.overflow-y-auto,
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .lu-tactile,
-  .lu-tactile:active {
+  .lu-tactile:active,
+  button:not(:disabled),
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]):active {
     transition: none !important;
     transform: none !important;
   }
 }
 
+html[data-reduce-motion="true"] {
+  scroll-behavior: auto;
+}
+
 html[data-reduce-motion="true"] .lu-tactile,
-html[data-reduce-motion="true"] .lu-tactile:active {
+html[data-reduce-motion="true"] .lu-tactile:active,
+html[data-reduce-motion="true"] button:not(:disabled),
+html[data-reduce-motion="true"] button:not(:disabled):active,
+html[data-reduce-motion="true"] [role="button"]:not([aria-disabled="true"]),
+html[data-reduce-motion="true"] [role="button"]:not([aria-disabled="true"]):active {
   transition: none !important;
   transform: none !important;
 }
@@ -298,8 +336,8 @@ html[data-reduce-motion="true"] .lu-tactile:active {
 }
 
 @keyframes lu-rise {
-  from { transform: translateY(10px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from { transform: translate3d(0, 6px, 0); opacity: 0; }
+  to { transform: translate3d(0, 0, 0); opacity: 1; }
 }
 
 @keyframes lu-breathe {
@@ -440,7 +478,7 @@ html[data-reduce-motion="true"] .lu-tactile:active {
 }
 
 .animate-lu-rise {
-  animation: lu-rise 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: lu-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-lu-aura {

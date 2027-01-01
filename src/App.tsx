@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapApp } from '@capacitor/app';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { isNativeApp } from './lib/api';
@@ -104,36 +104,33 @@ import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { Header } from './components/Header';
 import { DesktopSidebar, MobileBottomNav } from './components/Navigation';
 import { HomeView } from './components/HomeView';
-import { TasksView } from './components/TasksView';
-import { PlanningView } from './components/PlanningView';
-import { DisciplineView } from './components/DisciplineView';
-import { WellbeingView } from './components/WellbeingView';
-import { AICompanionView } from './components/AICompanionView';
-import { StatisticsView } from './components/StatisticsView';
-import { SettingsView } from './components/SettingsView';
-import { RunningWorkspace } from './components/workspaces/RunningWorkspace';
-import { GymWorkspace } from './components/workspaces/GymWorkspace';
-import {
-  GateWorkspace,
-  ReadingWorkspace,
-  StudyWorkspace,
-} from './components/workspaces/StudyGateReadingWorkspaces';
-import {
-  HealthWorkspace,
-  JournalWorkspace,
-  MeditationWorkspace,
-  SocialWorkspace,
-} from './components/workspaces/WellbeingSocialWorkspaces';
-import { ActivityCardStudio, type CardSeed } from './components/ActivityCardStudio';
-import { ProgressLogModal } from './components/ProgressLogModal';
-import { AccountCentreModal } from './components/AccountCentreModal';
+import type { CardSeed } from './components/ActivityCardStudio';
+const TasksView = lazy(() => import('./components/TasksView').then((m) => ({ default: m.TasksView })));
+const PlanningView = lazy(() => import('./components/PlanningView').then((m) => ({ default: m.PlanningView })));
+const DisciplineView = lazy(() => import('./components/DisciplineView').then((m) => ({ default: m.DisciplineView })));
+const WellbeingView = lazy(() => import('./components/WellbeingView').then((m) => ({ default: m.WellbeingView })));
+const AICompanionView = lazy(() => import('./components/AICompanionView').then((m) => ({ default: m.AICompanionView })));
+const StatisticsView = lazy(() => import('./components/StatisticsView').then((m) => ({ default: m.StatisticsView })));
+const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
+const RunningWorkspace = lazy(() => import('./components/workspaces/RunningWorkspace').then((m) => ({ default: m.RunningWorkspace })));
+const GymWorkspace = lazy(() => import('./components/workspaces/GymWorkspace').then((m) => ({ default: m.GymWorkspace })));
+const StudyWorkspace = lazy(() => import('./components/workspaces/StudyGateReadingWorkspaces').then((m) => ({ default: m.StudyWorkspace })));
+const GateWorkspace = lazy(() => import('./components/workspaces/StudyGateReadingWorkspaces').then((m) => ({ default: m.GateWorkspace })));
+const ReadingWorkspace = lazy(() => import('./components/workspaces/StudyGateReadingWorkspaces').then((m) => ({ default: m.ReadingWorkspace })));
+const HealthWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.HealthWorkspace })));
+const JournalWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.JournalWorkspace })));
+const MeditationWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.MeditationWorkspace })));
+const SocialWorkspace = lazy(() => import('./components/workspaces/WellbeingSocialWorkspaces').then((m) => ({ default: m.SocialWorkspace })));
+const ActivityCardStudio = lazy(() => import('./components/ActivityCardStudio').then((m) => ({ default: m.ActivityCardStudio })));
+const ProgressLogModal = lazy(() => import('./components/ProgressLogModal').then((m) => ({ default: m.ProgressLogModal })));
+const AccountCentreModal = lazy(() => import('./components/AccountCentreModal').then((m) => ({ default: m.AccountCentreModal })));
 import { AlarmOverlay } from './components/AlarmOverlay';
-import { SecretChamber } from './components/SecretChamber';
-import { NotificationCentreModal } from './components/NotificationCentreModal';
-import { WakeUpMissionsView } from './components/WakeUpMissionsView';
-import { WakeUpMissionOverlay } from './components/WakeUpMissionOverlay';
-import { BodyScansView } from './components/BodyScansView';
-import { ExerciseGuidelinesModal } from './components/workspaces/ExerciseGuidelinesModal';
+const SecretChamber = lazy(() => import('./components/SecretChamber').then((m) => ({ default: m.SecretChamber })));
+const NotificationCentreModal = lazy(() => import('./components/NotificationCentreModal').then((m) => ({ default: m.NotificationCentreModal })));
+const WakeUpMissionsView = lazy(() => import('./components/WakeUpMissionsView').then((m) => ({ default: m.WakeUpMissionsView })));
+const WakeUpMissionOverlay = lazy(() => import('./components/WakeUpMissionOverlay').then((m) => ({ default: m.WakeUpMissionOverlay })));
+const BodyScansView = lazy(() => import('./components/BodyScansView').then((m) => ({ default: m.BodyScansView })));
+const ExerciseGuidelinesModal = lazy(() => import('./components/workspaces/ExerciseGuidelinesModal').then((m) => ({ default: m.ExerciseGuidelinesModal })));
 import {
   createDefaultWakeUpSettings,
   deriveWakeUpSelectionContext,
@@ -1096,17 +1093,22 @@ export default function App() {
       }
 
       if (activeAlarm) return;
+      const nowMs = now.getTime();
       for (const alarm of state.alarms) {
-        if (!alarm.enabled || alarm.time !== hhmm) continue;
-        const triggerKey = `${todayKey}_${hhmm}`;
+        if (!alarm.enabled) continue;
+        const snoozeDue = typeof alarm.snoozeUntilMs === 'number' && nowMs >= alarm.snoozeUntilMs;
+        const scheduledDue = alarm.time === hhmm && alarmMatchesDay(alarm, todayKey, dayOfWeek);
+        if (!snoozeDue && !scheduledDue) continue;
+        const triggerKey = snoozeDue ? `snooze_${alarm.snoozeUntilMs}` : `${todayKey}_${hhmm}`;
         if (alarm.lastTriggeredKey === triggerKey) continue;
-        if (!alarmMatchesDay(alarm, todayKey, dayOfWeek)) continue;
 
-        // Mark triggered so it doesn't loop in the same minute
+        // Mark triggered so it doesn't loop in the same minute; clear one-off snooze cleanly
         setState((prev) => ({
           ...prev,
           alarms: prev.alarms.map((a) =>
-            a.id === alarm.id ? { ...a, lastTriggeredKey: triggerKey } : a
+            a.id === alarm.id
+              ? { ...a, lastTriggeredKey: triggerKey, snoozeUntilMs: undefined }
+              : a
           ),
         }));
         setActiveAlarm(alarm);
@@ -1291,6 +1293,7 @@ export default function App() {
 
   const mutate = (updater: (prev: LevelUpState) => LevelUpState) => {
     dirtySinceSyncRef.current = true;
+    let notifyAch: { key: string; title: string; message: string; recoveryNote: string } | null = null;
     setState((prev) => {
       const updated = updater(prev);
       const stamped: LevelUpState = {
@@ -1309,29 +1312,40 @@ export default function App() {
           stamped.settings.quietHoursEnabled &&
           isInQuietHours(stamped.settings.quietStart, stamped.settings.quietEnd);
         if (stamped.settings.achievementNotifications && !quiet) {
-          setToast({ title: newAch[0].title, body: newAch[0].recoveryNote });
-          if (isNativeBackgroundAvailable()) {
-            void postNativeNotification({
-              category: 'achievements',
-              title: `LEVEL UP — ${newAch[0].title}`,
-              body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
-              route: 'stats',
-              dedupeKey: `ach_${newAch[0].key}`,
-              priority: 'normal',
-            });
-          } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-            try {
-              new Notification(`LEVEL UP — ${newAch[0].title}`, {
-                body: `${newAch[0].message} ${newAch[0].recoveryNote}`,
-                icon: '/pwa-192x192.png',
-              });
-            } catch {
-              // Ignore notification failures on restricted browsers
-            }
-          }
+          notifyAch = {
+            key: newAch[0].key,
+            title: newAch[0].title,
+            message: newAch[0].message,
+            recoveryNote: newAch[0].recoveryNote,
+          };
         }
       }
       return stamped;
+    });
+    // Emit toast & OS notification strictly outside the React state updater
+    queueMicrotask(() => {
+      if (!notifyAch) return;
+      const ach = notifyAch;
+      setToast({ title: ach.title, body: ach.recoveryNote });
+      if (isNativeBackgroundAvailable()) {
+        void postNativeNotification({
+          category: 'achievements',
+          title: `LEVEL UP — ${ach.title}`,
+          body: `${ach.message} ${ach.recoveryNote}`,
+          route: 'stats',
+          dedupeKey: `ach_${ach.key}`,
+          priority: 'normal',
+        });
+      } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        try {
+          new Notification(`LEVEL UP — ${ach.title}`, {
+            body: `${ach.message} ${ach.recoveryNote}`,
+            icon: '/pwa-192x192.png',
+          });
+        } catch {
+          // Ignore notification failures on restricted browsers
+        }
+      }
     });
   };
 
@@ -2853,7 +2867,9 @@ export default function App() {
         <DesktopSidebar route={route} onNavigate={handleNavigate} />
 
         <main className="flex-1 min-w-0 max-w-6xl w-full mx-auto overflow-x-clip px-3.5 sm:px-5 lg:px-7 py-3.5 sm:py-5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
-          {renderMainContent()}
+          <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+            {renderMainContent()}
+          </Suspense>
         </main>
       </div>
 
@@ -3033,22 +3049,36 @@ export default function App() {
         <AlarmOverlay
           alarm={activeAlarm}
           onSnooze={() => {
-            const next = new Date(Date.now() + activeAlarm.snoozeMinutes * 60000);
+            const snoozeUntilMs = Date.now() + activeAlarm.snoozeMinutes * 60000;
+            const next = new Date(snoozeUntilMs);
             const nextHHMM = `${String(next.getHours()).padStart(2, '0')}:${String(next.getMinutes()).padStart(2, '0')}`;
             mutate((prev) => ({
               ...prev,
               alarms: prev.alarms.map((a) =>
-                a.id === activeAlarm.id ? { ...a, time: nextHHMM, lastTriggeredKey: undefined } : a
+                a.id === activeAlarm.id ? { ...a, snoozeUntilMs, lastTriggeredKey: undefined } : a
+              ),
+            }));
+            setActiveAlarm(null);
+            setToast({
+              title: 'Alarm snoozed',
+              body: `Rings again at ${nextHHMM}. Regular schedule preserved.`,
+            });
+          }}
+          onDismiss={() => {
+            mutate((prev) => ({
+              ...prev,
+              alarms: prev.alarms.map((a) =>
+                a.id === activeAlarm.id ? { ...a, snoozeUntilMs: undefined } : a
               ),
             }));
             setActiveAlarm(null);
           }}
-          onDismiss={() => setActiveAlarm(null)}
         />
       )}
 
       {/* Active Wake-Up Mission Overlay (Independent Module 1) */}
       {activeWakeUp && (
+        <Suspense fallback={null}>
         <WakeUpMissionOverlay
           alarm={activeWakeUp.alarm}
           missionType={activeWakeUp.mission}
@@ -3180,23 +3210,29 @@ export default function App() {
           }}
           onDone={() => setActiveWakeUp(null)}
         />
+        </Suspense>
       )}
 
       {/* Exercise Guidelines Modal (opened from Posture Scan exercise links) */}
-      <ExerciseGuidelinesModal
-        exercise={guidelinesExercise}
-        globalStyle={state.settings.exerciseIllustrationStyle || 'hybrid'}
-        onChangeGlobalStyle={(style) =>
-          mutate((prev) => ({
-            ...prev,
-            settings: { ...prev.settings, exerciseIllustrationStyle: style },
-          }))
-        }
-        onClose={() => setGuidelinesExercise(null)}
-      />
+      {guidelinesExercise && (
+        <Suspense fallback={null}>
+        <ExerciseGuidelinesModal
+          exercise={guidelinesExercise}
+          globalStyle={state.settings.exerciseIllustrationStyle || 'hybrid'}
+          onChangeGlobalStyle={(style) =>
+            mutate((prev) => ({
+              ...prev,
+              settings: { ...prev.settings, exerciseIllustrationStyle: style },
+            }))
+          }
+          onClose={() => setGuidelinesExercise(null)}
+        />
+        </Suspense>
+      )}
 
       {/* Shared Google Account Centre */}
       {accountOpen && (
+        <Suspense fallback={null}>
         <AccountCentreModal
           user={user}
           state={state}
@@ -3219,10 +3255,12 @@ export default function App() {
             setSyncError(errMsg || '');
           }}
         />
+        </Suspense>
       )}
 
       {/* Universal Notification Centre */}
       {notificationCentreOpen && (
+        <Suspense fallback={null}>
         <NotificationCentreModal
           records={state.notificationHistory || []}
           tasks={state.tasks}
@@ -3297,10 +3335,12 @@ export default function App() {
             }))
           }
         />
+        </Suspense>
       )}
 
       {/* Discreet Hidden Secret Chamber Entrance */}
       {secretGateOpen && (
+        <Suspense fallback={null}>
         <SecretChamber
           user={user}
           cloudConsent={state.settings.vaultBackupConsent}
@@ -3309,9 +3349,11 @@ export default function App() {
           }
           onClose={() => setSecretGateOpen(false)}
         />
+        </Suspense>
       )}
       {/* Independent Free-Form Progress Logger */}
       {progressLogOpen && (
+        <Suspense fallback={null}>
         <ProgressLogModal
           state={state}
           isOnline={isOnline}
@@ -3345,6 +3387,7 @@ export default function App() {
           }}
           onClose={() => setProgressLogOpen(false)}
         />
+        </Suspense>
       )}
     </div>
   );

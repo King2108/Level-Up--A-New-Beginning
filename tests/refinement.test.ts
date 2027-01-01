@@ -542,16 +542,17 @@ test('attendance excludes cancelled classes, guards floating-point edges, and de
   const id = (p: string) => `${p}_${++seq}`;
   let list = upsertAttendanceRecord([], { subject: 'DBMS', date: '2027-01-04', time: '09:00', status: 'present', taskId: 't1' }, id);
   list = upsertAttendanceRecord(list, { subject: 'DBMS', date: '2027-01-04', time: '09:00', status: 'absent', taskId: 't1' }, id);
-  list = upsertAttendanceRecord(list, { subject: 'DBMS', date: '2027-01-05', time: '09:00', status: 'present' }, id);
+  list = upsertAttendanceRecord(list, { subject: 'DBMS', date: '2027-01-05', status: 'present' }, id);
+  list = upsertAttendanceRecord(list, { subject: 'DBMS', date: '2027-01-05', status: 'present' }, id);
   list = upsertAttendanceRecord(list, { subject: 'DBMS', date: '2027-01-06', time: '09:00', status: 'cancelled' }, id);
 
   const summary = computeAttendanceSummary(list, 75);
-  assert.equal(summary.totalHeld, 2);
+  assert.equal(summary.totalHeld, 3);
   assert.equal(summary.cancelled, 1);
-  assert.equal(summary.present, 1);
+  assert.equal(summary.present, 2);
   assert.equal(summary.absent, 1);
-  assert.equal(summary.percentage, 50);
-  assert.equal(summary.mustAttend, 2);
+  assert.equal(summary.percentage, 66.7);
+  assert.equal(summary.mustAttend, 1);
 });
 
 test('examDeadlines computes calendar-safe countdowns, daily pace, and sorting', () => {

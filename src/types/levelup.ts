@@ -461,6 +461,7 @@ export interface AlarmEntry {
   snoozeMinutes: number;
   enabled: boolean;
   lastTriggeredKey?: string;
+  snoozeUntilMs?: number;
 }
 
 export interface AchievementRecord {

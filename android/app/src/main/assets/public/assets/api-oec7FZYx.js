@@ -1,0 +1,1 @@
+import{t}from"./dist-jfn2J_ZA.js";function e(){try{return t.isNativePlatform()}catch{return!1}}function n(){return!e()}function r(t){return t.startsWith(`/`)?t:`/${t}`}export{n,e as r,r as t};

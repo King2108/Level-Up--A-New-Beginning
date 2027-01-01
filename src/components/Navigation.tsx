@@ -38,7 +38,7 @@ const SIDEBAR_ITEMS: { id: MainRoute; label: string; icon: React.ComponentType<{
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-export const DesktopSidebar: React.FC<NavigationProps> = ({ route, onNavigate }) => {
+export const DesktopSidebar: React.FC<NavigationProps> = React.memo(({ route, onNavigate }) => {
   return (
     <aside className="hidden lg:flex flex-col w-60 shrink-0 border-r border-[var(--border)] bg-[var(--surface)]/75 p-3.5 gap-1 sticky top-14 h-[calc(100vh-3.5rem)]">
       {SIDEBAR_ITEMS.map((item) => {
@@ -71,9 +71,10 @@ export const DesktopSidebar: React.FC<NavigationProps> = ({ route, onNavigate })
       </div>
     </aside>
   );
-};
+});
+DesktopSidebar.displayName = 'DesktopSidebar';
 
-export const MobileBottomNav: React.FC<NavigationProps> = ({ route, onNavigate }) => {
+export const MobileBottomNav: React.FC<NavigationProps> = React.memo(({ route, onNavigate }) => {
   return (
     <nav
       aria-label="Primary navigation"
@@ -89,7 +90,7 @@ export const MobileBottomNav: React.FC<NavigationProps> = ({ route, onNavigate }
               type="button"
               onClick={() => onNavigate(item.id)}
               aria-label={item.id === 'discipline' ? 'Discipline' : item.id === 'planning' ? 'Planning' : item.id === 'stats' ? 'Statistics' : item.label}
-              className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 rounded-lg transition-colors cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-0 rounded-lg transition-[color,transform] duration-150 ease-out active:scale-95 cursor-pointer ${
                 active ? 'text-[var(--accent-text)]' : 'text-[var(--muted)] hover:text-[var(--fg)]'
               }`}
             >
@@ -109,4 +110,5 @@ export const MobileBottomNav: React.FC<NavigationProps> = ({ route, onNavigate }
       </div>
     </nav>
   );
-};
+});
+MobileBottomNav.displayName = 'MobileBottomNav';
