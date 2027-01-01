@@ -91,7 +91,7 @@ define(['./workbox-d667eb67'], (function (workbox) { 'use strict';
     "revision": "568519e32dca89ea288baec583199c92"
   }, {
     "url": "index.html",
-    "revision": "7e2fa239ee664da336a0fd45ce1c2820"
+    "revision": "0a62accb15eb830355882b4753ae43b6"
   }, {
     "url": "icon.svg",
     "revision": "7669765e4be66db4046d5f5fc4ceb723"
@@ -141,7 +141,7 @@ define(['./workbox-d667eb67'], (function (workbox) { 'use strict';
     "url": "assets/rolldown-runtime-BLXQ4ufn.js",
     "revision": null
   }, {
-    "url": "assets/recommendations-B5rpeIXH.js",
+    "url": "assets/recommendations-BEbPzt0e.js",
     "revision": null
   }, {
     "url": "assets/preload-helper-CcJL2XWe.js",
@@ -156,7 +156,7 @@ define(['./workbox-d667eb67'], (function (workbox) { 'use strict';
     "url": "assets/nativeMedia-BUdww2b8.js",
     "revision": null
   }, {
-    "url": "assets/index-DXMaok2T.js",
+    "url": "assets/index-BlBxqhm_.js",
     "revision": null
   }, {
     "url": "assets/index-BStk9CSX.css",
@@ -177,76 +177,76 @@ define(['./workbox-d667eb67'], (function (workbox) { 'use strict';
     "url": "assets/activity_card_abstract_1798493702432-DJGPJ03e.jpg",
     "revision": null
   }, {
-    "url": "assets/WorkspaceShell-BwJykHKw.js",
+    "url": "assets/WorkspaceShell-DIXv8uvt.js",
     "revision": null
   }, {
-    "url": "assets/WellbeingView-Dp_owo3l.js",
+    "url": "assets/WellbeingView-BuxBeT7W.js",
     "revision": null
   }, {
-    "url": "assets/WellbeingSocialWorkspaces-MtWrA_-n.js",
+    "url": "assets/WellbeingSocialWorkspaces-D_1yjHg3.js",
     "revision": null
   }, {
-    "url": "assets/WakeUpMissionsView-C5Je2XCy.js",
+    "url": "assets/WakeUpMissionsView-CbbNiTPS.js",
     "revision": null
   }, {
-    "url": "assets/WakeUpMissionOverlay-CzhGRKSx.js",
+    "url": "assets/WakeUpMissionOverlay-C7FPj4FK.js",
     "revision": null
   }, {
-    "url": "assets/TasksView-DAKxxPwx.js",
+    "url": "assets/TasksView-zDpWnk8N.js",
     "revision": null
   }, {
-    "url": "assets/StudyGateReadingWorkspaces-CqceWxpl.js",
+    "url": "assets/StudyGateReadingWorkspaces-CO-Dv-Y9.js",
     "revision": null
   }, {
-    "url": "assets/StatisticsView-BOEnUM7-.js",
+    "url": "assets/StatisticsView-D-xrSfTr.js",
     "revision": null
   }, {
-    "url": "assets/SettingsView-4PYguhf2.js",
+    "url": "assets/SettingsView-DKjSFDW2.js",
     "revision": null
   }, {
-    "url": "assets/SecretChamber-BZ_JwDSg.js",
+    "url": "assets/SecretChamber-Dbs0nK72.js",
     "revision": null
   }, {
-    "url": "assets/RunningWorkspace-CuIQMaCo.js",
+    "url": "assets/RunningWorkspace-Bjho9LWd.js",
     "revision": null
   }, {
-    "url": "assets/ProgressLogModal-C7oLXrIJ.js",
+    "url": "assets/ProgressLogModal-CgzQC-xJ.js",
     "revision": null
   }, {
-    "url": "assets/PlanningView-UmdfBKYr.js",
+    "url": "assets/PlanningView-DP7FkMIm.js",
     "revision": null
   }, {
-    "url": "assets/PermissionDialog-B5n3__Hn.js",
+    "url": "assets/PermissionDialog-DJ2PDHWh.js",
     "revision": null
   }, {
-    "url": "assets/OptionSelect-Be5phG0T.js",
+    "url": "assets/OptionSelect-BtHCB3QE.js",
     "revision": null
   }, {
-    "url": "assets/NotificationCentreModal-Dy5O2qjf.js",
+    "url": "assets/NotificationCentreModal-LnkCnC52.js",
     "revision": null
   }, {
-    "url": "assets/GymWorkspace-LzU55qlj.js",
+    "url": "assets/GymWorkspace-Bj-2c-6T.js",
     "revision": null
   }, {
-    "url": "assets/ExerciseGuidelinesModal-BBAdsggi.js",
+    "url": "assets/ExerciseGuidelinesModal-8HlW-5cS.js",
     "revision": null
   }, {
     "url": "assets/ExerciseDiagram-dumCVx2G.js",
     "revision": null
   }, {
-    "url": "assets/DisciplineView-rZEPcAhu.js",
+    "url": "assets/DisciplineView-oRMcSg8Y.js",
     "revision": null
   }, {
-    "url": "assets/BodyScansView-C_6NxtS8.js",
+    "url": "assets/BodyScansView-6uqdtN4N.js",
     "revision": null
   }, {
-    "url": "assets/ActivityCardStudio-CY9aN8r6.js",
+    "url": "assets/ActivityCardStudio-BO7cAPnj.js",
     "revision": null
   }, {
-    "url": "assets/AccountCentreModal-C7k2axDs.js",
+    "url": "assets/AccountCentreModal-ILLKrATp.js",
     "revision": null
   }, {
-    "url": "assets/AICompanionView-D52267FF.js",
+    "url": "assets/AICompanionView-C0wr1Kqa.js",
     "revision": null
   }, {
     "url": "apple-touch-icon.png",

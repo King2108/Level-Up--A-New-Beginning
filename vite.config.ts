@@ -173,6 +173,17 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'strip-aistudio-chat-assets',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const distChatAssets = path.resolve(import.meta.dirname, 'dist', 'assets', 'aistudio');
+          if (fs.existsSync(distChatAssets)) {
+            fs.rmSync(distChatAssets, { recursive: true, force: true });
+          }
+        },
+      },
     ],
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
