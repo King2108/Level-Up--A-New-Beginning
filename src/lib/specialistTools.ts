@@ -47,6 +47,13 @@ export interface PersonalConsistencyResult extends SpecialistToolResult {
   currentStreak: number;
   bestStreak: number;
   availableMinutesToday: number;
+  availabilityStatus: 'verified' | 'estimated' | 'insufficient_data';
+  occupiedMinutesToday: number;
+  untimedPlannedMinutesToday: number;
+  unknownDurationTaskCount: number;
+  dayWindowStart: string;
+  dayWindowEnd: string;
+  assumptions: string[];
 }
 
 function safePositive(value: unknown): number {
@@ -264,54 +271,119 @@ export function calculateGymProgressionAndPlateaus(
 }
 
 export function calculateRecoveryRecommendation(
-  state: Pick<LevelUpState, 'habits' | 'runs' | 'gymSessions'>,
-  referenceDateKey?: string
+  state: Pick<LevelUpState, 'habits' | 'runs' | 'gymSessions'> & Partial<Pick<LevelUpState, 'settings'>>,
+  referenceDateKey?: string,
+  permissions?: { shareFitness?: boolean; shareWellbeing?: boolean }
 ): SpecialistToolResult {
+  const shareFitness = permissions?.shareFitness ?? (state.settings?.aiShareFitness === true);
+  const shareWellbeing = permissions?.shareWellbeing ?? (state.settings?.aiShareWellbeing === true);
+
+  if (!shareFitness && !shareWellbeing) {
+    return {
+      toolId: 'recovery_check',
+      domain: 'physical',
+      title: 'Recovery-Aware Training Check',
+      summary: 'Neither wellbeing nor fitness data is authorized for recovery calculations.',
+      metrics: { avgSleepHours: null, avgWaterGlasses: null, runs7d: null, gymSessions7d: null },
+      keyNumbers: [],
+      dataStatus: 'insufficient_data',
+      warnings: [],
+    };
+  }
+
   const today = referenceDateKey || todayISO();
   const last3 = getDateWindow(today, 3, 0);
-  const habitEntries = Object.values(state.habits || {}).filter((h) => inWindow(h.date, last3));
+  const last7 = getDateWindow(today, 7, 0);
 
-  const sleepVals = habitEntries.map((h) => safePositive(h.sleepHours)).filter((v) => v > 0);
-  const avgSleep =
-    sleepVals.length > 0
-      ? Number((sleepVals.reduce((s, v) => s + v, 0) / sleepVals.length).toFixed(1))
-      : null;
+  // Wellbeing records ONLY accessed if shareWellbeing === true
+  let avgSleep: number | null = null;
+  let avgWater: number | null = null;
+  if (shareWellbeing) {
+    const habitEntries = Object.values(state.habits || {}).filter((h) => inWindow(h.date, last3));
+    const sleepVals = habitEntries.map((h) => safePositive(h.sleepHours)).filter((v) => v > 0);
+    avgSleep =
+      sleepVals.length > 0
+        ? Number((sleepVals.reduce((s, v) => s + v, 0) / sleepVals.length).toFixed(1))
+        : null;
+    const waterVals = habitEntries.map((h) => safePositive(h.waterGlasses)).filter((v) => v > 0);
+    avgWater =
+      waterVals.length > 0
+        ? Number((waterVals.reduce((s, v) => s + v, 0) / waterVals.length).toFixed(1))
+        : null;
+  }
 
-  const waterVals = habitEntries.map((h) => safePositive(h.waterGlasses)).filter((v) => v > 0);
-  const avgWater =
-    waterVals.length > 0
-      ? Number((waterVals.reduce((s, v) => s + v, 0) / waterVals.length).toFixed(1))
-      : null;
+  // Fitness workload ONLY accessed if shareFitness === true
+  let recentRunsCount: number | null = null;
+  let hardRuns7d: number | null = null;
+  let gymSessions7d: number | null = null;
+  if (shareFitness) {
+    const recentRuns = (state.runs || []).filter((r) => inWindow(toLocalDateKey(r.createdAt), last7));
+    recentRunsCount = recentRuns.length;
+    hardRuns7d = recentRuns.filter(
+      (r) => r.runType === 'sprint' || r.runType === 'interval' || r.runType === 'tempo'
+    ).length;
+    gymSessions7d = (state.gymSessions || []).filter((g) => inWindow(toLocalDateKey(g.createdAt), last7)).length;
+  }
 
   const warnings: string[] = [];
-  let recommendation = 'No recent sleep logs — check energy, soreness, and joint comfort before pushing maximal loads.';
+  const summaryParts: string[] = [];
   let dataStatus: SpecialistToolResult['dataStatus'] = 'insufficient_data';
 
-  if (avgSleep !== null) {
-    dataStatus = 'verified';
-    if (avgSleep < 6) {
-      warnings.push(
-        `Low recent sleep (${avgSleep} h average). Prioritize easy aerobic work, mobility, and earlier bedtime today.`
-      );
-      recommendation = `Avg sleep ${avgSleep} h: favor moderate technique work or recovery rather than PR attempts.`;
-    } else if (avgSleep < 7) {
-      recommendation = `Avg sleep ${avgSleep} h: keep planned work steady and avoid adding extra surprise volume.`;
+  if (shareWellbeing) {
+    if (avgSleep !== null) {
+      dataStatus = 'verified';
+      if (avgSleep < 6) {
+        warnings.push(
+          `Low recent sleep (${avgSleep} h average). Prioritize gentle rest and earlier bedtime today.`
+        );
+        summaryParts.push(`Avg sleep ${avgSleep} h: favor lighter loads or active recovery rather than peak strain.`);
+      } else if (avgSleep < 7) {
+        summaryParts.push(`Avg sleep ${avgSleep} h: keep planned work steady and avoid unnecessary extra strain.`);
+      } else {
+        summaryParts.push(`Avg sleep ${avgSleep} h: sleep recovery looks solid.`);
+      }
+    } else if (avgWater !== null) {
+      dataStatus = 'verified';
+      summaryParts.push('No recent sleep logs yet; check energy and soreness.');
     } else {
-      recommendation = `Avg sleep ${avgSleep} h: recovery supports normal planned progressive overload.`;
+      summaryParts.push('No recent sleep or hydration logs in the last 3 days.');
     }
-  } else if (avgWater !== null) {
-    dataStatus = 'verified';
+    if (avgWater !== null) {
+      summaryParts.push(`Avg water: ${avgWater} glasses/day.`);
+    }
+  }
+
+  if (shareFitness) {
+    const totalFit = (recentRunsCount || 0) + (gymSessions7d || 0);
+    if (totalFit > 0) {
+      dataStatus = 'verified';
+    }
+    if ((hardRuns7d || 0) >= 3) {
+      warnings.push(`${hardRuns7d} hard speed/tempo runs in 7d — space intense lower-body days >=48h apart.`);
+    }
+    summaryParts.push(
+      `7d training load (authorized): ${recentRunsCount} run(s), ${gymSessions7d} gym session(s).`
+    );
+    if (!shareWellbeing) {
+      summaryParts.push('Wellbeing/sleep sharing is disabled — check physical soreness and energy manually before max-effort sets.');
+    }
   }
 
   return {
     toolId: 'recovery_check',
     domain: 'physical',
-    title: 'Recovery-Aware Training Check',
-    summary: `${recommendation}${avgWater !== null ? ` Avg water: ${avgWater} glasses/day.` : ''}`,
-    metrics: { avgSleepHours: avgSleep, avgWaterGlasses: avgWater },
+    title: 'Recovery-Aware Check',
+    summary: summaryParts.join(' '),
+    metrics: {
+      avgSleepHours: avgSleep,
+      avgWaterGlasses: avgWater,
+      runs7d: recentRunsCount,
+      gymSessions7d,
+    },
     keyNumbers: [
       ...(avgSleep !== null ? [String(avgSleep)] : []),
       ...(avgWater !== null ? [String(avgWater)] : []),
+      ...(gymSessions7d !== null ? [String(gymSessions7d)] : []),
     ],
     dataStatus,
     warnings,
@@ -472,64 +544,283 @@ export function detectTimetableConflicts(
 // PERSONAL DEVELOPMENT & CONSISTENCY TOOLS
 // ============================================================================
 
+function taskRecursOnDate(task: TaskItem, dateKey: string): boolean {
+  const baseDate = toLocalDateKey(task.scheduledDate);
+  if (!baseDate) return false;
+  if (baseDate === dateKey) return true;
+  if (!task.recurrence || task.recurrence === 'none' || baseDate > dateKey) return false;
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const dow = new Date(y, m - 1, d, 12, 0, 0).getDay();
+  if (task.recurrence === 'daily') return true;
+  if (task.recurrence === 'weekdays') return dow >= 1 && dow <= 5;
+  if (task.recurrence === 'weekly') {
+    if (Array.isArray(task.daysOfWeek) && task.daysOfWeek.length > 0) {
+      return task.daysOfWeek.includes(dow);
+    }
+    const [by, bm, bd] = baseDate.split('-').map(Number);
+    return new Date(by, bm - 1, bd, 12, 0, 0).getDay() === dow;
+  }
+  return false;
+}
+
+function fmtMinHHMM(totalMin: number): string {
+  const clamped = Math.max(0, Math.min(1439, Math.round(totalMin)));
+  return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+}
+
 export function calculatePersonalConsistency(
   state: LevelUpState,
-  referenceDateKey?: string
+  referenceDateKey?: string,
+  options?: {
+    currentTimeMin?: number;
+    shareSchedule?: boolean;
+    shareDiscipline?: boolean;
+  }
 ): PersonalConsistencyResult {
   const today = referenceDateKey || todayISO();
-  const todayTasks = (state.tasks || []).filter((t) => toLocalDateKey(t.scheduledDate) === today);
+  const prevDay = addDaysToKey(today, -1);
+  const shareSchedule = options?.shareSchedule ?? (state.settings?.aiShareSchedule === true);
+  const shareDiscipline = options?.shareDiscipline ?? (state.settings?.aiShareDiscipline === true);
+
+  let currentStreak = 0;
+  let bestStreak = 0;
+  if (shareDiscipline) {
+    try {
+      const streak = computeStreakAnalytics(state);
+      currentStreak = streak.currentStreak;
+      bestStreak = streak.bestStreak;
+    } catch {
+      // ignore
+    }
+  }
+
+  const prefs = state.autoPlanPrefs;
+  const hasConfiguredWindow = Boolean(prefs?.dayStartTime && prefs?.dayEndTime);
+  const rawStart = parseTimeToMin(prefs?.dayStartTime) ?? 7 * 60;
+  const rawEnd = parseTimeToMin(prefs?.dayEndTime) ?? 22 * 60;
+  const windowStartMin = rawEnd > rawStart + 60 ? rawStart : 7 * 60;
+  const windowEndMin = rawEnd > rawStart + 60 ? rawEnd : 22 * 60;
+
+  // Clip remaining window by current local time only when evaluating today's live day (or explicit currentTimeMin)
+  let effectiveStartMin = windowStartMin;
+  const assumptions: string[] = [];
+  if (!hasConfiguredWindow) {
+    assumptions.push('Using default 07:00–22:00 active window because custom day bounds are not configured.');
+  }
+  if (typeof options?.currentTimeMin === 'number' && Number.isFinite(options.currentTimeMin)) {
+    effectiveStartMin = Math.max(windowStartMin, Math.min(windowEndMin, Math.round(options.currentTimeMin)));
+  } else if (!referenceDateKey || referenceDateKey === todayISO()) {
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (nowMin > windowStartMin) {
+      effectiveStartMin = Math.min(windowEndMin, nowMin);
+    }
+  }
+
+  if (!shareSchedule) {
+    return {
+      toolId: 'personal_consistency',
+      domain: 'personal',
+      title: 'Consistency, Completion & Available Time',
+      summary: shareDiscipline
+        ? `Schedule sharing is disabled. Streak: ${currentStreak}d (best ${bestStreak}d).`
+        : 'Schedule and discipline sharing are disabled.',
+      metrics: {
+        completionRatePct: 0,
+        completedCount: 0,
+        plannedCount: 0,
+        currentStreak,
+        bestStreak,
+        availableMinutesToday: 0,
+        availabilityStatus: 'insufficient_data',
+      },
+      keyNumbers: shareDiscipline ? [String(currentStreak), String(bestStreak)] : [],
+      dataStatus: shareDiscipline ? 'verified' : 'insufficient_data',
+      warnings: [],
+      completionRatePct: 0,
+      completedCount: 0,
+      plannedCount: 0,
+      currentStreak,
+      bestStreak,
+      availableMinutesToday: 0,
+      availabilityStatus: 'insufficient_data',
+      occupiedMinutesToday: 0,
+      untimedPlannedMinutesToday: 0,
+      unknownDurationTaskCount: 0,
+      dayWindowStart: fmtMinHHMM(windowStartMin),
+      dayWindowEnd: fmtMinHHMM(windowEndMin),
+      assumptions: ['Schedule sharing is disabled by user privacy settings.'],
+    };
+  }
+
+  const allTasks = Array.isArray(state.tasks) ? state.tasks : [];
+  const todayTasks = allTasks.filter((t) => taskRecursOnDate(t, today));
   const completedCount = todayTasks.filter((t) => t.status === 'completed').length;
   const plannedCount = todayTasks.length;
   const completionRatePct = plannedCount > 0 ? Math.round((completedCount / plannedCount) * 100) : 0;
 
-  const scheduledMinutes = todayTasks
-    .filter((t) => t.status !== 'completed')
-    .reduce((s, t) => s + (safePositive(t.targetMinutes) || 30), 0);
-  const availableMinutesToday = Math.max(0, 600 - scheduledMinutes);
+  // Merge non-completed, non-missed active intervals inside [effectiveStartMin, windowEndMin]
+  const intervals: Array<{ start: number; end: number }> = [];
+  let untimedPlannedMinutesToday = 0;
+  let unknownDurationTaskCount = 0;
 
-  let currentStreak = 0;
-  let bestStreak = 0;
-  try {
-    const streak = computeStreakAnalytics(state);
-    currentStreak = streak.currentStreak;
-    bestStreak = streak.bestStreak;
-  } catch {
-    // ignore
+  for (const t of todayTasks) {
+    if (t.status === 'completed' || t.status === 'missed') continue;
+    const dur = safePositive(t.targetMinutes);
+    const startMin = parseTimeToMin(t.scheduledTime);
+
+    if (startMin !== null) {
+      if (dur <= 0) {
+        unknownDurationTaskCount++;
+        continue;
+      }
+      const clampedStart = Math.max(effectiveStartMin, startMin);
+      const clampedEnd = Math.min(windowEndMin, startMin + dur);
+      if (clampedEnd > clampedStart) {
+        intervals.push({ start: clampedStart, end: clampedEnd });
+      }
+    } else {
+      if (dur > 0) {
+        untimedPlannedMinutesToday += dur;
+      } else {
+        unknownDurationTaskCount++;
+      }
+    }
   }
+
+  // Carry over overnight portions of pending timed tasks started yesterday that cross midnight into today
+  for (const prevTask of allTasks) {
+    if (prevTask.status === 'completed' || prevTask.status === 'missed') continue;
+    if (!taskRecursOnDate(prevTask, prevDay)) continue;
+    const startMin = parseTimeToMin(prevTask.scheduledTime);
+    const dur = safePositive(prevTask.targetMinutes);
+    if (startMin === null || dur <= 0) continue;
+    if (startMin + dur > 1440) {
+      const spillEnd = startMin + dur - 1440;
+      const clampedStart = Math.max(effectiveStartMin, 0);
+      const clampedEnd = Math.min(windowEndMin, spillEnd);
+      if (clampedEnd > clampedStart) {
+        intervals.push({ start: clampedStart, end: clampedEnd });
+      }
+    }
+  }
+
+  intervals.sort((a, b) => a.start - b.start || a.end - b.end);
+  const merged: Array<{ start: number; end: number }> = [];
+  for (const iv of intervals) {
+    const last = merged[merged.length - 1];
+    if (!last || iv.start > last.end) {
+      merged.push({ ...iv });
+    } else {
+      last.end = Math.max(last.end, iv.end);
+    }
+  }
+
+  const occupiedMinutesToday = merged.reduce((sum, iv) => sum + (iv.end - iv.start), 0);
+  const totalWindowRemaining = Math.max(0, windowEndMin - effectiveStartMin);
+  const unblockedMinutes = Math.max(0, totalWindowRemaining - occupiedMinutesToday);
+  const availableMinutesToday = Math.max(0, unblockedMinutes - untimedPlannedMinutesToday);
+
+  if (unknownDurationTaskCount > 0) {
+    assumptions.push(
+      `${unknownDurationTaskCount} pending task(s) have no duration recorded and could not be subtracted from remaining capacity.`
+    );
+  }
+  if (untimedPlannedMinutesToday > 0) {
+    assumptions.push(
+      `${untimedPlannedMinutesToday} min of unscheduled-time pending tasks were subtracted as flexible workload.`
+    );
+  }
+
+  let availabilityStatus: PersonalConsistencyResult['availabilityStatus'];
+  if (!hasConfiguredWindow && plannedCount === 0) {
+    availabilityStatus = 'insufficient_data';
+  } else if (!hasConfiguredWindow || unknownDurationTaskCount > 0 || untimedPlannedMinutesToday > 0) {
+    availabilityStatus = 'estimated';
+  } else {
+    availabilityStatus = 'verified';
+  }
+
+  const warnings: string[] = [];
+  if (unknownDurationTaskCount > 0) {
+    warnings.push(`${unknownDurationTaskCount} pending task(s) lack a duration, so open capacity is an upper bound.`);
+  }
+
+  const streakSuffix = shareDiscipline ? ` Streak: ${currentStreak}d (best ${bestStreak}d).` : '';
+  const summary =
+    plannedCount === 0
+      ? `No tasks scheduled for ${today}. Open window ${fmtMinHHMM(effectiveStartMin)}–${fmtMinHHMM(windowEndMin)} (~${(
+          availableMinutesToday / 60
+        ).toFixed(1)} h remaining, ${availabilityStatus}).${streakSuffix}`
+      : `Today: ${completedCount}/${plannedCount} tasks done (${completionRatePct}%). Real open capacity (${fmtMinHHMM(effectiveStartMin)}–${fmtMinHHMM(windowEndMin)}): ~${(
+          availableMinutesToday / 60
+        ).toFixed(1)} h [${availabilityStatus}, ${occupiedMinutesToday} min occupied].${streakSuffix}`;
 
   return {
     toolId: 'personal_consistency',
     domain: 'personal',
     title: 'Consistency, Completion & Available Time',
-    summary:
-      plannedCount === 0
-        ? `No tasks scheduled for ${today}. Streak: ${currentStreak}d (best ${bestStreak}d).`
-        : `Today: ${completedCount}/${plannedCount} tasks done (${completionRatePct}%). Estimated open capacity: ~${(
-            Math.round((availableMinutesToday / 60) * 10) / 10
-          ).toFixed(1)} h. Streak: ${currentStreak}d (best ${bestStreak}d).`,
+    summary,
     metrics: {
       completionRatePct,
       completedCount,
       plannedCount,
-      currentStreak,
-      bestStreak,
+      currentStreak: shareDiscipline ? currentStreak : null,
+      bestStreak: shareDiscipline ? bestStreak : null,
       availableMinutesToday,
+      occupiedMinutesToday,
+      untimedPlannedMinutesToday,
+      unknownDurationTaskCount,
+      availabilityStatus,
     },
-    keyNumbers: [String(completionRatePct), String(currentStreak), String(completedCount)],
-    dataStatus: 'verified',
-    warnings: [],
+    keyNumbers: [
+      String(completionRatePct),
+      String(completedCount),
+      String(availableMinutesToday),
+      ...(shareDiscipline ? [String(currentStreak)] : []),
+    ],
+    dataStatus: availabilityStatus,
+    warnings,
     completionRatePct,
     completedCount,
     plannedCount,
     currentStreak,
     bestStreak,
     availableMinutesToday,
+    availabilityStatus,
+    occupiedMinutesToday,
+    untimedPlannedMinutesToday,
+    unknownDurationTaskCount,
+    dayWindowStart: fmtMinHHMM(windowStartMin),
+    dayWindowEnd: fmtMinHHMM(windowEndMin),
+    assumptions,
+  };
+}
+
+export function calculateReadingSummary(
+  state: Pick<LevelUpState, 'books'>
+): SpecialistToolResult {
+  const books = Array.isArray(state.books) ? state.books : [];
+  const active = books.filter((b) => !b.finished && (b.currentPage > 0 || b.chaptersCompleted > 0)).length;
+  const finished = books.filter((b) => b.finished).length;
+  return {
+    toolId: 'reading_summary',
+    domain: 'personal',
+    title: 'Personal Reading Progress',
+    summary:
+      books.length === 0
+        ? 'No personal books logged yet.'
+        : `${books.length} book(s) tracked: ${active} currently reading, ${finished} finished.`,
+    metrics: { totalBooks: books.length, activeBooks: active, finishedBooks: finished },
+    keyNumbers: [String(books.length), String(finished)],
+    dataStatus: books.length > 0 ? 'verified' : 'insufficient_data',
+    warnings: [],
   };
 }
 
 /**
  * Automatically selects and executes relevant deterministic specialist tools strictly
- * respecting the user's AI data-sharing permissions.
+ * respecting the user's independent AI data-sharing permissions.
  */
 export function runRelevantSpecialistTools(
   query: string,
@@ -537,17 +828,21 @@ export function runRelevantSpecialistTools(
   permissions?: {
     shareFitness?: boolean;
     shareStudy?: boolean;
+    shareReading?: boolean;
     shareSchedule?: boolean;
+    shareDiscipline?: boolean;
     shareWellbeing?: boolean;
   }
 ): SpecialistToolResult[] {
   const lower = query.toLowerCase();
   const results: SpecialistToolResult[] = [];
 
-  const shareFitness = permissions?.shareFitness ?? state.settings.aiShareFitness;
-  const shareStudy = permissions?.shareStudy ?? state.settings.aiShareStudy;
-  const shareSchedule = permissions?.shareSchedule ?? state.settings.aiShareSchedule;
-  const shareWellbeing = permissions?.shareWellbeing ?? Boolean(state.settings.aiShareWellbeing);
+  const shareFitness = permissions?.shareFitness ?? (state.settings.aiShareFitness === true);
+  const shareStudy = permissions?.shareStudy ?? (state.settings.aiShareStudy === true);
+  const shareReading = permissions?.shareReading ?? (state.settings.aiShareReading === true);
+  const shareSchedule = permissions?.shareSchedule ?? (state.settings.aiShareSchedule === true);
+  const shareDiscipline = permissions?.shareDiscipline ?? (state.settings.aiShareDiscipline === true);
+  const shareWellbeing = permissions?.shareWellbeing ?? (state.settings.aiShareWellbeing === true);
 
   if (shareFitness && /\b(run|running|jog|sprint|pace|km|miles?|distance|cardio|endurance|10%)\b/.test(lower)) {
     results.push(calculateRunningAnalysis(state));
@@ -562,16 +857,22 @@ export function runRelevantSpecialistTools(
     (shareFitness || shareWellbeing) &&
     /\b(recover|recovery|tired|fatigue|sore|sleep|deload|rest day|water|hydrat)\b/.test(lower)
   ) {
-    results.push(calculateRecoveryRecommendation(state));
+    results.push(calculateRecoveryRecommendation(state, undefined, { shareFitness, shareWellbeing }));
   }
   if (shareStudy && /\b(study|gate|btech|syllabus|hours|exam|revision|feasible|prep|mock|academic)\b/.test(lower)) {
     results.push(calculateStudyFeasibility(state));
   }
-  if (shareSchedule && /\b(conflict|overlap|clash|timetable|schedule|today|free time|available|plan my day)\b/.test(lower)) {
+  if (shareReading && /\b(read|reading|book|books|chapter|pages?|novel|non[- ]?fiction)\b/.test(lower)) {
+    results.push(calculateReadingSummary(state));
+  }
+  if (shareSchedule && /\b(conflict|overlap|clash|timetable|schedule|today|free time|available|capacity|plan my day)\b/.test(lower)) {
     results.push(detectTimetableConflicts(state.tasks, todayISO()));
   }
-  if (shareSchedule && /\b(streak|consistency|progress|completion|trend|how am i doing|summary|goals?)\b/.test(lower)) {
-    results.push(calculatePersonalConsistency(state));
+  if (
+    (shareSchedule || shareDiscipline) &&
+    /\b(streak|consistency|progress|completion|trend|how am i doing|summary|goals?|free time|available|capacity|schedule|plan my day)\b/.test(lower)
+  ) {
+    results.push(calculatePersonalConsistency(state, undefined, { shareSchedule, shareDiscipline }));
   }
 
   return results;

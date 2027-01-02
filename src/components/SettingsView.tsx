@@ -669,11 +669,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={s.aiShareFitness} onChange={(e) => onUpdateSettings({ aiShareFitness: e.target.checked })} className="accent-[var(--accent)]" />
-            Share running & gym session counts
+            Share running, gym & workout session counts
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={s.aiShareStudy} onChange={(e) => onUpdateSettings({ aiShareStudy: e.target.checked })} className="accent-[var(--accent)]" />
-            Share study, GATE & reading progress
+            Share BTech & GATE study progress
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiShareReading === true} onChange={(e) => onUpdateSettings({ aiShareReading: e.target.checked })} className="accent-[var(--accent)]" />
+            Share personal reading books & progress
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiShareDiscipline === true} onChange={(e) => onUpdateSettings({ aiShareDiscipline: e.target.checked })} className="accent-[var(--accent)]" />
+            Share discipline focus sessions, routines & streak consistency
+          </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={s.aiShareWellbeing === true} onChange={(e) => onUpdateSettings({ aiShareWellbeing: e.target.checked })} className="accent-[var(--accent)]" />
+            Share sleep hours, hydration, meditation & reflection counts
           </label>
           {onUpdatePersonalMemory && (
             <div className="pt-2.5 mt-1 border-t border-[var(--border)] space-y-2">

@@ -115,6 +115,8 @@ export interface ScreenshotExtractOptions {
   fetchFn?: typeof fetch;
   localOcrFn?: typeof scanTimetableImageLocally;
   buildUploadDataUrlFn?: typeof buildConsentedUploadDataUrl;
+  /** Optional custom HTTP headers (e.g. Firebase Authorization & X-LevelUp-Client-Id) for online requests. */
+  headers?: Record<string, string>;
   /** Timeout for optional online AI request in ms (default 8000). */
   onlineTimeoutMs?: number;
 }
@@ -994,6 +996,7 @@ export async function extractTasksFromScreenshot(
     referenceDate = todayISO(),
     signal,
     onProgress,
+    headers,
     hasApiBaseFn = hasConfiguredApiBase,
     fetchFn = fetch,
     localOcrFn = scanTimetableImageLocally,
@@ -1028,7 +1031,10 @@ export async function extractTasksFromScreenshot(
 
       const res = await fetchFn(apiUrl('/api/ai/screenshot-tasks'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(headers || {}),
+        },
         body: JSON.stringify({
           consentConfirmed: true,
           dataUrl,

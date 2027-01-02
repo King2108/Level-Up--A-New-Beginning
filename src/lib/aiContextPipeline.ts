@@ -27,6 +27,8 @@ export interface UnifiedContextPipelineResult {
     includesSchedule: boolean;
     includesFitness: boolean;
     includesStudy: boolean;
+    includesReading: boolean;
+    includesDiscipline: boolean;
     includesWellbeing: boolean;
     secretChamberExcluded: true;
     urgeControlExcluded: true;
@@ -56,7 +58,7 @@ export function fenceUntrustedReference(label: string, content: string): string 
  * Shared context-preparation pipeline used identically by BOTH local Qwen and online Gemini.
  * Guarantees:
  * 1. Exact token/char budget enforcement (never blows up context windows on 0.5B/1.5B or server).
- * 2. Strict privacy permission gating + zero Secret Chamber / Urge Control access.
+ * 2. Strict privacy permission gating across all 6 categories + zero Secret Chamber / Urge Control access.
  * 3. Deterministic specialist tools attached as verified source of truth.
  * 4. Prompt-injection fencing around retrieved knowledge excerpts.
  */
@@ -78,15 +80,24 @@ export function buildUnifiedAIContext(input: UnifiedContextPipelineInput): Unifi
     : 2200;
   const ctxBudget = Math.max(250, budgetChars - toolBudget - kbBudget);
 
-  // 1. Authorized personal context (strictly respects settings & isolates vaults)
-  const rawPersonal = buildPersonalDevelopmentContext(state, { compact });
+  const permissions = {
+    shareSchedule: state.settings.aiShareSchedule === true,
+    shareFitness: state.settings.aiShareFitness === true,
+    shareStudy: state.settings.aiShareStudy === true,
+    shareReading: state.settings.aiShareReading === true,
+    shareDiscipline: state.settings.aiShareDiscipline === true,
+    shareWellbeing: state.settings.aiShareWellbeing === true,
+  };
+
+  // 1. Authorized personal context (strictly respects independent settings & isolates vaults)
+  const rawPersonal = buildPersonalDevelopmentContext(state, { compact, target });
   const personalContext = rawPersonal.slice(0, ctxBudget);
 
-  // 2. Deterministic specialist tools (source of truth for math/progress/conflicts)
-  const tools = runRelevantSpecialistTools(query, state);
+  // 2. Deterministic specialist tools (source of truth for math/progress/conflicts under exact same permissions)
+  const tools = runRelevantSpecialistTools(query, state, permissions);
   const specialistToolContext = formatSpecialistToolsForPrompt(tools, toolBudget);
 
-  // 3. Hybrid BM25 + offline semantic RAG retrieval
+  // 3. Hybrid BM25 + semantic/lexical RAG retrieval
   const rag = retrieveRelevantKnowledge(query, {
     maxResults: target === 'local' ? (compact ? 2 : 3) : 4,
     maxChars: kbBudget,
@@ -119,10 +130,12 @@ export function buildUnifiedAIContext(input: UnifiedContextPipelineInput): Unifi
     budgetChars,
     truncated: rawTotal > budgetChars,
     disclosure: {
-      includesSchedule: Boolean(state.settings.aiShareSchedule),
-      includesFitness: Boolean(state.settings.aiShareFitness),
-      includesStudy: Boolean(state.settings.aiShareStudy),
-      includesWellbeing: Boolean(state.settings.aiShareWellbeing),
+      includesSchedule: permissions.shareSchedule,
+      includesFitness: permissions.shareFitness,
+      includesStudy: permissions.shareStudy,
+      includesReading: permissions.shareReading,
+      includesDiscipline: permissions.shareDiscipline,
+      includesWellbeing: permissions.shareWellbeing,
       secretChamberExcluded: true,
       urgeControlExcluded: true,
     },

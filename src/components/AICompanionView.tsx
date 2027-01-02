@@ -33,7 +33,9 @@ import { AIMarkdown } from '../lib/aiMarkdown';
 import {
   buildLocalLlmPrompt,
   createUnsupportedLocalAiState,
+  getLocalModelLifecycleState,
   getPerformanceProfileSettings,
+  isLocalModelEligible,
   localAiBridge,
   queryAsksAboutLevelUpDocs,
   type LocalAiState,
@@ -261,9 +263,11 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         engineMode: AIEngineMode;
         liveCaveat: boolean;
         canEscalateToOnline: boolean;
+        alreadyEscalated?: boolean;
         complexity: QueryComplexity;
         localRagInsufficient: boolean;
         contextSummary: string;
+        onlineContextSummary: string;
         knowledgeExcerpts: string;
         requiredToolNumbers: string[];
         toolsUsed: string[];
@@ -313,9 +317,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
   const ownerUid = user?.uid;
 
-  const localModelReady = Boolean(
-    localAiState.supported && localAiState.installedModelId && localAiState.verified !== false
-  );
+  const localModelReady = isLocalModelEligible(localAiState);
   const activeLocalSpec = useMemo(
     () => localAiState.catalog.find((m) => m.id === localAiState.installedModelId) || null,
     [localAiState.catalog, localAiState.installedModelId]
@@ -654,6 +656,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       searchEnabled?: boolean;
       escalatedFrom?: string;
       toolsUsed?: string[];
+      complexity?: QueryComplexity;
+      localRagInsufficient?: boolean;
+      requiredToolNumbers?: string[];
       allowLocalFallback?: boolean;
     }) => {
       const { conversation, userMessageId, assistantMessageId, idempotencyKey, retry } = params;
@@ -754,11 +759,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       } catch (err) {
         // Only fall back to local inference in AUTO mode — NEVER silently fake an ONLINE reply locally!
         const locState = localAiStateRef.current;
-        const canFallbackLocal =
-          allowLocalFallback &&
-          locState.supported &&
-          Boolean(locState.installedModelId) &&
-          locState.verified !== false;
+        const canFallbackLocal = allowLocalFallback && isLocalModelEligible(locState);
         if (canFallbackLocal && !activeLocalReqId) {
           const spec = locState.catalog.find((m) => m.id === locState.installedModelId);
           const reqId = makeId('lreq');
@@ -782,11 +783,13 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
             engineMode: 'auto',
             liveCaveat: true,
             canEscalateToOnline: false,
-            complexity: 'moderate',
-            localRagInsufficient: false,
+            alreadyEscalated: true,
+            complexity: params.complexity || 'moderate',
+            localRagInsufficient: Boolean(params.localRagInsufficient),
             contextSummary: params.contextSummary,
+            onlineContextSummary: params.contextSummary,
             knowledgeExcerpts: params.knowledgeExcerpts,
-            requiredToolNumbers: [],
+            requiredToolNumbers: params.requiredToolNumbers || [],
             toolsUsed: params.toolsUsed || [],
             buffer: '',
             createdAt,
@@ -929,6 +932,40 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
 
         const conv = conversationsRef.current.find((c) => c.id === meta.conversationId);
         if (evt.error) {
+          void localAiBridge.getState().then((st) => {
+            if (!disposed) setLocalAiState(st);
+          });
+          // In AUTO mode, if local model failed before streaming any tokens and online is allowed, escalate cleanly once.
+          if (
+            conv &&
+            meta.engineMode === 'auto' &&
+            !meta.alreadyEscalated &&
+            !meta.buffer.trim() &&
+            meta.canEscalateToOnline &&
+            !onlineAiDisabledRef.current &&
+            isOnlineRef.current &&
+            hasConfiguredApiBase()
+          ) {
+            void dispatchJob({
+              conversation: conv,
+              userMessageId: meta.userMessageId,
+              assistantMessageId: meta.assistantMessageId,
+              idempotencyKey: `esc_err_${meta.userMessageId}`,
+              messagesForPrompt: conv.messages,
+              contextSummary: meta.onlineContextSummary,
+              knowledgeExcerpts: meta.knowledgeExcerpts,
+              engineMode: 'auto',
+              searchEnabled: meta.liveCaveat,
+              escalatedFrom: `${meta.modelName} (${evt.errorCode || 'local error'})`,
+              toolsUsed: meta.toolsUsed,
+              complexity: meta.complexity,
+              localRagInsufficient: meta.localRagInsufficient,
+              requiredToolNumbers: meta.requiredToolNumbers,
+              allowLocalFallback: false,
+            });
+            return;
+          }
+
           setConvStage(meta.conversationId, 'idle');
           if (meta.conversationId === activeIdRef.current) {
             setError(evt.error);
@@ -1064,6 +1101,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       userText: string;
       assistantMessageId: string;
       contextSummary: string;
+      onlineContextSummary: string;
       knowledgeExcerpts: string;
       liveCaveat: boolean;
       engineMode: AIEngineMode;
@@ -1095,9 +1133,11 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         engineMode: params.engineMode,
         liveCaveat: params.liveCaveat,
         canEscalateToOnline: params.canEscalateToOnline,
+        alreadyEscalated: false,
         complexity: params.complexity,
         localRagInsufficient: params.localRagInsufficient,
         contextSummary: params.contextSummary,
+        onlineContextSummary: params.onlineContextSummary,
         knowledgeExcerpts: params.knowledgeExcerpts,
         requiredToolNumbers: params.requiredToolNumbers,
         toolsUsed: params.toolsUsed,
@@ -1439,7 +1479,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
   }, [activeMessages.length, activeStream?.content.length, activeId, activeIsBusy]);
 
   const buildAuthorizedContext = (compact = false): string =>
-    buildPersonalDevelopmentContext(state, { compact });
+    buildPersonalDevelopmentContext(state, { compact, target: 'online' });
 
   const handleStartNewConversation = () => {
     const fresh = createNewConversation(ownerUid);
@@ -1650,6 +1690,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
       hasOnlineBackend: hasBackend,
       localModelReady,
       localModelLoaded: localAiStateRef.current.modelLoaded,
+      localLifecycleState: getLocalModelLifecycleState(localAiStateRef.current),
       localModelName: localSpec?.shortName,
       webSearchEnabled,
       onlineAiDisabled,
@@ -1666,6 +1707,7 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         userText: text,
         assistantMessageId,
         contextSummary: localPipeline.personalContext,
+        onlineContextSummary: onlinePipeline.personalContext,
         knowledgeExcerpts: localPipeline.fencedKnowledgeBlock,
         liveCaveat: plan.needsLiveSearch,
         engineMode: plan.mode,
@@ -1690,6 +1732,9 @@ export const AICompanionView: React.FC<AICompanionViewProps> = ({
         engineMode: plan.mode,
         searchEnabled: plan.useGoogleSearch,
         toolsUsed: onlinePipeline.tools.map((t) => t.toolId),
+        complexity: plan.complexity,
+        localRagInsufficient: localPipeline.rag.insufficientInfo,
+        requiredToolNumbers: onlinePipeline.tools.flatMap((t) => t.keyNumbers),
         allowLocalFallback: plan.allowLocalFallback,
       });
       return;

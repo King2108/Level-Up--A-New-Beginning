@@ -41,6 +41,8 @@ import {
 import { classifyLocally, type ClassificationResult } from '../lib/classifier';
 import { makeId, todayISO } from '../lib/storage';
 import { apiUrl } from '../lib/api';
+import { auth } from '../lib/firebase';
+import { buildAIRequestHeaders } from '../lib/aiJobs';
 import { hasActiveWorkspaceDraft, type WorkspaceDraftKey } from '../lib/workspaceDrafts';
 import { getWeekdayKeyForDate, isPlanDayCompletedOnDate } from '../lib/workoutPlans';
 import { useBackInterceptor } from '../lib/backNavigation';
@@ -181,9 +183,10 @@ export const TasksView: React.FC<TasksViewProps> = ({
     setClassifying(true);
     const timeoutId = window.setTimeout(() => controller.abort(), 2500);
     try {
+      const headers = await buildAIRequestHeaders(auth.currentUser);
       const res = await fetch(apiUrl('/api/ai/classify'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ text: trimmed }),
         signal: controller.signal,
       });

@@ -736,7 +736,11 @@ export interface AppSettings {
   aiShareSchedule: boolean;
   aiShareFitness: boolean;
   aiShareStudy: boolean;
-  /** Separate opt-in for high-level sleep/wellbeing patterns (never Secret Chamber or Urge Control) */
+  /** Separate opt-in for personal reading records (books, pages, reading logs) */
+  aiShareReading?: boolean;
+  /** Separate opt-in for discipline focus sessions, morning routines, and streak consistency */
+  aiShareDiscipline?: boolean;
+  /** Separate opt-in for sleep, hydration, meditation, and reflection counts (never Secret Chamber or Urge Control) */
   aiShareWellbeing?: boolean;
   aiRecommendationTone: 'minimal' | 'balanced';
   weekStart: 'monday' | 'sunday';

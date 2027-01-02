@@ -6,6 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import {
   AIJobManager,
   buildLevelUpSystemInstruction,
+  getClientIpKey,
   getSharedGeminiClient,
   isActiveStatus,
   optimizeChatHistory,
@@ -111,8 +112,10 @@ async function startServer() {
       googleSearchSupported: true,
       thinkingLevels: ['minimal', 'low', 'medium', 'high'],
       xhighSupported: false,
-      xhighNote: 'Requires @google/genai >= 3.1.0 (installed SDK is 2.32.0).',
-      authRequired: process.env.REQUIRE_FIREBASE_AUTH === 'true',
+      xhighNote: 'Requires @google/genai >= 3.1.0 (installed SDK is 2.4.0).',
+      authRequired:
+        process.env.REQUIRE_FIREBASE_AUTH === 'true' ||
+        process.env.REQUIRE_FIREBASE_AUTH_FOR_AI === 'true',
       streaming: true,
       backgroundJobs: true,
       quotaStatus: aiJobManager.getSystemQuotaStatus(),
@@ -131,6 +134,17 @@ async function startServer() {
       return null;
     }
     return resolved;
+  }
+
+  async function authorizeAndCheckEndpoint(req: express.Request, res: express.Response) {
+    const caller = await authenticateJobRequest(req, res);
+    if (!caller) return null;
+    const accessErr = aiJobManager.checkEndpointAccess(caller.ownerKey, getClientIpKey(req));
+    if (accessErr) {
+      res.status(accessErr.status).json({ error: accessErr.error, code: accessErr.code });
+      return null;
+    }
+    return caller;
   }
 
   // Create or idempotently reuse a detached background AI generation job
@@ -168,10 +182,7 @@ async function startServer() {
     const toolsUsed = Array.isArray(req.body?.toolsUsed)
       ? req.body.toolsUsed.filter((t: unknown): t is string => typeof t === 'string' && t.length <= 48).slice(0, 8)
       : undefined;
-    const forwardedFor = typeof req.headers['x-forwarded-for'] === 'string'
-      ? req.headers['x-forwarded-for'].split(',')[0].trim()
-      : '';
-    const ipKey = (forwardedFor || req.ip || req.socket.remoteAddress || '').slice(0, 80) || undefined;
+    const ipKey = getClientIpKey(req);
 
     const result = aiJobManager.createOrReuseJob({
       ownerKey: caller.ownerKey,
@@ -318,6 +329,8 @@ async function startServer() {
 
   // Intelligent natural-language task classifier
   app.post('/api/ai/classify', async (req, res) => {
+    if (!(await authorizeAndCheckEndpoint(req, res))) return;
+
     const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
     if (!rawText || rawText.length > 400) {
       res.status(400).json({ error: 'Please enter a concise task description (1–400 characters).' });
@@ -391,14 +404,16 @@ Keep "reason" concise (1 short sentence).`,
       const parsed = JSON.parse(rawJson);
       res.json(parsed);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Classification failed.';
-      console.error('AI classify error:', message);
-      res.status(502).json({ error: message, code: 'AI_ERROR' });
+      const handled = aiJobManager.handleUpstreamError(err, 'Classification failed.');
+      console.error('AI classify error:', handled.code);
+      res.status(handled.status).json({ error: handled.message, code: handled.code });
     }
   });
 
   // Conversational AI Companion chat (stateless history replay with privacy-scoped context)
   app.post('/api/ai/chat', async (req, res) => {
+    if (!(await authorizeAndCheckEndpoint(req, res))) return;
+
     const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
     const contextSummary =
       typeof req.body?.contextSummary === 'string' ? req.body.contextSummary.slice(0, 6000) : '';
@@ -446,14 +461,16 @@ Keep "reason" concise (1 short sentence).`,
         reply: interaction.output_text?.trim() || 'I could not generate a response right now. Please try again.',
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'AI chat failed.';
-      console.error('AI chat error:', message);
-      res.status(502).json({ error: message, code: 'AI_ERROR' });
+      const handled = aiJobManager.handleUpstreamError(err, 'AI chat failed.');
+      console.error('AI chat error:', handled.code);
+      res.status(handled.status).json({ error: handled.message, code: handled.code });
     }
   });
 
   // Cautious evidence-based Health AI strictly for Secret Chamber educational Q&A
   app.post('/api/ai/health', async (req, res) => {
+    if (!(await authorizeAndCheckEndpoint(req, res))) return;
+
     const question = typeof req.body?.question === 'string' ? req.body.question.trim().slice(0, 1200) : '';
     const profileType = req.body?.profileType === 'female' ? 'female' : 'male';
     const contextNote = typeof req.body?.contextNote === 'string' ? req.body.contextNote.slice(0, 1500) : '';
@@ -492,14 +509,16 @@ Mandatory safety rules:
         reply: interaction.output_text?.trim() || 'Unable to provide an answer right now.',
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Health AI request failed.';
-      console.error('AI health error:', message);
-      res.status(502).json({ error: message, code: 'AI_ERROR' });
+      const handled = aiJobManager.handleUpstreamError(err, 'Health AI request failed.');
+      console.error('AI health error:', handled.code);
+      res.status(handled.status).json({ error: handled.message, code: handled.code });
     }
   });
 
   // Intelligent natural-language free-form progress parser (never invents missing facts)
   app.post('/api/ai/parse-progress', async (req, res) => {
+    if (!(await authorizeAndCheckEndpoint(req, res))) return;
+
     const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
     const customCategories = Array.isArray(req.body?.existingCategories)
       ? req.body.existingCategories.filter((c: unknown): c is string => typeof c === 'string').slice(0, 30)
@@ -575,14 +594,16 @@ CRITICAL RULES:
       const parsed = JSON.parse(rawJson);
       res.json(parsed);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Progress parsing failed.';
-      console.error('AI parse-progress error:', message);
-      res.status(502).json({ error: message, code: 'AI_ERROR' });
+      const handled = aiJobManager.handleUpstreamError(err, 'Progress parsing failed.');
+      console.error('AI parse-progress error:', handled.code);
+      res.status(handled.status).json({ error: handled.message, code: handled.code });
     }
   });
 
   // Multimodal consent-gated Outfit & Style Scan (stateless, store: false)
   app.post('/api/ai/outfit-scan', async (req, res) => {
+    if (!(await authorizeAndCheckEndpoint(req, res))) return;
+
     if (req.body?.consentConfirmed !== true) {
       res.status(400).json({
         error: 'Explicit external AI consent is required before uploading an outfit photo.',
@@ -690,14 +711,16 @@ MANDATORY GROUNDING & SAFETY RULES:
       const parsed = JSON.parse(rawJson);
       res.json(parsed);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Outfit AI analysis failed.';
-      console.error('AI outfit-scan error:', message);
-      res.status(502).json({ error: message, code: 'AI_ERROR' });
+      const handled = aiJobManager.handleUpstreamError(err, 'Outfit AI analysis failed.');
+      console.error('AI outfit-scan error:', handled.code);
+      res.status(handled.status).json({ error: handled.message, code: handled.code });
     }
   });
 
   // Multimodal consent-gated Screenshot-to-Task extraction (stateless, store: false, never logs contents)
   app.post('/api/ai/screenshot-tasks', async (req, res) => {
+    if (!(await authorizeAndCheckEndpoint(req, res))) return;
+
     if (req.body?.consentConfirmed !== true) {
       res.status(400).json({
         error: 'Explicit consent is required before sending a screenshot for online AI processing.',
@@ -807,10 +830,17 @@ Allowed priority: "", low, medium, high.`,
       const rawJson = interaction.output_text?.trim() || '{"contentKind":"general_tasks","entries":[]}';
       const parsed = JSON.parse(rawJson);
       res.json(parsed);
-    } catch {
+    } catch (err) {
       // Never log screenshot content or extracted private task text
-      console.error('AI screenshot-tasks request failed.');
-      res.status(502).json({ error: 'Online AI extraction failed. Using on-device OCR instead.', code: 'AI_ERROR' });
+      const handled = aiJobManager.handleUpstreamError(
+        err,
+        'Online AI extraction failed. Using on-device OCR instead.'
+      );
+      console.error('AI screenshot-tasks request failed:', handled.code);
+      res.status(handled.status).json({
+        error: handled.code === 'QUOTA_EXHAUSTED' ? handled.message : 'Online AI extraction failed. Using on-device OCR instead.',
+        code: handled.code,
+      });
     }
   });
 

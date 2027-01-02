@@ -15,35 +15,67 @@ import { formatPersonalMemoryContext } from './personalMemory';
  * from the user's actual recorded LevelUpState.
  *
  * SECURITY BOUNDARY:
- * - Respects aiShareSchedule, aiShareFitness, aiShareStudy settings strictly.
+ * - Independently enforces aiShareSchedule, aiShareFitness, aiShareStudy, aiShareReading,
+ *   aiShareDiscipline, and aiShareWellbeing (plus separate wellbeing.aiShareUsageData).
+ * - Disabled categories contribute ZERO personal records through any direct or inferred path.
  * - Sanitizes all user-authored titles/names before inserting into prompts.
  * - NEVER reads or includes Secret Chamber or Urge Control data (stored outside LevelUpState).
  * - NEVER fabricates or extrapolates missing records.
  */
 export function buildPersonalDevelopmentContext(
   state: LevelUpState,
-  options: { compact?: boolean } = {}
+  options: { compact?: boolean; target?: 'local' | 'online' } = {}
 ): string {
   const compact = Boolean(options.compact);
+  const minimizeOnline = options.target === 'online';
   const today = todayISO();
   const sevenDaysAgo = addDaysToKey(today, -6);
   const fourteenDaysAgo = addDaysToKey(today, -13);
   const prevSevenEnd = addDaysToKey(today, -7);
 
+  const shareSchedule = state.settings?.aiShareSchedule === true;
+  const shareFitness = state.settings?.aiShareFitness === true;
+  const shareStudy = state.settings?.aiShareStudy === true;
+  const shareReading = state.settings?.aiShareReading === true;
+  const shareDiscipline = state.settings?.aiShareDiscipline === true;
+  const shareWellbeing = state.settings?.aiShareWellbeing === true;
+
   const sections: string[] = [];
 
-  // Always safe: streak summary (no sensitive details)
-  try {
-    const streak = computeStreakAnalytics(state);
-    sections.push(
-      `[VERIFIED] Consistency: current streak ${streak.currentStreak} day(s), best ${streak.bestStreak} day(s), active ${streak.weeklyActiveDays}/7 days this week, today ${streak.todayCompleted ? 'qualified' : 'not yet qualified'}.`
-    );
-  } catch {
-    // ignore
+  // Discipline summary (strictly gated by aiShareDiscipline)
+  let streakCache: ReturnType<typeof computeStreakAnalytics> | null = null;
+  if (shareDiscipline) {
+    try {
+      streakCache = computeStreakAnalytics(state);
+      const discParts: string[] = [
+        `Consistency: current streak ${streakCache.currentStreak} day(s), best ${streakCache.bestStreak} day(s), active ${streakCache.weeklyActiveDays}/7 days this week, today ${streakCache.todayCompleted ? 'qualified' : 'not yet qualified'}.`,
+      ];
+      const disc = state.discipline;
+      if (!compact && disc) {
+        const recentFocus = (disc.focusSessions || []).filter((f) => {
+          const d = toLocalDateKey(f.startedAt);
+          return d && d >= sevenDaysAgo && d <= today;
+        });
+        if (recentFocus.length > 0) {
+          const focusMin = recentFocus.reduce((s, f) => s + (f.actualMinutes || 0), 0);
+          discParts.push(`Focus sessions (last 7d): ${recentFocus.length} (${focusMin} min total).`);
+        }
+        const recentRoutines = (disc.routineLogs || []).filter((r) => {
+          const d = toLocalDateKey(r.date);
+          return d && d >= sevenDaysAgo && d <= today;
+        });
+        if (recentRoutines.length > 0) {
+          discParts.push(`Morning routines logged (last 7d): ${recentRoutines.length}.`);
+        }
+      }
+      sections.push(`[VERIFIED] Discipline: ${discParts.join(' ')}`);
+    } catch {
+      // ignore
+    }
   }
 
-  // Schedule, Goals & Completed Today (if authorised)
-  if (state.settings.aiShareSchedule) {
+  // Schedule & Goals (strictly gated by aiShareSchedule — tasks & goals only)
+  if (shareSchedule) {
     const todayTasks = state.tasks.filter((t) => toLocalDateKey(t.scheduledDate) === today);
     const completed = todayTasks.filter((t) => t.status === 'completed');
     const pending = todayTasks.filter((t) => t.status !== 'completed');
@@ -64,10 +96,12 @@ export function buildPersonalDevelopmentContext(
     if (conflicts.length > 0) {
       const first = conflicts[0];
       lines.push(
-        `Schedule overlaps detected: ${conflicts.length} (e.g. "${first.taskATitle}" & "${first.taskBTitle}" on ${first.date}, ${first.overlapMinutes} min).`
+        minimizeOnline
+          ? `Schedule overlaps detected: ${conflicts.length} (e.g. on ${first.date}, ${first.overlapMinutes} min).`
+          : `Schedule overlaps detected: ${conflicts.length} (e.g. "${first.taskATitle}" & "${first.taskBTitle}" on ${first.date}, ${first.overlapMinutes} min).`
       );
     }
-    if (!compact && completed.length > 0) {
+    if (!compact && !minimizeOnline && completed.length > 0) {
       lines.push(
         `Already done today (do not re-suggest): ${completed
           .slice(0, 5)
@@ -76,7 +110,7 @@ export function buildPersonalDevelopmentContext(
           .join(', ')}.`
       );
     }
-    if (!compact && pending.length > 0) {
+    if (!compact && !minimizeOnline && pending.length > 0) {
       lines.push(
         `Pending today: ${pending
           .slice(0, 5)
@@ -88,7 +122,7 @@ export function buildPersonalDevelopmentContext(
     if (weeklyGoals.length > 0 || monthlyGoals.length > 0) {
       lines.push(
         `Active goals: ${weeklyGoals.length} weekly, ${monthlyGoals.length} monthly${
-          !compact && weeklyGoals.length > 0
+          !compact && !minimizeOnline && weeklyGoals.length > 0
             ? ` (e.g. ${weeklyGoals
                 .slice(0, 3)
                 .map((g) => sanitizeUntrustedText(g.title, 60))
@@ -98,30 +132,11 @@ export function buildPersonalDevelopmentContext(
         }.`
       );
     }
-    // Optional non-sensitive Discipline summary (focus sessions & morning routine only)
-    const disc = state.discipline;
-    if (!compact && disc) {
-      const recentFocus = (disc.focusSessions || []).filter((f) => {
-        const d = toLocalDateKey(f.startedAt);
-        return d && d >= sevenDaysAgo && d <= today;
-      });
-      if (recentFocus.length > 0) {
-        const focusMin = recentFocus.reduce((s, f) => s + (f.actualMinutes || 0), 0);
-        lines.push(`Discipline (last 7d): ${recentFocus.length} focus session(s), ${focusMin} min total.`);
-      }
-      const recentRoutines = (disc.routineLogs || []).filter((r) => {
-        const d = toLocalDateKey(r.date);
-        return d && d >= sevenDaysAgo && d <= today;
-      });
-      if (recentRoutines.length > 0) {
-        lines.push(`Morning routines logged (last 7d): ${recentRoutines.length}.`);
-      }
-    }
     sections.push(`[VERIFIED] Schedule & Goals: ${lines.join(' ')}`);
   }
 
-  // Physical Development (if authorised)
-  if (state.settings.aiShareFitness) {
+  // Physical Development (strictly gated by aiShareFitness — zero sleep/water/wellbeing records)
+  if (shareFitness) {
     const validRuns = state.runs.filter((r) => validateRunRecordIntegrity(r).valid);
     const invalidRunCount = state.runs.length - validRuns.length;
 
@@ -184,7 +199,7 @@ export function buildPersonalDevelopmentContext(
         const safePlanName = sanitizeUntrustedText(plan.name, 60);
         const safeLabel = sanitizeUntrustedText(todayPlan.label, 60);
         const exSummary =
-          !compact && !todayPlan.isRestDay && todayPlan.exercises.length > 0
+          !compact && !minimizeOnline && !todayPlan.isRestDay && todayPlan.exercises.length > 0
             ? ` (${todayPlan.exercises
                 .slice(0, 5)
                 .map((e) => sanitizeUntrustedText(e.name, 40))
@@ -201,8 +216,8 @@ export function buildPersonalDevelopmentContext(
     sections.push(`[VERIFIED] Physical: ${fitParts.join(' ')}`);
   }
 
-  // Academic & Reading Development — kept strictly separate! (if authorised)
-  if (state.settings.aiShareStudy) {
+  // Academic Study — strictly gated by aiShareStudy (no books/reading leaked here)
+  if (shareStudy) {
     const study7 = state.studyRecords.filter((r) => {
       const d = toLocalDateKey(r.date || r.createdAt);
       return d && d >= sevenDaysAgo && d <= today;
@@ -233,14 +248,59 @@ export function buildPersonalDevelopmentContext(
         `GATE prep: ${gateCompleted}/${state.gateTopics.length} topics revised/mastered, ${state.gateMocks.length} mock(s).`
       );
     }
-    if (state.books.length > 0) {
-      const readingBooks = state.books.filter((b) => !b.finished && (b.currentPage > 0 || b.chaptersCompleted > 0)).length;
-      const finishedBooks = state.books.filter((b) => b.finished).length;
-      acadParts.push(
-        `Recreational reading (separate from academics): ${readingBooks} reading, ${finishedBooks} finished (${state.books.length} total).`
-      );
+    sections.push(`[VERIFIED] Academic: ${acadParts.join(' ')}`);
+  }
+
+  // Personal Reading — strictly gated by aiShareReading (independent from aiShareStudy)
+  if (shareReading) {
+    const readingBooks = state.books.filter((b) => !b.finished && (b.currentPage > 0 || b.chaptersCompleted > 0)).length;
+    const finishedBooks = state.books.filter((b) => b.finished).length;
+    sections.push(
+      state.books.length > 0
+        ? `[VERIFIED] Reading: ${readingBooks} active, ${finishedBooks} finished (${state.books.length} total).`
+        : '[VERIFIED] Reading: 0 books logged yet.'
+    );
+  }
+
+  // Wellbeing (sleep, water, meditation, reflection count — NEVER text!) — strictly gated by aiShareWellbeing
+  if (shareWellbeing) {
+    const todayHabit = state.habits?.[today];
+    const recentHabits = Object.values(state.habits || {}).filter((h) => {
+      const d = toLocalDateKey(h.date);
+      return d && d >= sevenDaysAgo && d <= today;
+    });
+    const sleepVals = recentHabits
+      .map((h) => (typeof h.sleepHours === 'number' && h.sleepHours > 0 ? h.sleepHours : 0))
+      .filter((v) => v > 0);
+    const waterVals = recentHabits
+      .map((h) => (typeof h.waterGlasses === 'number' && h.waterGlasses > 0 ? h.waterGlasses : 0))
+      .filter((v) => v > 0);
+    const avgSleep7d = sleepVals.length > 0 ? (sleepVals.reduce((a, b) => a + b, 0) / sleepVals.length).toFixed(1) : null;
+    const avgWater7d = waterVals.length > 0 ? (waterVals.reduce((a, b) => a + b, 0) / waterVals.length).toFixed(1) : null;
+    const recentMed = (state.meditations || []).filter((m) => {
+      const d = toLocalDateKey(m.createdAt);
+      return d && d >= sevenDaysAgo && d <= today;
+    }).length;
+    const j7 = (state.journals || []).filter((j) => {
+      const d = toLocalDateKey(j.date || j.createdAt);
+      return d && d >= sevenDaysAgo && d <= today;
+    }).length;
+
+    const wbParts: string[] = [];
+    if (todayHabit?.sleepHours && todayHabit.sleepHours > 0) {
+      wbParts.push(`today sleep ${todayHabit.sleepHours}h`);
     }
-    sections.push(`[VERIFIED] Academic & Reading: ${acadParts.join(' ')}`);
+    if (avgSleep7d) {
+      wbParts.push(`avg sleep ${avgSleep7d}h (${sleepVals.length} log(s) in 7d)`);
+    }
+    if (avgWater7d) {
+      wbParts.push(`avg water ${avgWater7d} glasses/day`);
+    }
+    wbParts.push(`${recentMed} calm/meditation session(s) in 7d`);
+    if (j7 > 0) {
+      wbParts.push(`${j7} reflection entry/entries in 7d (journal text excluded for privacy)`);
+    }
+    sections.push(`[VERIFIED] Wellbeing: ${wbParts.join(', ')}.`);
   }
 
   // Digital Wellbeing — STRICTLY gated by separate explicit consent (OFF by default)
@@ -258,22 +318,28 @@ export function buildPersonalDevelopmentContext(
     sections.push(memoryLine);
   }
 
-  // Cross-Pillar Connections (strictly labeled [INFERRED] from verified signals)
+  // Cross-Pillar Connections (strictly requires BOTH categories involved to be explicitly enabled!)
   if (!compact) {
     const crossLinks: string[] = [];
-    const wb = analyzeWellbeing(state);
-    const hasLightSleep = wb.sleepLogDays7d >= 2 && wb.avgSleepHours7d !== null && wb.avgSleepHours7d < 6.5;
-    if (hasLightSleep && state.settings.aiShareFitness) {
+    const wb = shareWellbeing || state.wellbeing?.aiShareUsageData === true ? analyzeWellbeing(state) : null;
+    const hasLightSleep = Boolean(
+      shareWellbeing &&
+        wb &&
+        wb.sleepLogDays7d >= 2 &&
+        wb.avgSleepHours7d !== null &&
+        wb.avgSleepHours7d < 6.5
+    );
+    if (hasLightSleep && shareFitness && wb) {
       crossLinks.push(
         `Average sleep is ${wb.avgSleepHours7d!.toFixed(1)}h across ${wb.sleepLogDays7d} recent logs — consider moderate training intensity and earlier wind-down.`
       );
     }
-    if (hasLightSleep && state.settings.aiShareStudy) {
+    if (hasLightSleep && shareStudy) {
       crossLinks.push(
         'Light recent sleep can reduce study retention; shorter focused blocks with breaks may help.'
       );
     }
-    if (state.settings.aiShareSchedule && state.settings.aiShareFitness) {
+    if (shareSchedule && shareFitness) {
       const conflicts = detectScheduleConflicts(state.tasks);
       if (conflicts.length > 0 && state.weeklyWorkoutPlan) {
         crossLinks.push(
@@ -282,7 +348,9 @@ export function buildPersonalDevelopmentContext(
       }
     }
     if (
+      shareWellbeing &&
       state.wellbeing?.aiShareUsageData === true &&
+      wb &&
       wb.todayLateNightMs >= 30 * 60_000 &&
       hasLightSleep
     ) {
@@ -295,13 +363,12 @@ export function buildPersonalDevelopmentContext(
     }
   }
 
-  // Five-Pillar Personal Development Synthesis (only from authorized data — never guesses missing pillars)
+  // Five-Pillar Personal Development Synthesis (each pillar strictly gated by its own permission!)
   if (!compact) {
     const pillars: string[] = [];
-    const todayHabit = state.habits?.[today];
+    const todayHabit = shareWellbeing ? state.habits?.[today] : undefined;
 
-    if (state.settings.aiShareFitness) {
-      const hasSleep = Boolean(todayHabit && typeof todayHabit.sleepHours === 'number' && todayHabit.sleepHours > 0);
+    if (shareFitness) {
       const runsCount = state.runs.filter((r) => {
         const d = toLocalDateKey(r.createdAt);
         return d && d >= sevenDaysAgo && d <= today;
@@ -310,14 +377,14 @@ export function buildPersonalDevelopmentContext(
         const d = toLocalDateKey(g.createdAt);
         return d && d >= sevenDaysAgo && d <= today;
       }).length;
-      pillars.push(
-        `Physical [Verified]: ${runsCount} run(s), ${gymCount} gym session(s) in 7d${
-          hasSleep ? `, sleep ${todayHabit!.sleepHours}h [User-provided]` : ', sleep [Unknown]'
-        }.`
-      );
+      const sleepTag =
+        shareWellbeing && todayHabit && typeof todayHabit.sleepHours === 'number' && todayHabit.sleepHours > 0
+          ? `, sleep ${todayHabit.sleepHours}h [User-provided]`
+          : '';
+      pillars.push(`Physical [Verified]: ${runsCount} run(s), ${gymCount} gym session(s) in 7d${sleepTag}.`);
     }
 
-    if (state.settings.aiShareWellbeing) {
+    if (shareWellbeing) {
       const recentMed = (state.meditations || []).filter((m) => {
         const d = toLocalDateKey(m.createdAt);
         return d && d >= sevenDaysAgo && d <= today;
@@ -325,22 +392,13 @@ export function buildPersonalDevelopmentContext(
       pillars.push(`Mental [Verified]: ${recentMed} breathing/meditation session(s) in 7d.`);
     }
 
-    if (state.settings.aiShareSchedule) {
-      const streakInfo = (() => {
-        try {
-          return computeStreakAnalytics(state);
-        } catch {
-          return null;
-        }
-      })();
-      if (streakInfo) {
-        pillars.push(
-          `Discipline [Verified]: ${streakInfo.weeklyActiveDays}/7 active days, streak ${streakInfo.currentStreak}d.`
-        );
-      }
+    if (shareDiscipline && streakCache) {
+      pillars.push(
+        `Discipline [Verified]: ${streakCache.weeklyActiveDays}/7 active days, streak ${streakCache.currentStreak}d.`
+      );
     }
 
-    if (state.settings.aiShareWellbeing && (state.journals || []).length > 0) {
+    if (shareWellbeing && (state.journals || []).length > 0) {
       const j7 = state.journals.filter((j) => {
         const d = toLocalDateKey(j.date || j.createdAt);
         return d && d >= sevenDaysAgo && d <= today;
@@ -348,7 +406,7 @@ export function buildPersonalDevelopmentContext(
       pillars.push(`Self-awareness [Verified]: ${j7} reflection entry/entries in 7d (journal text excluded for privacy).`);
     }
 
-    if (state.settings.aiShareStudy) {
+    if (shareStudy) {
       const s7 = state.studyRecords.filter((r) => {
         const d = toLocalDateKey(r.date || r.createdAt);
         return d && d >= sevenDaysAgo && d <= today;
@@ -357,8 +415,7 @@ export function buildPersonalDevelopmentContext(
       pillars.push(`Intelligence [Verified]: ${hrs}h BTech study in 7d connecting learning, planning & execution.`);
     }
 
-    // Cross-domain non-shaming observation [Inferred]
-    if (state.settings.aiShareFitness && state.settings.aiShareWellbeing && todayHabit?.sleepHours && todayHabit.sleepHours < 6) {
+    if (shareFitness && shareWellbeing && todayHabit?.sleepHours && todayHabit.sleepHours < 6) {
       pillars.push(
         `Cross-domain [Inferred]: recent short sleep (${todayHabit.sleepHours}h) can temporarily lower gym power and focus — rest or lighter pacing is smart, never a failure.`
       );

@@ -21,6 +21,8 @@ import {
   type TaskItem,
 } from '../types/levelup';
 import { hasConfiguredApiBase } from '../lib/api';
+import { auth } from '../lib/firebase';
+import { buildAIRequestHeaders } from '../lib/aiJobs';
 import { useBackInterceptor } from '../lib/backNavigation';
 import { todayISO } from '../lib/storage';
 import {
@@ -169,9 +171,12 @@ export const ScreenshotTaskModal: React.FC<ScreenshotTaskModalProps> = ({
     setProgressMsg('Checking screenshot...');
 
     try {
+      const useOnlineAi = Boolean(canOfferOnlineAi && allowOnlineAi);
+      const headers = useOnlineAi ? await buildAIRequestHeaders(auth.currentUser) : undefined;
       const extracted = await extractTasksFromScreenshot(file, {
         isOnline,
-        allowOnlineAi: canOfferOnlineAi && allowOnlineAi,
+        allowOnlineAi: useOnlineAi,
+        headers,
         referenceDate: fallbackDate,
         signal: controller.signal,
         onProgress: (_stage, progress, message) => {

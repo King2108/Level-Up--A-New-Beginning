@@ -266,6 +266,58 @@ export function isLocalAiPluginAvailable(): boolean {
   }
 }
 
+export type LocalModelLifecycleState =
+  | 'unsupported'
+  | 'not_installed'
+  | 'downloading'
+  | 'paused'
+  | 'verifying'
+  | 'failed'
+  | 'corrupted'
+  | 'incompatible_ram'
+  | 'installed_unloaded'
+  | 'loading'
+  | 'loaded_ready'
+  | 'generating';
+
+export function getLocalModelLifecycleState(state: LocalAiState): LocalModelLifecycleState {
+  if (!state.supported) return 'unsupported';
+  if (state.generating) return 'generating';
+  const dlStatus = state.download?.status;
+  if (dlStatus === 'verifying') return 'verifying';
+  if (dlStatus === 'downloading' || dlStatus === 'queued') return 'downloading';
+  if (dlStatus === 'paused' && !state.installedModelId) return 'paused';
+  if (dlStatus === 'failed' && !state.installedModelId) return 'failed';
+
+  const installedId = state.installedModelId?.trim();
+  if (!installedId) return 'not_installed';
+
+  const spec = state.catalog.find((m) => m.id === installedId);
+  if (spec && spec.installed === false && state.catalog.some((m) => m.installed)) {
+    return 'not_installed';
+  }
+  if (state.verified !== true) return 'corrupted';
+
+  const totalRam = state.device?.totalRamBytes || 0;
+  if (spec && totalRam > 0 && totalRam < spec.minRamBytes * 0.78 && !state.modelLoaded) {
+    return 'incompatible_ram';
+  }
+  if (state.modelLoaded && (!state.loadedModelId || state.loadedModelId === installedId)) {
+    return 'loaded_ready';
+  }
+  return 'installed_unloaded';
+}
+
+export function isLocalModelEligible(state: LocalAiState): boolean {
+  const lifecycle = getLocalModelLifecycleState(state);
+  return (
+    lifecycle === 'installed_unloaded' ||
+    lifecycle === 'loading' ||
+    lifecycle === 'loaded_ready' ||
+    lifecycle === 'generating'
+  );
+}
+
 export const localAiBridge = {
   async getState(): Promise<LocalAiState> {
     if (!isLocalAiPluginAvailable()) {

@@ -287,6 +287,21 @@ export async function resolveCallerOwnerKey(headers: {
   };
 }
 
+export function getClientIpKey(req: {
+  headers?: Record<string, string | string[] | undefined>;
+  ip?: string;
+  socket?: { remoteAddress?: string };
+}): string | undefined {
+  const fwdRaw = req.headers?.['x-forwarded-for'];
+  const forwardedFor = typeof fwdRaw === 'string'
+    ? fwdRaw.split(',')[0].trim()
+    : Array.isArray(fwdRaw) && typeof fwdRaw[0] === 'string'
+    ? fwdRaw[0].split(',')[0].trim()
+    : '';
+  const combined = (forwardedFor || req.ip || req.socket?.remoteAddress || '').slice(0, 80);
+  return combined || undefined;
+}
+
 function ownerMatches(a: string, b: string): boolean {
   const ab = Buffer.from(a);
   const bb = Buffer.from(b);
@@ -603,7 +618,7 @@ export class AIJobManager {
     }
   }
 
-  private checkRateLimit(ownerKey: string, ipKey?: string): string | null {
+  private checkRateLimit(ownerKey: string, ipKey?: string, checkConcurrency = true): string | null {
     const now = Date.now();
     const recent = (this.rateBuckets.get(ownerKey) || []).filter(
       (ts) => now - ts < RATE_LIMIT_WINDOW_MS
@@ -623,18 +638,63 @@ export class AIJobManager {
       ipRecent.push(now);
       this.rateBuckets.set(ipBucketKey, ipRecent);
     }
-    let activeCount = 0;
-    for (const j of this.jobs.values()) {
-      if (ownerMatches(j.ownerKey, ownerKey) && isActiveStatus(j.status)) {
-        activeCount++;
+    if (checkConcurrency) {
+      let activeCount = 0;
+      for (const j of this.jobs.values()) {
+        if (ownerMatches(j.ownerKey, ownerKey) && isActiveStatus(j.status)) {
+          activeCount++;
+        }
       }
-    }
-    if (activeCount >= MAX_CONCURRENT_PER_OWNER) {
-      return 'Please wait for one of your current LEVEL UP AI replies to finish first.';
+      if (activeCount >= MAX_CONCURRENT_PER_OWNER) {
+        return 'Please wait for one of your current LEVEL UP AI replies to finish first.';
+      }
     }
     recent.push(now);
     this.rateBuckets.set(ownerKey, recent);
     return null;
+  }
+
+  public checkEndpointAccess(
+    ownerKey: string,
+    ipKey?: string
+  ): { status: number; code: string; error: string } | null {
+    const nowMs = Date.now();
+    if (nowMs < this.quotaCooldownUntil) {
+      const waitSec = Math.max(1, Math.ceil((this.quotaCooldownUntil - nowMs) / 1000));
+      return {
+        status: 429,
+        code: 'QUOTA_EXHAUSTED',
+        error: `Free online AI quota is temporarily exhausted. No paid fallback was triggered — switch to Offline mode or retry in ~${waitSec}s.`,
+      };
+    }
+    const limitErr = this.checkRateLimit(ownerKey, ipKey, false);
+    if (limitErr) {
+      return { status: 429, code: 'RATE_LIMITED', error: limitErr };
+    }
+    return null;
+  }
+
+  public handleUpstreamError(
+    err: unknown,
+    fallbackMessage = 'Online AI request failed.'
+  ): { status: number; code: string; message: string } {
+    const rawMsg = err instanceof Error ? err.message : fallbackMessage;
+    const code = classifyErrorCode(rawMsg);
+    if (code === 'QUOTA_EXHAUSTED') {
+      this.recordQuotaExhausted();
+      return {
+        status: 429,
+        code,
+        message:
+          'Free online AI quota is temporarily exhausted. No paid fallback was triggered — switch to Offline mode or try again in a minute.',
+      };
+    }
+    this.totalUpstreamFailures++;
+    return {
+      status: code === 'AI_UNAVAILABLE' ? 503 : 502,
+      code,
+      message: (rawMsg || fallbackMessage).slice(0, 320),
+    };
   }
 
   public subscribe(jobId: string, listener: (event: JobEventPayload) => void): () => void {

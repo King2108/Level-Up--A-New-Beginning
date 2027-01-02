@@ -302,6 +302,7 @@ test('personalMemory deduplicates, expires temporary notes, prioritizes correcti
       aiShareSchedule: true,
       aiShareFitness: true,
       aiShareStudy: true,
+      aiShareWellbeing: true,
     },
     habits: {
       [today]: { date: today, waterGlasses: 6, waterTarget: 8, sleepHours: 5.5, hygieneDone: [] },

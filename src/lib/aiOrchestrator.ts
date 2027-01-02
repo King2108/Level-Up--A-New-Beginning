@@ -1,4 +1,5 @@
 import type { AIEngineMode, AICitation, AIThinkingLevel } from '../types/levelup';
+import type { LocalModelLifecycleState } from './localAi';
 
 const ENGINE_MODE_KEY = 'levelup_ai_engine_mode_v1';
 const WEB_SEARCH_KEY = 'levelup_ai_web_search_enabled_v1';
@@ -13,9 +14,12 @@ export interface OrchestratorInput {
   hasOnlineBackend: boolean;
   localModelReady: boolean;
   localModelLoaded?: boolean;
+  localLifecycleState?: LocalModelLifecycleState;
   localModelName?: string;
   webSearchEnabled: boolean;
   onlineAiDisabled?: boolean;
+  onlineQuotaExhausted?: boolean;
+  alreadyEscalated?: boolean;
   hasPersonalContext?: boolean;
   localRagStrong?: boolean;
   localRagInsufficient?: boolean;
@@ -40,12 +44,14 @@ export interface OrchestrationPlan {
   thinkingLevel: AIThinkingLevel;
   canEscalateToOnline: boolean;
   allowLocalFallback: boolean;
+  needsModelLoad?: boolean;
   privacyNotice: string;
   unavailableReason?:
     | 'missing_local_model'
     | 'missing_online_backend'
     | 'device_offline'
     | 'online_disabled'
+    | 'quota_exhausted'
     | 'both_unavailable';
 }
 
@@ -185,14 +191,17 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
     isOnline,
     hasOnlineBackend,
     localModelReady,
+    localModelLoaded = false,
     webSearchEnabled,
     onlineAiDisabled = false,
+    onlineQuotaExhausted = false,
+    alreadyEscalated = false,
     hasPersonalContext = false,
     localRagInsufficient = false,
     toolsMatched = [],
   } = input;
 
-  const canUseOnline = isOnline && hasOnlineBackend && !onlineAiDisabled;
+  const canUseOnline = isOnline && hasOnlineBackend && !onlineAiDisabled && !onlineQuotaExhausted;
   const complexity = detectQueryComplexity(text);
   const needsLiveSearch = detectNeedsLiveSearch(text);
   const thinkingLevel = selectAdaptiveThinkingLevel({
@@ -207,20 +216,23 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
       return {
         mode,
         action: 'local_llm',
-        reason: 'OFFLINE mode: answering privately on-device with your installed local model.',
+        reason: localModelLoaded
+          ? 'OFFLINE mode: answering privately on-device with your loaded local model.'
+          : 'OFFLINE mode: initializing and answering privately on-device with your installed local model.',
         complexity,
         needsLiveSearch,
         useGoogleSearch: false,
         thinkingLevel: 'minimal',
         canEscalateToOnline: false,
         allowLocalFallback: true,
+        needsModelLoad: !localModelLoaded,
         privacyNotice: 'Stays strictly on this device.',
       };
     }
     return {
       mode,
       action: 'unavailable_offline',
-      reason: 'OFFLINE mode selected, but no local Qwen model is installed on this device yet.',
+      reason: 'OFFLINE mode selected, but no local Qwen model is ready on this device.',
       complexity,
       needsLiveSearch,
       useGoogleSearch: false,
@@ -258,6 +270,8 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
       action: 'unavailable_online',
       reason: onlineAiDisabled
         ? 'Online AI is disabled in your settings. Enable it or switch to Offline/Auto mode.'
+        : onlineQuotaExhausted
+        ? 'Free online Gemini quota is cooling down right now. No paid fallback was triggered — try again shortly or use Offline mode.'
         : !isOnline
         ? 'ONLINE mode selected, but your device has no internet connection.'
         : 'ONLINE mode selected, but no online AI backend URL is configured for this build.',
@@ -270,6 +284,8 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
       privacyNotice: 'No message was sent online or silently answered locally.',
       unavailableReason: onlineAiDisabled
         ? 'online_disabled'
+        : onlineQuotaExhausted
+        ? 'quota_exhausted'
         : !isOnline
         ? 'device_offline'
         : 'missing_online_backend',
@@ -301,8 +317,8 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
     };
   }
 
-  // 3b. Complex multi-step reasoning when local knowledge is insufficient & online is ready.
-  if (complexity === 'complex' && canUseOnline && (!localModelReady || localRagInsufficient)) {
+  // 3b. Complex multi-step reasoning when local knowledge is insufficient, model is cold/unloaded, & online is ready.
+  if (complexity === 'complex' && canUseOnline && (!localModelReady || localRagInsufficient || !localModelLoaded)) {
     return {
       mode,
       action: 'online_gemini',
@@ -326,14 +342,17 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
       action: 'local_llm',
       reason: needsLiveSearch
         ? 'AUTO mode: online unavailable, answering locally with a live-info caveat.'
-        : 'AUTO mode: handling fast and privately on-device with your local model.',
+        : localModelLoaded
+        ? 'AUTO mode: handling fast and privately on-device with your loaded local model.'
+        : 'AUTO mode: handling privately on-device (initializing installed local model).',
       complexity,
       needsLiveSearch,
       useGoogleSearch: false,
       thinkingLevel,
-      canEscalateToOnline: canUseOnline,
+      canEscalateToOnline: canUseOnline && !alreadyEscalated,
       allowLocalFallback: true,
-      privacyNotice: canUseOnline
+      needsModelLoad: !localModelLoaded,
+      privacyNotice: canUseOnline && !alreadyEscalated
         ? 'Runs locally first; may escalate to Gemini only if local output is weak.'
         : 'Runs strictly on-device.',
     };
@@ -360,6 +379,8 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
   // 3e. Neither engine available — honestly identify the actual blocker.
   const unavailableReason = onlineAiDisabled
     ? 'online_disabled'
+    : onlineQuotaExhausted
+    ? 'quota_exhausted'
     : !isOnline
     ? 'device_offline'
     : !hasOnlineBackend && !localModelReady
@@ -369,10 +390,12 @@ export function orchestrateQuery(input: OrchestratorInput): OrchestrationPlan {
     mode,
     action: 'unavailable_offline',
     reason: onlineAiDisabled
-      ? 'Online AI is turned off in your controls and no local model is installed yet.'
+      ? 'Online AI is turned off in your controls and no local model is ready yet.'
+      : onlineQuotaExhausted
+      ? 'Free online Gemini quota is cooling down and no local model is ready yet.'
       : !hasOnlineBackend
-      ? 'No online AI backend URL is configured in this build and no local model is installed yet.'
-      : 'You are offline and no local AI model is installed on this device yet.',
+      ? 'No online AI backend URL is configured in this build and no local model is ready yet.'
+      : 'You are offline and no local AI model is ready on this device yet.',
     complexity,
     needsLiveSearch,
     useGoogleSearch: false,

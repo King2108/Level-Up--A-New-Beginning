@@ -155,8 +155,23 @@ public final class LocalAiEngine {
         executor.execute(() -> {
             try {
                 LocalAiStorage storage = new LocalAiStorage(appCtx);
-                ensureLoaded(appCtx, storage, modelId);
+                String targetId = (modelId != null && !modelId.isEmpty()) ? modelId : storage.getInstalledModelId();
+                String pref = storage.getBackendPreference();
+                synchronized (stateLock) {
+                    if (inference != null && targetId.equals(loadedModelId) && pref.equals(loadedBackendPref)) {
+                        if (onSuccess != null) onSuccess.run();
+                        return;
+                    }
+                }
+                ensureLoaded(appCtx, storage, targetId);
                 if (onSuccess != null) onSuccess.run();
+            } catch (OutOfMemoryError oom) {
+                synchronized (stateLock) {
+                    closeInternal();
+                }
+                System.gc();
+                Log.e(TAG, "Model preload ran out of memory", oom);
+                if (onError != null) onError.accept("Not enough free RAM to load this local model right now. Close heavy background apps or use the compact 0.5B model.");
             } catch (Throwable t) {
                 String msg = t.getMessage() != null ? t.getMessage() : "Failed to initialize local model.";
                 Log.e(TAG, "Model preload failed", t);
@@ -208,6 +223,14 @@ public final class LocalAiEngine {
                     didLoad = (inference == null || !targetId.equals(loadedModelId) || !storage.getBackendPreference().equals(loadedBackendPref));
                 }
                 ensureLoaded(appCtx, storage, targetId);
+            } catch (OutOfMemoryError oom) {
+                synchronized (stateLock) {
+                    closeInternal();
+                }
+                System.gc();
+                Log.e(TAG, "OutOfMemoryError while loading model", oom);
+                callback.onError(requestId, "OUT_OF_MEMORY", "Not enough free memory (RAM) to load this local model. Close background apps or switch to Qwen2.5 0.5B.");
+                return;
             } catch (Throwable t) {
                 String msg = t.getMessage() != null ? t.getMessage() : "Failed to load local AI model.";
                 String code = msg.contains("corrupt") || msg.contains("missing") ? "MODEL_CORRUPTED" : "LOAD_FAILED";
@@ -327,6 +350,13 @@ public final class LocalAiEngine {
                 }
 
                 callback.onComplete(requestId, out, effectiveLoadMs, ftMs, totalMs, tps, backendUsed, cancelled);
+            } catch (OutOfMemoryError oom) {
+                Log.e(TAG, "OutOfMemoryError during local inference", oom);
+                synchronized (stateLock) {
+                    closeInternal();
+                }
+                System.gc();
+                callback.onError(requestId, "OUT_OF_MEMORY", "Device ran low on memory while generating locally. Try clearing background apps or switching to the compact 0.5B model.");
             } catch (Throwable t) {
                 Log.e(TAG, "Local inference error", t);
                 boolean cancelled = generationSeq.get() != mySeq;

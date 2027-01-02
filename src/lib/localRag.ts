@@ -36,10 +36,17 @@ export interface KnowledgeLibraryStats {
   prefs: KnowledgeLibraryPrefs;
 }
 
+export type RagRetrievalMethod =
+  | 'hybrid_semantic_embedding'
+  | 'bm25_lexical_fallback'
+  | 'keyword_bm25';
+
 export interface RagScoredItem {
   article: KnowledgeArticle;
   bm25Score: number;
+  lexicalScore: number;
   semanticScore: number;
+  semanticEmbeddingScore: number;
   rerankBoost: number;
   totalScore: number;
 }
@@ -48,6 +55,8 @@ export interface RagRetrievalResult {
   articles: KnowledgeArticle[];
   formattedContext: string;
   mode: 'hybrid' | 'keyword_fallback';
+  retrievalMethod: RagRetrievalMethod;
+  semanticEmbeddingUsed: boolean;
   insufficientInfo: boolean;
   expandedTerms: string[];
   scored: RagScoredItem[];
@@ -74,20 +83,28 @@ const SYNONYM_MAP: Record<string, string[]> = {
   run: ['running', 'jog', 'cardio', 'endurance', 'pace', 'vo2'],
   jog: ['running', 'aerobic', 'zone2', 'easy', 'cardio'],
   sprint: ['interval', 'speed', 'anaerobic', 'warmup'],
+  cardio: ['running', 'endurance', 'aerobic', 'vo2', 'zone2'],
   tired: ['fatigue', 'recovery', 'sleep', 'deload', 'overtraining', 'rest'],
   exhausted: ['fatigue', 'recovery', 'sleep', 'deload', 'overtraining', 'rest'],
+  overtraining: ['fatigue', 'recovery', 'deload', 'rest', 'sleep'],
   sleepy: ['sleep', 'recovery', 'circadian', 'rest', 'fatigue'],
   sore: ['doms', 'recovery', 'mobility', 'stretch'],
   sleep: ['recovery', 'circadian', 'rest', 'fatigue'],
+  hydration: ['water', 'recovery', 'electrolyte', 'health'],
+  dehydrated: ['water', 'hydration', 'recovery'],
   study: ['revision', 'recall', 'exam', 'learning', 'btech', 'gate'],
   exam: ['gate', 'test', 'mock', 'pyq', 'revision', 'study'],
   memory: ['recall', 'spaced', 'repetition', 'retention', 'feynman'],
   focus: ['attention', 'deep', 'dopamine', 'distraction', 'scrolling'],
   phone: ['scrolling', 'doomscroll', 'instagram', 'reels', 'screen', 'dopamine'],
-  lazy: ['procrastination', 'resistance', 'habit', 'start'],
+  lazy: ['procrastination', 'resistance', 'habit', 'start', 'discipline'],
+  procrastination: ['habit', 'discipline', 'focus', 'start'],
   cards: ['activity', 'gallery', 'pictures', 'mediastore', 'studio', 'download'],
   stored: ['storage', 'folder', 'location', 'pictures', 'downloads', 'saved'],
+  backup: ['export', 'import', 'json', 'restore', 'sync'],
+  alarm: ['reminder', 'wakeup', 'mission', 'quiet', 'notification'],
   math: ['calculus', 'linear', 'algebra', 'probability', 'laplace', 'fourier', 'eigenvalue'],
+  calculus: ['integral', 'derivative', 'differential', 'math', 'laplace'],
   coding: ['dsa', 'algorithm', 'programming', 'complexity', 'computer'],
   physics: ['mechanics', 'thermodynamics', 'electromagnetism', 'waves', 'units'],
   chemistry: ['stoichiometry', 'equilibrium', 'organic', 'reaction', 'molarity'],
@@ -97,8 +114,12 @@ const SYNONYM_MAP: Record<string, string[]> = {
 function normalizeToken(word: string): string {
   const clean = word.toLowerCase().replace(/[^a-z0-9]/g, '');
   if (clean.length <= 2) return clean;
+  if (clean.endsWith('ation') && clean.length > 7) return clean.slice(0, -5);
+  if (clean.endsWith('ment') && clean.length > 6) return clean.slice(0, -4);
   if (clean.endsWith('ing') && clean.length > 5) return clean.slice(0, -3);
   if (clean.endsWith('ies') && clean.length > 5) return clean.slice(0, -3) + 'y';
+  if (clean.endsWith('ed') && clean.length > 5) return clean.slice(0, -2);
+  if (clean.endsWith('ly') && clean.length > 5) return clean.slice(0, -2);
   if (clean.endsWith('es') && clean.length > 4) return clean.slice(0, -2);
   if (clean.endsWith('s') && clean.length > 3 && !clean.endsWith('ss')) return clean.slice(0, -1);
   return clean;
@@ -126,10 +147,28 @@ export function expandQueryTerms(tokens: string[]): string[] {
 }
 
 // ============================================================================
-// OFFLINE LOCAL SEMANTIC EMBEDDING VECTOR (Deterministic char n-gram + concept hash)
-// Zero cloud dependency, zero paid API keys, <1ms per query on mobile.
+// OFFLINE VECTOR SCORING LAYER
+// Deterministic char n-gram + concept vector (lexical-morphological fallback)
+// PLUS pluggable real local embedding provider hook when available on-device.
+// Never falsely claim trigram hashing is neural embedding when no embedding model is loaded.
 // ============================================================================
 const VEC_DIM = 192;
+
+export type LocalSemanticEmbeddingProvider = (text: string) => Float32Array;
+let customSemanticEmbeddingProvider: LocalSemanticEmbeddingProvider | null = null;
+
+const embeddingCache = new Map<string, Float32Array>();
+
+export function registerLocalSemanticEmbeddingProvider(
+  provider: LocalSemanticEmbeddingProvider | null
+): void {
+  customSemanticEmbeddingProvider = provider;
+  embeddingCache.clear();
+}
+
+export function hasLocalSemanticEmbeddingProvider(): boolean {
+  return customSemanticEmbeddingProvider !== null;
+}
 
 function fnv1aHash(str: string): number {
   let h = 2166136261;
@@ -141,6 +180,9 @@ function fnv1aHash(str: string): number {
 }
 
 export function computeLocalSemanticVector(text: string): Float32Array {
+  if (customSemanticEmbeddingProvider) {
+    return customSemanticEmbeddingProvider(text);
+  }
   const vec = new Float32Array(VEC_DIM);
   const tokens = expandQueryTerms(tokenize(text));
   if (tokens.length === 0) return vec;
@@ -179,10 +221,9 @@ export function cosineSimilarity(a: Float32Array, b: Float32Array): number {
   return dot;
 }
 
-const embeddingCache = new Map<string, Float32Array>();
-
 function getArticleEmbedding(article: KnowledgeArticle): Float32Array {
-  const key = `${article.id}:${article.version || KNOWLEDGE_BASE_VERSION}`;
+  const providerTag = customSemanticEmbeddingProvider ? 'emb' : 'lex';
+  const key = `${providerTag}:${article.id}:${article.version || KNOWLEDGE_BASE_VERSION}`;
   const cached = embeddingCache.get(key);
   if (cached) return cached;
   const richText = [
@@ -595,6 +636,13 @@ export function retrieveRelevantKnowledge(
       : true
   );
 
+  const semanticEmbeddingUsed = Boolean(!options.keywordOnly && customSemanticEmbeddingProvider);
+  const retrievalMethod: RagRetrievalMethod = options.keywordOnly
+    ? 'keyword_bm25'
+    : semanticEmbeddingUsed
+    ? 'hybrid_semantic_embedding'
+    : 'bm25_lexical_fallback';
+
   const lowerQuery = query.toLowerCase();
   const baseTokens = tokenize(query);
   if (baseTokens.length === 0) {
@@ -602,6 +650,8 @@ export function retrieveRelevantKnowledge(
       articles: [],
       formattedContext: '',
       mode: options.keywordOnly ? 'keyword_fallback' : 'hybrid',
+      retrievalMethod,
+      semanticEmbeddingUsed,
       insufficientInfo: true,
       expandedTerms: [],
       scored: [],
@@ -666,15 +716,21 @@ export function retrieveRelevantKnowledge(
       }
     }
 
-    // Semantic cosine similarity (offline vector space)
-    let semanticScore = 0;
+    // Vector similarity layer (genuine embedding if registered; otherwise deterministic lexical-trigram vector)
+    let lexicalScore = 0;
+    let semanticEmbeddingScore = 0;
     if (queryVec) {
       const docVec = getArticleEmbedding(d.article);
       const cos = cosineSimilarity(queryVec, docVec);
       if (cos > 0) {
-        semanticScore = cos * 6.5;
+        if (semanticEmbeddingUsed) {
+          semanticEmbeddingScore = cos * 6.5;
+        } else {
+          lexicalScore = cos * 6.5;
+        }
       }
     }
+    const semanticScore = semanticEmbeddingUsed ? semanticEmbeddingScore : lexicalScore;
 
     // Metadata & need-based reranking
     if (wantsFormula && d.article.formulas && d.article.formulas.length > 0) {
@@ -687,22 +743,56 @@ export function retrieveRelevantKnowledge(
     return {
       article: d.article,
       bm25Score: Number(bm25Score.toFixed(3)),
+      lexicalScore: Number(lexicalScore.toFixed(3)),
       semanticScore: Number(semanticScore.toFixed(3)),
+      semanticEmbeddingScore: Number(semanticEmbeddingScore.toFixed(3)),
       rerankBoost: Number(rerankBoost.toFixed(3)),
       totalScore: Number((bm25Score + semanticScore + rerankBoost).toFixed(3)),
     };
   });
 
-  // Deduplicate by content signature and apply threshold + maxResults
+  // Deduplicate by content signature and preserve top precision + multi-domain diversity for broad queries
   const seenSigs = new Set<string>();
-  const scored: RagScoredItem[] = [];
+  const eligible: RagScoredItem[] = [];
   for (const item of rawScored.sort((a, b) => b.totalScore - a.totalScore)) {
     if (item.totalScore < minThreshold) continue;
     const sig = contentSignature(item.article);
     if (seenSigs.has(sig)) continue;
     seenSigs.add(sig);
-    scored.push(item);
-    if (scored.length >= maxResults) break;
+    eligible.push(item);
+  }
+
+  const scored: RagScoredItem[] = [];
+  if (eligible.length > 0) {
+    // Always preserve top-1 rank for MRR and exact recall
+    scored.push(eligible[0]);
+    const pickedIds = new Set<string>([eligible[0].article.id]);
+    const pickedDomains = new Set<string>([eligible[0].article.domainKey || eligible[0].article.domain]);
+    const diversityFloor = Math.max(minThreshold, eligible[0].totalScore * 0.42);
+
+    // If multiple unrelated domains match strongly (e.g. "workout recovery and GATE study plan"),
+    // ensure at least one strong candidate from a second domain gets represented.
+    if (maxResults >= 2) {
+      const secondaryDomainHit = eligible.find(
+        (item) =>
+          !pickedIds.has(item.article.id) &&
+          item.bm25Score > 0 &&
+          item.totalScore >= diversityFloor &&
+          !pickedDomains.has(item.article.domainKey || item.article.domain)
+      );
+      if (secondaryDomainHit) {
+        scored.push(secondaryDomainHit);
+        pickedIds.add(secondaryDomainHit.article.id);
+        pickedDomains.add(secondaryDomainHit.article.domainKey || secondaryDomainHit.article.domain);
+      }
+    }
+
+    for (const item of eligible) {
+      if (scored.length >= maxResults) break;
+      if (pickedIds.has(item.article.id)) continue;
+      scored.push(item);
+      pickedIds.add(item.article.id);
+    }
   }
 
   if (scored.length === 0) {
@@ -710,6 +800,8 @@ export function retrieveRelevantKnowledge(
       articles: [],
       formattedContext: '',
       mode: options.keywordOnly ? 'keyword_fallback' : 'hybrid',
+      retrievalMethod,
+      semanticEmbeddingUsed,
       insufficientInfo: true,
       expandedTerms: expandedTokens,
       scored: [],
@@ -726,6 +818,9 @@ export function retrieveRelevantKnowledge(
     }
     if (art.warnings && art.warnings.length > 0) {
       extraParts.push(`Caution: ${art.warnings[0]}`);
+    }
+    if (art.sourceNote && art.sourceNote.trim()) {
+      extraParts.push(`Source: ${art.sourceNote}`);
     }
     const snippet = `[${art.domain} — ${art.title}] ${art.summary} Key points: ${art.takeaways
       .slice(0, 3)
@@ -747,6 +842,8 @@ export function retrieveRelevantKnowledge(
     articles: weakHashOnlyHit ? [] : scored.map((s) => s.article),
     formattedContext: weakHashOnlyHit ? '' : formatted,
     mode: options.keywordOnly ? 'keyword_fallback' : 'hybrid',
+    retrievalMethod,
+    semanticEmbeddingUsed,
     insufficientInfo: topScore < 2.1 || weakHashOnlyHit,
     expandedTerms: expandedTokens,
     scored: weakHashOnlyHit ? [] : scored,
